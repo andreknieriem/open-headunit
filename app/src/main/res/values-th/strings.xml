@@ -209,6 +209,7 @@
     <string name="dpi_portrait_override_note">ส่งเป็น %1$d DPI ในแนวตั้งที่สูงกว่า %2$d DPI Google Maps บน Android Auto จะไม่รับการสัมผัส และการ์ดสื่อใต้แผนที่จะหายไป</string>
     <string name="dpi_layout_above_cap">เกินขีดจำกัดการสัมผัส</string>
     <string name="dpi_floor_override_note">ส่ง %1$d DPI ตามที่เลือก เมื่อเกิน %2$d DPI พื้นที่จะเล็กกว่า 748x450 dp ที่ Android Auto ต้องการ และอาจแสดงเลย์เอาต์แบบลดขนาด</string>
+    <string name="dpi_for_this_screen">DPI ของหน้าจอนี้ (%1$s)</string>
     <string name="dpi_value_format">%1$d DPI</string>
     <string name="dpi_input_hint">DPI</string>
 

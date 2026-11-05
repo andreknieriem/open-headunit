@@ -667,4 +667,12 @@ class ExternalBtTransportPolicyTest {
             )
         )
     }
+
+    @Test fun moduleRefusalIsNullOnlyWhileAnAnswerIsMissing() {
+        assertEquals(null, ExternalBtTransportPolicy.moduleRefusal(legacy(evidence, null), false, false))
+        assertEquals(null, ExternalBtTransportPolicy.moduleRefusal(legacy(evidence, false), false, false, zjSocketConnects = null))
+        assertEquals(true, ExternalBtTransportPolicy.moduleRefusal(legacy(evidence, false), false, false))
+        assertEquals(false, ExternalBtTransportPolicy.moduleRefusal(legacy(evidence, true), false, false))
+        assertEquals(false, ExternalBtTransportPolicy.moduleRefusal(legacy(null, null), false, false))
+    }
 }

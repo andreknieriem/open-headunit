@@ -7,6 +7,7 @@ import android.os.Looper
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.connection.ConnectionStage
+import com.andrerinas.openheadunit.connection.usb.UsbBluetoothControllerNotice
 import com.andrerinas.openheadunit.connection.ConnectionStageTracker
 import com.andrerinas.openheadunit.connection.wifi.MacAddressPolicy
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncher
@@ -106,6 +107,9 @@ class WifiLauncherNative : WifiLauncher {
         handshakeManager?.userConfiguringProvider = { SettingsActivity.isForeground }
         // Set here, not in setupWifiDirect(): the hotspot strategy never reaches that.
         handshakeManager?.handoffPeerListener = { service.noteHandoffPeer(it) }
+        handshakeManager?.onRouteMeasured = { UsbBluetoothControllerNotice.review(service) }
+        // A Save changes the route with no USB event and often no measurement, and every Save arms here.
+        UsbBluetoothControllerNotice.review(service)
         softApCredentialsProvider = SoftApCredentialsProvider(
             service, service.serviceScope, settings, hotspotSource, { P2pTeardownTracker.latest }
         )

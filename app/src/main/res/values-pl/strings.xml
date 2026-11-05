@@ -1407,6 +1407,7 @@
     <string name="connection_issue_banner_headunit_server_deaf">Serwer jednostki głównej Android Auto w telefonie przestał odpowiadać. W telefonie zatrzymaj go i uruchom ponownie w opcjach programisty Android Auto.</string>
     <string name="connection_issue_banner_aa_projection_role">Android Auto na tym urządzeniu nie ma roli projekcji samochodowej, której wymaga Android 13 i nowsze, więc zatrzymuje się po połączeniu trybu samodzielnego. Tryb samodzielny działa tylko tam, gdzie Android Auto jest aplikacją systemową z tą rolą.</string>
     <string name="connection_issue_banner_hands_free_held">Inne urządzenie korzysta z połączenia głośnomówiącego tego urządzenia, którego potrzebuje Android Auto. Odłącz je, a to urządzenie ponowi próbę.</string>
+    <string name="connection_issue_banner_usb_bluetooth">Podłączono adapter Bluetooth USB, ale ta jednostka nie ma radia Bluetooth, którego Android Auto mógłby użyć do połączenia bezprzewodowego. Użyj kabla lub jednostki z własnym Bluetooth.</string>
     <string name="connection_issue_banner_dismiss">Zamknij</string>
     <string name="auto_connect_pill_cancel">Zatrzymaj łączenie</string>
     <string name="connection_issue_remedy_hotspot_query">Nazwa i hasło hotspotu</string>

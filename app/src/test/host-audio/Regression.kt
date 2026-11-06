@@ -43,6 +43,7 @@ fun main() {
     aacProgressOwnershipRegression(csdReplacement = false)
     handoffRetirementBeforePublicationRegression()
     drainedProtocolReleaseRegression()
+    drainPollRegression()
     protocolFocusHandoffClosureRegression()
     protocolPlaybackFocusRegression()
     staticSessionFocusRegression()
@@ -1044,6 +1045,45 @@ private fun drainedProtocolReleaseRegression() {
             check(manager.focus.size == 1) { "drained protocol release prevented fresh Start focus" }
         } finally { audio.releaseAllFocus(); handler.runAll(); decoder.stop(); handler.reset() }
         println("PASS drained Stop avoids protocol handoff acquisition and rearms fresh Start on API $api")
+    }
+    android.os.Build.VERSION.SDK_INT = 33
+}
+
+private fun drainPollRegression() {
+    val handler = android.os.Handler
+    val originalClock = SystemClock.offsetMs
+    for (api in listOf(16, 33)) {
+        android.os.Build.VERSION.SDK_INT = api; handler.reset()
+        val decoder = AudioDecoder(); val manager = AudioManager()
+        val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
+            com.andrerinas.openheadunit.utils.Settings())
+        try {
+            audio.noteSinkCodec(5, 1); audio.precreateAudioTrack(5)
+            // Each Start or DATA packet announces playback once more.
+            repeat(5) { audio.preparePlayback(5) }
+            handler.runAll()
+            check(manager.focus.size == 1)
+            val track = decoder.getTrack(5)!!
+            track.write(pcm(240), 0, 960)
+            check(handler.delayedMs.isNotEmpty() && handler.delayedMs.all { it == 500L }) {
+                "open input queued a poll other than 500 ms: ${handler.delayedMs.toList()}"
+            }
+            SystemClock.offsetMs += 2000
+            repeat(3) {
+                val due = handler.delayed.toList(); handler.delayed.clear(); handler.delayedMs.clear()
+                due.forEach { it.run() }; handler.runAll()
+                check(handler.delayedMs.all { it == 500L }) { "open input left the slow poll: ${handler.delayedMs.toList()}" }
+            }
+            check(manager.focus.size == 1) { "a slow poll released focus of an open input" }
+            handler.delayedMs.clear()
+            audio.stopAudio(5); handler.runAll()
+            check(handler.delayedMs.contains(50L)) { "Stop queued no 50 ms poll: ${handler.delayedMs.toList()}" }
+            SystemClock.offsetMs += 2000
+            waitFor("drained focus release after Stop") {
+                handler.delayed.poll()?.run(); handler.runAll(); manager.focus.isEmpty()
+            }
+        } finally { audio.releaseAllFocus(); handler.runAll(); decoder.stop(); handler.reset(); SystemClock.offsetMs = originalClock }
+        println("PASS open input keeps only the slow drain poll; Stop restores the 50 ms poll on API $api")
     }
     android.os.Build.VERSION.SDK_INT = 33
 }

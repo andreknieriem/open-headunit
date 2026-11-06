@@ -375,6 +375,8 @@ class AudioTrackWrapper(
         } finally { handoffInFlight = false }
     }
 
+    internal val isInputClosed: Boolean get() = inputClosed
+
     /** AAC quiet tail is PARKED_UNCONFIRMED, not proven decoder EOS. Keep codec and late PCM. */
     internal fun isQuiescent(nowMs: Long): Boolean = inputClosed && !handoffInFlight &&
         (aacRecovery.isExhausted() || synchronized(dataQueue) { !submitInFlight && dataQueue.isEmpty() }) &&

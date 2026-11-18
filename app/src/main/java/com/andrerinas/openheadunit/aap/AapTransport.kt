@@ -1746,6 +1746,8 @@ class AapTransport(
         }
     }
 
+    internal fun videoDecoderHasSurface(): Boolean = videoDecoder.hasSurface()
+
     internal fun gainVideoFocus() {
         context.sendBroadcast(ProjectionActivityRequest())
     }

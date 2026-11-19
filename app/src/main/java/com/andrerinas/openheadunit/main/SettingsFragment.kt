@@ -290,6 +290,7 @@ class SettingsFragment : Fragment() {
     private var pendingRaiseProjectionDuringCall by pending::raiseProjectionDuringCall
     private var pendingShowOverLockScreen by pending::showOverLockScreen
     private var pendingNightOverlayWhileLocked by pending::nightOverlayWhileLocked
+    private var pendingLockedGestures by pending::lockedGestures
 
     // Custom Insets
     private var pendingInsetLeft by pending::insetLeft
@@ -710,6 +711,7 @@ class SettingsFragment : Fragment() {
         pendingRaiseProjectionDuringCall?.let { if (it != settings.raiseProjectionDuringCall) settings.raiseProjectionDuringCall = it }
         pendingShowOverLockScreen?.let { if (it != settings.showOverLockScreen) settings.showOverLockScreen = it }
         pendingNightOverlayWhileLocked?.let { if (it != settings.nightOverlayWhileLocked) settings.nightOverlayWhileLocked = it }
+        pendingLockedGestures?.let { if (it != settings.lockedGestures) settings.lockedGestures = it }
         pendingAutoEnableHotspot?.let { if (it != settings.autoEnableHotspot) settings.autoEnableHotspot = it }
         // Read by every discovery sweep and by the home, so neither needs a restart. Written even
         // when unchanged: a unit that never chose reads its choice off "Auto-Enable Hotspot", and
@@ -2259,8 +2261,9 @@ class SettingsFragment : Fragment() {
             }
         ))
 
-        // The night overlay in place of the picture: no map, no saved places, no pop-ups.
+        // What a locked unit may still do. Only offered while the projection shows over the lock screen.
         if (pendingShowOverLockScreen ?: settings.showOverLockScreen) {
+            // The night overlay in place of the picture: no map, no saved places, no pop-ups.
             items.add(SettingItem.ToggleSettingEntry(
                 stableId = "nightOverlayWhileLocked",
                 nameResId = R.string.night_overlay_while_locked,
@@ -2269,6 +2272,19 @@ class SettingsFragment : Fragment() {
                 isChecked = pendingNightOverlayWhileLocked ?: settings.nightOverlayWhileLocked,
                 onCheckedChanged = { isChecked ->
                     pendingNightOverlayWhileLocked = isChecked
+                    checkChanges()
+                    updateSettingsList()
+                }
+            ))
+
+            items.add(SettingItem.ToggleSettingEntry(
+                stableId = "lockedGestures",
+                nameResId = R.string.locked_gestures,
+                descriptionResId = R.string.locked_gestures_summary,
+                helpResId = R.string.locked_gestures_help,
+                isChecked = pendingLockedGestures ?: settings.lockedGestures,
+                onCheckedChanged = { isChecked ->
+                    pendingLockedGestures = isChecked
                     checkChanges()
                     updateSettingsList()
                 }

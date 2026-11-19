@@ -277,6 +277,7 @@ object SettingsBackupManager {
         "kill-on-disconnect" to ValueType.BOOLEAN,
         "show-over-lock-screen" to ValueType.BOOLEAN,
         "night-overlay-while-locked" to ValueType.BOOLEAN,
+        "locked-gestures" to ValueType.BOOLEAN,
         "auto-enable-hotspot" to ValueType.BOOLEAN,
         "use-system-hotspot" to ValueType.BOOLEAN,
         "headunit-server-network" to ValueType.INT,

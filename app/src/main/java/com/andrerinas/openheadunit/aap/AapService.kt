@@ -133,6 +133,7 @@ import com.andrerinas.openheadunit.connection.self.SelfLauncherManager
 import com.andrerinas.openheadunit.connection.self.SelfModeDisconnectPolicy
 import com.andrerinas.openheadunit.connection.usb.UsbLauncherManager
 import com.andrerinas.openheadunit.connection.usb.UsbPlugInPolicy
+import com.andrerinas.openheadunit.connection.usb.UsbSelectionPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelaySession
 import com.andrerinas.openheadunit.connection.wifi.LinkLossTeardownPolicy
 import com.andrerinas.openheadunit.connection.wifi.LinkLossTrigger
@@ -4620,6 +4621,7 @@ class AapService : Service() {
                 userRequested = intent?.getBooleanExtra(EXTRA_USER_REQUESTED, false) == true,
                 trigger = if (intent?.getStringExtra(EXTRA_USB_TRIGGER) == USB_TRIGGER_PLUG_IN)
                     UsbPlugInPolicy.Trigger.PLUG_IN else UsbPlugInPolicy.Trigger.APP_START,
+                usbNamed = intent?.getBooleanExtra(EXTRA_USB_NAMED, false) == true,
             )
             else                         -> {
                 if (intent?.action == null || intent.action == Intent.ACTION_MAIN) {
@@ -4734,9 +4736,14 @@ class AapService : Service() {
      * visible. Uses the same overlay trampoline technique as boot auto-start to bypass OEM
      * background activity start restrictions.
      */
-    fun launchMainActivityIfNeeded(source: String, defersToAndroid: Boolean = false) {
+    fun launchMainActivityIfNeeded(source: String, defersToAndroid: Boolean = false, selectionRefuses: Boolean = false) {
         val settings = App.provide(this).settings
         if (!settings.effectiveAutoStartOnUsb || !settings.reopenOnReconnection) return
+        // A refused check switches nothing, so the home screen is not raised for it.
+        if (selectionRefuses) {
+            AppLog.i("Reopen on reconnection: not raised, ${UsbSelectionPolicy.SELECTION_REFUSAL} ($source)")
+            return
+        }
         if (!AutoConnectHoldPolicy.raisesUi(SettingsActivity.isVisible, usbLauncherManager.cancelledByUser)) {
             AppLog.i("Reopen on reconnection: not raised over settings or after the status pill's X ($source)")
             return
@@ -5105,6 +5112,8 @@ class AapService : Service() {
         const val EXTRA_SETTINGS_REARM = "settings_rearm"
         /** On [ACTION_CHECK_USB]: the user asked by hand, which lifts the status pill's X. */
         const val EXTRA_USER_REQUESTED = "user_requested"
+        /** On [ACTION_CHECK_USB]: the USB automation verb sets it; a generic connect does not. */
+        const val EXTRA_USB_NAMED = "usb_named"
         /** On [ACTION_CHECK_USB]: [USB_TRIGGER_PLUG_IN] when the attach screen handed a plug-in on. */
         const val EXTRA_USB_TRIGGER = "usb_trigger"
         const val USB_TRIGGER_PLUG_IN = "plug_in"

@@ -38,11 +38,12 @@ class UsbLauncherListener(private val manager: UsbLauncherManager) : UsbReceiver
         val commManager = App.provide(service).commManager
 
         service.userExitedAA = false
+        val selectionRefuses = UsbSelectionPolicy.refusesAutomatic(manager.usbChosen(), UsbUserAsk.ageMs())
 
         if (UsbDeviceCompat.isInAccessoryMode(device)) {
             // Device already in AOA mode (re-enumerated after UsbAttachedActivity switched it).
             AppLog.i("USB accessory device attached, connecting.")
-            service.launchMainActivityIfNeeded("USB accessory attach", defersToAndroid(device))
+            service.launchMainActivityIfNeeded("USB accessory attach", defersToAndroid(device), selectionRefuses)
             manager.checkAlreadyConnected(force = true, settingsRestart = manager.pendingSettingsRestart())
         } else {
             // UsbAttachedActivity normally handles normal-mode devices via the manifest filter.
@@ -52,7 +53,7 @@ class UsbLauncherListener(private val manager: UsbLauncherManager) : UsbReceiver
 
             AppLog.i("Normal USB device attached: $deviceName. Will check auto-connect in ${ATTACH_FALLBACK_DELAY_MS}ms...")
 
-            service.launchMainActivityIfNeeded("USB normal attach ($deviceName)", defersToAndroid(device))
+            service.launchMainActivityIfNeeded("USB normal attach ($deviceName)", defersToAndroid(device), selectionRefuses)
             service.serviceScope.launch {
                 delay(ATTACH_FALLBACK_DELAY_MS)
                 // The manager retains this scan if its own AOA switch is still running.

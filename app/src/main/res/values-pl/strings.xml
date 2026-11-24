@@ -1054,7 +1054,7 @@
     <string name="settings_search_clear">Wyczyść wyszukiwanie</string>
     <string name="settings_search_no_results">Żadne ustawienie nie pasuje do „%1$s”.</string>
     <string name="connection_mode">Tryb połączenia</string>
-    <string name="connection_mode_help">Określa, jak ta stacja łączy się z telefonem: USB, Wi-Fi, Tryb samodzielny lub dowolna kombinacja. Ekran główny i ustawienia pokazują tylko opcje wybranych sposobów. Jeśli Wi-Fi nie jest wybrane, aplikacja nie uruchamia połączenia bezprzewodowego w tle.</string>
+    <string name="connection_mode_help">Określa, jak ta stacja łączy się z telefonem: USB, Wi-Fi, Tryb samodzielny lub dowolna kombinacja. Ekran główny i ustawienia pokazują tylko opcje wybranych sposobów. Jeśli Wi-Fi nie jest wybrane, aplikacja nie uruchamia połączenia bezprzewodowego w tle. Jeśli USB nie jest wybrane, aplikacja nie łączy sama podłączonego telefonu. Bezprzewodowy adapter w porcie USB wymaga wybranego USB.</string>
     <string name="connection_kind_usb_cable">Kabel USB (bezpośrednio)</string>
     <string name="connection_kind_usb_wireless_adapter">Bezprzewodowy adapter USB</string>
     <string name="connection_kind_wifi">Wi-Fi</string>

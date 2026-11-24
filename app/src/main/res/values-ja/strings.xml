@@ -1058,7 +1058,7 @@
     <string name="settings_search_clear">検索をクリア</string>
     <string name="settings_search_no_results">「%1$s」に一致する設定はありません。</string>
     <string name="connection_mode">接続モード</string>
-    <string name="connection_mode_help">この機器がスマートフォンに接続する方法（USB、Wi-Fi、セルフモード、またはその組み合わせ）を選びます。ホーム画面と設定には、選んだ方法の項目だけが表示されます。Wi-Fi を選ばない場合、アプリはバックグラウンドでワイヤレス接続を開始しません。</string>
+    <string name="connection_mode_help">この機器がスマートフォンに接続する方法（USB、Wi-Fi、セルフモード、またはその組み合わせ）を選びます。ホーム画面と設定には、選んだ方法の項目だけが表示されます。Wi-Fi を選ばない場合、アプリはバックグラウンドでワイヤレス接続を開始しません。USB を選ばない場合、アプリはケーブルで接続されたスマートフォンに自動では接続しません。USB ポートのワイヤレスアダプターを使うには、USB を選ぶ必要があります。</string>
     <string name="connection_kind_usb_cable">USBケーブル (直接)</string>
     <string name="connection_kind_usb_wireless_adapter">USBワイヤレスアダプター</string>
     <string name="connection_kind_wifi">WiFi</string>

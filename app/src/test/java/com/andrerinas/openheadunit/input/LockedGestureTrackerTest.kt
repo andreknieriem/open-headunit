@@ -70,6 +70,44 @@ class LockedGestureTrackerTest {
     }
 
     @Test
+    fun `a swipe down is the night overlay`() {
+        val tracker = twoDown()
+        tracker.moveBoth(0f, dy = 260f)
+        assertEquals(Gesture.NIGHT_OVERLAY, tracker.onLift(300L))
+    }
+
+    @Test
+    fun `a swipe up is the map`() {
+        val tracker = twoDown()
+        tracker.moveBoth(40f, dy = -260f)
+        assertEquals(Gesture.MAP, tracker.onLift(600L))
+    }
+
+    @Test
+    fun `a short or slow swipe down is nothing`() {
+        val short = twoDown()
+        short.moveBoth(0f, dy = 120f)
+        assertNull(short.onLift(300L))
+        val slow = twoDown()
+        slow.moveBoth(0f, dy = 260f)
+        assertNull(slow.onLift(LockedGestureTracker.SWIPE_MS + 1))
+    }
+
+    @Test
+    fun `a diagonal swipe is nothing`() {
+        val tracker = twoDown()
+        tracker.moveBoth(260f, dy = 260f)
+        assertNull(tracker.onLift(300L))
+    }
+
+    @Test
+    fun `two fingers moving apart up and down are nothing`() {
+        val tracker = twoDown()
+        tracker.onMove(500f, 40f, 600f, 560f)
+        assertNull(tracker.onLift(300L))
+    }
+
+    @Test
     fun `a pinch is nothing`() {
         val tracker = twoDown()
         tracker.onMove(250f, 300f, 850f, 300f)

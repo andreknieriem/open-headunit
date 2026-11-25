@@ -202,6 +202,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private var nightOverlay: NightProjectionOverlay? = null
     /** True while the night overlay is up because "Night overlay while locked" put it up. */
     private var lockedUnitOwnsOverlay = false
+
+    /** The "Night overlay while locked" setting, read when the lock state is, not on every touch event. */
+    private var nightOverlayWhileLockedOn = false
     private var dimmerView: ProjectionDimmerView? = null
     private val performanceOverlay by lazy {
         PerformanceOverlay(settings) { videoDecoder.lastFrameRenderedMs }
@@ -1583,6 +1586,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
      */
     private fun refreshLockedInput(reason: String, screenOff: Boolean = false) {
         LockedInputPolicy.mediaKeys = settings.lockedGestures
+        nightOverlayWhileLockedOn = settings.nightOverlayWhileLocked
         val enabled = settings.showOverLockScreen
         val deviceLocked = if (LockedInputPolicy.needsLockState(enabled, screenOff)) isDeviceLockedNow() else null
         val engage = LockedInputPolicy.shouldEngage(enabled, deviceLocked, screenOff)
@@ -1613,7 +1617,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         val visible = overlay.visibility == View.VISIBLE
         if (!visible) lockedUnitOwnsOverlay = false
         when (LockedViewPolicy.decide(LockedInputPolicy.engaged, settings.nightOverlayWhileLocked,
-            visible, lockedUnitOwnsOverlay)) {
+            visible, lockedUnitOwnsOverlay, settings.lockedOverlayChosen)) {
             LockedViewPolicy.Step.SHOW -> {
                 showNightOverlay()
                 lockedUnitOwnsOverlay = true
@@ -1626,6 +1630,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             }
             LockedViewPolicy.Step.KEEP -> Unit
         }
+    }
+
+    /** A swipe on the locked unit chose the night overlay or the map; the choice is kept for the next lock. */
+    private fun chooseLockedView(overlay: Boolean) {
+        settings.lockedOverlayChosen = overlay
+        syncLockedView()
     }
 
     /** Asks the system to lift the keyguard; a secure one shows its PIN, pattern or password screen. */
@@ -1643,10 +1653,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     /**
      * A touch on a locked unit. Nothing of it goes to the phone. With "Gestures while locked" on,
-     * two fingers can swipe or tap for the media keys; one finger alone gets the "Locked" note.
+     * two fingers can swipe or tap for the media keys; with "Night overlay while locked" on, they
+     * can swipe down or up to change the view. One finger alone gets the "Locked" note.
      */
     private fun onLockedTouch(ev: MotionEvent) {
-        if (!LockedTouchPolicy.followsGestures(LockedInputPolicy.mediaKeys)) {
+        val overlaySwipes = nightOverlayWhileLockedOn
+        if (!LockedTouchPolicy.followsGestures(LockedInputPolicy.mediaKeys, overlaySwipes)) {
             lockedGesture = null
             if (ev.actionMasked == MotionEvent.ACTION_DOWN) showLockedHint()
             return
@@ -1661,9 +1673,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             MotionEvent.ACTION_CANCEL -> lockedGesture = null
             else -> {
                 // The feed reads the fingers; this screen reads coordinates only in the overlay's frame.
-                val tracker = lockedGesture
-                val gesture = if (tracker != null) LockedGestureFeed.feed(tracker, ev) else null
-                if (gesture != null) performLockedGesture(LockedTouchPolicy.outcome(gesture, LockedInputPolicy.mediaKeys))
+                val tracker = lockedGesture ?: return
+                val gesture = LockedGestureFeed.feed(tracker, ev) ?: return
+                performLockedGesture(LockedTouchPolicy.outcome(gesture, LockedInputPolicy.mediaKeys, overlaySwipes))
             }
         }
     }
@@ -1672,6 +1684,10 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private fun performLockedGesture(outcome: LockedTouchPolicy.Outcome) {
         val keyCode = when (outcome) {
             LockedTouchPolicy.Outcome.None -> return
+            is LockedTouchPolicy.Outcome.ShowView -> {
+                chooseLockedView(overlay = outcome.overlay)
+                return
+            }
             is LockedTouchPolicy.Outcome.MediaKey -> outcome.keyCode
         }
         val label = when (keyCode) {

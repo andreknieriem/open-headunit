@@ -1341,7 +1341,7 @@
     <string name="show_over_lock_screen_locked_toast">ロック中。「戻る」でロック解除。</string>
     <string name="night_overlay_while_locked">ロック中のナイトオーバーレイ</string>
     <string name="night_overlay_while_locked_summary">地図の代わりに時計、次の曲がり角、曲名を表示。</string>
-    <string name="night_overlay_while_locked_help">このユニットがロックされている間、Android Auto の映像の代わりにナイトオーバーレイを表示します。暗い背景に時計、次の曲がり角、再生中の曲が表示されます。地図、保存した場所、発信者名などの Android Auto のポップアップは隠れます。ロックを解除すると映像に戻ります。このユニットの表示だけを変え、スマートフォンには何も送りません。文字サイズ、背景、表示する行は“ジェスチャー”のナイトオーバーレイ設定で決まります。</string>
+    <string name="night_overlay_while_locked_help">このユニットがロックされている間、Android Auto の映像の代わりにナイトオーバーレイを表示します。暗い背景に時計、次の曲がり角、再生中の曲が表示されます。地図、保存した場所、発信者名などの Android Auto のポップアップは隠れます。2本指で上にスワイプすると地図、下にスワイプするとオーバーレイになり、最後の表示は次回のロックでも使われます。ロックを解除すると映像に戻ります。このユニットの表示だけを変え、スマートフォンには何も送りません。文字サイズ、背景、表示する行は“ジェスチャー”のナイトオーバーレイ設定で決まります。</string>
     <string name="locked_gestures">ロック中のジェスチャー</string>
     <string name="locked_gestures_summary">2本指：左右にスワイプで曲を変更、タップで再生/一時停止。</string>
     <string name="locked_gestures_help">このユニットがロックされている間、2本指で右にスワイプすると次の曲、左で前の曲、2本指でタップすると再生または一時停止します。送信したキーは短いメッセージで表示されます。ジェスチャーはメディアキーとしてのみスマートフォンに届き、再生以外は操作できません。タッチが Android Auto に届くことはありません。1本指のタッチでは「ロック中」のメッセージが表示されるだけです。</string>

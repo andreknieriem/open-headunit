@@ -1335,7 +1335,7 @@
     <string name="show_over_lock_screen_locked_toast">已锁定。按“返回”解锁。</string>
     <string name="night_overlay_while_locked">锁定时的夜间叠加层</string>
     <string name="night_overlay_while_locked_summary">以时钟、下一个转弯和曲目代替地图。</string>
-    <string name="night_overlay_while_locked_help">此设备锁定期间，会以夜间叠加层代替 Android Auto 画面：在深色背景上显示时钟、下一个转弯和正在播放的曲目。地图、已保存的地点以及 Android Auto 的弹出提示（例如来电者姓名）会被遮住。解锁后重新显示画面。这只改变此设备显示的内容，不会向手机发送任何信息。文字大小、背景和显示的行由“手势”中的夜间叠加层设置决定。</string>
+    <string name="night_overlay_while_locked_help">此设备锁定期间，会以夜间叠加层代替 Android Auto 画面：在深色背景上显示时钟、下一个转弯和正在播放的曲目。地图、已保存的地点以及 Android Auto 的弹出提示（例如来电者姓名）会被遮住。双指上滑显示地图，下滑显示叠加层；最后选择的视图会保留到下次锁定。解锁后重新显示画面。这只改变此设备显示的内容，不会向手机发送任何信息。文字大小、背景和显示的行由“手势”中的夜间叠加层设置决定。</string>
     <string name="locked_gestures">锁定时的手势</string>
     <string name="locked_gestures_summary">双指：左右滑动切换曲目，轻点播放或暂停。</string>
     <string name="locked_gestures_help">此设备锁定期间，双指向右滑动切到下一首，向左滑动切到上一首，双指轻点可播放或暂停；会有简短提示显示发送的按键。手势只会以媒体键的形式传到手机，只能控制播放；触摸永远不会传到 Android Auto。单指触摸只会显示“已锁定”提示。</string>

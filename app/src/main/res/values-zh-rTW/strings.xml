@@ -1335,7 +1335,7 @@
     <string name="show_over_lock_screen_locked_toast">已鎖定。按「返回」解鎖。</string>
     <string name="night_overlay_while_locked">鎖定時的夜間覆蓋層</string>
     <string name="night_overlay_while_locked_summary">以時鐘、下一個轉彎和曲目取代地圖。</string>
-    <string name="night_overlay_while_locked_help">此裝置鎖定期間，會以夜間覆蓋層取代 Android Auto 畫面：在深色背景上顯示時鐘、下一個轉彎和正在播放的曲目。地圖、已儲存的地點以及 Android Auto 的彈出提示（例如來電者姓名）會被遮住。解鎖後重新顯示畫面。這只改變此裝置顯示的內容，不會傳送任何資訊到手機。文字大小、背景和顯示的行由“手勢”中的夜間覆蓋層設定決定。</string>
+    <string name="night_overlay_while_locked_help">此裝置鎖定期間，會以夜間覆蓋層取代 Android Auto 畫面：在深色背景上顯示時鐘、下一個轉彎和正在播放的曲目。地圖、已儲存的地點以及 Android Auto 的彈出提示（例如來電者姓名）會被遮住。雙指上滑顯示地圖，下滑顯示覆蓋層；最後選擇的檢視會保留到下次鎖定。解鎖後重新顯示畫面。這只改變此裝置顯示的內容，不會傳送任何資訊到手機。文字大小、背景和顯示的行由“手勢”中的夜間覆蓋層設定決定。</string>
     <string name="locked_gestures">鎖定時的手勢</string>
     <string name="locked_gestures_summary">雙指：左右滑動切換曲目，輕觸播放或暫停。</string>
     <string name="locked_gestures_help">此裝置鎖定期間，雙指向右滑動切到下一首，向左滑動切到上一首，雙指輕觸可播放或暫停；會有簡短提示顯示傳送的按鍵。手勢只會以媒體鍵的形式傳到手機，只能控制播放；觸控永遠不會傳到 Android Auto。單指觸控只會顯示「已鎖定」提示。</string>

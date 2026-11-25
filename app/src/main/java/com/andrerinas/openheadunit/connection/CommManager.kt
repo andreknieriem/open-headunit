@@ -99,7 +99,14 @@ class CommManager(
     // Single AapSslContext for the lifetime of this CommManager. Its internal SSLContext holds
     // JSSE's ClientSessionContext session cache, which survives transport recreations and enables
     // abbreviated TLS handshakes on reconnect (session resumption).
-    private val aapSslContext: AapSslContext = AapSslContext(SingleKeyKeyManager(context))
+    private val aapSslContext: AapSslContext by lazy { AapSslContext(SingleKeyKeyManager(context)) }
+
+    init {
+        // The key parse and the context cost a slow unit 0.2 s of start, so a worker pays it.
+        Thread({
+            try { aapSslContext } catch (e: Exception) { AppLog.e("CommManager: TLS context warm-up failed", e) }
+        }, "TlsWarm").start()
+    }
 
     enum class DisconnectReason { CONNECTION_ENDED, SETTINGS_RESTART, PROJECTION_UNRAISED }
 

@@ -76,7 +76,6 @@ import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
 import com.andrerinas.openheadunit.connection.usb.UsbSwitchClaim
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
-import com.andrerinas.openheadunit.decoder.audio.CallState
 import com.andrerinas.openheadunit.utils.IntentFilters
 import com.andrerinas.openheadunit.view.IProjectionView
 import com.andrerinas.openheadunit.decoder.video.VideoSurfaceKind
@@ -2458,19 +2457,17 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     }
 
     /**
-     * Opens a call-raise episode when something covered the projection, in Self Mode.
-     *
-     * Self Mode is the only place this can happen: everywhere else the call screen lands on the
-     * phone and the projection is on the head unit. The audio mode is the episode's first
-     * observation rather than a condition for opening one, because the call screen covers us before
-     * the call registers. An episode that never sees a call closes itself.
+     * Opens a call-raise episode when something covers the projection, in Self Mode or on any
+     * connected session. The audio mode is the first observation, not a condition, because the
+     * call screen covers us before the call registers.
      */
     private fun maybeOpenCallRaiseEpisode(fromModeChange: Boolean = false) {
         if (!fromModeChange) closeCallRaiseEpisode("covered again")
 
         val verdict = SelfModeCallRaisePolicy.coverVerdict(
             userLeft = userLeftDeliberately,
-            selfMode = AapService.instance?.isSelfModeActive() == true,
+            selfMode = isCallRaiseSelfMode(),
+            sessionConnected = commManager.isConnected,
             pipActive = App.isPiPActive,
             enabled = settings.raiseProjectionDuringCall,
             episodeOpen = callRaiseEpisode != null,
@@ -2485,7 +2482,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
 
         val audioMode = audioModeOrNormal()
-        val callActive = CallState.isCallActive(audioMode, MicRecorder.holdsCommunicationMode)
+        val callActive = SelfModeCallRaisePolicy.isCallMode(
+            audioMode, MicRecorder.holdsCommunicationMode, isCallRaiseSelfMode()
+        )
         val nowMs = SystemClock.elapsedRealtime()
         val carried = SelfModeCallRaisePolicy.carriedAttempts(lastCallRaiseAttempts, lastCallRaiseAtMs, nowMs)
         val what = if (callActive) "covered during a call" else "covered, watching for a call"
@@ -2514,7 +2513,11 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private fun tickCallRaise() {
         val episode = callRaiseEpisode ?: return
         val nowMs = SystemClock.elapsedRealtime()
-        val callActive = CallState.isCallActive(audioModeOrNormal(), MicRecorder.holdsCommunicationMode)
+        val selfMode = isCallRaiseSelfMode()
+        val sessionConnected = commManager.isConnected
+        val callActive = SelfModeCallRaisePolicy.isCallMode(
+            audioModeOrNormal(), MicRecorder.holdsCommunicationMode, selfMode
+        )
         val observed = SelfModeCallRaisePolicy.observe(episode, nowMs, callActive)
         val action = SelfModeCallRaisePolicy.decide(
             nowMs = nowMs,
@@ -2522,8 +2525,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             callActive = callActive,
             isForeground = isForeground,
             pipActive = App.isPiPActive,
+            selfMode = selfMode,
+            sessionConnected = sessionConnected,
         )
-        val reason = SelfModeCallRaisePolicy.describe(action, observed, callActive, isForeground)
+        val reason = SelfModeCallRaisePolicy.describe(
+            action, observed, callActive, isForeground,
+            SelfModeCallRaisePolicy.sessionEnded(selfMode, sessionConnected),
+        )
 
         val next = when (action) {
             SelfModeCallRaisePolicy.Action.DONE -> {
@@ -2544,6 +2552,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         callRaiseEpisode = next
         watchdogHandler.postDelayed(callRaiseTick, SelfModeCallRaisePolicy.nextTickDelayMs(next))
     }
+
+    private fun isCallRaiseSelfMode(): Boolean = AapService.instance?.isSelfModeActive() == true
 
     /** The service owns the overlay trampoline, and a paused activity cannot start itself. */
     private fun requestProjectionRaise() {
@@ -2569,8 +2579,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     private fun registerAudioModeListener() {
         audioModeWatcher = AudioModeWatcher.start(this) { mode ->
-            val callish = CallState.isCallActive(mode, MicRecorder.holdsCommunicationMode) ||
-                CallState.isCallStarting(mode)
+            val callish = SelfModeCallRaisePolicy.isCallish(
+                mode, MicRecorder.holdsCommunicationMode, isCallRaiseSelfMode()
+            )
             if (!isForeground && callish) maybeOpenCallRaiseEpisode(fromModeChange = true)
         }
     }

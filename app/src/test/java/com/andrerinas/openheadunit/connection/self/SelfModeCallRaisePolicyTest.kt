@@ -11,7 +11,9 @@ import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.MAX_A
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.POST_CALL_SETTLE_MS
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.RETRY_INTERVAL_MS
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.TICK_MS
+import android.media.AudioManager
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,16 +27,26 @@ class SelfModeCallRaisePolicyTest {
         callActive: Boolean = true,
         isForeground: Boolean = false,
         pipActive: Boolean = false,
+        selfMode: Boolean = true,
+        sessionConnected: Boolean = false,
     ): Action = SelfModeCallRaisePolicy.decide(
         nowMs = nowMs,
         episode = SelfModeCallRaisePolicy.observe(episode, nowMs, callActive),
         callActive = callActive,
         isForeground = isForeground,
         pipActive = pipActive,
+        selfMode = selfMode,
+        sessionConnected = sessionConnected,
     )
 
     /** One tick of the loop the activity runs, so a whole call can be played out in a test. */
-    private fun tick(episode: Episode, nowMs: Long, callActive: Boolean): Pair<Action, Episode> {
+    private fun tick(
+        episode: Episode,
+        nowMs: Long,
+        callActive: Boolean,
+        selfMode: Boolean = true,
+        sessionConnected: Boolean = false,
+    ): Pair<Action, Episode> {
         val observed = SelfModeCallRaisePolicy.observe(episode, nowMs, callActive)
         val action = SelfModeCallRaisePolicy.decide(
             nowMs = nowMs,
@@ -42,6 +54,8 @@ class SelfModeCallRaisePolicyTest {
             callActive = callActive,
             isForeground = false,
             pipActive = false,
+            selfMode = selfMode,
+            sessionConnected = sessionConnected,
         )
         val next = if (action == Action.RAISE) {
             SelfModeCallRaisePolicy.onRaised(observed, nowMs, callActive)
@@ -242,10 +256,71 @@ class SelfModeCallRaisePolicyTest {
     fun `a cover is watched unless something says otherwise`() {
         assertEquals(CoverVerdict.OPEN, coverVerdict())
         assertEquals(CoverVerdict.USER_LEFT, coverVerdict(userLeft = true))
-        assertEquals(CoverVerdict.NOT_SELF_MODE, coverVerdict(selfMode = false))
+        assertEquals(CoverVerdict.NO_SESSION, coverVerdict(selfMode = false))
         assertEquals(CoverVerdict.PIP, coverVerdict(pipActive = true))
         assertEquals(CoverVerdict.DISABLED, coverVerdict(enabled = false))
         assertEquals(CoverVerdict.ALREADY_OPEN, coverVerdict(episodeOpen = true))
+    }
+
+    @Test
+    fun `any connected session is watched without Self Mode`() {
+        assertEquals(CoverVerdict.OPEN, coverVerdict(selfMode = false, sessionConnected = true))
+        assertEquals(CoverVerdict.NO_SESSION, coverVerdict(selfMode = false, sessionConnected = false))
+        assertEquals(CoverVerdict.DISABLED, coverVerdict(selfMode = false, sessionConnected = true, enabled = false))
+        assertEquals(CoverVerdict.PIP, coverVerdict(selfMode = false, sessionConnected = true, pipActive = true))
+        assertEquals(CoverVerdict.USER_LEFT, coverVerdict(selfMode = false, sessionConnected = true, userLeft = true))
+        assertEquals(CoverVerdict.ALREADY_OPEN, coverVerdict(selfMode = false, sessionConnected = true, episodeOpen = true))
+    }
+
+    /** Pins the Self Mode answers: the same modes as CallState, ringing only as "starting". */
+    @Test
+    fun `Self Mode call test is unchanged`() {
+        val expected = mapOf(0 to false, 1 to false, 2 to true, 3 to true, 4 to false, 5 to false, 6 to false)
+        for ((mode, call) in expected) {
+            assertEquals("mode $mode", call, SelfModeCallRaisePolicy.isCallMode(mode, false, selfMode = true))
+            assertEquals("mode $mode held", call && mode != 3, SelfModeCallRaisePolicy.isCallMode(mode, true, selfMode = true))
+        }
+        assertTrue(SelfModeCallRaisePolicy.isCallish(AudioManager.MODE_RINGTONE, false, selfMode = true))
+        assertFalse(SelfModeCallRaisePolicy.isCallish(AudioManager.MODE_NORMAL, false, selfMode = true))
+    }
+
+    @Test
+    fun `another session counts modes 1 2 4 5 and 3 6 unless the microphone holds them`() {
+        val free = mapOf(0 to false, 1 to false, 2 to true, 3 to true, 4 to true, 5 to true, 6 to true)
+        val held = mapOf(0 to false, 1 to false, 2 to true, 3 to false, 4 to true, 5 to true, 6 to false)
+        for (mode in 0..6) {
+            assertEquals("mode $mode", free[mode], SelfModeCallRaisePolicy.isCallMode(mode, false, selfMode = false))
+            assertEquals("mode $mode held", held[mode], SelfModeCallRaisePolicy.isCallMode(mode, true, selfMode = false))
+            assertEquals("mode $mode callish", free[mode] == true || mode == 1, SelfModeCallRaisePolicy.isCallish(mode, false, selfMode = false))
+            assertEquals("mode $mode callish held", held[mode] == true || mode == 1, SelfModeCallRaisePolicy.isCallish(mode, true, selfMode = false))
+        }
+    }
+
+    @Test
+    fun `a ring opens the watch and raises nothing until the call is live`() {
+        assertTrue(SelfModeCallRaisePolicy.isCallish(AudioManager.MODE_RINGTONE, false, selfMode = false))
+        var episode = Episode(startedAtMs = start)
+        var now = start
+        while (now < start + 3_000L) {
+            val (action, next) = tick(episode, now, callActive = false, selfMode = false, sessionConnected = true)
+            assertEquals(Action.WAIT, action)
+            episode = next
+            now += TICK_MS
+        }
+        assertEquals(0, episode.attempts)
+        val (action, next) = tick(episode, now, callActive = true, selfMode = false, sessionConnected = true)
+        assertEquals(Action.RAISE, action)
+        assertEquals(1, next.attempts)
+    }
+
+    @Test
+    fun `a dropped session ends an open episode with no raise`() {
+        val episode = Episode(startedAtMs = start, sawCallActive = true)
+        val now = start + FIRST_ATTEMPT_DELAY_MS
+        assertEquals(Action.RAISE, decide(now, episode, selfMode = false, sessionConnected = true))
+        assertEquals(Action.DONE, decide(now, episode, selfMode = false, sessionConnected = false))
+        assertEquals(Action.RAISE, decide(now, episode, selfMode = true, sessionConnected = false))
+        assertEquals("the session ended", SelfModeCallRaisePolicy.describe(Action.DONE, episode, true, false, true))
     }
 
     /** An episode already running owns the cover, whatever else is true of it. */
@@ -260,12 +335,14 @@ class SelfModeCallRaisePolicyTest {
     private fun coverVerdict(
         userLeft: Boolean = false,
         selfMode: Boolean = true,
+        sessionConnected: Boolean = false,
         pipActive: Boolean = false,
         enabled: Boolean = true,
         episodeOpen: Boolean = false,
     ): CoverVerdict = SelfModeCallRaisePolicy.coverVerdict(
         userLeft = userLeft,
         selfMode = selfMode,
+        sessionConnected = sessionConnected,
         pipActive = pipActive,
         enabled = enabled,
         episodeOpen = episodeOpen,

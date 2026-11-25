@@ -17,7 +17,4 @@ object FytCallScreenPolicy {
     /** Only while the projection is in front: anywhere else the unit's call screen is wanted. */
     fun shouldSuppress(enabled: Boolean, fytUnit: Boolean, foreground: Boolean): Boolean =
         enabled && fytUnit && foreground
-
-    /** The setting does something in Self Mode and on an FYT unit, and nowhere else. */
-    fun showsSetting(showsSelf: Boolean, fytUnit: Boolean): Boolean = showsSelf || fytUnit
 }

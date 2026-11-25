@@ -1,16 +1,12 @@
 package com.andrerinas.openheadunit.connection.self
 
+import android.media.AudioManager
+import com.andrerinas.openheadunit.decoder.audio.CallState
+
 /**
- * Whether the projection should be put back on top of the phone's call screen, in Self Mode.
- *
- * Android Auto never enables its car-mode in-call service on Android 13+, so Telecom's swap - the
- * only thing that suppresses the Dialer during projection - cannot fire, and the Dialer covers the
- * projection. Android Auto's own call UI is live underneath it the whole time, so raising our
- * activity gives the user the call screen they wanted.
- *
- * Bounded on purpose: a few attempts and then silence, so a user who deliberately wants the Dialer
- * gets it, and one last attempt after the call in case Android's own back-stack restore does not
- * happen.
+ * Decides when to put the projection back on top of a call screen, in Self Mode or on any
+ * connected session. The raise is bounded: a few attempts, then silence, so a user who
+ * left for the Dialer on purpose stays there.
  */
 object SelfModeCallRaisePolicy {
 
@@ -80,8 +76,8 @@ object SelfModeCallRaisePolicy {
         /** Home or Recents. Someone who chose to leave is not argued with. */
         USER_LEFT("the user left deliberately"),
 
-        /** Anywhere else the call screen lands on the phone and the projection on the head unit. */
-        NOT_SELF_MODE("not Self Mode"),
+        /** No Self Mode and no connected session: nothing is projected to keep in front. */
+        NO_SESSION("no session is connected"),
 
         PIP("picture-in-picture owns the screen"),
 
@@ -101,17 +97,47 @@ object SelfModeCallRaisePolicy {
     fun coverVerdict(
         userLeft: Boolean,
         selfMode: Boolean,
+        sessionConnected: Boolean,
         pipActive: Boolean,
         enabled: Boolean,
         episodeOpen: Boolean,
     ): CoverVerdict = when {
         episodeOpen -> CoverVerdict.ALREADY_OPEN
         userLeft -> CoverVerdict.USER_LEFT
-        !selfMode -> CoverVerdict.NOT_SELF_MODE
+        !selfMode && !sessionConnected -> CoverVerdict.NO_SESSION
         pipActive -> CoverVerdict.PIP
         !enabled -> CoverVerdict.DISABLED
         else -> CoverVerdict.OPEN
     }
+
+    // Call-related audio modes above MODE_IN_COMMUNICATION, from API 29 and 30.
+    private const val MODE_CALL_SCREENING = 4
+    private const val MODE_CALL_REDIRECT = 5
+    private const val MODE_COMMUNICATION_REDIRECT = 6
+
+    /**
+     * Whether the audio mode says a call is up. Self Mode keeps [CallState.isCallActive]; another
+     * session also counts screening and redirect modes, which a unit's own hands-free stack sets.
+     * Ringing is no live call in either: it only opens the watch, so the answer keeps its attempts.
+     */
+    fun isCallMode(audioMode: Int, appHoldsCommunicationMode: Boolean, selfMode: Boolean): Boolean {
+        if (selfMode) return CallState.isCallActive(audioMode, appHoldsCommunicationMode)
+        return when (audioMode) {
+            AudioManager.MODE_IN_CALL,
+            MODE_CALL_SCREENING,
+            MODE_CALL_REDIRECT -> true
+            AudioManager.MODE_IN_COMMUNICATION,
+            MODE_COMMUNICATION_REDIRECT -> !appHoldsCommunicationMode
+            else -> false
+        }
+    }
+
+    /** A mode change worth opening an episode for: a call, or a ringing call. */
+    fun isCallish(audioMode: Int, appHoldsCommunicationMode: Boolean, selfMode: Boolean): Boolean =
+        isCallMode(audioMode, appHoldsCommunicationMode, selfMode) || CallState.isCallStarting(audioMode)
+
+    /** Outside Self Mode an episode needs a connected session; Self Mode keeps its own rule. */
+    fun sessionEnded(selfMode: Boolean, sessionConnected: Boolean): Boolean = !selfMode && !sessionConnected
 
     /**
      * What the caller carries between ticks.
@@ -151,8 +177,10 @@ object SelfModeCallRaisePolicy {
         callActive: Boolean,
         isForeground: Boolean,
         pipActive: Boolean,
+        selfMode: Boolean,
+        sessionConnected: Boolean,
     ): Action {
-        if (isForeground || pipActive) return Action.DONE
+        if (isForeground || pipActive || sessionEnded(selfMode, sessionConnected)) return Action.DONE
 
         if (callActive) {
             if (episode.attempts >= MAX_ATTEMPTS_PER_CALL) return Action.WAIT
@@ -193,7 +221,13 @@ object SelfModeCallRaisePolicy {
         if (episode.attempts >= MAX_ATTEMPTS_PER_CALL && episode.callEndedAtMs == 0L) IDLE_TICK_MS else TICK_MS
 
     /** Why a decision came out the way it did, for the log. */
-    fun describe(action: Action, episode: Episode, callActive: Boolean, isForeground: Boolean): String =
+    fun describe(
+        action: Action,
+        episode: Episode,
+        callActive: Boolean,
+        isForeground: Boolean,
+        sessionEnded: Boolean = false,
+    ): String =
         when (action) {
             Action.WAIT -> when {
                 callActive && episode.attempts >= MAX_ATTEMPTS_PER_CALL ->
@@ -207,6 +241,7 @@ object SelfModeCallRaisePolicy {
                 else "the call ended and the projection is still covered"
             Action.DONE -> when {
                 isForeground -> "the projection is back in front"
+                sessionEnded -> "the session ended"
                 !episode.sawCallActive -> "whatever covered the projection was not a call"
                 else -> "nothing left to do"
             }

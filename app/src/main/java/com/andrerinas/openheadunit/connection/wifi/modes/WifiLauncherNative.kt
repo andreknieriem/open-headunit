@@ -103,6 +103,8 @@ class WifiLauncherNative : WifiLauncher {
         // The wake poke wakes the phone, and a phone that answers takes over the screen. Doing that
         // to somebody who is in the middle of changing settings loses whatever they were reading.
         handshakeManager?.userConfiguringProvider = { SettingsActivity.isForeground }
+        // Set here, not in setupWifiDirect(): the hotspot strategy never reaches that.
+        handshakeManager?.handoffPeerListener = { service.noteHandoffPeer(it) }
         softApCredentialsProvider = SoftApCredentialsProvider(
             service, service.serviceScope, settings, hotspotSource, { P2pTeardownTracker.latest }
         )

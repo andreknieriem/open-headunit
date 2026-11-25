@@ -189,6 +189,11 @@ private class ObserverFixture(
     val carModeCalls = mutableListOf<ConnectionState>()
     private fun syncCarMode(state: ConnectionState) { carModeCalls.add(state) }
     private fun stopDummyVpn(reason: DummyVpnPolicy.Reason) {}
+    // Records each call the production observer makes; the hold's own rules are unit-tested.
+    class HoldStub { val calls = mutableListOf<String>(); fun begin(peer: String?) { calls.add("begin") }; fun end(reason: String, afterSsl: Boolean?) { calls.add("end:$afterSsl") } }
+    val handsFreeHold = HoldStub()
+    private fun beginHandsFreeHold() { handsFreeHold.begin(null) }
+    private fun endHandsFreeHold(reason: String, disconnectReachedSsl: Boolean? = null) { handsFreeHold.end(reason, disconnectReachedSsl) }
     fun start() { observeConnectionState() }
     fun connected() { transition(ConnectionState.Connected) }
     fun transition(state: ConnectionState) { commManager.connectionState.value = state }
@@ -199,6 +204,28 @@ private class ObserverFixture(
     fun disconnected() { commManager.connectionState.value = ConnectionState.Disconnected() }
     fun close() { serviceScope.cancel() }
     // PRODUCTION OBSERVER
+}
+
+/** The production observer must end the hold on Connecting and Disconnected, and begin it once SSL is up. */
+private fun handsFreeHoldWiringRegression() {
+    val observer = ObserverFixture(wireless = true)
+    try {
+        observer.start()
+        val calls = observer.handsFreeHold.calls
+        observer.transition(ConnectionState.Connecting)
+        check(calls == listOf("end:null")) { "no end on Connecting, or it cleared the record: $calls" }
+        observer.transition(ConnectionState.Connected)
+        check(calls == listOf("end:null")) { "hold began before SSL: $calls" }
+        observer.transition(ConnectionState.HandshakeComplete)
+        check(calls == listOf("end:null", "begin")) { "no begin on HandshakeComplete: $calls" }
+        observer.disconnected()
+        check(calls == listOf("end:null", "begin", "end:false")) { "Disconnected without SSL must pass reachedSsl=false: $calls" }
+        observer.transition(ConnectionState.Disconnected(reachedSsl = true))
+        check(calls.last() == "end:true") { "Disconnected after SSL must pass reachedSsl=true: $calls" }
+        observer.transition(ConnectionState.TransportStarted)
+        check(calls.last() == "begin") { "no begin when HandshakeComplete is skipped: $calls" }
+    } finally { observer.close() }
+    println("PASS the observer begins the hands-free hold at SSL and ends it on Connecting and Disconnected")
 }
 
 /** Exercise the extracted production observer, including phases a conflated flow can skip. */
@@ -297,6 +324,7 @@ private fun scanControlObserverRegression() {
 
 internal fun audioLifecycleBoundaryRegression() {
     scanControlObserverRegression()
+    handsFreeHoldWiringRegression()
     val suppressedObserver = ObserverFixture()
     try {
         suppressedObserver.start()

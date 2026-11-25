@@ -100,6 +100,7 @@ class CommManager {
  val endedLinks=mutableListOf<VideoStarvationPolicy.Link?>()
  private fun noteSessionEnded(renderedAnyFrame:Boolean, deliberateEnd:Boolean=false, link:VideoStarvationPolicy.Link?=null){endedLinks.add(link)}
  val connectionState get()=_connectionState
+ private fun markConnected(){_connectionState.value=ConnectionState.Connected}
  val state get()=_connectionState.value
  fun owner()=checkNotNull(_transport)
  fun nullableOwner()=_transport

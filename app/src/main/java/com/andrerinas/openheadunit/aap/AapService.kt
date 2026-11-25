@@ -2,6 +2,10 @@ package com.andrerinas.openheadunit.aap
 
 import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
 import com.andrerinas.openheadunit.connection.SettingsRestartRecovery
+import com.andrerinas.openheadunit.connection.bluetooth.HandsFreeHold
+import com.andrerinas.openheadunit.connection.bluetooth.HandsFreeHoldPolicy
+import java.util.concurrent.atomic.AtomicReference
+import com.andrerinas.openheadunit.connection.bluetooth.PeerRecord
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -179,6 +183,13 @@ class AapService : Service() {
 
     // SupervisorJob prevents a child coroutine failure from cancelling the whole scope
     val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+
+    // Set in onCreate, so nothing outlives the service. sessionPhoneAddress is the Native AA peer.
+    private var handsFreeHold: HandsFreeHold? = null
+    private var sessionPhoneAddress: String? = null
+    private val handoffPeer = AtomicReference<PeerRecord?>(null)
+    private var holdSerial = HandsFreeHoldPolicy.NO_SESSION
+    private var holdStartedAt = HandsFreeHoldPolicy.NO_SESSION // When the last session reached SSL; never reset.
 
     private var uiModeManager: UiModeManager? = null
     private var carModeState = CarModeSessionPolicy.State()
@@ -1351,6 +1362,11 @@ class AapService : Service() {
         super.onCreate()
         AppLog.i("AapService creating...")
         instance = this
+        handsFreeHold = HandsFreeHold(
+            this, serviceScope, App.provide(this).settings,
+            isSessionLive = { commManager.isConnected },
+            isSelfMode = { selfLauncherManager.isActive }
+        )
         // A dark screen is not evidence that the car is on.
         if (ScreenPower.isInteractive(this) != false) AccPowerState.noteOn()
 
@@ -1617,6 +1633,8 @@ class AapService : Service() {
                     is CommManager.ConnectionState.Connecting -> {
                         // Nothing is announced until this attempt's own service discovery.
                         CarLink.onSessionEnded()
+                        // A new attempt means the old session is over; Disconnected may be skipped.
+                        endHandsFreeHold("the session ended")
                         emitSessionState(SessionStateIntent.STATE_CONNECTING)
                     }
                     is CommManager.ConnectionState.Connected -> {
@@ -1639,6 +1657,7 @@ class AapService : Service() {
                         unprojectedEndsInARow = ProjectionRaiseDeadlinePolicy.endsInARowAfter(
                             unprojectedEndsInARow, projected = false, userRequested = commManager.attemptUserRequested)
                         armProjectionRaiseDeadline(launchAapProjectionActivity())
+                        beginHandsFreeHold()
                     }
                     is CommManager.ConnectionState.TransportStarted -> {
                         if (commManager.isProjectionVideoFocusSuppressed) {
@@ -1665,6 +1684,7 @@ class AapService : Service() {
                             setPackage(packageName)
                         })
                         maybeAutoResumePlaybackOnReconnect()
+                        beginHandsFreeHold() // The flow is conflated; begin is idempotent.
                     }
                     is CommManager.ConnectionState.Error -> {
                         // The flow is conflated and a synchronous disconnect() follows the emit, so
@@ -1672,6 +1692,8 @@ class AapService : Service() {
                     }
                     is CommManager.ConnectionState.Disconnected -> {
                         CarLink.onSessionEnded()
+                        // Before any wireless re-arm can poke the phone.
+                        endHandsFreeHold("the session ended", disconnectReachedSsl = state.reachedSsl)
                         selfLauncherManager.onConnectionEnded(state)
                         if (hasEverConnected || state.hadPhysicalConnection) {
                             hasEverConnected = true
@@ -1768,6 +1790,49 @@ class AapService : Service() {
      */
     fun projectionQrSnapshot(): ProjectionQrSnapshot? =
         (wifiLauncherManager.active as? WifiLauncherNative)?.handshakeManager?.projectionQrSnapshot()
+
+    /** The handshake hands the phone over just before its session forms; the hold reads it at SSL. */
+    fun noteHandoffPeer(address: String) {
+        handoffPeer.set(PeerRecord(address, SystemClock.elapsedRealtime()))
+    }
+
+    // Compare-and-set loop: AtomicReference.updateAndGet needs API 24.
+    private fun updateHandoffPeer(change: (PeerRecord?) -> PeerRecord?) {
+        while (true) {
+            val current = handoffPeer.get()
+            if (handoffPeer.compareAndSet(current, change(current))) return
+        }
+    }
+
+    private fun beginHandsFreeHold() {
+        val serial = commManager.connectedSerial
+        // The collector can miss a whole Connected, Disconnected, Connected: a new serial is a new phone.
+        if (HandsFreeHoldPolicy.isNewSession(holdSerial, serial)) {
+            handsFreeHold?.end("the session ended")
+            val nativeWireless = commManager.isWirelessSession && wifiLauncherManager.active is WifiLauncherNative
+            val now = SystemClock.elapsedRealtime()
+            var taken: PeerRecord?
+            while (true) {
+                taken = handoffPeer.get()
+                if (handoffPeer.compareAndSet(taken, HandsFreeHoldPolicy.recordAfterTake(taken, nativeWireless))) break
+            }
+            sessionPhoneAddress = HandsFreeHoldPolicy.peerForSession(taken, now, nativeWireless)
+            if (nativeWireless && sessionPhoneAddress == null) {
+                AppLog.i("AapService: no Bluetooth handshake came before this session, or it was over 90 s old, so the phone is not known from it.")
+            }
+            holdSerial = serial
+            holdStartedAt = now
+        }
+        handsFreeHold?.begin(sessionPhoneAddress)
+    }
+
+    // A new attempt keeps the record: the handoff comes before it. Only a Disconnected passes disconnectReachedSsl.
+    private fun endHandsFreeHold(reason: String, disconnectReachedSsl: Boolean? = null) {
+        sessionPhoneAddress = null
+        if (disconnectReachedSsl != null) updateHandoffPeer { HandsFreeHoldPolicy.recordAfterDisconnect(it, disconnectReachedSsl, holdStartedAt) }
+        holdSerial = HandsFreeHoldPolicy.NO_SESSION
+        handsFreeHold?.end(reason)
+    }
 
     private fun onConnected() {
         usbLauncherManager.setSwitchingToProjection(false)
@@ -3747,6 +3812,8 @@ class AapService : Service() {
         if (Build.VERSION.SDK_INT >= 26) keyLearnTrack?.stop()
         keyLearnTrack = null
         closeRetainedHct()
+        endHandsFreeHold("the app stopped")
+        handsFreeHold = null
         AppLog.i("AapService destroying... (wakeLock held=${bootWakeLock?.isHeld == true})")
         FloatingButtonManager.removeOverlay(this)
         stopForegroundForShutdown()

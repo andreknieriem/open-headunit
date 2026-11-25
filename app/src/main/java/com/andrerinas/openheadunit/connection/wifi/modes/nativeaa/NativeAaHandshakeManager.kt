@@ -367,6 +367,10 @@ class NativeAaHandshakeManager(
     @Volatile
     var userConfiguringProvider: () -> Boolean = { false }
 
+    /** Told the phone's address when the credentials are handed over, so a later session can name its phone. */
+    @Volatile
+    var handoffPeerListener: ((String) -> Unit)? = null
+
     // Said once per run of deferred passes, so a long stay in settings is one line rather than one
     // every fifteen seconds.
     @Volatile private var pokeDeferralLogged = false
@@ -4063,6 +4067,7 @@ class NativeAaHandshakeManager(
                         if (remoteMac.isNotEmpty()) {
                             if (moduleCarrier != null) settings.lastExternalModulePhoneMac = remoteMac
                             else settings.lastConnectedNativeMac = remoteMac
+                            ifOwner(link) { handoffPeerListener?.invoke(remoteMac) }
                         }
                         ifOwner(link) {
                             // The exchange is done; the phone's work is not — it still has to

@@ -84,6 +84,7 @@ object SettingsBackupManager {
         "night-overlay-show-track" to ValueType.BOOLEAN,
         "night-overlay-background" to ValueType.INT,
         "keep-dummy-vpn-during-session" to ValueType.BOOLEAN,
+        "keep-calls-on-phone" to ValueType.BOOLEAN,
         "stand-down-station-mode" to ValueType.INT,
         "wifi-direct-stable-identity" to ValueType.BOOLEAN,
         "hide-battery-level" to ValueType.BOOLEAN,

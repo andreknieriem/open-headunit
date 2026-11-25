@@ -1429,6 +1429,9 @@
     <string name="raise_projection_during_call">通話中もAndroid Autoを表示したままにする</string>
     <string name="raise_projection_during_call_description">通話画面がAndroid Autoを覆うと、Android Autoを前面に戻します。スマートフォンのセルフモードと、通話を自身で処理するヘッドユニットで動作します。FYTヘッドユニットでは、本体独自の通話バーを表示しないよう本体に要求します。一部の機器やファームウェアのバージョンでは動作しない場合があります。</string>
     <string name="raise_projection_during_call_summary">通話画面の上にAndroid Autoを戻します。一部の機器では動作しない場合があります。</string>
+    <string name="keep_calls_on_phone">通話をスマートフォンに残す</string>
+    <string name="keep_calls_on_phone_summary">通話はAndroid Auto中もスマートフォンに残ります。音声はスマートフォンから出ます。</string>
+    <string name="keep_calls_on_phone_description">Android Autoの実行中、アプリはスマートフォンのハンズフリー接続を保持するため、この機器のBluetooth電話アプリはその接続を使えません。着信はスマートフォンで鳴り、スマートフォンのマイクで通話します。この機器の通話画面は表示されません。通話音声は車のスピーカーから出ません。Android Autoの終了後、この機器のハンズフリーは数分間オフのままになることがあります。この機器経由の通話の音が悪い場合や、この機器の通話画面がAndroid Autoを隠す場合にのみ使用してください。</string>
     <string name="show_over_lock_screen">ロック画面の上に表示</string>
     <string name="show_over_lock_screen_summary">ロック中も地図とルート案内が表示されます。タッチとボタンは無効です。</string>
     <string name="show_over_lock_screen_help">Android Auto の画面をロック画面の上に表示し、ロックを解除せずに地図とルート案内を確認できます。このユニットがロックされている間は、スマートフォンに何も送られません。タッチ、ボタン、ロータリーコントローラー、音声ボタンは保留され、地図が前面に表示されます。唯一の例外は「ロック中のジェスチャー」で、曲送りと再生のメディアキーを送信できます。「戻る」を押すと PIN、パターン、パスワードでロックを解除でき、その後は通常どおり動作します。スマートフォン本体の音楽、通話、音声アシスタントには影響しません。</string>

@@ -304,6 +304,7 @@ class SettingsFragment : Fragment() {
     private var pendingKillOnDisconnect by pending::killOnDisconnect
     private var pendingAutoKillOemApps by pending::autoKillOemApps
     private var pendingRaiseProjectionDuringCall by pending::raiseProjectionDuringCall
+    private var pendingKeepCallsOnPhone by pending::keepCallsOnPhone
     private var pendingShowOverLockScreen by pending::showOverLockScreen
     private var pendingNightOverlayWhileLocked by pending::nightOverlayWhileLocked
     private var pendingLockedGestures by pending::lockedGestures
@@ -753,6 +754,7 @@ class SettingsFragment : Fragment() {
         pendingKillOnDisconnect?.let { if (it != settings.rawKillOnDisconnect) settings.rawKillOnDisconnect = it }
         pendingAutoKillOemApps?.let { if (it != settings.autoKillOemApps) settings.autoKillOemApps = it }
         pendingRaiseProjectionDuringCall?.let { if (it != settings.raiseProjectionDuringCall) settings.raiseProjectionDuringCall = it }
+        pendingKeepCallsOnPhone?.let { if (it != settings.keepCallsOnPhone) settings.keepCallsOnPhone = it }
         pendingShowOverLockScreen?.let { if (it != settings.showOverLockScreen) settings.showOverLockScreen = it }
         pendingNightOverlayWhileLocked?.let {
             if (it != settings.nightOverlayWhileLocked) {
@@ -2394,6 +2396,20 @@ class SettingsFragment : Fragment() {
             isChecked = pendingRaiseProjectionDuringCall ?: settings.raiseProjectionDuringCall,
             onCheckedChanged = { isChecked ->
                 pendingRaiseProjectionDuringCall = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+
+        // Shown on every unit: a read of the radio's Hands-Free support is not reliable.
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "keepCallsOnPhone",
+            nameResId = R.string.keep_calls_on_phone,
+            descriptionResId = R.string.keep_calls_on_phone_summary,
+            helpResId = R.string.keep_calls_on_phone_description,
+            isChecked = pendingKeepCallsOnPhone ?: settings.keepCallsOnPhone,
+            onCheckedChanged = { isChecked ->
+                pendingKeepCallsOnPhone = isChecked
                 checkChanges()
                 updateSettingsList()
             }

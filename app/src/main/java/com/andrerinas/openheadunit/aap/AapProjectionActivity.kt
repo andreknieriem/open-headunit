@@ -53,6 +53,7 @@ import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import com.andrerinas.openheadunit.decoder.video.VideoDimensions
 import com.andrerinas.openheadunit.decoder.video.VideoDimensionsListener
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.AppThemeManager
 import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.input.LockedInputPolicy
 import com.andrerinas.openheadunit.input.LockedViewPolicy
@@ -1147,6 +1148,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         setContentView(R.layout.activity_headunit)
 
+        // This screen is not a BaseActivity, so a change of the app theme does not reach it as a
+        // recreate. The own bar color of the theme is applied again right away instead.
+        val appliedThemeVersion = AppThemeManager.themeVersion.value
+        AppThemeManager.themeVersion.observe(this) { version ->
+            if (version != appliedThemeVersion) window.decorView.post { refreshBarColors() }
+        }
+
         if (settings.showPerformanceOverlay) {
             attachPerformanceOverlay()
         }
@@ -1933,6 +1941,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                 it.suspend()
             } catch (_: Exception) {}
         }
+    }
+
+    /** Paints the bars with the own color of the theme that is showing now, or takes it off. */
+    private fun refreshBarColors() {
+        if (ActivityState.isGone(this)) return
+        val mode = activityFullscreenOverride ?: settings.fullscreenMode
+        SystemUI.applyBarColors(window, settings.systemBarColorFor(SystemUI.isNightUi(this)), mode)
     }
 
     private fun setFullscreen() {
@@ -3075,6 +3090,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         super.onConfigurationChanged(newConfig)
         nightOverlay?.updateTextSizes()
         AppLog.i("[AapProjectionActivity] onConfigurationChanged: orientation=${newConfig.orientation}")
+        refreshBarColors()
         if (!HeadUnitScreenConfig.isResolutionLocked) {
             HeadUnitScreenConfig.init(this, resources.displayMetrics, settings)
         }

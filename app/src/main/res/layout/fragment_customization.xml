@@ -165,9 +165,9 @@
 
             </LinearLayout>
 
-            <!-- Own background color: also paints the system panels -->
+            <!-- Own system panel colors, one for each theme -->
             <LinearLayout
-                android:id="@+id/row_bg_color"
+                android:id="@+id/row_bar_color_light"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -179,7 +179,7 @@
                 android:gravity="center_vertical">
 
                 <View
-                    android:id="@+id/indicator_bg_color"
+                    android:id="@+id/indicator_bar_color_light"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_marginEnd="16dp"
@@ -194,25 +194,17 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/bg_color_title"
+                        android:text="@string/bar_color_light_title"
                         android:textColor="?android:attr/textColorPrimary"
                         android:textSize="16sp" />
 
                     <TextView
-                        android:id="@+id/txt_bg_color_value"
+                        android:id="@+id/txt_bar_color_light"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/bg_color_summary"
                         android:textColor="?android:attr/textColorSecondary"
                         android:textSize="13sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/bg_color_hint"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <ImageView
@@ -222,6 +214,63 @@
                     app:tint="?android:attr/textColorSecondary" />
 
             </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/row_bar_color_night"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="@drawable/bg_setting_single"
+                android:gravity="center_vertical">
+
+                <View
+                    android:id="@+id/indicator_bar_color_night"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginRight="16dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/bar_color_night_title"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/txt_bar_color_night"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/bg_color_summary"
+                        android:textColor="?android:attr/textColorSecondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    app:srcCompat="@drawable/ic_chevron_right"
+                    app:tint="?android:attr/textColorSecondary" />
+
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/bg_color_hint"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="12sp" />
 
             <!-- Background Night Behavior (Always visible) -->
             <LinearLayout

@@ -1986,6 +1986,10 @@
     <string name="home_wifi_hotspot_hint">Is the phone’s hotspot on?</string>
     <string name="home_wifi_off_hint">Turn it on to connect</string>
     <string name="bg_color_title">Panel background color</string>
+    <string name="bar_color_mode_default">Default</string>
+    <string name="bar_color_mode_single">One color</string>
+    <string name="bar_color_mode_per_theme">Light / dark</string>
+    <string name="bar_color_single_title">Panel color</string>
     <string name="bar_color_light_title">Panel color: light theme</string>
     <string name="bar_color_night_title">Panel color: dark theme</string>
     <string name="bg_color_summary">Own color for the system panels</string>

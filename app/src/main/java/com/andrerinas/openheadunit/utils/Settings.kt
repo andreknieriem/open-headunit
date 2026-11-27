@@ -2647,21 +2647,34 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("use-gradient-background", false)
         set(value) { prefs.edit().putBoolean("use-gradient-background", value).apply() }
 
-    /** Own solid color for the system bars (status and navigation) in the light theme, as opaque ARGB. 0 is not set. */
+    /**
+     * Own solid color for the system bars (status and navigation) as opaque ARGB, 0 is not set:
+     * the one color of the single mode, and the light theme's color of the per-theme mode.
+     */
     var systemBarColor: Int
         get() = prefs.getInt("system-bar-color", 0)
         set(value) { prefs.edit().putInt("system-bar-color", value).apply() }
 
-    /** The same for the dark theme. Follows [systemBarColor] until it has been set once; see [SystemBarColorPolicy]. */
+    private val systemBarColorNightOrNull: Int?
+        get() = if (prefs.contains("system-bar-color-night")) prefs.getInt("system-bar-color-night", 0) else null
+
+    /** The dark theme's color of the per-theme mode. Follows [systemBarColor] until it has been set once. */
     var systemBarColorNight: Int
-        get() = systemBarColorFor(true)
+        get() = systemBarColorNightOrNull ?: systemBarColor
         set(value) { prefs.edit().putInt("system-bar-color-night", value).apply() }
 
-    /** The own system bar color of the theme that is showing, 0 when there is none. */
-    fun systemBarColorFor(isNight: Boolean): Int = SystemBarColorPolicy.resolve(
-        isNight, systemBarColor,
-        if (prefs.contains("system-bar-color-night")) prefs.getInt("system-bar-color-night", 0) else null
-    )
+    /** How the system bar color is chosen; see [SystemBarColorPolicy]. */
+    var systemBarColorMode: SystemBarColorPolicy.Mode
+        get() = SystemBarColorPolicy.mode(
+            if (prefs.contains("system-bar-color-mode")) prefs.getInt("system-bar-color-mode", 0) else null,
+            systemBarColor,
+            systemBarColorNightOrNull != null
+        )
+        set(value) { prefs.edit().putInt("system-bar-color-mode", value.value).apply() }
+
+    /** The own system bar color to paint for the theme that is showing, 0 when there is none. */
+    fun systemBarColorFor(isNight: Boolean): Int =
+        SystemBarColorPolicy.resolve(systemBarColorMode, isNight, systemBarColor, systemBarColorNightOrNull)
 
     var aaMonochromeEnabled: Boolean
         get() = prefs.getBoolean("aa-monochrome-enabled", false)

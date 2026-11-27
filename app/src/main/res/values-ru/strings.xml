@@ -1910,6 +1910,10 @@ Open Headunit предоставляется «как есть» без каки
     <string name="home_wifi_hotspot_hint">Включена ли точка доступа телефона?</string>
     <string name="home_wifi_off_hint">Включите для подключения</string>
     <string name="bg_color_title">Цвет фона панелей</string>
+    <string name="bar_color_mode_default">По умолчанию</string>
+    <string name="bar_color_mode_single">Один цвет</string>
+    <string name="bar_color_mode_per_theme">Светлая / тёмная</string>
+    <string name="bar_color_single_title">Цвет панелей</string>
     <string name="bar_color_light_title">Цвет панелей: светлая тема</string>
     <string name="bar_color_night_title">Цвет панелей: тёмная тема</string>
     <string name="bg_color_summary">Свой цвет системных панелей</string>

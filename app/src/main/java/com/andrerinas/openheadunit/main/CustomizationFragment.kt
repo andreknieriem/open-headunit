@@ -52,6 +52,7 @@ import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.ColorUtils
 import com.andrerinas.openheadunit.utils.HomeUiHelper
 import com.andrerinas.openheadunit.utils.PickImageContract
+import com.andrerinas.openheadunit.utils.SystemBarColorPolicy
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.ToastUtils
 import kotlinx.coroutines.Dispatchers
@@ -99,6 +100,9 @@ class CustomizationFragment : Fragment() {
     private var indicatorBarColorNight: View? = null
     private var txtBarColorLight: TextView? = null
     private var txtBarColorNight: TextView? = null
+    private var txtBarColorLightTitle: TextView? = null
+    private var toggleGroupBarColorMode: MaterialButtonToggleGroup? = null
+    private var isInternalBarModeChange = false
     private var switchAutoMonochromeNight: SwitchMaterial? = null
     private var switchShowFavoriteApps: SwitchMaterial? = null
     private var switchShowWidgets: SwitchMaterial? = null
@@ -242,6 +246,23 @@ class CustomizationFragment : Fragment() {
         indicatorBarColorNight = view.findViewById(R.id.indicator_bar_color_night)
         txtBarColorLight = view.findViewById(R.id.txt_bar_color_light)
         txtBarColorNight = view.findViewById(R.id.txt_bar_color_night)
+        toggleGroupBarColorMode = view.findViewById(R.id.toggle_group_bar_color_mode)
+        txtBarColorLightTitle = view.findViewById(R.id.txt_bar_color_light_title)
+        toggleGroupBarColorMode?.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isInternalBarModeChange || !isChecked) return@addOnButtonCheckedListener
+            val mode = when (checkedId) {
+                R.id.btn_bar_color_single -> SystemBarColorPolicy.Mode.SINGLE
+                R.id.btn_bar_color_per_theme -> SystemBarColorPolicy.Mode.PER_THEME
+                else -> SystemBarColorPolicy.Mode.DEFAULT
+            }
+            settings.systemBarColorMode = mode
+            notifyMainActivityBackgroundChanged()
+            refreshUI()
+            // Nothing to show yet: ask for the color, as the custom image does.
+            if (mode == SystemBarColorPolicy.Mode.SINGLE && settings.systemBarColor == 0) {
+                showBarColorDialog(night = false)
+            }
+        }
         rowBarColorLight?.setOnClickListener { showBarColorDialog(night = false) }
         rowBarColorNight?.setOnClickListener { showBarColorDialog(night = true) }
         switchAutoMonochromeNight = view.findViewById(R.id.switch_auto_monochrome_night)
@@ -836,6 +857,22 @@ class CustomizationFragment : Fragment() {
 
         switchAutoMonochromeNight?.isChecked = settings.autoMonochromeButtonsAtNight
 
+        val barMode = settings.systemBarColorMode
+        isInternalBarModeChange = true
+        toggleGroupBarColorMode?.check(
+            when (barMode) {
+                SystemBarColorPolicy.Mode.DEFAULT -> R.id.btn_bar_color_default
+                SystemBarColorPolicy.Mode.SINGLE -> R.id.btn_bar_color_single
+                SystemBarColorPolicy.Mode.PER_THEME -> R.id.btn_bar_color_per_theme
+            }
+        )
+        isInternalBarModeChange = false
+        // One color shows a single row; the light and the dark theme show one row each.
+        rowBarColorLight?.visibility = if (barMode == SystemBarColorPolicy.Mode.DEFAULT) View.GONE else View.VISIBLE
+        rowBarColorNight?.visibility = if (barMode == SystemBarColorPolicy.Mode.PER_THEME) View.VISIBLE else View.GONE
+        txtBarColorLightTitle?.setText(
+            if (barMode == SystemBarColorPolicy.Mode.SINGLE) R.string.bar_color_single_title else R.string.bar_color_light_title
+        )
         showBarColor(ctx, settings.systemBarColor, indicatorBarColorLight, txtBarColorLight)
         showBarColor(ctx, settings.systemBarColorNight, indicatorBarColorNight, txtBarColorNight)
 
@@ -1038,7 +1075,11 @@ class CustomizationFragment : Fragment() {
         val host = activity as? BaseActivity
         val view = layoutInflater.inflate(R.layout.dialog_background_color, null)
         view.findViewById<TextView>(R.id.bgc_title).setText(
-            if (night) R.string.bar_color_night_title else R.string.bar_color_light_title
+            when {
+                night -> R.string.bar_color_night_title
+                settings.systemBarColorMode == SystemBarColorPolicy.Mode.SINGLE -> R.string.bar_color_single_title
+                else -> R.string.bar_color_light_title
+            }
         )
         val preview = view.findViewById<View>(R.id.bgc_preview)
         val sliders = listOf(R.id.bgc_slider_r, R.id.bgc_slider_g, R.id.bgc_slider_b)

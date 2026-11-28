@@ -887,7 +887,7 @@
     <string name="onb_audio_focus_title">Foco de áudio</string>
     <string name="onb_audio_more_hint">Pode alterar estas definições mais tarde em Definições → Fluxos de áudio.</string>
     <string name="use_aac_audio">Utilizar áudio AAC</string>
-    <string name="use_aac_audio_description">Utiliza o codec AAC para o áudio, para poupar largura de banda. Numa sessão sem fios a 2.4 GHz, é ativado automaticamente enquanto \"Reduzir qualidade de vídeo em ligações de 2.4 GHz\" estiver ativo.</string>
+    <string name="use_aac_audio_description">Utiliza o codec AAC para o áudio para poupar largura de banda. Numa sessão sem fios que a unidade deteta como 2,4 GHz, ativa-se automaticamente enquanto \"Reduzir o vídeo numa ligação de 2,4 GHz\" estiver ativado. Uma unidade com Android anterior ao 5 não consegue ler a sua banda, por isso só utiliza AAC se ativar esta opção.</string>
     <string name="use_aac_audio_summary">Usa áudio AAC para poupar largura de banda.</string>
     <string name="attach_hw_dsp_equalizer">Ativação do equalizador DSP por hardware</string>
     <string name="attach_hw_dsp_equalizer_description">Anexa um efeito de equalizador fictício à sessão de áudio para forçar o encaminhamento DSP por hardware em unidades específicas. Mantenha desativado se utilizar ViPER4Android / ViperFX ou se o som ficar abafado em versões mais antigas do Android.</string>
@@ -1480,8 +1480,8 @@
     <string name="connection_issue_banner_wifi_radio_off">O Wi-Fi desta unidade está desativado e o Android não permite que a app o ative. Ative o Wi-Fi ou toque para usar antes a zona Wi-Fi desta unidade.</string>
     <string name="native_aa_requires_wifi">O Android Auto nativo precisa do Wi-Fi desta unidade. Ative-o.</string>
     <string name="narrow_band_profile_cap">Reduzir o vídeo numa ligação de 2,4 GHz</string>
-    <string name="narrow_band_profile_cap_description">Numa ligação de 2,4 GHz, pede ao telemóvel no máximo 720p, 30 fps e áudio AAC em vez das suas definições de vídeo. Nessa ligação, um fluxo a débito total não mostrou imagem nenhuma nas medições, enquanto um menor se manteve. Desative para obter exatamente o que definiu e espere uma imagem vazia se a ligação não aguentar.</string>
-    <string name="narrow_band_profile_cap_summary">Em 2,4 GHz, pede ao telemóvel 720p, 30 fps e áudio AAC.</string>
+    <string name="narrow_band_profile_cap_description">Numa ligação de 2,4 GHz, pede ao telemóvel no máximo 720p, 30 fps e áudio AAC, em vez das suas definições de vídeo. Nas medições, um fluxo a taxa total não mostrou qualquer imagem nessa ligação, enquanto um mais baixo se manteve. Uma unidade com Android anterior ao 5 mantém o áudio sem compressão, porque o AAC lhe custa mais do que poupa. Desative a opção para obter exatamente o que definiu, mas a imagem pode ficar vazia se a ligação não aguentar.</string>
+    <string name="narrow_band_profile_cap_summary">Em 2,4 GHz, pede ao telemóvel 720p e 30 fps, e áudio AAC a partir do Android 5.</string>
     <string name="connection_issue_banner_video_link_too_slow">A ligação Wi-Fi era demasiado lenta para vídeo, por isso a app reduziu-o para 720p a 30 FPS. Toque para definir a resolução manualmente. Uma rede de 5 GHz também ajuda.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Esta unidade não usou o canal de 5 GHz que escolheu e selecionou um que alguns telemóveis não conseguem ver. Toque para mudar o Wi-Fi Direct para 2,4 GHz, que funciona em todo o lado.</string>
     <string name="connection_issue_banner_headunit_server_deaf">O servidor da unidade do Android Auto no telemóvel deixou de responder. No telemóvel, pare-o e inicie-o de novo nas definições de programador do Android Auto.</string>

@@ -480,7 +480,7 @@
     <string name="separate_audio_streams_description">「メディア」「音声案内」「システム音」の各チャンネルに、共有の 1 つのマルチメディアストリームではなく専用の出力ストリームを割り当てます（一部の端末では正しく動作しない場合があります）。</string>
     <string name="separate_audio_streams_summary">メディア、ガイダンス、システム音に、それぞれ専用の出力ストリームを使います。</string>
     <string name="use_aac_audio">AAC 音声を使用</string>
-    <string name="use_aac_audio_description">帯域幅を節約するために、音声に AAC コーデックを使用します。2.4 GHz で動作するワイヤレスセッションでは、「2.4 GHz の回線ではビデオを下げる」がオンの間、この設定は自動的にオンになります。</string>
+    <string name="use_aac_audio_description">帯域幅を節約するために、音声に AAC コーデックを使用します。本体が 2.4 GHz と判断したワイヤレスセッションでは、「2.4 GHzの回線では映像を下げる」がオンの間、この設定は自動的にオンになります。Android 5 未満の本体は帯域を判別できないため、この設定をオンにした場合のみ AAC を使用します。</string>
     <string name="use_aac_audio_summary">帯域を節約するため AAC 音声を使います。</string>
     <string name="attach_hw_dsp_equalizer">ハードウェアDSPイコライザートリガー</string>
     <string name="attach_hw_dsp_equalizer_description">オーディオセッションにダミーのイコライザーエフェクトをアタッチし、一部のヘッドユニットでハードウェアDSPルーティングを強制します。ViPER4Android / ViperFXを使用している場合や、古いAndroidで音声がこもる場合は無効にしてください。</string>
@@ -1342,8 +1342,8 @@
     <string name="auto_restart_wifi_summary">WiFi Direct が固まったときに、Wi-Fi を自動で再起動します。root またはローカル ADB が必要です。</string>
     <string name="auto_restart_wifi_description">WiFi Direct が固まったときに、Wi-Fi を自動でオフにしてからオンに戻します。セッション中にアプリを閉じると起きることがあります。root またはローカル ADB が必要です。セッション中は実行しません。</string>
     <string name="narrow_band_profile_cap">2.4 GHzの回線では映像を下げる</string>
-    <string name="narrow_band_profile_cap_description">2.4 GHz のリンクでは、映像設定の代わりに、最大 720p、30 fps、AAC 音声をスマートフォンに要求します。このリンクでは、フルレートのストリームは映像がまったく出ず、低いレートのものは持ちこたえたことが計測されています。設定どおりにするにはオフにしてください。リンクが耐えられない場合は、映像が出ないことがあります。</string>
-    <string name="narrow_band_profile_cap_summary">2.4 GHz では、720p、30 fps、AAC 音声をスマートフォンに要求します。</string>
+    <string name="narrow_band_profile_cap_description">2.4 GHz の回線では、映像設定の代わりに、スマートフォンへ最大 720p、30 fps、AAC 音声を要求します。計測では、この回線でフルレートのストリームは映像がまったく表示されず、低いレートでは維持されました。Android 5 未満の本体では、AAC のほうが負荷が大きいため、非圧縮の音声のままにします。設定どおりの映像にするにはオフにしてください。回線が耐えられない場合、映像が空になることがあります。</string>
+    <string name="narrow_band_profile_cap_summary">2.4 GHz では、720p と 30 fps、Android 5 以降は AAC 音声を要求します。</string>
     <string name="connection_issue_banner_video_link_too_slow">WiFi回線が映像を運ぶには遅すぎたため、アプリは720p・30 FPSに下げました。タップして解像度を自分で設定してください。5GHzネットワークも効果があります。</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">この機器は選択した5GHzチャンネルを使用せず、一部のスマートフォンから見えないチャンネルを選びました。タップしてWi-Fi Directを2.4GHzに切り替えてください。2.4GHzならどのスマートフォンでも使えます。</string>
     <string name="connection_issue_banner_headunit_server_deaf">スマートフォンのAndroid Autoヘッドユニットサーバーが応答しなくなりました。スマートフォンでAndroid Autoの開発者設定からこれを停止し、再度開始してください。</string>

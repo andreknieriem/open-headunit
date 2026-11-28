@@ -448,7 +448,7 @@
     <string name="separate_audio_streams_description">Přidělí kanálům Média, Navigace a Systémové zvuky vlastní výstupní streamy místo jediného sdíleného multimediálního streamu (na některých zařízeních nemusí fungovat správně).</string>
     <string name="separate_audio_streams_summary">Média, pokyny a systémové zvuky mají vlastní výstupní streamy.</string>
     <string name="use_aac_audio">Použít zvuk AAC</string>
-    <string name="use_aac_audio_description">Použije pro zvuk kodek AAC a ušetří šířku pásma. U bezdrátového připojení na 2,4 GHz se zapne automaticky, je-li zapnuto „Snížit video na spojení 2,4 GHz“.</string>
+    <string name="use_aac_audio_description">Použije pro zvuk kodek AAC a ušetří šířku pásma. U bezdrátového připojení, které jednotka vyhodnotí jako 2,4 GHz, se zapne automaticky, je-li zapnuto \"Snížit video na spojení 2,4 GHz\". Jednotka se systémem starším než Android 5 své pásmo nezjistí, proto AAC použije, jen když to zapnete.</string>
     <string name="use_aac_audio_summary">Používá zvuk AAC pro úsporu šířky pásma.</string>
     <string name="attach_hw_dsp_equalizer">Spouštěč HW DSP ekvalizéru</string>
     <string name="attach_hw_dsp_equalizer_description">Připojí k relaci zvuku virtuální ekvalizér pro vynucení směrování přes HW DSP na specifických autorádiích. Ponechte vypnuté, pokud používáte ViPER4Android / ViperFX nebo pokud je zvuk na starších verzích Androidu tlumený.</string>
@@ -1340,8 +1340,8 @@
     <string name="auto_restart_wifi_summary">Samo restartuje Wi-Fi, když se Wi-Fi Direct zasekne. Vyžaduje root nebo místní ADB.</string>
     <string name="auto_restart_wifi_description">Samo vypne a zapne Wi-Fi, když se Wi-Fi Direct zasekne, což se může stát po zavření aplikace během relace. Vyžaduje root nebo místní ADB. Nikdy neběží během relace.</string>
     <string name="narrow_band_profile_cap">Snížit video na spojení 2,4 GHz</string>
-    <string name="narrow_band_profile_cap_description">Na spojení 2,4 GHz žádá od telefonu nejvýše 720p, 30 fps a zvuk AAC místo vašeho nastavení videa. Na takovém spojení stream s plnou rychlostí v měření neukázal žádný obraz, zatímco nižší vydržel. Vypněte, abyste dostali přesně to, co jste nastavili, a počítejte s prázdným obrazem, pokud to spojení neunese.</string>
-    <string name="narrow_band_profile_cap_summary">Na 2,4 GHz žádá od telefonu 720p, 30 fps a zvuk AAC.</string>
+    <string name="narrow_band_profile_cap_description">Na spojení 2,4 GHz žádá od telefonu nejvýše 720p, 30 fps a zvuk AAC místo vašeho nastavení videa. V měření nezobrazil plnohodnotný stream na tomto spojení žádný obraz, zatímco nižší vydržel. Jednotka se systémem starším než Android 5 si ponechá nekomprimovaný zvuk, protože AAC ji stojí víc, než ušetří. Vypněte to, chcete-li přesně své nastavení, ale obraz může zůstat prázdný, pokud spojení stream neunese.</string>
+    <string name="narrow_band_profile_cap_summary">Na 2,4 GHz žádá od telefonu 720p a 30 fps a zvuk AAC od Androidu 5.</string>
     <string name="connection_issue_banner_video_link_too_slow">Spojení Wi-Fi bylo pro video příliš pomalé, proto aplikace snížila kvalitu na 720p při 30 FPS. Klepnutím nastavte rozlišení sami. Pomůže i síť 5 GHz.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Tato jednotka odmítla použít vámi zvolený kanál 5 GHz a vybrala kanál, který některé telefony nevidí. Klepnutím přepněte Wi-Fi Direct na 2,4 GHz, které funguje všude.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Server autorádia služby Android Auto ve vašem telefonu přestal odpovídat. V telefonu ho zastavte a znovu spusťte ve vývojářských nastaveních Android Auto.</string>

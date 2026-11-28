@@ -493,8 +493,8 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
                 wirelessSession = App.provide(context).commManager.isWirelessSession,
                 capEnabled = settings.narrowBandProfileCap,
                 sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
-                bandUnreadable = WifiBandCapability.bandUnreadable(),
                 linkProvedTooSlow = settings.videoProfileStarvationCap,
+                localHotspotNarrow = WifiBandCapability.isLocalHotspotNarrow(),
             )
             if (aac && !userChoice) {
                 AppLog.i("[ServiceDiscovery] AAC audio announced by the 2.4 GHz cap (Use AAC Audio is off)")

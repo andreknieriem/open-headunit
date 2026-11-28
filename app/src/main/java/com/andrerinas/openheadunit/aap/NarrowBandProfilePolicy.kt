@@ -121,7 +121,9 @@ object NarrowBandProfilePolicy {
 
     /**
      * Whether to announce AAC for the audio sinks: the user's choice, or the cap's. Only ever adds
-     * AAC; a user who turned it on keeps it on every link.
+     * AAC; a user who turned it on keeps it on every link. An old platform's unreadable band does not
+     * count: below API 21 the AAC decode costs more CPU than PCM costs on the link. A narrow local
+     * hotspot ([localHotspotNarrow], API 26 and up) still does.
      */
     fun useAac(
         userChoice: Boolean,
@@ -129,10 +131,10 @@ object NarrowBandProfilePolicy {
         wirelessSession: Boolean,
         capEnabled: Boolean,
         sessionFrequencyMhz: Int = 0,
-        bandUnreadable: Boolean = false,
-        linkProvedTooSlow: Boolean = false
+        linkProvedTooSlow: Boolean = false,
+        localHotspotNarrow: Boolean = false
     ): Boolean = userChoice ||
-        caps(supports5Ghz, wirelessSession, capEnabled, sessionFrequencyMhz, bandUnreadable, linkProvedTooSlow)
+        caps(supports5Ghz, wirelessSession, capEnabled, sessionFrequencyMhz, bandUnreadable = localHotspotNarrow, linkProvedTooSlow)
 
     /**
      * The ceiling this link puts on the resolution, or null when it puts none.
@@ -191,7 +193,8 @@ object NarrowBandProfilePolicy {
         }
         // The 2.4 GHz measurement belongs to the two arms it was taken on. The third arm has its
         // own unit and says so rather than borrowing theirs.
-        val evidence = if (supports5Ghz == false || sessionFrequencyMhz in 1..MAX_24GHZ_FREQUENCY_MHZ || localHotspotNarrow)
+        val realReading = supports5Ghz == false || sessionFrequencyMhz in 1..MAX_24GHZ_FREQUENCY_MHZ || localHotspotNarrow
+        val evidence = if (realReading)
             "on a 2.4 GHz access point, a full-rate stream died having sent no frame at all where " +
                 "a lower one held indefinitely"
         else
@@ -204,10 +207,12 @@ object NarrowBandProfilePolicy {
                 "is switched off in Video settings. Measured $evidence. Nothing here has been " +
                 "changed for you."
         }
+        val music = if (realReading)
+            " The music is sent as AAC rather than uncompressed PCM, a fraction of the bytes."
+        else ""
         return "$why. The phone is being " +
             "asked for at most ${CAPPED_RESOLUTION.resName} and $CAPPED_FRAME_RATE fps rather than " +
-            "what Video settings say: measured $evidence. The music is sent as " +
-            "AAC rather than uncompressed PCM, a fraction of the bytes. Turn off \"Lower video on " +
+            "what Video settings say: measured $evidence.$music Turn off \"Lower video on " +
             "a 2.4 GHz link\" in Video settings to be given what you asked for instead."
     }
 }

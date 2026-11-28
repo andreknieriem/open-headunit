@@ -988,7 +988,7 @@
     <string name="onb_audio_focus_title">Audio focus</string>
     <string name="onb_audio_more_hint">You can change these again later under Settings → Audio Streams.</string>
     <string name="use_aac_audio">Use AAC Audio</string>
-    <string name="use_aac_audio_description">Use AAC codec for audio to save bandwidth. On a wireless session running on 2.4 GHz this is on automatically while \"Lower video on a 2.4 GHz link\" is on.</string>
+    <string name="use_aac_audio_description">Use AAC codec for audio to save bandwidth. On a wireless session that the unit reads as 2.4 GHz, this is on automatically while \"Lower video on a 2.4 GHz link\" is on. A unit below Android 5 cannot read its band, so it uses AAC only when you turn this on.</string>
     <string name="use_aac_audio_summary">Use AAC audio to save bandwidth.</string>
     <string name="attach_hw_dsp_equalizer">Hardware DSP Equalizer Trigger</string>
     <string name="attach_hw_dsp_equalizer_description">Attaches a dummy Equalizer effect to the audio session to force hardware DSP routing on specific headunits. Keep disabled if using ViPER4Android / ViperFX or if sound is muffled on older Android versions.</string>
@@ -1604,8 +1604,8 @@
     <string name="connection_issue_banner_wifi_radio_off">This unit\'s WiFi is off, and Android does not let the app turn it on. Turn WiFi on, or tap to use this unit\'s hotspot instead.</string>
     <string name="native_aa_requires_wifi">Native Android Auto needs this unit\'s WiFi. Please turn it on.</string>
     <string name="narrow_band_profile_cap">Lower video on a 2.4 GHz link</string>
-    <string name="narrow_band_profile_cap_description">On a 2.4 GHz link, asks the phone for at most 720p, 30 fps and AAC audio instead of your video settings. A full-rate stream on that link was measured to show no picture at all, while a lower one held. Turn it off to get exactly what you set, and expect an empty picture if the link cannot carry it.</string>
-    <string name="narrow_band_profile_cap_summary">On 2.4 GHz, ask the phone for 720p, 30 fps and AAC audio.</string>
+    <string name="narrow_band_profile_cap_description">On a 2.4 GHz link, asks the phone for at most 720p, 30 fps and AAC audio instead of your video settings. A full-rate stream on that link was measured to show no picture at all, while a lower one held. A unit below Android 5 keeps uncompressed audio, because AAC costs it more than it saves. Turn it off to get exactly what you set, and expect an empty picture if the link cannot carry it.</string>
+    <string name="narrow_band_profile_cap_summary">On 2.4 GHz, ask the phone for 720p and 30 fps, and for AAC audio from Android 5.</string>
     <string name="connection_issue_banner_video_link_too_slow">The WiFi link was too slow for video, so the app lowered it to 720p at 30 FPS. Tap to set the resolution yourself. A 5 GHz network also helps.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">This unit would not use the 5 GHz channel you chose and picked one some phones cannot see. Tap to switch WiFi Direct to 2.4 GHz, which works everywhere.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Android Auto\'s head unit server on your phone has stopped answering. On the phone, stop and start it again in Android Auto\'s developer settings.</string>

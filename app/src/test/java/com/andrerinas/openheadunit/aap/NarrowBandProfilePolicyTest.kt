@@ -320,12 +320,6 @@ class NarrowBandProfilePolicyTest {
                 sessionFrequencyMhz = 0, bandUnreadable = true
             )
         )
-        assertTrue(
-            NarrowBandProfilePolicy.useAac(
-                userChoice = false, supports5Ghz = null, wirelessSession = true, capEnabled = true,
-                sessionFrequencyMhz = 0, bandUnreadable = true
-            )
-        )
         assertFalse(
             NarrowBandProfilePolicy.caps(
                 supports5Ghz = null, wirelessSession = true, capEnabled = false,
@@ -344,6 +338,40 @@ class NarrowBandProfilePolicyTest {
         assertTrue(advice!!.startsWith("This unit's Android is too old to report which band it is on"))
         assertFalse("the 2.4 GHz measurement belongs to the other two arms", advice.contains("2.4 GHz access point"))
         assertTrue(advice.contains("Android 4.4 tablet"))
+        assertFalse("the music stays PCM here", advice.contains("AAC"))
+    }
+
+    @Test
+    fun `an unreadable band alone does not announce AAC but still caps video`() {
+        assertFalse(
+            NarrowBandProfilePolicy.useAac(
+                userChoice = false, supports5Ghz = null, wirelessSession = true, capEnabled = true,
+                sessionFrequencyMhz = 0
+            )
+        )
+        assertEquals(
+            NarrowBandProfilePolicy.CAPPED_FRAME_RATE,
+            NarrowBandProfilePolicy.cappedFrameRate(
+                fpsLimit = 60, supports5Ghz = null, wirelessSession = true, capEnabled = true,
+                bandUnreadable = true
+            )
+        )
+        assertEquals(
+            NarrowBandProfilePolicy.CAPPED_RESOLUTION,
+            NarrowBandProfilePolicy.linkCeiling(
+                supports5Ghz = null, wirelessSession = true, capEnabled = true, bandUnreadable = true
+            )
+        )
+    }
+
+    @Test
+    fun `AAC still comes from a real 2_4 GHz reading, a proved slow link and the user`() {
+        assertTrue(NarrowBandProfilePolicy.useAac(false, false, true, true))
+        assertTrue(NarrowBandProfilePolicy.useAac(false, true, true, true, sessionFrequencyMhz = 2437))
+        assertTrue(NarrowBandProfilePolicy.useAac(false, null, true, true, linkProvedTooSlow = true))
+        assertTrue(NarrowBandProfilePolicy.useAac(true, null, false, false))
+        assertTrue(NarrowBandProfilePolicy.useAac(true, true, true, true, sessionFrequencyMhz = 5180))
+        assertTrue(NarrowBandProfilePolicy.useAac(false, null, true, true, localHotspotNarrow = true))
     }
 
     @Test
@@ -451,6 +479,7 @@ class NarrowBandProfilePolicyTest {
         assertTrue(advice!!, advice.startsWith("This unit's local hotspot"))
         assertFalse(advice, advice.contains("too old"))
         assertTrue(advice, advice.contains("2.4 GHz access point"))
+        assertTrue(advice, advice.contains("AAC"))
     }
 
     @Test

@@ -405,6 +405,7 @@ class AudioTrackWrapper(
     private fun runDecoder() {
         requestAudioThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         var pending: AudioChunk? = null
+        var lastSubmitMs = SystemClock.elapsedRealtime()
         try {
             while (isRunning) {
                 if (aacRecovery.pending) rebuildDecoder()
@@ -424,7 +425,9 @@ class AudioTrackWrapper(
                 }
                 val chunk = pending
                 if (chunk == null) {
-                    inputSignal.tryAcquire(if (synchronous) 10 else 50, TimeUnit.MILLISECONDS)
+                    val waitMs = if (synchronous)
+                        AacSyncPump.inputWaitMs(now - maxOf(lastSubmitMs, lastOutputCopiedMs)) else 50L
+                    inputSignal.tryAcquire(waitMs, TimeUnit.MILLISECONDS)
                     continue
                 }
                 val startedMs = SystemClock.elapsedRealtime()
@@ -446,6 +449,7 @@ class AudioTrackWrapper(
                 val submitted = if (synchronous) decodeSync(chunk)
                     else queueInput(chunk)
                 if (submitted) {
+                    lastSubmitMs = SystemClock.elapsedRealtime()
                     recycleAudioBuffer(chunk.data)
                     pending = null
                     submitInFlight = false

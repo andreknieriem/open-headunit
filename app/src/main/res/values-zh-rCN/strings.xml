@@ -447,7 +447,7 @@
     <string name="separate_audio_streams_description">让媒体、导航语音和系统提示音通道各自使用独立的输出流，而不是共用一个多媒体流（在某些设备上可能无法正常工作）。</string>
     <string name="separate_audio_streams_summary">媒体、导航语音和系统提示音使用各自的输出流。</string>
     <string name="use_aac_audio">使用 AAC 音频</string>
-    <string name="use_aac_audio_description">使用 AAC 编码处理音频以节省带宽。在 2.4 GHz 下运行的无线会话中，只要“在 2.4 GHz 连接时降低视频质量”已开启，此选项就会自动开启。</string>
+    <string name="use_aac_audio_description">使用 AAC 编码处理音频以节省带宽。在设备判断为 2.4 GHz 的无线会话中，只要开启「2.4 GHz 连接时降低视频画质」，此选项就会自动开启。低于 Android 5 的设备无法读取其频段，仅在你手动开启此选项时才使用 AAC。</string>
     <string name="use_aac_audio_summary">使用 AAC 音频以节省带宽。</string>
     <string name="attach_hw_dsp_equalizer">硬件 DSP 均衡器触发器</string>
     <string name="attach_hw_dsp_equalizer_description">在音频会话中附加一个虚拟均衡器效果，以在特定车机上强制使用硬件 DSP 路由。如果使用 ViPER4Android / ViperFX，或在旧版 Android 上声音发闷，请保持关闭。</string>
@@ -1336,8 +1336,8 @@
     <string name="auto_restart_wifi_summary">WiFi Direct 卡住时自动重启 Wi-Fi。需要 root 或本地 ADB。</string>
     <string name="auto_restart_wifi_description">WiFi Direct 卡住时自动关闭再打开 Wi-Fi。在会话中途关闭应用后可能出现这种情况。需要 root 或本地 ADB。会话期间从不运行。</string>
     <string name="narrow_band_profile_cap">2.4 GHz 连接时降低视频画质</string>
-    <string name="narrow_band_profile_cap_description">在 2.4 GHz 链路上，向手机请求最高 720p、30 fps 和 AAC 音频，而不使用你的视频设置。实测在该链路上，满速率码流完全没有画面，而较低速率的码流可以维持。关闭后将使用你设置的参数；如果链路无法承载，可能出现空白画面。</string>
-    <string name="narrow_band_profile_cap_summary">在 2.4 GHz 上，向手机请求 720p、30 fps 和 AAC 音频。</string>
+    <string name="narrow_band_profile_cap_description">在 2.4 GHz 连接下，向手机请求最高 720p、30 fps 和 AAC 音频，而不使用你的视频设置。实测显示，该连接上全速率视频流完全没有画面，而较低速率的流保持正常。低于 Android 5 的设备保留未压缩音频，因为 AAC 对它得不偿失。关闭此选项可完全按你的设置传输，但连接无法承载时画面可能为空。</string>
+    <string name="narrow_band_profile_cap_summary">2.4 GHz 下向手机请求 720p、30 fps，Android 5 起另请求 AAC 音频。</string>
     <string name="connection_issue_banner_video_link_too_slow">WLAN 连接速度太慢，无法传输视频，因此应用已将视频降至 720p、30 FPS。点按可自行设置分辨率。使用 5 GHz 网络也会有帮助。</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">本机不使用您选择的 5 GHz 信道，而选了一个部分手机看不到的信道。点按可将 Wi-Fi Direct 切换为 2.4 GHz，该频段适用于所有地区。</string>
     <string name="connection_issue_banner_headunit_server_deaf">您手机上 Android Auto 的主机服务器已停止响应。请在手机上，到 Android Auto 的开发者设置中停止并重新启动它。</string>

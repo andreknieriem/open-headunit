@@ -50,4 +50,18 @@ class AacSyncPumpTest {
         })
         assertEquals(-1, index)
     }
+
+    @Test fun `the wait stays short while the codec can still hold output`() {
+        assertEquals(AacSyncPump.ACTIVE_WAIT_MS, AacSyncPump.inputWaitMs(0))
+        assertEquals(AacSyncPump.ACTIVE_WAIT_MS, AacSyncPump.inputWaitMs(AacSyncPump.QUIET_TAIL_MS - 1))
+    }
+
+    @Test fun `the wait is long once the codec has been quiet for the tail`() {
+        assertEquals(AacSyncPump.IDLE_WAIT_MS, AacSyncPump.inputWaitMs(AacSyncPump.QUIET_TAIL_MS))
+        assertEquals(AacSyncPump.IDLE_WAIT_MS, AacSyncPump.inputWaitMs(60_000L))
+    }
+
+    @Test fun `a negative quiet time keeps the short wait`() {
+        assertEquals(AacSyncPump.ACTIVE_WAIT_MS, AacSyncPump.inputWaitMs(-1L))
+    }
 }

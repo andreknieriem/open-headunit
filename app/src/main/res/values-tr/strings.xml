@@ -474,7 +474,7 @@
     <string name="separate_audio_streams_description">Medya, Yönlendirme ve Sistem sesleri kanallarına tek bir ortak ses akışı yerine kendi çıkış akışlarını verir (bazı cihazlarda düzgün çalışmayabilir).</string>
     <string name="separate_audio_streams_summary">Medya, yönlendirme ve sistem sesleri kendi çıkış akışlarını alır.</string>
     <string name="use_aac_audio">AAC Ses Kullan</string>
-    <string name="use_aac_audio_description">Bant genişliğinden tasarruf etmek için ses için AAC kodeğini kullan. 2,4 GHz üzerinde çalışan kablosuz bir oturumda, \"2,4 GHz bağlantıda videoyu düşür\" açıkken bu otomatik olarak açılır.</string>
+    <string name="use_aac_audio_description">Bant genişliğinden tasarruf etmek için ses için AAC kodeğini kullanır. Cihazın 2,4 GHz olarak okuduğu kablosuz bir oturumda, \"2,4 GHz bağlantıda videoyu düşür\" açıkken bu otomatik olarak açılır. Android 5 öncesi bir cihaz bandını okuyamaz, bu yüzden AAC yalnızca siz bunu açarsanız kullanılır.</string>
     <string name="use_aac_audio_summary">Bant genişliğinden tasarruf için AAC ses kullanır.</string>
     <string name="attach_hw_dsp_equalizer">Donanım DSP Ekolayzır Tetikleyici</string>
     <string name="attach_hw_dsp_equalizer_description">Belirli multimedya cihazlarında donanım DSP yönlendirmesini zorlamak için ses oturumuna sahte bir ekolayzır efekti ekler. ViPER4Android / ViperFX kullanıyorsanız veya eski Android sürümlerinde ses boğuk çıkıyorsa kapalı tutun.</string>
@@ -1333,8 +1333,8 @@
     <string name="auto_restart_wifi_summary">WiFi Direct kilitlenirse Wi-Fi\'yi kendisi yeniden başlatır. Root veya yerel ADB gerekir.</string>
     <string name="auto_restart_wifi_description">WiFi Direct kilitlenirse Wi-Fi\'yi kendisi kapatıp açar. Bu, uygulama bir oturumun ortasında kapatıldıktan sonra olabilir. Root veya yerel ADB gerekir. Oturum sırasında asla çalışmaz.</string>
     <string name="narrow_band_profile_cap">2,4 GHz bağlantıda videoyu düşür</string>
-    <string name="narrow_band_profile_cap_description">2,4 GHz bağlantıda, video ayarlarınız yerine telefondan en fazla 720p, 30 fps ve AAC ses ister. Bu bağlantıda tam hızlı bir akış ölçümlerde hiç görüntü göstermedi, daha düşük olan ise dayandı. Tam olarak ayarladığınızı almak için kapatın ve bağlantı taşıyamazsa boş görüntü bekleyin.</string>
-    <string name="narrow_band_profile_cap_summary">2,4 GHz\'de telefondan 720p, 30 fps ve AAC ses ister.</string>
+    <string name="narrow_band_profile_cap_description">2,4 GHz bağlantıda video ayarlarınız yerine telefondan en fazla 720p, 30 fps ve AAC ses ister. Ölçümlerde tam hızlı bir akış bu bağlantıda hiç görüntü göstermedi, daha düşük olan ise çalıştı. Android 5 öncesi bir cihaz sıkıştırılmamış sesi korur, çünkü AAC ona kazandırdığından fazlasına mal olur. Ayarladığınızı aynen almak için kapatın, ancak bağlantı taşıyamazsa görüntü boş kalabilir.</string>
+    <string name="narrow_band_profile_cap_summary">2,4 GHz\'de telefondan 720p ve 30 fps ister, Android 5\'ten itibaren AAC ses de.</string>
     <string name="connection_issue_banner_video_link_too_slow">Wi-Fi bağlantısı video için çok yavaştı, bu yüzden uygulama videoyu 720p ve 30 FPS\'ye düşürdü. Çözünürlüğü kendiniz ayarlamak için dokunun. 5 GHz\'lik bir ağ da yardımcı olur.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Bu ünite seçtiğiniz 5 GHz kanalını kullanmak istemedi ve bazı telefonların göremediği bir kanal seçti. Wi-Fi Direct\'i her yerde çalışan 2,4 GHz\'e geçirmek için dokunun.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Telefonunuzdaki Android Auto ana ünite sunucusu yanıt vermeyi bıraktı. Telefonda, Android Auto geliştirici ayarlarından sunucuyu durdurup yeniden başlatın.</string>

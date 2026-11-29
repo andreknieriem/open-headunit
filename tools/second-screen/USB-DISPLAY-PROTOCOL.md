@@ -55,8 +55,8 @@ All are vendor requests to the interface: `wIndex` is the interface number, `wVa
 
 The host asks for a stream that fits the panel. Android Auto only encodes a few sizes (800x480,
 1280x720, 1920x1080 and their portrait forms), so the stream can be bigger than the panel: **the
-picture is at the top-left of each frame, exactly the panel's size, and the rest is blank margin.**
-Crop it rather than scaling the whole frame.
+picture is in the middle of each frame, exactly the panel's size, with half the blank margin on each
+side.** Crop it about the centre rather than scaling the whole frame.
 
 The host reads `GET_INFO` when the user taps "Allow access and read the USB display" in settings and
 again before each connection, and remembers the last answer. The size is sent to the phone once per

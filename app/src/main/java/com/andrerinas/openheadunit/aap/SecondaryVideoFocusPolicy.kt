@@ -17,6 +17,9 @@ object SecondaryVideoFocusPolicy {
     /** At most one auxiliary cycle this often, so a decoder in trouble cannot flap the sink. */
     const val AUX_CYCLE_MIN_INTERVAL_MS = 5_000L
 
+    /** A dropped frame leaves a live picture, so its cycle waits longer: a cycle costs about 1.3 s of picture. */
+    const val AUX_DROP_CYCLE_MIN_INTERVAL_MS = 15_000L
+
     /** The shortest refresh floor: a cycle takes [AUX_CYCLE_GAP_MS], so a shorter one would overlap. */
     const val AUX_REFRESH_MIN_INTERVAL_MS = 1_000L
 

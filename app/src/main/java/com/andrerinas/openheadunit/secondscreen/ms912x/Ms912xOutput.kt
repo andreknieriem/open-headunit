@@ -146,14 +146,16 @@ class Ms912xOutput(
             buffer.get(array, 0, buffer.remaining())
             Ms912xFrameConverter.Plane(array, planes[i].rowStride, planes[i].pixelStride)
         }
-        // Android Auto draws at the top-left and leaves any announced margin blank, so the picture
-        // is the mode's size wherever the buffer is bigger.
+        // Android Auto draws the mode's size in the middle of a bigger frame and leaves half the
+        // announced margin blank on each side.
         val crop = image.cropRect
         val srcWidth = minOf(crop.width(), mode.width)
         val srcHeight = minOf(crop.height(), mode.height)
         converter.convert(
             copied[0], copied[1], copied[2], srcWidth, srcHeight, format,
             out, Ms912xModes.transferWidth(mode, format), mode.width, mode.height, stretch = false,
+            srcLeft = Ms912xFrameConverter.centredStart(crop.width(), srcWidth),
+            srcTop = Ms912xFrameConverter.centredStart(crop.height(), srcHeight),
         )
     }
 

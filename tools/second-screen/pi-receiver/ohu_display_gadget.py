@@ -37,7 +37,7 @@ def default_sink(width, height):
     stream_w, stream_h = p.stream_size(width, height)
     crop = ""
     if (stream_w, stream_h) != (width, height):
-        crop = " ! videocrop right=%d bottom=%d" % (max(0, stream_w - width), max(0, stream_h - height))
+        crop = " ! videocrop left=%d right=%d top=%d bottom=%d" % p.crop_margins(stream_w, stream_h, width, height)
     return "gst-launch-1.0 -q fdsrc fd=0 ! h264parse ! v4l2h264dec" + crop + " ! kmssink sync=false"
 
 

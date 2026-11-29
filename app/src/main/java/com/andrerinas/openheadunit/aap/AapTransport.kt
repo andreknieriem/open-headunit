@@ -797,6 +797,18 @@ class AapTransport(
     private val keyframeRecoveryCallback: () -> Unit = {
         if (!closing) triggerFocusCycleRecovery(escalatable = true, wireCorruption = false)
     }
+    // The auxiliary decoder's own asks. They cycle focus on its channel only, inside its budget.
+    private val auxDecoderErrorCallback: (String) -> Unit = {
+        if (!closing) requestAuxKeyframe("the auxiliary decoder was rebuilt")
+    }
+    private val auxKeyframeRecoveryCallback: () -> Unit = {
+        if (!closing) requestAuxKeyframe("the auxiliary decoder waits for one")
+    }
+    private val auxFrameDroppedCallback: () -> Unit = {
+        if (!closing) {
+            requestAuxKeyframe("the auxiliary decoder dropped a frame", SecondaryVideoFocusPolicy.AUX_DROP_CYCLE_MIN_INTERVAL_MS)
+        }
+    }
     private val keyframeObservedCallback: () -> Unit = {
         if (!closing) onKeyframeRepairedPicture()
     }
@@ -948,6 +960,13 @@ class AapTransport(
                 if (videoDecoder.onKeyframeStarved === keyframeRecoveryCallback) videoDecoder.onKeyframeStarved = null
                 if (videoDecoder.onFrameDropped === keyframeRecoveryCallback) videoDecoder.onFrameDropped = null
                 if (videoDecoder.onKeyframeObserved === keyframeObservedCallback) videoDecoder.onKeyframeObserved = null
+            }
+            App.provide(context).auxVideoDecoder?.let { auxDecoder ->
+                synchronized(auxDecoder) {
+                    if (auxDecoder.onDecoderError === auxDecoderErrorCallback) auxDecoder.onDecoderError = null
+                    if (auxDecoder.onKeyframeStarved === auxKeyframeRecoveryCallback) auxDecoder.onKeyframeStarved = null
+                    if (auxDecoder.onFrameDropped === auxFrameDroppedCallback) auxDecoder.onFrameDropped = null
+                }
             }
             cleanupStep("video") { videoLane.release() }
             cleanupStep("aux video") { auxVideoLane?.release() }
@@ -1119,7 +1138,13 @@ class AapTransport(
         val onCorrupted = { requestAuxKeyframe("a corrupt frame") }
         // A forwarding output gets the stream as it arrives and no decoder is built for it.
         val video = if (SecondScreenOutputPolicy.decodesOnHeadUnit(output)) {
-            AapVideo(App.provide(context).requireAuxVideoDecoder(), settings, onFrameCorrupted = onCorrupted)
+            val auxDecoder = App.provide(context).requireAuxVideoDecoder()
+            synchronized(auxDecoder) {
+                auxDecoder.onDecoderError = auxDecoderErrorCallback
+                auxDecoder.onKeyframeStarved = auxKeyframeRecoveryCallback
+                auxDecoder.onFrameDropped = auxFrameDroppedCallback
+            }
+            AapVideo(auxDecoder, settings, onFrameCorrupted = onCorrupted)
         } else {
             AapVideo(null, settings, onAccessUnit = { buf, off, len -> SecondScreenHub.encoded()?.onAccessUnit(buf, off, len) },
                 onFrameCorrupted = onCorrupted)

@@ -17,8 +17,8 @@ class Ms912xFrameConverter {
     private var yMap = IntArray(0)
 
     /**
-     * Converts the top-left [srcWidth]x[srcHeight] of the source (Android Auto draws there and
-     * leaves the margins blank) into [out], whose rows are [dstStride] pixels wide.
+     * Converts the [srcWidth]x[srcHeight] picture that starts at [srcLeft],[srcTop] of the source
+     * into [out], whose rows are [dstStride] pixels wide. The rest of the source is blank margin.
      */
     fun convert(
         y: Plane, u: Plane, v: Plane,
@@ -26,21 +26,22 @@ class Ms912xFrameConverter {
         format: Ms912xWireFormat,
         out: ByteArray, dstStride: Int, dstWidth: Int, dstHeight: Int,
         stretch: Boolean,
+        srcLeft: Int = 0, srcTop: Int = 0,
     ) {
         val fit = fit(srcWidth, srcHeight, dstWidth, dstHeight, stretch)
         if (fit.width != dstWidth || fit.height != dstHeight) fillBlack(out, format)
-        ensureMaps(srcWidth, srcHeight, fit)
+        ensureMaps(srcWidth, srcHeight, srcLeft, srcTop, fit)
         when (format) {
             Ms912xWireFormat.YUV422 -> toUyvy(y, u, v, out, dstStride, fit)
             Ms912xWireFormat.RGB888 -> toBgr(y, u, v, out, dstStride, fit)
         }
     }
 
-    private fun ensureMaps(srcWidth: Int, srcHeight: Int, fit: Fit) {
-        val key = listOf(srcWidth, srcHeight, fit.width, fit.height)
+    private fun ensureMaps(srcWidth: Int, srcHeight: Int, srcLeft: Int, srcTop: Int, fit: Fit) {
+        val key = listOf(srcWidth, srcHeight, srcLeft, srcTop, fit.width, fit.height)
         if (key == mapKey) return
-        xMap = IntArray(fit.width) { (it.toLong() * srcWidth / fit.width).toInt().coerceAtMost(srcWidth - 1) }
-        yMap = IntArray(fit.height) { (it.toLong() * srcHeight / fit.height).toInt().coerceAtMost(srcHeight - 1) }
+        xMap = IntArray(fit.width) { srcLeft + (it.toLong() * srcWidth / fit.width).toInt().coerceAtMost(srcWidth - 1) }
+        yMap = IntArray(fit.height) { srcTop + (it.toLong() * srcHeight / fit.height).toInt().coerceAtMost(srcHeight - 1) }
         mapKey = key
     }
 
@@ -100,6 +101,9 @@ class Ms912xFrameConverter {
     }
 
     companion object {
+        /** Where a [picture]-wide picture starts in a [frame]-wide frame that centres it. */
+        fun centredStart(frame: Int, picture: Int): Int = (frame - picture).coerceAtLeast(0) / 2
+
         /**
          * Scale-to-fit (or fill when [stretch]), with an even width and horizontal offset: UYVY
          * carries two pixels per chroma pair, so an odd start would split a pair.

@@ -29,6 +29,14 @@ object UsbDisplayProtocol {
     /** Any byte from the device's IN endpoint with this value asks for a keyframe. */
     const val DEVICE_REQUEST_KEYFRAME = 0x01
 
+    /** A read that fails faster than this did not time out: the device is gone or the pipe is broken. */
+    const val LISTEN_FAST_FAIL_MS = 100L
+    const val LISTEN_BACKOFF_MS = 500L
+
+    /** How long the listener waits after a read, so a read that fails at once cannot spin a core. */
+    fun listenPauseMs(read: Int, tookMs: Long): Long =
+        if (read < 0 && tookMs < LISTEN_FAST_FAIL_MS) LISTEN_BACKOFF_MS else 0L
+
     private val INFO_MAGIC = "OHUD".toByteArray(Charsets.US_ASCII)
     private val FRAME_MAGIC = "OHUF".toByteArray(Charsets.US_ASCII)
 

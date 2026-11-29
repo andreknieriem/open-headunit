@@ -167,7 +167,8 @@ class AapTransport(
  private val videoLane=VideoLane();@Volatile private var auxVideoLane:VideoLane?=null
  @Volatile private var lastAuxCycleMs=0L;@Volatile private var auxCycleStopExpected=false
  private val auxCycleGainRunnable=Runnable{}
- private fun requestAuxKeyframe(reason:String){}
+ private fun requestAuxKeyframe(reason:String,minIntervalMs:Long=0L){}
+ private object SecondaryVideoFocusPolicy{const val AUX_DROP_CYCLE_MIN_INTERVAL_MS=15_000L}
  private var aapRead:AapRead?=null
  private val quitLock=Any()
  private var peerRequestedClose=false

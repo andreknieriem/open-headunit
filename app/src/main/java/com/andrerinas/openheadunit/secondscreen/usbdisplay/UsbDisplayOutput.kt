@@ -149,12 +149,16 @@ class UsbDisplayOutput(private val context: Context) : EncodedOutput {
 
     private fun listen(conn: UsbDeviceConnection, ep: UsbEndpoint) {
         val buf = ByteArray(ep.maxPacketSize.coerceAtLeast(8))
-        while (!stopped) {
+        // The sender clears ready when the display stops taking frames; nothing is left to ask for.
+        while (!stopped && ready) {
+            val before = SystemClock.elapsedRealtime()
             val read = conn.bulkTransfer(ep, buf, buf.size, 500)
             if (read > 0 && buf[0].toInt() == UsbDisplayProtocol.DEVICE_REQUEST_KEYFRAME) {
                 AppLog.i("SecondScreen: the USB display asked for a keyframe")
                 onKeyframeNeeded?.invoke()
             }
+            val pause = UsbDisplayProtocol.listenPauseMs(read, SystemClock.elapsedRealtime() - before)
+            if (pause > 0) SystemClock.sleep(pause)
         }
     }
 

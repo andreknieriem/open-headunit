@@ -38,12 +38,19 @@ STREAM_SIZES = [(800, 480), (1280, 720), (1920, 1080), (720, 1280), (1080, 1920)
 def stream_size(width, height):
     """The stream the head unit asks the phone for: the smallest standard size holding the panel.
 
-    The picture is the panel's size at the stream's top-left; the rest is blank margin.
+    The picture is the panel's size in the middle of the stream; the rest is blank margin.
     """
     holding = [s for s in STREAM_SIZES if s[0] >= width and s[1] >= height]
     if holding:
         return min(holding, key=lambda s: s[0] * s[1])
     return max(STREAM_SIZES, key=lambda s: s[0] * s[1])
+
+
+def crop_margins(stream_w, stream_h, width, height):
+    """The blank margin to cut as (left, right, top, bottom): half on each side of the picture."""
+    extra_w = max(0, stream_w - width)
+    extra_h = max(0, stream_h - height)
+    return extra_w // 2, extra_w - extra_w // 2, extra_h // 2, extra_h - extra_h // 2
 
 
 def encode_info(width, height, dpi, max_fps=30, keyframe_requests=True):

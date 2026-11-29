@@ -24,6 +24,11 @@ class StreamSizeTest(unittest.TestCase):
         self.assertEqual((1920, 1080), p.stream_size(1366, 768))
         self.assertEqual((1920, 1080), p.stream_size(2560, 1440))
 
+    def test_the_margin_is_cut_half_on_each_side(self):
+        self.assertEqual((128, 128, 60, 60), p.crop_margins(1280, 720, 1024, 600))
+        self.assertEqual((277, 277, 156, 156), p.crop_margins(1920, 1080, 1366, 768))
+        self.assertEqual((0, 0, 0, 0), p.crop_margins(800, 480, 800, 480))
+
 
 class FrameParserTest(unittest.TestCase):
     def frame(self, payload, ts=0x01020304, flags=p.FRAME_FLAG_KEYFRAME):

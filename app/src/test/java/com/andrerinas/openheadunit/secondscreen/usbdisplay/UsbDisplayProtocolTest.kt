@@ -47,4 +47,12 @@ class UsbDisplayProtocolTest {
         assertFalse(UsbDisplayProtocol.isDisplayInterface(0xFF, 0xFF, 0x00))
         assertFalse(UsbDisplayProtocol.isDisplayInterface(0xFF, 0x42, 0x01))
     }
+
+    @Test
+    fun `only a read that fails at once makes the listener wait`() {
+        assertEquals(UsbDisplayProtocol.LISTEN_BACKOFF_MS, UsbDisplayProtocol.listenPauseMs(read = -1, tookMs = 0))
+        assertEquals(0L, UsbDisplayProtocol.listenPauseMs(read = -1, tookMs = 500))
+        assertEquals(0L, UsbDisplayProtocol.listenPauseMs(read = 1, tookMs = 0))
+        assertEquals(0L, UsbDisplayProtocol.listenPauseMs(read = 0, tookMs = 0))
+    }
 }

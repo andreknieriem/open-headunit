@@ -83,4 +83,24 @@ class Ms912xFrameConverterTest {
         assertArrayEquals(byteArrayOf(50, -56, 60, -56), out.copyOfRange(4, 8))
         assertArrayEquals(byteArrayOf(-128, 16, -128, 16), out.copyOfRange(12, 16))
     }
+
+    @Test
+    fun `a picture in the middle of a bigger frame is read from its own start`() {
+        // 8x2 frame: luma 16 in the margins, 200 in the middle 4 columns.
+        val y = Plane(ByteArray(16) { if (it % 8 in 2..5) 200.toByte() else 16 }, 8, 1)
+        val u = Plane(ByteArray(4) { 50 }, 4, 1)
+        val v = Plane(ByteArray(4) { 60 }, 4, 1)
+        val out = ByteArray(4 * 2 * 2)
+        val left = Ms912xFrameConverter.centredStart(8, 4)
+        Ms912xFrameConverter().convert(y, u, v, 4, 2, Ms912xWireFormat.YUV422, out, 4, 4, 2, stretch = false, srcLeft = left)
+        assertEquals(2, left)
+        assertArrayEquals(byteArrayOf(50, -56, 60, -56, 50, -56, 60, -56), out.copyOfRange(0, 8))
+    }
+
+    @Test
+    fun `the centred start is half the margin and never negative`() {
+        assertEquals(80, Ms912xFrameConverter.centredStart(800, 640))
+        assertEquals(277, Ms912xFrameConverter.centredStart(1920, 1366))
+        assertEquals(0, Ms912xFrameConverter.centredStart(640, 800))
+    }
 }

@@ -165,6 +165,7 @@ class AapTransport(
  private var sendHandler:Handler?=null
  private var pollHandler:Handler?=null
  private val videoLane=VideoLane();@Volatile private var auxVideoLane:VideoLane?=null
+ @Volatile private var auxDecoderWired:VideoDecoder?=null
  @Volatile private var lastAuxCycleMs=0L;@Volatile private var auxCycleStopExpected=false
  private val auxCycleGainRunnable=Runnable{}
  private fun requestAuxKeyframe(reason:String,minIntervalMs:Long=0L){}

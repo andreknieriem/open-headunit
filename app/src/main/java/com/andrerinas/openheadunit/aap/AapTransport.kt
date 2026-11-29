@@ -116,6 +116,7 @@ class AapTransport(
     /** The auxiliary display's, built on its first message because a session may not have one. */
     @Volatile
     private var auxVideoLane: VideoLane? = null
+    @Volatile private var auxDecoderWired: VideoDecoder? = null
 
     // Only short resource publication runs under this lock; socket/TLS I/O and joins do not.
     private val lifecycleLock = Any()
@@ -961,13 +962,14 @@ class AapTransport(
                 if (videoDecoder.onFrameDropped === keyframeRecoveryCallback) videoDecoder.onFrameDropped = null
                 if (videoDecoder.onKeyframeObserved === keyframeObservedCallback) videoDecoder.onKeyframeObserved = null
             }
-            App.provide(context).auxVideoDecoder?.let { auxDecoder ->
+            auxDecoderWired?.let { auxDecoder ->
                 synchronized(auxDecoder) {
                     if (auxDecoder.onDecoderError === auxDecoderErrorCallback) auxDecoder.onDecoderError = null
                     if (auxDecoder.onKeyframeStarved === auxKeyframeRecoveryCallback) auxDecoder.onKeyframeStarved = null
                     if (auxDecoder.onFrameDropped === auxFrameDroppedCallback) auxDecoder.onFrameDropped = null
                 }
             }
+            auxDecoderWired = null
             cleanupStep("video") { videoLane.release() }
             cleanupStep("aux video") { auxVideoLane?.release() }
             cleanupStep("second screen") { SecondScreenHub.close() }
@@ -1144,6 +1146,7 @@ class AapTransport(
                 auxDecoder.onKeyframeStarved = auxKeyframeRecoveryCallback
                 auxDecoder.onFrameDropped = auxFrameDroppedCallback
             }
+            auxDecoderWired = auxDecoder
             AapVideo(auxDecoder, settings, onFrameCorrupted = onCorrupted)
         } else {
             AapVideo(null, settings, onAccessUnit = { buf, off, len -> SecondScreenHub.encoded()?.onAccessUnit(buf, off, len) },

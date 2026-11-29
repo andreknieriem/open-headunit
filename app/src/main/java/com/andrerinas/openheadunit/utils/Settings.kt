@@ -1277,6 +1277,10 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("hide-clock", false)
         set(value) { prefs.edit().putBoolean("hide-clock", value).apply() }
 
+    var hideExitButton: Boolean
+        get() = prefs.getBoolean("hide-exit-button", false)
+        set(value) { prefs.edit().putBoolean("hide-exit-button", value).apply() }
+
     // 0 = Manual, 1 = Auto (Headunit Server), 2 = Helper (Wifi Launcher), 3 = Native AA
     var wifiConnectionMode: WifiLauncherMode
         get() {

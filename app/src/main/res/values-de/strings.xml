@@ -1138,6 +1138,9 @@
     <string name="hide_clock_label">Uhrzeit ausblenden</string>
     <string name="hide_clock_help">Bittet Android Auto, seine eigene Uhr nicht auf dem Bildschirm dieses Geräts anzuzeigen. Nutze das, wenn dieses Gerät schon eine Uhr zeigt. Gilt ab der nächsten Verbindung.</string>
     <string name="hide_clock_summary">Android Auto bitten, seine eigene Uhr nicht anzuzeigen.</string>
+    <string name="hide_exit_button_label">Beenden-Button ausblenden</string>
+    <string name="hide_exit_button_summary">Android Auto bitten, den Pfeil zum Beenden in der Statusleiste auszublenden.</string>
+    <string name="hide_exit_button_help">Bittet Android Auto, den Zurück-zum-Auto-Pfeil ganz oben in der Leiste nicht anzuzeigen (GAL 5.0+). Gilt ab der nächsten Verbindung.</string>
     <string name="might_broken_on_newer_aa_versions">Diese Funktion funktioniert mit neueren Versionen von Android Auto möglicherweise nicht</string>
 <string name="media_key_routing">Medientasten an Android Auto senden</string>
     <string name="media_key_routing_always">Immer</string>

@@ -1,5 +1,6 @@
 # Changelog
 ### 4.1.0-beta3
+- UI: add "Hide the Exit Button" setting to hide Android Auto's return-to-car arrow (`NATIVE_UI_AFFORDANCE`) on GAL 5.0+ (#1364)
 - Video: retire hardware and bundled FFmpeg decoders asynchronously after their workers finish, preventing teardown races and stale-frame replay during stop or surface changes, thanks to @emotionbug
 - Native AA: start a local-only hotspot on Android 8 and later, with a setting to keep the system hotspot, thanks to @o-jcardenass
 - Native AA: one ordered Phones list decides which phone wakes and connects, thanks to @o-jcardenass

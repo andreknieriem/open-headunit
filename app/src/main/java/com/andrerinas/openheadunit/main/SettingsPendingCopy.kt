@@ -117,6 +117,7 @@ class SettingsPendingCopy {
     var hideBatteryLevel: Boolean? = null
     var hidePhoneSignal: Boolean? = null
     var hideClock: Boolean? = null
+    var hideExitButton: Boolean? = null
 
     fun loadFrom(settings: Settings) {
         useGps = settings.useGpsForNavigation
@@ -219,6 +220,7 @@ class SettingsPendingCopy {
         hideBatteryLevel = settings.hideBatteryLevel
         hidePhoneSignal = settings.hidePhoneSignal
         hideClock = settings.hideClock
+        hideExitButton = settings.hideExitButton
     }
 
     fun differsFrom(settings: Settings): Boolean =
@@ -321,5 +323,6 @@ class SettingsPendingCopy {
         systemVolumeOffset != settings.systemVolumeOffset ||
         hideBatteryLevel != settings.hideBatteryLevel ||
         hidePhoneSignal != settings.hidePhoneSignal ||
-        hideClock != settings.hideClock
+        hideClock != settings.hideClock ||
+        hideExitButton != settings.hideExitButton
 }

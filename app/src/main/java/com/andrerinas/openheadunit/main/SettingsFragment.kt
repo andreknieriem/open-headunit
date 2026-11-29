@@ -306,6 +306,7 @@ class SettingsFragment : Fragment() {
     private var pendingHideBatteryLevel by pending::hideBatteryLevel
     private var pendingHidePhoneSignal by pending::hidePhoneSignal
     private var pendingHideClock by pending::hideClock
+    private var pendingHideExitButton by pending::hideExitButton
 
     private var requiresRestart = false
     private var requiresServiceRestart = false
@@ -768,6 +769,7 @@ class SettingsFragment : Fragment() {
         pendingHidePhoneSignal?.let { if (it != settings.hidePhoneSignal) settings.hidePhoneSignal = it }
         pendingHideBatteryLevel?.let { if (it != settings.hideBatteryLevel) settings.hideBatteryLevel = it }
         pendingHideClock?.let { if (it != settings.hideClock) settings.hideClock = it }
+        pendingHideExitButton?.let { if (it != settings.hideExitButton) settings.hideExitButton = it }
 
         settings.commit()
         AppLog.init(settings, requireContext().applicationContext)
@@ -2548,6 +2550,19 @@ class SettingsFragment : Fragment() {
             isChecked = pendingHideBatteryLevel ?: settings.hideBatteryLevel,
             onCheckedChanged = { isChecked ->
                 pendingHideBatteryLevel = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "hideExitButton",
+            nameResId = R.string.hide_exit_button_label,
+            descriptionResId = R.string.hide_exit_button_summary,
+            helpResId = R.string.hide_exit_button_help,
+            isChecked = pendingHideExitButton ?: settings.hideExitButton,
+            onCheckedChanged = { isChecked ->
+                pendingHideExitButton = isChecked
                 checkChanges()
                 updateSettingsList()
             }

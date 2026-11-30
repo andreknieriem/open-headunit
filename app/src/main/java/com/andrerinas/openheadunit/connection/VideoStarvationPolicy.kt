@@ -63,9 +63,15 @@ object VideoStarvationPolicy {
      *
      * A session that never reached the handshake is not counted either way — it never had a chance
      * to carry video, so it neither proves starvation nor clears a run of it.
+     * A [loopback] session has no link, so it is not counted either.
      */
-    fun nextStreak(current: Int, reachedHandshake: Boolean, renderedAnyFrame: Boolean): Int = when {
-        !reachedHandshake -> current
+    fun nextStreak(
+        current: Int,
+        reachedHandshake: Boolean,
+        renderedAnyFrame: Boolean,
+        loopback: Boolean = false,
+    ): Int = when {
+        loopback || !reachedHandshake -> current
         renderedAnyFrame -> 0
         else -> current + 1
     }

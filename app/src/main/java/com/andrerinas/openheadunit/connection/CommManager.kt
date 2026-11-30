@@ -1818,7 +1818,8 @@ class CommManager(
         // nothing.
         recordProjectionHealth()
         dimState.resetForNewSession()
-        noteSessionEnded(renderedAnyFrame = videoDecoder.framesRenderedThisSession > 0L, deliberateEnd = reason != DisconnectReason.CONNECTION_ENDED)
+        noteSessionEnded(renderedAnyFrame = videoDecoder.framesRenderedThisSession > 0L, deliberateEnd = reason != DisconnectReason.CONNECTION_ENDED,
+            loopback = (connection as? SocketProjectionConnection)?.isLoopbackPeer == true)
         // The close is in its own phase because it is the one that must happen: a throw from the
         // ByeBye send or either decoder stop used to skip it, leaving the phone's head unit server
         // holding a peer that never came back. See TeardownGuard.
@@ -1866,13 +1867,14 @@ class CommManager(
      * would uncap, starve three more times and earn it again forever. Only the user changing the
      * resolution or the frame rate takes it off (`SettingsFragment`).
      */
-    private fun noteSessionEnded(renderedAnyFrame: Boolean, deliberateEnd: Boolean = false) {
+    private fun noteSessionEnded(renderedAnyFrame: Boolean, deliberateEnd: Boolean = false, loopback: Boolean = false) {
         val reachedHandshake = sessionReachedHandshake
         sessionReachedHandshake = false
         // An intentional end says nothing about the link's ability to carry video.
-        if (deliberateEnd) return
+        // Nor does a Self Mode session: it has no link to judge or to clear.
+        if (deliberateEnd || loopback) return
         starvedSessionStreak = VideoStarvationPolicy.nextStreak(
-            starvedSessionStreak, reachedHandshake, renderedAnyFrame
+            starvedSessionStreak, reachedHandshake, renderedAnyFrame, loopback
         )
         if (reachedHandshake && renderedAnyFrame) {
             ConnectionIssues.clear(context, ConnectionIssue.VIDEO_LINK_TOO_SLOW)

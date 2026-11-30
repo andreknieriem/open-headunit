@@ -94,7 +94,7 @@ class CommManager {
  private fun dropOwedScans(){}
  private fun noteHandshakeOutcome(silent:Boolean){}
  private fun settleSessionClaim(formed:Boolean){}
- private fun noteSessionEnded(renderedAnyFrame:Boolean, deliberateEnd:Boolean=false){}
+ private fun noteSessionEnded(renderedAnyFrame:Boolean, deliberateEnd:Boolean=false, loopback:Boolean=false){}
  val connectionState get()=_connectionState
  val state get()=_connectionState.value
  fun owner()=checkNotNull(_transport)

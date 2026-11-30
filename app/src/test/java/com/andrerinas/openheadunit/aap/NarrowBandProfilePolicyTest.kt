@@ -504,4 +504,54 @@ class NarrowBandProfilePolicyTest {
         )
         assertTrue(noBand!!.startsWith("This unit has no 5 GHz band"))
     }
+
+    @Test
+    fun `only a socket session that is not a loopback runs over a radio`() {
+        assertTrue(NarrowBandProfilePolicy.overRadio(socketSession = true, loopbackSession = false))
+        assertFalse(NarrowBandProfilePolicy.overRadio(socketSession = true, loopbackSession = true))
+        assertFalse(NarrowBandProfilePolicy.overRadio(socketSession = false, loopbackSession = false))
+    }
+
+    @Test
+    fun `a loopback session on a unit with no 5 GHz band is not capped`() {
+        val loop = NarrowBandProfilePolicy.overRadio(socketSession = true, loopbackSession = true)
+        assertFalse(NarrowBandProfilePolicy.caps(supports5Ghz = false, wirelessSession = loop, capEnabled = true))
+        assertFalse(NarrowBandProfilePolicy.useAac(false, supports5Ghz = false, wirelessSession = loop, capEnabled = true))
+        assertEquals(60, NarrowBandProfilePolicy.cappedFrameRate(60, supports5Ghz = false, wirelessSession = loop, capEnabled = true))
+        assertNull(NarrowBandProfilePolicy.linkCeiling(supports5Ghz = false, wirelessSession = loop, capEnabled = true))
+        assertNull(NarrowBandProfilePolicy.advice(supports5Ghz = false, fpsLimit = 60, wirelessSession = loop, capEnabled = true))
+    }
+
+    @Test
+    fun `a loopback session has no link that can be slow`() {
+        val loop = NarrowBandProfilePolicy.overRadio(socketSession = true, loopbackSession = true)
+        assertFalse(
+            NarrowBandProfilePolicy.caps(
+                supports5Ghz = false, wirelessSession = loop, capEnabled = true, linkProvedTooSlow = true
+            )
+        )
+    }
+
+    @Test
+    fun `a five gigahertz group overrules a radio that says it has no such band`() {
+        assertFalse(NarrowBandProfilePolicy.runsNarrow(supports5Ghz = false, sessionFrequencyMhz = 5180))
+        assertTrue(NarrowBandProfilePolicy.runsNarrow(supports5Ghz = false, sessionFrequencyMhz = 0))
+        assertTrue(NarrowBandProfilePolicy.runsNarrow(supports5Ghz = false, sessionFrequencyMhz = 2437))
+        assertFalse(NarrowBandProfilePolicy.runsNarrow(null, 5180, bandUnreadable = true))
+        assertTrue(NarrowBandProfilePolicy.runsNarrow(null, 0, bandUnreadable = true))
+    }
+
+    @Test
+    fun `a no 5 GHz radio on a five gigahertz group is not capped, and says nothing`() {
+        assertFalse(NarrowBandProfilePolicy.caps(false, true, true, sessionFrequencyMhz = 5180))
+        assertFalse(NarrowBandProfilePolicy.useAac(false, false, true, true, sessionFrequencyMhz = 5180))
+        assertEquals(60, NarrowBandProfilePolicy.cappedFrameRate(60, false, true, true, sessionFrequencyMhz = 5180))
+        assertNull(NarrowBandProfilePolicy.linkCeiling(false, true, true, sessionFrequencyMhz = 5180))
+        assertNull(NarrowBandProfilePolicy.advice(false, 60, true, true, sessionFrequencyMhz = 5180))
+    }
+
+    @Test
+    fun `an earned cap still applies on a five gigahertz group`() {
+        assertTrue(NarrowBandProfilePolicy.caps(false, true, true, sessionFrequencyMhz = 5180, linkProvedTooSlow = true))
+    }
 }

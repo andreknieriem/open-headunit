@@ -564,9 +564,10 @@ object HeadUnitScreenConfig {
     ): Control.Service.MediaSinkService.VideoConfiguration.VideoCodecResolutionType? {
         val context = appContext ?: return null
         return try {
+            val comm = App.provide(context).commManager
             NarrowBandProfilePolicy.linkCeiling(
                 supports5Ghz = WifiBandCapability.radioAnswerForCap(context, currentSettings),
-                wirelessSession = App.provide(context).commManager.isWirelessSession,
+                wirelessSession = NarrowBandProfilePolicy.overRadio(comm.isWirelessSession, comm.isLoopbackSession),
                 capEnabled = currentSettings.narrowBandProfileCap,
                 sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
                 bandUnreadable = WifiBandCapability.bandUnreadable(),

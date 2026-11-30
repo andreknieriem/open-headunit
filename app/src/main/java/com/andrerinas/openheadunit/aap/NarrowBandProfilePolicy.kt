@@ -40,6 +40,10 @@ object NarrowBandProfilePolicy {
     /** Above this is 5 GHz. Zero is "the platform would not say", never 2.4 GHz. */
     const val MAX_24GHZ_FREQUENCY_MHZ = 4000
 
+    /** A loopback session uses a socket and no radio, so no band can limit it. */
+    fun overRadio(socketSession: Boolean, loopbackSession: Boolean): Boolean =
+        socketSession && !loopbackSession
+
     /**
      * Whether this session runs on a 2.4 GHz link, for either of the two reasons there are.
      *
@@ -53,13 +57,17 @@ object NarrowBandProfilePolicy {
      * means a WiFi service that refused on a unit that can be asked, and that unit must keep its
      * picture. This one means the platform has no such call, so a `true` here cannot have come
      * from a reading and does not save a unit from the cap.
+     *
+     * A live group above [MAX_24GHZ_FREQUENCY_MHZ] proves the band and overrules every term above.
      */
     fun runsNarrow(
         supports5Ghz: Boolean?,
         sessionFrequencyMhz: Int,
         bandUnreadable: Boolean = false,
     ): Boolean =
-        supports5Ghz == false || bandUnreadable || sessionFrequencyMhz in 1..MAX_24GHZ_FREQUENCY_MHZ
+        // A live group above 4000 MHz proves the band, whatever the radio said about itself.
+        sessionFrequencyMhz <= MAX_24GHZ_FREQUENCY_MHZ &&
+            (supports5Ghz == false || bandUnreadable || sessionFrequencyMhz in 1..MAX_24GHZ_FREQUENCY_MHZ)
 
     /**
      * The radio's answer as the cap reads it. `is5GHzBandSupported` describes the station side, and a

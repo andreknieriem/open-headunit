@@ -23,6 +23,12 @@ class VideoStarvationPolicyTest {
     }
 
     @Test
+    fun `a loopback session neither lengthens nor clears the streak`() {
+        assertEquals(2, VideoStarvationPolicy.nextStreak(2, reachedHandshake = true, renderedAnyFrame = false, loopback = true))
+        assertEquals(2, VideoStarvationPolicy.nextStreak(2, reachedHandshake = true, renderedAnyFrame = true, loopback = true))
+    }
+
+    @Test
     fun `one rendered frame clears it`() {
         assertEquals(0, streakAfter(starved, starved, healthy))
     }

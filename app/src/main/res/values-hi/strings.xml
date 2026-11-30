@@ -1957,4 +1957,7 @@
     <string name="home_hotspot_not_found">कोई वाई-फ़ाई नहीं जुड़ा। क्या फ़ोन का हॉटस्पॉट चालू है?</string>
     <string name="home_wifi_hotspot_hint">क्या फ़ोन का हॉटस्पॉट चालू है?</string>
     <string name="home_wifi_off_hint">कनेक्ट करने के लिए इसे चालू करें</string>
+    <string name="hide_exit_button_label">एग्ज़िट बटन छिपाएं</string>
+    <string name="hide_exit_button_summary">Android Auto से स्टेटस बार में कार पर लौटने का तीर छिपाने को कहें।</string>
+    <string name="hide_exit_button_help">Android Auto से रेल के शीर्ष पर कार पर लौटने का तीर बटन न दिखाने का अनुरोध करता है (GAL 5.0+)। अगले कनेक्शन पर लागू होता है।</string>
 </resources>

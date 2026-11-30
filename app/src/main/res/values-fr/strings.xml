@@ -1952,4 +1952,7 @@
     <string name="home_hotspot_not_found">Aucun Wi-Fi connecté. Le point d’accès du téléphone est-il activé ?</string>
     <string name="home_wifi_hotspot_hint">Point d’accès du téléphone activé ?</string>
     <string name="home_wifi_off_hint">Activez-le pour vous connecter</string>
+    <string name="hide_exit_button_label">Masquer le bouton de sortie</string>
+    <string name="hide_exit_button_summary">Demander à Android Auto de masquer la flèche de retour à la voiture.</string>
+    <string name="hide_exit_button_help">Demande à Android Auto de ne pas afficher le bouton flèche de retour à la voiture en haut de la barre (GAL 5.0+). S\'applique à la prochaine connexion.</string>
 </resources>

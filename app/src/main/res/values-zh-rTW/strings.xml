@@ -1909,4 +1909,7 @@
     <string name="home_hotspot_not_found">未連上 Wi-Fi。手機熱點已開啟嗎？</string>
     <string name="home_wifi_hotspot_hint">手機熱點已開啟嗎？</string>
     <string name="home_wifi_off_hint">開啟後即可連線</string>
+    <string name="hide_exit_button_label">隱藏退出按鈕</string>
+    <string name="hide_exit_button_summary">要求 Android Auto 隱藏狀態列中的返回車機箭頭。</string>
+    <string name="hide_exit_button_help">要求 Android Auto 不要在側邊欄頂部顯示返回車機箭頭按鈕（GAL 5.0+）。將於下次連線時套用。</string>
 </resources>

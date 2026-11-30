@@ -1911,4 +1911,7 @@
     <string name="home_hotspot_not_found">Nenhum WiFi conectado. O hotspot do celular está ligado?</string>
     <string name="home_wifi_hotspot_hint">O hotspot do celular está ligado?</string>
     <string name="home_wifi_off_hint">Ligue-o para conectar</string>
+    <string name="hide_exit_button_label">Ocultar o botão de sair</string>
+    <string name="hide_exit_button_summary">Pedir ao Android Auto para ocultar a seta de retorno ao carro.</string>
+    <string name="hide_exit_button_help">Pede ao Android Auto para não exibir o botão de seta de retorno ao carro no topo da barra (GAL 5.0+). Aplica-se na próxima conexão.</string>
 </resources>

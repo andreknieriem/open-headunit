@@ -1912,4 +1912,7 @@
     <string name="home_hotspot_not_found">لا توجد شبكة WiFi متصلة. هل نقطة اتصال الهاتف مفعّلة؟</string>
     <string name="home_wifi_hotspot_hint">هل نقطة اتصال الهاتف مفعّلة؟</string>
     <string name="home_wifi_off_hint">شغّله للاتصال</string>
+    <string name="hide_exit_button_label">إخفاء زر الخروج</string>
+    <string name="hide_exit_button_summary">اطلب من Android Auto إخفاء سهم العودة إلى السيارة في شريط الحالة.</string>
+    <string name="hide_exit_button_help">يطلب من Android Auto عدم إظهار زر سهم العودة إلى السيارة في أعلى الشريط (GAL 5.0+). يطبّق عند الاتصال التالي.</string>
 </resources>

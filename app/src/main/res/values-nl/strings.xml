@@ -1911,4 +1911,7 @@
     <string name="home_hotspot_not_found">Geen wifi verbonden. Staat de hotspot van de telefoon aan?</string>
     <string name="home_wifi_hotspot_hint">Staat de hotspot van de telefoon aan?</string>
     <string name="home_wifi_off_hint">Zet het aan om te verbinden</string>
+    <string name="hide_exit_button_label">Afsluitknop verbergen</string>
+    <string name="hide_exit_button_summary">Vraag Android Auto om de terug-naar-auto-pijl in de statusbalk te verbergen.</string>
+    <string name="hide_exit_button_help">Vraagt Android Auto om de terug-naar-auto-pijlknop bovenaan de balk niet te tonen (GAL 5.0+). Wordt bij de volgende verbinding toegepast.</string>
 </resources>

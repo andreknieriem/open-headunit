@@ -1913,4 +1913,7 @@
     <string name="home_hotspot_not_found">Nessun WiFi connesso. L’hotspot del telefono è attivo?</string>
     <string name="home_wifi_hotspot_hint">L’hotspot del telefono è attivo?</string>
     <string name="home_wifi_off_hint">Accendilo per connetterti</string>
+    <string name="hide_exit_button_label">Nascondi il pulsante di uscita</string>
+    <string name="hide_exit_button_summary">Chiedi ad Android Auto di nascondere la freccia di ritorno all\'auto.</string>
+    <string name="hide_exit_button_help">Chiede ad Android Auto di non mostrare il pulsante con la freccia di ritorno all\'auto in cima alla barra (GAL 5.0+). Si applica alla prossima connessione.</string>
 </resources>

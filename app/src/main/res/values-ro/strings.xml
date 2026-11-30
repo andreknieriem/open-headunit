@@ -1909,4 +1909,7 @@
     <string name="home_hotspot_not_found">Niciun WiFi conectat. Este pornit hotspotul telefonului?</string>
     <string name="home_wifi_hotspot_hint">Este pornit hotspotul telefonului?</string>
     <string name="home_wifi_off_hint">Pornește-l pentru conectare</string>
+    <string name="hide_exit_button_label">Ascunde butonul de ieșire</string>
+    <string name="hide_exit_button_summary">Cere Android Auto să ascundă săgeata de revenire la mașină.</string>
+    <string name="hide_exit_button_help">Cere Android Auto să nu afișeze butonul cu săgeata de revenire la mașină în partea de sus a barei (GAL 5.0+). Se aplică la următoarea conectare.</string>
 </resources>

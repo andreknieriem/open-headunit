@@ -1960,4 +1960,7 @@
     <string name="home_hotspot_not_found">ไม่ได้เชื่อมต่อ Wi-Fi ฮอตสปอตของโทรศัพท์เปิดอยู่หรือไม่</string>
     <string name="home_wifi_hotspot_hint">ฮอตสปอตของโทรศัพท์เปิดอยู่หรือไม่</string>
     <string name="home_wifi_off_hint">เปิดเพื่อเชื่อมต่อ</string>
+    <string name="hide_exit_button_label">ซ่อนปุ่มออก</string>
+    <string name="hide_exit_button_summary">ขอให้ Android Auto ซ่อนลูกศรกลับไปยังรถในแถบสถานะ</string>
+    <string name="hide_exit_button_help">ขอให้ Android Auto ไม่แสดงปุ่มลูกศรกลับไปยังรถที่ด้านบนของแถบ (GAL 5.0+) มีผลในการเชื่อมต่อครั้งถัดไป</string>
 </resources>

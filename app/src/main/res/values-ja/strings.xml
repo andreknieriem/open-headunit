@@ -1913,4 +1913,7 @@
     <string name="home_hotspot_not_found">Wi-Fiに接続できませんでした。スマートフォンのテザリングはオンですか？</string>
     <string name="home_wifi_hotspot_hint">スマートフォンのテザリングはオンですか？</string>
     <string name="home_wifi_off_hint">接続するにはオンにしてください</string>
+    <string name="hide_exit_button_label">終了ボタンを非表示</string>
+    <string name="hide_exit_button_summary">ステータスバーの車へ戻る矢印を非表示にするようAndroid Autoに要求します。</string>
+    <string name="hide_exit_button_help">レール上部の車へ戻る矢印ボタンを表示しないようAndroid Autoに要求します（GAL 5.0+）。次回の接続から適用されます。</string>
 </resources>

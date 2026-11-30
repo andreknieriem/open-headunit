@@ -1918,4 +1918,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="bg_color_green">Зелёный</string>
     <string name="bg_color_blue">Синий</string>
     <string name="bg_color_hex_hint">Цвет (#RRGGBB)</string>
+    <string name="hide_exit_button_label">Скрыть кнопку выхода</string>
+    <string name="hide_exit_button_summary">Попросить Android Auto скрыть стрелку возврата к системе авто.</string>
+    <string name="hide_exit_button_help">Просит Android Auto не показывать кнопку со стрелкой возврата в систему автомобиля вверху панели (GAL 5.0+). Применится при следующем подключении.</string>
 </resources>

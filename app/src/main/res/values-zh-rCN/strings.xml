@@ -1909,4 +1909,7 @@
     <string name="home_hotspot_not_found">未连接 WLAN。手机热点已开启吗？</string>
     <string name="home_wifi_hotspot_hint">手机热点已开启吗？</string>
     <string name="home_wifi_off_hint">开启后即可连接</string>
+    <string name="hide_exit_button_label">隐藏退出按钮</string>
+    <string name="hide_exit_button_summary">请求 Android Auto 隐藏状态栏中的返回车机箭头。</string>
+    <string name="hide_exit_button_help">请求 Android Auto 不在侧边栏顶部显示返回车机箭头按钮（GAL 5.0+）。将在下次连接时生效。</string>
 </resources>

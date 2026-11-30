@@ -1913,4 +1913,7 @@
     <string name="home_hotspot_not_found">Chưa kết nối WiFi. Điểm phát của điện thoại đã bật chưa?</string>
     <string name="home_wifi_hotspot_hint">Điểm phát của điện thoại đã bật chưa?</string>
     <string name="home_wifi_off_hint">Bật lên để kết nối</string>
+    <string name="hide_exit_button_label">Ẩn nút thoát</string>
+    <string name="hide_exit_button_summary">Yêu cầu Android Auto ẩn mũi tên quay lại xe trên thanh trạng thái.</string>
+    <string name="hide_exit_button_help">Yêu cầu Android Auto không hiển thị nút mũi tên quay lại xe ở đầu thanh (GAL 5.0+). Áp dụng cho lần kết nối tiếp theo.</string>
 </resources>

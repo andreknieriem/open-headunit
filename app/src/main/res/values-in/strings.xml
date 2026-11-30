@@ -1958,4 +1958,7 @@
     <string name="home_hotspot_not_found">Tidak ada WiFi tersambung. Apakah hotspot ponsel menyala?</string>
     <string name="home_wifi_hotspot_hint">Apakah hotspot ponsel menyala?</string>
     <string name="home_wifi_off_hint">Nyalakan untuk terhubung</string>
+    <string name="hide_exit_button_label">Sembunyikan tombol keluar</string>
+    <string name="hide_exit_button_summary">Minta Android Auto menyembunyikan panah kembali ke mobil di bilah status.</string>
+    <string name="hide_exit_button_help">Meminta Android Auto untuk tidak menampilkan tombol panah kembali ke mobil di bagian atas bilah (GAL 5.0+). Berlaku pada koneksi berikutnya.</string>
 </resources>

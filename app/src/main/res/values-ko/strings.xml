@@ -1905,4 +1905,7 @@
     <string name="home_hotspot_not_found">연결된 Wi-Fi가 없습니다. 휴대폰 핫스팟이 켜져 있나요?</string>
     <string name="home_wifi_hotspot_hint">휴대폰 핫스팟이 켜져 있나요?</string>
     <string name="home_wifi_off_hint">연결하려면 켜세요</string>
+    <string name="hide_exit_button_label">종료 버튼 숨기기</string>
+    <string name="hide_exit_button_summary">상태 표시줄의 차량으로 돌아가기 화살표를 숨기도록 Android Auto에 요청합니다.</string>
+    <string name="hide_exit_button_help">레일 상단의 차량으로 돌아가기 화살표 버튼을 표시하지 않도록 Android Auto에 요청합니다(GAL 5.0+). 다음 연결부터 적용됩니다.</string>
 </resources>

@@ -1,15 +1,5 @@
 # Changelog
 ### 4.1.0-beta3
-- UI: add "Hide the Exit Button" setting to hide Android Auto's return-to-car arrow (`NATIVE_UI_AFFORDANCE`) on GAL 5.0+ (#1364)
-- Video: retire hardware and bundled FFmpeg decoders asynchronously after their workers finish, preventing teardown races and stale-frame replay during stop or surface changes, thanks to @emotionbug
-- Native AA: start a local-only hotspot on Android 8 and later, with a setting to keep the system hotspot, thanks to @o-jcardenass
-- Native AA: one ordered Phones list decides which phone wakes and connects, thanks to @o-jcardenass
-- Logging: keep an in-app ring buffer of recent OPENHU log lines and append it to exported logs so noisy system logcat buffers no longer lose them
-- UI: use a dark default splash screen background on older Android versions without system dark mode (#808)
-- Navigation: opt-in "Share navigation with apps" setting (GitHub flavor only) to send turn-by-turn broadcasts to user-selected apps, thanks to @Oleg-rit
-- Keys: unified key & volume routing, new "Do nothing" keymap action, media-session key learning, declared AA keycodes, double-send fix on car keys, and steering-wheel key support for Roadrover, Dynavin, Dongfeng, Topway, Ola S1, and QF K706 units, thanks to @o-jcardenass
-
-### 4.1.0-beta2
 - Video: show late map frames immediately instead of dropping them when wireless transfer exhausts the GAL pacing window, thanks to @o-jcardenass
 - Video: show the newest decoded picture even when video falls behind audio. Under load, the bundled FFmpeg decoder stops pacing before its input queue fills and makes room for recovery frames without discarding queued codec configuration.
 - Connection: ignore USB version replies that started before the opening request and reject replies completed after the negotiation deadline.
@@ -35,6 +25,14 @@
 - UI: keep fullscreen active on Android < 11 so volume overlays no longer pull down the status bar (#1257)
 - UI: only show the "Do you see the Android Auto screen?" banner after renderer changes/fallbacks and auto-dismiss it after 10 seconds (#1324)
 - UI: allow setting a custom system bar color with an RGB picker and automatic icon contrast, thanks to @V-Ad
+- UI: add "Hide the Exit Button" setting to hide Android Auto's return-to-car arrow (`NATIVE_UI_AFFORDANCE`) on GAL 5.0+ (#1364)
+- Video: retire hardware and bundled FFmpeg decoders asynchronously after their workers finish, preventing teardown races and stale-frame replay during stop or surface changes, thanks to @emotionbug
+- Native AA: start a local-only hotspot on Android 8 and later, with a setting to keep the system hotspot, thanks to @o-jcardenass
+- Native AA: one ordered Phones list decides which phone wakes and connects, thanks to @o-jcardenass
+- Logging: keep an in-app ring buffer of recent OPENHU log lines and append it to exported logs so noisy system logcat buffers no longer lose them
+- UI: use a dark default splash screen background on older Android versions without system dark mode (#808)
+- Navigation: opt-in "Share navigation with apps" setting (GitHub flavor only) to send turn-by-turn broadcasts to user-selected apps, thanks to @Oleg-rit
+- Keys: unified key & volume routing, new "Do nothing" keymap action, media-session key learning, declared AA keycodes, double-send fix on car keys, and steering-wheel key support for Roadrover, Dynavin, Dongfeng, Topway, Ola S1, and QF K706 units, thanks to @o-jcardenass
 
 ### 4.0.0
 - New Homescreen, favorites under the card on 16:9 units, and drawer tabs for shortcuts, thanks to @andrecuellar

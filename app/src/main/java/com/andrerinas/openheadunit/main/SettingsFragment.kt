@@ -1058,6 +1058,21 @@ class SettingsFragment : Fragment() {
             ))
         }
 
+        // The protocol version every connection mode requests, so it sits with the connection rows.
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "galCompatibilityMode",
+            nameResId = R.string.gal_compatibility_mode,
+            descriptionResId = R.string.gal_compatibility_mode_summary,
+            helpResId = R.string.gal_compatibility_mode_help,
+            isChecked = pendingGalCompatibilityMode ?: settings.galCompatibilityMode,
+            searchKeywords = "GAL protocol version 1.2 1.6 6.1 compatibility Android Auto",
+            onCheckedChanged = { isChecked ->
+                pendingGalCompatibilityMode = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+
         items.add(SettingItem.ToggleSettingEntry(
             stableId = "showToastMessages",
             nameResId = R.string.show_toast_messages,
@@ -1803,21 +1818,6 @@ class SettingsFragment : Fragment() {
             searchKeywords = "2.4 GHz band resolution fps limit hotspot wifi direct video",
             onCheckedChanged = { isChecked ->
                 pendingNarrowBandProfileCap = isChecked
-                checkChanges()
-                updateSettingsList()
-            }
-        ))
-
-        // The protocol version the next connection requests; it restarts the service like the codec.
-        items.add(SettingItem.ToggleSettingEntry(
-            stableId = "galCompatibilityMode",
-            nameResId = R.string.gal_compatibility_mode,
-            descriptionResId = R.string.gal_compatibility_mode_summary,
-            helpResId = R.string.gal_compatibility_mode_help,
-            isChecked = pendingGalCompatibilityMode ?: settings.galCompatibilityMode,
-            searchKeywords = "GAL protocol version 1.2 1.6 6.1 compatibility Android Auto",
-            onCheckedChanged = { isChecked ->
-                pendingGalCompatibilityMode = isChecked
                 checkChanges()
                 updateSettingsList()
             }

@@ -912,6 +912,11 @@ class VideoCodecSessionTest {
             val worker = softwareWorker(f.decoder)
             val pause = NativePause()
             val nativeFailure = AtomicReference<Throwable?>()
+            val softwareStops = java.util.concurrent.atomic.AtomicInteger(0)
+            doAnswer {
+                softwareStops.incrementAndGet()
+                null
+            }.`when`(software).stop()
             `when`(software.decode(org.mockito.kotlin.any(), anyInt(), anyInt(), anyLong(), anyBoolean())).thenAnswer {
                 if (Thread.holdsLock(f.decoder)) nativeFailure.set(AssertionError("native decode owns the UI monitor"))
                 pause.block()
@@ -931,12 +936,13 @@ class VideoCodecSessionTest {
                 stopper.join(3000)
                 val replacementListener: () -> Unit = { fail("retired software must not notify the next owner") }
                 f.decoder.onFirstFrameListener = replacementListener
-                verify(software, never()).stop()
+                assertEquals("software decoder must not stop while native decode is blocked", 0, softwareStops.get())
                 assertTrue("a blocked native call keeps replacement allocation closed", f.decoder.hasPendingRetirement)
                 pause.resume.countDown()
                 f.decoder.awaitRetirementForTest()
                 assertFalse(worker.isAlive)
                 nativeFailure.get()?.let { throw it }
+                assertEquals(1, softwareStops.get())
                 verify(software).stop()
                 assertSame(replacementListener, f.decoder.onFirstFrameListener)
                 assertFalse(f.decoder.hasRenderedThisSession)

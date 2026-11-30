@@ -5,15 +5,6 @@ import android.content.Context
 import android.net.wifi.WifiManager
 import com.andrerinas.openheadunit.utils.AppLog
 
-/**
- * Lynk & Co units ship a WifiManager whose `mIsIpcpService` flag makes the framework treat the
- * app as the car's IPCP service. That changes how Wi-Fi behaves for this app; clearing the flag
- * once on the process-wide WifiManager instance restores the ordinary behaviour for every caller.
- *
- * The field is modified on the singleton itself, so nothing else in the app needs to route its
- * WifiManager requests through a proxy: every `getSystemService(WIFI_SERVICE)` in this process
- * already returns the patched object.
- */
 internal class LynkCoWifiHack(private val appContext: Context) : DeviceHack {
     override val id = ID
     private var active = false
@@ -25,11 +16,6 @@ internal class LynkCoWifiHack(private val appContext: Context) : DeviceHack {
         enableWifiOnce()
     }
 
-    /**
-     * These units come up with the station off; the user asked for it to be on once, at hack
-     * start. Not on every WifiManager access: HotspotManager and the Wi-Fi Direct path rely on
-     * finding the station off at times, and an unconditional re-enable would fight them.
-     */
     @Suppress("DEPRECATION")
     private fun enableWifiOnce() {
         val wifi = appContext.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
@@ -45,10 +31,6 @@ internal class LynkCoWifiHack(private val appContext: Context) : DeviceHack {
     }
 
     override fun stop() {
-        // The flag lives on a platform object for the life of the process; there is nothing
-        // this app can restore without the original value, and the original was "true" only
-        // on the ROM this hack exists for. Leaving it cleared is the safe side: a stopped
-        // hack must not put back the behaviour the user turned off.
         active = false
     }
 
@@ -58,7 +40,6 @@ internal class LynkCoWifiHack(private val appContext: Context) : DeviceHack {
     }
 }
 
-/** Clears `WifiManager.mIsIpcpService` on this process's instance, once per process. */
 object IpcpServiceFlag {
     private const val TAG = "LynkCoWifi"
     private const val FIELD = "mIsIpcpService"

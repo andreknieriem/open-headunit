@@ -737,8 +737,8 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
     <string name="device_specific_lynk_co_wifi">Fix Wi-Fi for this head unit</string>
-    <string name="device_specific_lynk_co_wifi_summary">Clears the IPCP-service mark the unit puts on this app\'s Wi-Fi manager.</string>
-    <string name="device_specific_lynk_co_wifi_help">On these units the system\'s Wi-Fi manager treats this app as the car\'s IPCP service, which breaks how the app connects to the phone. The fix clears that mark once for the whole app, so every Wi-Fi operation goes back to the standard behaviour. On a unit without this mark the fix does nothing.</string>
+    <string name="device_specific_lynk_co_wifi_summary">Allows this app to work with headunit\'s internal WiFi.</string>
+    <string name="device_specific_lynk_co_wifi_help">Tested on Lynk &amp; Co 09 only.</string>
     <string name="device_specific_pause_projection_reverse">Pause Android Auto projection on Reverse gear</string>
     <string name="device_specific_pause_projection_reverse_summary">Pause Android Auto while the car is in Reverse.</string>
     <string name="device_specific_pause_projection_reverse_help">While the car is in Reverse, the app releases Android Auto video focus so the rear camera can show. When Reverse ends, the projection comes back. The app reads the gear from the unit\'s MCU, so the fix works only where the app can reach the MCU.</string>

@@ -2732,7 +2732,7 @@ class SettingsFragment : Fragment() {
             stableId = "deviceSpecificSettings",
             nameResId = R.string.device_specific_settings,
             value = getString(R.string.device_specific_settings_description),
-            searchKeywords = "head unit model Lynk&Co Wi-Fi",
+            searchKeywords = "head unit model Adayo Haval reverse gear MCU Lynk&Co Wi-Fi",
             onClick = {
                 findNavController().navigate(R.id.action_settingsFragment_to_deviceSpecificSettingsFragment)
             }

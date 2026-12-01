@@ -19,4 +19,5 @@ class Settings {
     var attachHwDspEqualizer=false
     var playbackFocusMode=PlaybackFocusPolicy.Mode.ALWAYS
     var playbackFocusSelfDefeating=false
+    var mapsAudioOnly=false
 }

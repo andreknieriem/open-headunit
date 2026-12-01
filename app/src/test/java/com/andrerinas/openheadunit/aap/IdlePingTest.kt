@@ -137,6 +137,69 @@ class IdlePingTest {
         verifyNoMoreInteractions(f.writer)
     }
 
+    @Test fun quietUsbWaitsForOneWrittenPingAndAnyInboundTrafficClearsTheWarning() = withFixture { f ->
+        f.set("bluetoothLinkMonitor", mock(com.andrerinas.openheadunit.utils.BluetoothLinkMonitor::class.java))
+        f.set("connection", mock(ProjectionConnection::class.java).also {
+            `when`(it.type).thenReturn(ProjectionConnection.Type.USB)
+        })
+        val writes = ArrayDeque<Runnable>()
+        `when`(f.handler.post(any<Runnable>())).thenAnswer { writes.add(it.getArgument(0)) }
+        `when`(f.writer.send(any(), anyInt())).thenAnswer {
+            f.frames += it.getArgument<ByteArray>(0).copyOf(it.getArgument<Int>(1))
+            AapTlsWriter.Result.SENT
+        }
+
+        f.receive()
+        f.now += ProjectionWatchdogPolicy.LINK_QUIET_MS
+        assertFalse(f.transport.usbIdleProbeTimedOut())
+        assertTrue(writes.isEmpty())
+        f.now++
+        assertFalse(f.transport.usbIdleProbeTimedOut())
+        f.now += 8_000 // A blocked send queue is not a missed reply.
+        assertFalse(f.transport.usbIdleProbeTimedOut())
+        writes.removeFirst().run()
+        assertEquals(f.now * 1_000_000L, f.ping().timestamp)
+        f.now += 3_999
+        assertFalse(f.transport.usbIdleProbeTimedOut())
+        f.now++
+        assertTrue(f.transport.usbIdleProbeTimedOut())
+        assertTrue(writes.isEmpty())
+
+        f.receive(Channel.ID_AUD) // A late reply need not be a Pong or a video frame.
+        assertFalse(f.transport.usbIdleProbeTimedOut())
+        f.now += ProjectionWatchdogPolicy.LINK_QUIET_MS + 1
+        assertFalse(f.transport.usbIdleProbeTimedOut())
+        f.receive() // Traffic before the pending write makes even that ping unnecessary.
+        writes.removeFirst().run()
+        assertEquals(1, f.frames.size)
+        assertFalse(f.transport.usbIdleProbeTimedOut())
+
+        f.now += ProjectionWatchdogPolicy.LINK_QUIET_MS + 1
+        assertFalse(f.transport.usbIdleProbeTimedOut())
+        writes.removeFirst().run()
+        f.now++
+        f.receive(Channel.ID_CTR) // Prompt control traffic keeps a static picture healthy.
+        f.now += 4_000
+        assertFalse(f.transport.usbIdleProbeTimedOut())
+        assertEquals(2, f.frames.size)
+        assertTrue(writes.isEmpty())
+    }
+
+    @Test fun usbProbeDoesNotStartAReplyDeadlineIfTlsRetiresAtWrite() = withFixture { f ->
+        f.set("connection", mock(ProjectionConnection::class.java).also {
+            `when`(it.type).thenReturn(ProjectionConnection.Type.USB)
+        })
+        val writes = ArrayDeque<Runnable>()
+        `when`(f.handler.post(any<Runnable>())).thenAnswer { writes.add(it.getArgument(0)) }
+        `when`(f.writer.send(any(), anyInt())).thenReturn(AapTlsWriter.Result.NOT_READY)
+        f.receive()
+        f.now += ProjectionWatchdogPolicy.LINK_QUIET_MS + 1
+        assertFalse(f.transport.usbIdleProbeTimedOut())
+        writes.removeFirst().run()
+        f.now += 5_000
+        assertFalse(f.transport.usbIdleProbeTimedOut())
+    }
+
     @Test fun activeVideoAndAudioCannotSuppressPeriodicKeepalive() = withFixture { f ->
         f.receive()
         f.tick.run()

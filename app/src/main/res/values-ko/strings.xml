@@ -1389,11 +1389,14 @@
     <string name="raise_projection_during_call_summary">단독 모드 및 FYT 기기. 통화 화면을 숨깁니다. 일부 기기에서는 작동하지 않을 수 있습니다.</string>
     <string name="show_over_lock_screen">잠금 화면 위에 표시</string>
     <string name="show_over_lock_screen_summary">잠겨 있어도 지도와 길 안내가 보입니다. 터치와 버튼은 작동하지 않습니다.</string>
-    <string name="show_over_lock_screen_help">Android Auto 화면을 잠금 화면 위에 표시하여 잠금을 해제하지 않고도 지도와 길 안내를 볼 수 있습니다. 이 기기가 잠겨 있는 동안에는 휴대전화로 아무것도 전달되지 않습니다. 터치, 버튼, 로터리 컨트롤러, 음성 버튼이 차단되고 지도가 앞으로 표시됩니다. 뒤로를 누르면 PIN, 패턴 또는 비밀번호로 잠금을 해제할 수 있으며, 그 후에는 평소처럼 작동합니다. 휴대전화 자체의 음악, 통화, 음성 비서에는 영향이 없습니다.</string>
+    <string name="show_over_lock_screen_help">Android Auto 화면을 잠금 화면 위에 표시하여 잠금을 해제하지 않고도 지도와 길 안내를 볼 수 있습니다. 이 기기가 잠겨 있는 동안에는 휴대전화로 아무것도 전달되지 않습니다. 터치, 버튼, 로터리 컨트롤러, 음성 버튼이 차단되고 지도가 앞으로 표시됩니다. 유일한 예외는 “잠금 중 제스처”로, 트랙 변경과 재생용 미디어 키를 보낼 수 있습니다. 뒤로를 누르면 PIN, 패턴 또는 비밀번호로 잠금을 해제할 수 있으며, 그 후에는 평소처럼 작동합니다. 휴대전화 자체의 음악, 통화, 음성 비서에는 영향이 없습니다.</string>
     <string name="show_over_lock_screen_locked_toast">잠김. 잠금 해제하려면 뒤로를 누르세요.</string>
     <string name="night_overlay_while_locked">잠금 중 야간 오버레이</string>
     <string name="night_overlay_while_locked_summary">지도 대신 시계, 다음 회전, 곡을 표시.</string>
-    <string name="night_overlay_while_locked_help">이 기기가 잠겨 있는 동안 Android Auto 화면 대신 야간 오버레이를 표시합니다. 어두운 배경에 시계, 다음 회전, 재생 중인 곡이 나타납니다. 지도, 저장한 장소, 발신자 이름 같은 Android Auto 팝업은 가려집니다. 잠금을 해제하면 화면이 다시 표시됩니다. 이 기기가 표시하는 내용만 바꾸고 휴대전화로는 아무것도 보내지 않습니다. 글자 크기, 배경, 표시할 줄은 “제스처”의 야간 오버레이 설정에서 정합니다.</string>
+    <string name="night_overlay_while_locked_help">이 기기가 잠겨 있는 동안 Android Auto 화면 대신 야간 오버레이를 표시합니다. 어두운 배경에 시계, 다음 회전, 재생 중인 곡이 나타납니다. 지도, 저장한 장소, 발신자 이름 같은 Android Auto 팝업은 가려집니다. 두 손가락으로 위로 스와이프하면 지도, 아래로 스와이프하면 오버레이가 표시되며, 마지막 화면은 다음 잠금에도 유지됩니다. 잠금을 해제하면 화면이 다시 표시됩니다. 이 기기가 표시하는 내용만 바꾸고 휴대전화로는 아무것도 보내지 않습니다. 글자 크기, 배경, 표시할 줄은 “제스처”의 야간 오버레이 설정에서 정합니다.</string>
+    <string name="locked_gestures">잠금 중 제스처</string>
+    <string name="locked_gestures_summary">두 손가락: 좌우로 스와이프하면 트랙 변경, 탭하면 재생/일시정지.</string>
+    <string name="locked_gestures_help">이 기기가 잠겨 있는 동안 두 손가락으로 오른쪽으로 스와이프하면 다음 트랙, 왼쪽은 이전 트랙, 두 손가락으로 탭하면 재생 또는 일시정지합니다. 보낸 키는 짧은 알림으로 표시됩니다. 제스처는 미디어 키로만 휴대전화에 전달되며 재생 외에는 아무것도 제어하지 않습니다. 터치는 Android Auto에 절대 전달되지 않습니다. 한 손가락 터치는 “잠김” 알림만 표시합니다.</string>
     <string name="audio_stream_settings">오디오 스트림</string>
     <string name="audio_stream_settings_description">각 Android Auto 오디오 채널에 사용할 시스템 스트림을 선택하세요.</string>
     <string name="audio_stream_settings_info">Android Auto는 미디어, 안내 음성, 시스템 소리의 세 채널로 오디오를 보냅니다. 각 채널의 오디오는 시스템 스트림으로 헤드유닛에 전달됩니다. 선택한 스트림에 따라 볼륨 키로 조절하는 음량 항목이 달라집니다. 많은 헤드유닛에서는 앰프의 음소거가 해제되는지도 스트림에 따라 달라집니다. 저장하기 전에 스피커 버튼으로 해당 스트림의 테스트음을 들어 보세요.</string>

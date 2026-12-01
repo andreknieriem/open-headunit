@@ -338,6 +338,27 @@ class Settings(private val context: Context) {
             prefs.edit().putBoolean("night-overlay-while-locked", value).apply()
         }
 
+    /**
+     * The view a locked unit chose last by a two-finger swipe: true for the night overlay (swipe
+     * down), false for the map (swipe up). Kept for the next lock; runtime state, not backed up.
+     */
+    var lockedOverlayChosen: Boolean
+        get() = prefs.getBoolean("locked-overlay-chosen", true)
+        set(value) {
+            prefs.edit().putBoolean("locked-overlay-chosen", value).apply()
+        }
+
+    /**
+     * Two-finger gestures on a locked unit shown over the lock screen: swipe for the next or
+     * previous track, tap for play or pause. They are sent as media keys, never as touches; see
+     * [com.andrerinas.openheadunit.input.LockedGestureTracker]. Off by default.
+     */
+    var lockedGestures: Boolean
+        get() = prefs.getBoolean("locked-gestures", false)
+        set(value) {
+            prefs.edit().putBoolean("locked-gestures", value).apply()
+        }
+
     var nightMode: NightMode
         get() {
             val value = prefs.getInt("night-mode", 0)

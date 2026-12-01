@@ -58,6 +58,9 @@ import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.input.KeyLearnPolicy
 import com.andrerinas.openheadunit.input.LockedInputPolicy
 import com.andrerinas.openheadunit.input.LockedViewPolicy
+import com.andrerinas.openheadunit.input.LockedGestureTracker
+import com.andrerinas.openheadunit.input.LockedGestureFeed
+import com.andrerinas.openheadunit.input.LockedTouchPolicy
 import com.andrerinas.openheadunit.utils.BluetoothHelper
 import com.andrerinas.openheadunit.utils.CarLauncherManager
 import com.andrerinas.openheadunit.utils.DisplayTargets
@@ -123,6 +126,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     // "Locked" hint, and the receiver that follows screen-off and unlock.
     private var exitDialog: androidx.appcompat.app.AlertDialog? = null
     private var lastLockedHintMs = 0L
+    /** Follows the current touch on a locked unit when "Gestures while locked" is on. */
+    private var lockedGesture: LockedGestureTracker? = null
     private var isLockStateReceiverRegistered = false
     private val lockStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -202,6 +207,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private var nightOverlay: NightProjectionOverlay? = null
     /** True while the night overlay is up because "Night overlay while locked" put it up. */
     private var lockedUnitOwnsOverlay = false
+
+    /** The "Night overlay while locked" setting, read when the lock state is, not on every touch event. */
+    private var nightOverlayWhileLockedOn = false
     private var dimmerView: ProjectionDimmerView? = null
     private val performanceOverlay by lazy {
         PerformanceOverlay(settings) { videoDecoder.lastFrameRenderedMs }
@@ -1584,6 +1592,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
      * screen's dialogs and brings Android Auto's map to the front.
      */
     private fun refreshLockedInput(reason: String, screenOff: Boolean = false) {
+        LockedInputPolicy.mediaKeys = settings.lockedGestures
+        nightOverlayWhileLockedOn = settings.nightOverlayWhileLocked
         val enabled = settings.showOverLockScreen
         val deviceLocked = if (LockedInputPolicy.needsLockState(enabled, screenOff)) isDeviceLockedNow() else null
         val engage = LockedInputPolicy.shouldEngage(enabled, deviceLocked, screenOff)
@@ -1614,7 +1624,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         val visible = overlay.visibility == View.VISIBLE
         if (!visible) lockedUnitOwnsOverlay = false
         when (LockedViewPolicy.decide(LockedInputPolicy.engaged, settings.nightOverlayWhileLocked,
-            visible, lockedUnitOwnsOverlay)) {
+            visible, lockedUnitOwnsOverlay, settings.lockedOverlayChosen)) {
             LockedViewPolicy.Step.SHOW -> {
                 showNightOverlay()
                 lockedUnitOwnsOverlay = true
@@ -1629,6 +1639,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
     }
 
+    /** A swipe on the locked unit chose the night overlay or the map; the choice is kept for the next lock. */
+    private fun chooseLockedView(overlay: Boolean) {
+        settings.lockedOverlayChosen = overlay
+        syncLockedView()
+    }
+
     /** Asks the system to lift the keyguard; a secure one shows its PIN, pattern or password screen. */
     private fun requestUnlock() {
         ScreenPower.requestDismissKeyguard(this, "AapProjectionActivity (Back on a locked unit)")
@@ -1640,6 +1656,57 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         if (now - lastLockedHintMs < LOCKED_HINT_INTERVAL_MS) return
         lastLockedHintMs = now
         ToastUtils.showToast(this, getString(R.string.show_over_lock_screen_locked_toast), Toast.LENGTH_SHORT)
+    }
+
+    /**
+     * A touch on a locked unit. Nothing of it goes to the phone. With "Gestures while locked" on,
+     * two fingers can swipe or tap for the media keys; with "Night overlay while locked" on, they
+     * can swipe down or up to change the view. One finger alone gets the "Locked" note.
+     */
+    private fun onLockedTouch(ev: MotionEvent) {
+        val overlaySwipes = nightOverlayWhileLockedOn
+        if (!LockedTouchPolicy.followsGestures(LockedInputPolicy.mediaKeys, overlaySwipes)) {
+            lockedGesture = null
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN) showLockedHint()
+            return
+        }
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN ->
+                lockedGesture = LockedGestureTracker(resources.displayMetrics.density)
+            MotionEvent.ACTION_UP -> {
+                if (lockedGesture?.sawSecondFinger != true) showLockedHint()
+                lockedGesture = null
+            }
+            MotionEvent.ACTION_CANCEL -> lockedGesture = null
+            else -> {
+                // The feed reads the fingers; this screen reads coordinates only in the overlay's frame.
+                val tracker = lockedGesture ?: return
+                val gesture = LockedGestureFeed.feed(tracker, ev) ?: return
+                performLockedGesture(LockedTouchPolicy.outcome(gesture, LockedInputPolicy.mediaKeys, overlaySwipes))
+            }
+        }
+    }
+
+    /** Carries out what [LockedTouchPolicy] answered for a locked-unit gesture. */
+    private fun performLockedGesture(outcome: LockedTouchPolicy.Outcome) {
+        val keyCode = when (outcome) {
+            LockedTouchPolicy.Outcome.None -> return
+            is LockedTouchPolicy.Outcome.ShowView -> {
+                chooseLockedView(overlay = outcome.overlay)
+                return
+            }
+            is LockedTouchPolicy.Outcome.MediaKey -> outcome.keyCode
+        }
+        val label = when (keyCode) {
+            KeyEvent.KEYCODE_MEDIA_NEXT -> R.string.key_media_next
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> R.string.key_media_prev
+            else -> R.string.key_media_play_pause
+        }
+        AppLog.i("AapProjectionActivity: locked-unit gesture sends key $keyCode")
+        // Straight to the transport, past the keymap: a gesture is not a learned hardware key.
+        commManager.send(keyCode, true)
+        commManager.send(keyCode, false)
+        ToastUtils.showToast(this, label, Toast.LENGTH_SHORT)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -2404,13 +2471,15 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private val commManager get() = App.provide(this).commManager
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        // A locked unit takes no touch at all: not Android Auto's, not this screen's buttons or
-        // gestures. Re-read the lock state on each new touch in case a broadcast was missed.
+        // A locked unit passes no touch on: not to Android Auto, not to this screen's buttons or
+        // its unlocked gestures. Re-read the lock state on each new touch in case a broadcast was
+        // missed.
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) refreshLockedInput("touch")
         if (LockedInputPolicy.engaged) {
-            if (ev.actionMasked == MotionEvent.ACTION_DOWN) showLockedHint()
+            onLockedTouch(ev)
             return true
         }
+        lockedGesture = null
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             consumeGestureUntilUp = false
             clearTwoFingerTracking()

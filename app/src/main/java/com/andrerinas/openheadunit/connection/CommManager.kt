@@ -53,6 +53,7 @@ import com.andrerinas.openheadunit.connection.projection.SocketProjectionConnect
 import com.andrerinas.openheadunit.connection.projection.StandardUsbProjectionConnection
 import com.andrerinas.openheadunit.connection.usb.UsbRecoveryDevice
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
+import com.andrerinas.openheadunit.connection.wifi.direct.WifiBandCapability
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.NearbySocket
 
 /**
@@ -341,6 +342,20 @@ class CommManager(
     /** The endpoint an attempt holds a claim for, until SSL; null outside that window. */
     private val claimedEndpoint: String? get() = claimedEndpointOwner?.second
     @Volatile private var starvedSessionStreak = 0
+    // The link this session runs on, read once at the handshake while the socket is live.
+    @Volatile private var sessionLink: Pair<ProjectionConnection, VideoStarvationPolicy.Link>? = null
+    @Volatile private var starvedStreakLink: VideoStarvationPolicy.Link? = null
+
+    /** The earned cap, for this session's link only. A link not read yet keeps the old rule: every link. */
+    val linkProvedTooSlow: Boolean
+        get() {
+            if (!settings.videoProfileStarvationCapStored) return false
+            val link = sessionLink?.takeIf { it.first === _connection }?.second ?: return true
+            return VideoStarvationPolicy.capsLink(true, settings.videoProfileStarvationCapLinks, link)
+        }
+
+    private fun readSessionLink(conn: ProjectionConnection): VideoStarvationPolicy.Link? =
+        if (conn is SocketProjectionConnection && !conn.isLoopbackPeer) SessionLinkReader.read(context, conn) else null
 
     private val _backgroundNotification = BackgroundNotification(context)
 
@@ -1090,6 +1105,7 @@ class CommManager(
                 val shook = transport.startHandshake(conn, usbIdentity)
                 if (_connection !== conn || (shook && _transport !== transport)) return@withContext
                 if (shook) {
+                    val link = readSessionLink(conn)
                     val live = withLiveTransport(transport, ConnectionState.StartingTransport) {
                         // A session that got this far had a working link to carry video on. See
                         // VideoStarvationPolicy for what it means when one ends without carrying any.
@@ -1097,6 +1113,7 @@ class CommManager(
                         recoveryOwner = usbRecoveryOwner
                         usbSaveOwner = null
                         sessionReachedHandshake = true
+                        sessionLink = link?.let { conn to it }
                         videoDecoder.beginSession()
                         ProjectionHealthRecorder.reset()
                         silentPeerFailures = 0
@@ -1787,6 +1804,7 @@ class CommManager(
         byeByeReason: com.andrerinas.openheadunit.aap.protocol.proto.Control.ByeByeReason = com.andrerinas.openheadunit.aap.protocol.proto.Control.ByeByeReason.USER_SELECTION,
         reason: DisconnectReason = DisconnectReason.CONNECTION_ENDED,
     ) {
+        var endedLink: VideoStarvationPolicy.Link? = null
         val (transport, connection, closeAudio) = synchronized(transportLifecycleLock) {
             // destroy() also reaches this path without a preceding disconnect(). Retire an
             // unpublished candidate before the owner-null fast path, just like an active owner.
@@ -1802,6 +1820,8 @@ class CommManager(
             val connection = _connection
             if (transport == null && connection == null) return
             val session = audioDecoder.captureCleanup()
+            endedLink = sessionLink?.takeIf { it.first === _connection }?.second
+            sessionLink = null
             _transport = null
             _connection = null
             Triple(transport, connection, session)
@@ -1819,7 +1839,7 @@ class CommManager(
         recordProjectionHealth()
         dimState.resetForNewSession()
         noteSessionEnded(renderedAnyFrame = videoDecoder.framesRenderedThisSession > 0L, deliberateEnd = reason != DisconnectReason.CONNECTION_ENDED,
-            loopback = (connection as? SocketProjectionConnection)?.isLoopbackPeer == true)
+            link = endedLink)
         // The close is in its own phase because it is the one that must happen: a throw from the
         // ByeBye send or either decoder stop used to skip it, leaving the phone's head unit server
         // holding a peer that never came back. See TeardownGuard.
@@ -1866,21 +1886,28 @@ class CommManager(
      * retired there**: capping is what made that session render, so releasing it on the same event
      * would uncap, starve three more times and earn it again forever. Only the user changing the
      * resolution or the frame rate takes it off (`SettingsFragment`).
+     * The cap covers only the links it was earned on (VideoStarvationPolicy.Link); the banner clears on any render, as before.
      */
-    private fun noteSessionEnded(renderedAnyFrame: Boolean, deliberateEnd: Boolean = false, loopback: Boolean = false) {
+    private fun noteSessionEnded(renderedAnyFrame: Boolean, deliberateEnd: Boolean = false, link: VideoStarvationPolicy.Link? = null) {
         val reachedHandshake = sessionReachedHandshake
         sessionReachedHandshake = false
         // An intentional end says nothing about the link's ability to carry video.
-        // Nor does a Self Mode session: it has no link to judge or to clear.
-        if (deliberateEnd || loopback) return
+        // Nor does a session with no radio link (USB, Self Mode): it has no link to judge or to clear.
+        if (deliberateEnd || link == null) return
+        val sameLink = starvedStreakLink?.let { VideoStarvationPolicy.sameRoute(it, link) } ?: true
         starvedSessionStreak = VideoStarvationPolicy.nextStreak(
-            starvedSessionStreak, reachedHandshake, renderedAnyFrame, loopback
+            starvedSessionStreak, reachedHandshake, renderedAnyFrame, sameLink = sameLink
         )
+        if (reachedHandshake) starvedStreakLink = link
         if (reachedHandshake && renderedAnyFrame) {
             ConnectionIssues.clear(context, ConnectionIssue.VIDEO_LINK_TOO_SLOW)
         }
         if (VideoStarvationPolicy.shouldCap(starvedSessionStreak)) {
-            settings.videoProfileStarvationCap = true
+            val capped = settings.videoProfileStarvationCapStored
+            val links = settings.videoProfileStarvationCapLinks
+            val next = VideoStarvationPolicy.linksAfterCap(capped, links, link)
+            if (next != links) settings.videoProfileStarvationCapLinks = next
+            if (!capped) settings.videoProfileStarvationCapStored = true
         }
         if (VideoStarvationPolicy.shouldAdvise(starvedSessionStreak)) {
             AppLog.w(
@@ -1888,9 +1915,10 @@ class CommManager(
                     "frame arriving. The phone is connecting and then giving up on the video stream, " +
                     "which is what a WiFi link too slow to carry it looks like. The next connection " +
                     "is offered at most ${NarrowBandProfilePolicy.CAPPED_RESOLUTION.resName} and " +
-                    "${NarrowBandProfilePolicy.CAPPED_FRAME_RATE} fps with AAC audio instead of what " +
+                    "${NarrowBandProfilePolicy.CAPPED_FRAME_RATE} fps${if (WifiBandCapability.platformCannotAsk()) "" else " with AAC audio"} instead of what " +
                     "Video settings say. Changing the resolution or the frame rate yourself takes " +
-                    "that back off; moving the access point to 5 GHz is the other fix."
+                    "that back off; moving the access point to 5 GHz is the other fix. " +
+                    "(this link: ${link.route}, ${link.band ?: "band unknown"})"
             )
             ConnectionIssues.raise(context, ConnectionIssue.VIDEO_LINK_TOO_SLOW)
         }

@@ -1338,7 +1338,7 @@
     <string name="narrow_band_profile_cap">2.4 GHz 连接时降低视频画质</string>
     <string name="narrow_band_profile_cap_description">在 2.4 GHz 连接下，向手机请求最高 720p、30 fps 和 AAC 音频，而不使用你的视频设置。实测显示，该连接上全速率视频流完全没有画面，而较低速率的流保持正常。低于 Android 5 的设备保留未压缩音频，因为 AAC 对它得不偿失。关闭此选项可完全按你的设置传输，但连接无法承载时画面可能为空。</string>
     <string name="narrow_band_profile_cap_summary">2.4 GHz 下向手机请求 720p、30 fps，Android 5 起另请求 AAC 音频。</string>
-    <string name="connection_issue_banner_video_link_too_slow">WLAN 连接速度太慢，无法传输视频，因此应用已将视频降至 720p、30 FPS。点按可自行设置分辨率。使用 5 GHz 网络也会有帮助。</string>
+    <string name="connection_issue_banner_video_link_too_slow">WLAN 连接速度太慢，无法传输视频，因此应用向手机请求最高 720p、30 FPS。点按可自行设置更低的分辨率。使用 5 GHz 网络也会有帮助。</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">本机不使用您选择的 5 GHz 信道，而选了一个部分手机看不到的信道。点按可将 Wi-Fi Direct 切换为 2.4 GHz，该频段适用于所有地区。</string>
     <string name="connection_issue_banner_headunit_server_deaf">您手机上 Android Auto 的主机服务器已停止响应。请在手机上，到 Android Auto 的开发者设置中停止并重新启动它。</string>
     <string name="connection_issue_banner_hands_free_held">另一台设备正在占用本机的免提连接，而 Android Auto 需要该连接。请断开那台设备，本机会再次尝试。</string>

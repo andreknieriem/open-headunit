@@ -72,6 +72,9 @@ class SocketProjectionConnection(
     internal val isLoopbackPeer: Boolean
         get() = !singleMessage && !LoopbackBindPolicy.needsNetworkBinding(ip)
 
+    internal val localInetAddress: java.net.InetAddress?
+        get() = try { transport.localAddress } catch (e: Exception) { null }
+
     internal fun galVersionPeer(): GalVersionPolicy.Peer.Tcp? {
         // Nearby uses a synthetic address, and loopback may be a shared proxy rather than a peer.
         if (singleMessage) return null

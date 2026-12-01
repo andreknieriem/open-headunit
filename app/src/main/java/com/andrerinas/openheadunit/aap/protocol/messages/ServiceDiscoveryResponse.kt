@@ -471,7 +471,7 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
                 capEnabled = settings.narrowBandProfileCap,
                 sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
                 bandUnreadable = WifiBandCapability.bandUnreadable(),
-                linkProvedTooSlow = settings.videoProfileStarvationCap,
+                linkProvedTooSlow = comm.linkProvedTooSlow,
             )
         } catch (e: Exception) {
             AppLog.d("[ServiceDiscovery] could not evaluate the band cap: ${e.message}")
@@ -495,7 +495,8 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
                 wirelessSession = NarrowBandProfilePolicy.overRadio(comm.isWirelessSession, comm.isLoopbackSession),
                 capEnabled = settings.narrowBandProfileCap,
                 sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
-                linkProvedTooSlow = settings.videoProfileStarvationCap,
+                linkProvedTooSlow = comm.linkProvedTooSlow,
+                bandUnreadable = WifiBandCapability.platformCannotAsk(),
                 localHotspotNarrow = WifiBandCapability.isLocalHotspotNarrow(),
             )
             if (aac && !userChoice) {
@@ -534,7 +535,7 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
                     capEnabled = settings.narrowBandProfileCap,
                     sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
                     bandUnreadable = WifiBandCapability.bandUnreadable(),
-                    linkProvedTooSlow = settings.videoProfileStarvationCap,
+                    linkProvedTooSlow = comm.linkProvedTooSlow,
                     localHotspotNarrow = WifiBandCapability.isLocalHotspotNarrow(),
                 )
             } catch (e: Exception) {

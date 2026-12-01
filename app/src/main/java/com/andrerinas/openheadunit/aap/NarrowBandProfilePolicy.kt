@@ -129,9 +129,9 @@ object NarrowBandProfilePolicy {
 
     /**
      * Whether to announce AAC for the audio sinks: the user's choice, or the cap's. Only ever adds
-     * AAC; a user who turned it on keeps it on every link. An old platform's unreadable band does not
-     * count: below API 21 the AAC decode costs more CPU than PCM costs on the link. A narrow local
-     * hotspot ([localHotspotNarrow], API 26 and up) still does.
+     * AAC; a user who turned it on keeps it on every link. Below API 21 ([bandUnreadable]) the cap
+     * never adds AAC, on either road: the decode costs more CPU than PCM costs on the link.
+     * A narrow local hotspot ([localHotspotNarrow], API 26 and up) still adds it.
      */
     fun useAac(
         userChoice: Boolean,
@@ -140,9 +140,10 @@ object NarrowBandProfilePolicy {
         capEnabled: Boolean,
         sessionFrequencyMhz: Int = 0,
         linkProvedTooSlow: Boolean = false,
+        bandUnreadable: Boolean,
         localHotspotNarrow: Boolean = false
-    ): Boolean = userChoice ||
-        caps(supports5Ghz, wirelessSession, capEnabled, sessionFrequencyMhz, bandUnreadable = localHotspotNarrow, linkProvedTooSlow)
+    ): Boolean = userChoice || (!bandUnreadable &&
+        caps(supports5Ghz, wirelessSession, capEnabled, sessionFrequencyMhz, bandUnreadable = localHotspotNarrow, linkProvedTooSlow))
 
     /**
      * The ceiling this link puts on the resolution, or null when it puts none.
@@ -182,12 +183,13 @@ object NarrowBandProfilePolicy {
         // The earned cap answers first: it is the one reason that is a measurement of this link
         // rather than an inference about it, and it applies whatever the band switch says.
         if (linkProvedTooSlow) {
+            // A narrow local hotspot also reads unreadable, but only an old platform keeps PCM.
+            val music = if (bandUnreadable && !localHotspotNarrow) "" else ", and the music is sent as AAC rather than uncompressed PCM"
             return "Connections here have repeatedly set up every channel and then ended without " +
                 "a single video frame arriving, which is a link that cannot carry the picture " +
                 "this unit is asking for. The phone is being asked for at most " +
-                "${CAPPED_RESOLUTION.resName} and $CAPPED_FRAME_RATE fps, and the music is sent " +
-                "as AAC rather than uncompressed PCM. Change the resolution or the frame rate in " +
-                "Video settings to take this back off."
+                "${CAPPED_RESOLUTION.resName} and $CAPPED_FRAME_RATE fps$music. " +
+                "Change the resolution or the frame rate in Video settings to take this back off."
         }
         if (!runsNarrow(supports5Ghz, sessionFrequencyMhz, bandUnreadable)) return null
         // Which of the three reasons this link is narrow, because the remedies differ: the first is

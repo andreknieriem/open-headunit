@@ -1344,7 +1344,7 @@
     <string name="narrow_band_profile_cap">2.4 GHzの回線では映像を下げる</string>
     <string name="narrow_band_profile_cap_description">2.4 GHz の回線では、映像設定の代わりに、スマートフォンへ最大 720p、30 fps、AAC 音声を要求します。計測では、この回線でフルレートのストリームは映像がまったく表示されず、低いレートでは維持されました。Android 5 未満の本体では、AAC のほうが負荷が大きいため、非圧縮の音声のままにします。設定どおりの映像にするにはオフにしてください。回線が耐えられない場合、映像が空になることがあります。</string>
     <string name="narrow_band_profile_cap_summary">2.4 GHz では、720p と 30 fps、Android 5 以降は AAC 音声を要求します。</string>
-    <string name="connection_issue_banner_video_link_too_slow">WiFi回線が映像を運ぶには遅すぎたため、アプリは720p・30 FPSに下げました。タップして解像度を自分で設定してください。5GHzネットワークも効果があります。</string>
+    <string name="connection_issue_banner_video_link_too_slow">WiFi回線が映像を運ぶには遅すぎたため、アプリはスマートフォンに最大720p・30 FPSを要求します。タップして、より低い解像度を自分で設定してください。5GHzネットワークも効果があります。</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">この機器は選択した5GHzチャンネルを使用せず、一部のスマートフォンから見えないチャンネルを選びました。タップしてWi-Fi Directを2.4GHzに切り替えてください。2.4GHzならどのスマートフォンでも使えます。</string>
     <string name="connection_issue_banner_headunit_server_deaf">スマートフォンのAndroid Autoヘッドユニットサーバーが応答しなくなりました。スマートフォンでAndroid Autoの開発者設定からこれを停止し、再度開始してください。</string>
     <string name="connection_issue_banner_hands_free_held">別のデバイスがこの機器のハンズフリー接続を使用しており、Android Autoにはこれが必要です。そのデバイスを切断すると、この機器は再試行します。</string>

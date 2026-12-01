@@ -130,8 +130,8 @@ class NarrowBandProfilePolicyTest {
                 for (capEnabled in listOf(true, false)) {
                     val label = "$supports/$wireless/$capEnabled"
                     val capped = NarrowBandProfilePolicy.caps(supports, wireless, capEnabled)
-                    assertTrue(label, NarrowBandProfilePolicy.useAac(true, supports, wireless, capEnabled))
-                    assertEquals(label, capped, NarrowBandProfilePolicy.useAac(false, supports, wireless, capEnabled))
+                    assertTrue(label, NarrowBandProfilePolicy.useAac(true, supports, wireless, capEnabled, bandUnreadable = false))
+                    assertEquals(label, capped, NarrowBandProfilePolicy.useAac(false, supports, wireless, capEnabled, bandUnreadable = false))
                 }
             }
         }
@@ -241,7 +241,7 @@ class NarrowBandProfilePolicyTest {
         assertTrue(
             NarrowBandProfilePolicy.useAac(
                 userChoice = false, supports5Ghz = true, wirelessSession = true, capEnabled = true,
-                sessionFrequencyMhz = 2437
+                sessionFrequencyMhz = 2437, bandUnreadable = false
             )
         )
     }
@@ -346,7 +346,7 @@ class NarrowBandProfilePolicyTest {
         assertFalse(
             NarrowBandProfilePolicy.useAac(
                 userChoice = false, supports5Ghz = null, wirelessSession = true, capEnabled = true,
-                sessionFrequencyMhz = 0
+                sessionFrequencyMhz = 0, bandUnreadable = false
             )
         )
         assertEquals(
@@ -365,13 +365,39 @@ class NarrowBandProfilePolicyTest {
     }
 
     @Test
+    fun `an earned cap below API 21 lowers the video but keeps PCM`() {
+        for (capEnabled in listOf(true, false)) {
+            assertFalse(NarrowBandProfilePolicy.useAac(false, null, true, capEnabled, linkProvedTooSlow = true, bandUnreadable = true))
+            assertEquals(30, NarrowBandProfilePolicy.cappedFrameRate(60, null, true, capEnabled, bandUnreadable = true, linkProvedTooSlow = true))
+        }
+        assertEquals(
+            NarrowBandProfilePolicy.CAPPED_RESOLUTION,
+            NarrowBandProfilePolicy.linkCeiling(null, true, true, bandUnreadable = true, linkProvedTooSlow = true)
+        )
+        assertTrue(NarrowBandProfilePolicy.useAac(true, null, true, true, linkProvedTooSlow = true, bandUnreadable = true))
+    }
+
+    @Test
+    fun `the earned cap advice names AAC only where it is sent`() {
+        val old = NarrowBandProfilePolicy.advice(null, 60, true, true, bandUnreadable = true, linkProvedTooSlow = true)!!
+        assertFalse(old.contains("AAC"))
+        val current = NarrowBandProfilePolicy.advice(null, 60, true, true, bandUnreadable = false, linkProvedTooSlow = true)!!
+        assertTrue(current.contains("AAC"))
+        val hotspot = NarrowBandProfilePolicy.advice(
+            null, 60, true, true, bandUnreadable = true, linkProvedTooSlow = true, localHotspotNarrow = true
+        )!!
+        assertTrue(hotspot.contains("AAC"))
+    }
+
+    @Test
     fun `AAC still comes from a real 2_4 GHz reading, a proved slow link and the user`() {
-        assertTrue(NarrowBandProfilePolicy.useAac(false, false, true, true))
-        assertTrue(NarrowBandProfilePolicy.useAac(false, true, true, true, sessionFrequencyMhz = 2437))
-        assertTrue(NarrowBandProfilePolicy.useAac(false, null, true, true, linkProvedTooSlow = true))
-        assertTrue(NarrowBandProfilePolicy.useAac(true, null, false, false))
-        assertTrue(NarrowBandProfilePolicy.useAac(true, true, true, true, sessionFrequencyMhz = 5180))
-        assertTrue(NarrowBandProfilePolicy.useAac(false, null, true, true, localHotspotNarrow = true))
+        // Third line: supports5Ghz null with bandUnreadable false is an API 21+ unit whose WiFi service did not answer.
+        assertTrue(NarrowBandProfilePolicy.useAac(false, false, true, true, bandUnreadable = false))
+        assertTrue(NarrowBandProfilePolicy.useAac(false, true, true, true, sessionFrequencyMhz = 2437, bandUnreadable = false))
+        assertTrue(NarrowBandProfilePolicy.useAac(false, null, true, true, linkProvedTooSlow = true, bandUnreadable = false))
+        assertTrue(NarrowBandProfilePolicy.useAac(true, null, false, false, bandUnreadable = false))
+        assertTrue(NarrowBandProfilePolicy.useAac(true, true, true, true, sessionFrequencyMhz = 5180, bandUnreadable = false))
+        assertTrue(NarrowBandProfilePolicy.useAac(false, null, true, true, bandUnreadable = false, localHotspotNarrow = true))
     }
 
     @Test
@@ -415,7 +441,7 @@ class NarrowBandProfilePolicyTest {
         assertTrue(
             NarrowBandProfilePolicy.useAac(
                 userChoice = false, supports5Ghz = true, wirelessSession = true, capEnabled = true,
-                sessionFrequencyMhz = 5180, linkProvedTooSlow = true
+                sessionFrequencyMhz = 5180, linkProvedTooSlow = true, bandUnreadable = false
             )
         )
     }
@@ -516,7 +542,7 @@ class NarrowBandProfilePolicyTest {
     fun `a loopback session on a unit with no 5 GHz band is not capped`() {
         val loop = NarrowBandProfilePolicy.overRadio(socketSession = true, loopbackSession = true)
         assertFalse(NarrowBandProfilePolicy.caps(supports5Ghz = false, wirelessSession = loop, capEnabled = true))
-        assertFalse(NarrowBandProfilePolicy.useAac(false, supports5Ghz = false, wirelessSession = loop, capEnabled = true))
+        assertFalse(NarrowBandProfilePolicy.useAac(false, supports5Ghz = false, wirelessSession = loop, capEnabled = true, bandUnreadable = false))
         assertEquals(60, NarrowBandProfilePolicy.cappedFrameRate(60, supports5Ghz = false, wirelessSession = loop, capEnabled = true))
         assertNull(NarrowBandProfilePolicy.linkCeiling(supports5Ghz = false, wirelessSession = loop, capEnabled = true))
         assertNull(NarrowBandProfilePolicy.advice(supports5Ghz = false, fpsLimit = 60, wirelessSession = loop, capEnabled = true))
@@ -544,7 +570,7 @@ class NarrowBandProfilePolicyTest {
     @Test
     fun `a no 5 GHz radio on a five gigahertz group is not capped, and says nothing`() {
         assertFalse(NarrowBandProfilePolicy.caps(false, true, true, sessionFrequencyMhz = 5180))
-        assertFalse(NarrowBandProfilePolicy.useAac(false, false, true, true, sessionFrequencyMhz = 5180))
+        assertFalse(NarrowBandProfilePolicy.useAac(false, false, true, true, sessionFrequencyMhz = 5180, bandUnreadable = false))
         assertEquals(60, NarrowBandProfilePolicy.cappedFrameRate(60, false, true, true, sessionFrequencyMhz = 5180))
         assertNull(NarrowBandProfilePolicy.linkCeiling(false, true, true, sessionFrequencyMhz = 5180))
         assertNull(NarrowBandProfilePolicy.advice(false, 60, true, true, sessionFrequencyMhz = 5180))

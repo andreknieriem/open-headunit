@@ -1342,7 +1342,7 @@
     <string name="narrow_band_profile_cap">خفض الفيديو على وصلة 2.4 غيغاهرتز</string>
     <string name="narrow_band_profile_cap_description">على وصلة 2.4 غيغاهرتز، يطلب من الهاتف 720p و30 fps وصوت AAC كحد أقصى بدل إعدادات الفيديو لديك. أظهرت القياسات أن بثًّا بالمعدل الكامل على هذه الوصلة لا يعرض أي صورة، بينما صمد بثّ أقل. تُبقي الوحدة الأقدم من Android 5 الصوت غير مضغوط لأن AAC يكلّفها أكثر مما يوفّر. أوقف الخيار لتحصل على ما ضبطته بالضبط، وتوقّع صورة فارغة إن لم تحتمل الوصلة ذلك.</string>
     <string name="narrow_band_profile_cap_summary">على 2.4 غيغاهرتز، يطلب من الهاتف 720p و30 fps، وصوت AAC من Android 5.</string>
-    <string name="connection_issue_banner_video_link_too_slow">كانت وصلة WiFi أبطأ من أن تنقل الفيديو، لذا خفّضها التطبيق إلى 720p بمعدل 30 FPS. انقر لضبط الدقة بنفسك. تساعد شبكة 5 غيغاهرتز أيضًا.</string>
+    <string name="connection_issue_banner_video_link_too_slow">كانت وصلة WiFi أبطأ من أن تنقل الفيديو، لذا يطلب التطبيق من الهاتف 720p بحد أقصى بمعدل 30 FPS. انقر لتحديد دقة أقل بنفسك. تساعد شبكة 5 غيغاهرتز أيضًا.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">رفضت هذه الوحدة استخدام قناة 5 غيغاهرتز التي اخترتها واختارت قناة لا تراها بعض الهواتف. انقر لتحويل WiFi Direct إلى 2.4 غيغاهرتز، التي تعمل في كل مكان.</string>
     <string name="connection_issue_banner_headunit_server_deaf">توقف خادم الوحدة الرئيسية في Android Auto على هاتفك عن الاستجابة. على الهاتف، أوقفه ثم شغّله مرة أخرى في إعدادات المطوّرين الخاصة بـ Android Auto.</string>
     <string name="connection_issue_banner_hands_free_held">جهاز آخر يستخدم الاتصال الهاتفي الحر الخاص بهذه الوحدة، وهو اتصال يحتاجه Android Auto. افصل ذلك الجهاز وستعيد هذه الوحدة المحاولة.</string>

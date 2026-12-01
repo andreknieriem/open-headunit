@@ -654,7 +654,10 @@ class SettingsFragment : Fragment() {
         val videoProfileChanged =
             (pendingResolution != null && pendingResolution != settings.resolutionId) ||
                 (pendingFpsLimit != null && pendingFpsLimit != settings.fpsLimit)
-        if (videoProfileChanged) settings.videoProfileStarvationCap = false
+        if (videoProfileChanged) {
+            settings.videoProfileStarvationCapStored = false
+            if (settings.videoProfileStarvationCapLinks.isNotEmpty()) settings.videoProfileStarvationCapLinks = emptySet()
+        }
         pendingResolution?.let { if (it != settings.resolutionId) settings.resolutionId = it }
         pendingDpi?.let { if (it != settings.dpiPixelDensity) settings.dpiPixelDensity = it }
         pendingPixelAspectRatioE4?.let { if (it != settings.pixelAspectRatioE4) settings.pixelAspectRatioE4 = it }

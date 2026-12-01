@@ -1976,4 +1976,8 @@
     <string name="hide_exit_button_label">隐藏退出按钮</string>
     <string name="hide_exit_button_summary">请求 Android Auto 隐藏状态栏中的返回车机箭头。</string>
     <string name="hide_exit_button_help">请求 Android Auto 不在侧边栏顶部显示返回车机箭头按钮（GAL 5.0+）。将在下次连接时生效。</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">修复此车机的 Wi-Fi</string>
+    <string name="device_specific_lynk_co_wifi_summary">允许此应用使用车机内置的 Wi-Fi。</string>
+    <string name="device_specific_lynk_co_wifi_help">仅在领克 09（Lynk &amp; Co 09）上测试过。</string>
 </resources>

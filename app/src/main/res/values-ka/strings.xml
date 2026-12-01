@@ -1959,4 +1959,8 @@
     <string name="hide_exit_button_label">გასვლის ღილაკის დამალვა</string>
     <string name="hide_exit_button_summary">სთხოვეთ Android Auto-ს დამალოს მანქანაში დაბრუნების ისარი.</string>
     <string name="hide_exit_button_help">სთხოვს Android Auto-ს არ აჩვენოს მანქანაში დაბრუნების ისრის ღილაკი პანელის ზედა ნაწილში (GAL 5.0+). ამოქმედდება შემდეგი დაკავშირებისას.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Wi-Fi-ს გასწორება ამ მოწყობილობისთვის</string>
+    <string name="device_specific_lynk_co_wifi_summary">აპლიკაციას საშუალებას აძლევს გამოიყენოს მოწყობილობის შიდა Wi-Fi.</string>
+    <string name="device_specific_lynk_co_wifi_help">შემოწმებულია მხოლოდ Lynk &amp; Co 09-ზე.</string>
 </resources>

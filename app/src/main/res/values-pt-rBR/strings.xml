@@ -1978,4 +1978,8 @@
     <string name="hide_exit_button_label">Ocultar o botão de sair</string>
     <string name="hide_exit_button_summary">Pedir ao Android Auto para ocultar a seta de retorno ao carro.</string>
     <string name="hide_exit_button_help">Pede ao Android Auto para não exibir o botão de seta de retorno ao carro no topo da barra (GAL 5.0+). Aplica-se na próxima conexão.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Corrigir Wi-Fi para esta central</string>
+    <string name="device_specific_lynk_co_wifi_summary">Permite que o app use o Wi-Fi interno da central multimídia.</string>
+    <string name="device_specific_lynk_co_wifi_help">Testado apenas no Lynk &amp; Co 09.</string>
 </resources>

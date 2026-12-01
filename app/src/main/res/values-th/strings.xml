@@ -2027,4 +2027,8 @@
     <string name="hide_exit_button_label">ซ่อนปุ่มออก</string>
     <string name="hide_exit_button_summary">ขอให้ Android Auto ซ่อนลูกศรกลับไปยังรถในแถบสถานะ</string>
     <string name="hide_exit_button_help">ขอให้ Android Auto ไม่แสดงปุ่มลูกศรกลับไปยังรถที่ด้านบนของแถบ (GAL 5.0+) มีผลในการเชื่อมต่อครั้งถัดไป</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">แก้ไข Wi-Fi สำหรับเฮดยูนิตนี้</string>
+    <string name="device_specific_lynk_co_wifi_summary">อนุญาตให้แอปนี้ใช้งาน Wi-Fi ภายในของเฮดยูนิต</string>
+    <string name="device_specific_lynk_co_wifi_help">ทดสอบบน Lynk &amp; Co 09 เท่านั้น</string>
 </resources>

@@ -1980,4 +1980,8 @@
     <string name="hide_exit_button_label">Ẩn nút thoát</string>
     <string name="hide_exit_button_summary">Yêu cầu Android Auto ẩn mũi tên quay lại xe trên thanh trạng thái.</string>
     <string name="hide_exit_button_help">Yêu cầu Android Auto không hiển thị nút mũi tên quay lại xe ở đầu thanh (GAL 5.0+). Áp dụng cho lần kết nối tiếp theo.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Sửa Wi-Fi cho đầu phát này</string>
+    <string name="device_specific_lynk_co_wifi_summary">Cho phép ứng dụng hoạt động với Wi-Fi tích hợp của đầu phát.</string>
+    <string name="device_specific_lynk_co_wifi_help">Chỉ mới thử nghiệm trên Lynk &amp; Co 09.</string>
 </resources>

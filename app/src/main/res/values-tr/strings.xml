@@ -1973,4 +1973,8 @@
     <string name="hide_exit_button_label">Çıkış düğmesini gizle</string>
     <string name="hide_exit_button_summary">Android Auto\'dan durum çubuğundaki araca dönüş okunu gizlemesini iste.</string>
     <string name="hide_exit_button_help">Android Auto\'dan çubuğun üstündeki araca dönüş ok düğmesini göstermemesini ister (GAL 5.0+). Sonraki bağlantıda geçerli olur.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Bu ana ünite için Wi-Fi\'ı düzelt</string>
+    <string name="device_specific_lynk_co_wifi_summary">Bu uygulamanın ana ünitenin dahili Wi-Fi\'ı ile çalışmasını sağlar.</string>
+    <string name="device_specific_lynk_co_wifi_help">Yalnızca Lynk &amp; Co 09 üzerinde test edildi.</string>
 </resources>

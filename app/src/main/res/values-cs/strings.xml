@@ -1978,4 +1978,8 @@
     <string name="hide_exit_button_label">Skrýt tlačítko ukončení</string>
     <string name="hide_exit_button_summary">Požádat Android Auto o skrytí šipky návratu do auta ve stavovém řádku.</string>
     <string name="hide_exit_button_help">Požádá Android Auto, aby nezobrazovalo tlačítko se šipkou návratu do auta v horní části lišty (GAL 5.0+). Platí od příštího připojení.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Opravit Wi-Fi pro tuto jednotku</string>
+    <string name="device_specific_lynk_co_wifi_summary">Umožní aplikaci pracovat s interní Wi-Fi této jednotky.</string>
+    <string name="device_specific_lynk_co_wifi_help">Testováno pouze na Lynk &amp; Co 09.</string>
 </resources>

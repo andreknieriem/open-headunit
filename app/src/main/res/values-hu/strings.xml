@@ -1974,4 +1974,8 @@
     <string name="hide_exit_button_label">Kilépés gomb elrejtése</string>
     <string name="hide_exit_button_summary">Az Android Auto megkérése a vissza az autóhoz nyíl elrejtésére.</string>
     <string name="hide_exit_button_help">Megkéri az Android Autót, hogy ne jelenítse meg a sáv tetején lévő vissza az autóhoz nyíl gombot (GAL 5.0+). A következő csatlakozástól érvényes.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Wi-Fi javítása ehhez a fejegységhez</string>
+    <string name="device_specific_lynk_co_wifi_summary">Lehetővé teszi, hogy az alkalmazás a fejegység belső Wi-Fi-jét használja.</string>
+    <string name="device_specific_lynk_co_wifi_help">Csak Lynk &amp; Co 09 modellen tesztelve.</string>
 </resources>

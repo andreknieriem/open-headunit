@@ -2019,4 +2019,8 @@
     <string name="hide_exit_button_label">Masquer le bouton de sortie</string>
     <string name="hide_exit_button_summary">Demander à Android Auto de masquer la flèche de retour à la voiture.</string>
     <string name="hide_exit_button_help">Demande à Android Auto de ne pas afficher le bouton flèche de retour à la voiture en haut de la barre (GAL 5.0+). S\'applique à la prochaine connexion.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Corriger le Wi-Fi pour cet autoradio</string>
+    <string name="device_specific_lynk_co_wifi_summary">Permet à l\'application d\'utiliser le Wi-Fi interne de l\'autoradio.</string>
+    <string name="device_specific_lynk_co_wifi_help">Testé uniquement sur Lynk &amp; Co 09.</string>
 </resources>

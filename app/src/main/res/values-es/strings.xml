@@ -1985,4 +1985,8 @@
     <string name="hide_exit_button_label">Ocultar el botón de salida</string>
     <string name="hide_exit_button_summary">Pedir a Android Auto que oculte la flecha para volver al coche.</string>
     <string name="hide_exit_button_help">Pide a Android Auto que no muestre el botón de flecha para volver al coche en la parte superior de la barra (GAL 5.0+). Se aplica en la próxima conexión.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Corregir Wi-Fi para esta unidad</string>
+    <string name="device_specific_lynk_co_wifi_summary">Permite que la app use el Wi-Fi interno de la unidad principal.</string>
+    <string name="device_specific_lynk_co_wifi_help">Probado solo en Lynk &amp; Co 09.</string>
 </resources>

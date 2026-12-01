@@ -1979,4 +1979,8 @@
     <string name="hide_exit_button_label">Ukryj przycisk wyjścia</string>
     <string name="hide_exit_button_summary">Poproś Android Auto o ukrycie strzałki powrotu do auta na pasku stanu.</string>
     <string name="hide_exit_button_help">Prosi Android Auto o niepokazywanie przycisku strzałki powrotu do auta na górze paska (GAL 5.0+). Zacznie działać przy następnym połączeniu.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Napraw Wi-Fi dla tej jednostki</string>
+    <string name="device_specific_lynk_co_wifi_summary">Pozwala aplikacji korzystać z wbudowanego Wi-Fi jednostki.</string>
+    <string name="device_specific_lynk_co_wifi_help">Przetestowano tylko na Lynk &amp; Co 09.</string>
 </resources>

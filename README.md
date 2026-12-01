@@ -102,6 +102,7 @@ The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Autom
 
 ## Changelog
 ### 4.1.0-beta4
+- Device-specific: add Lynk & Co (09) Wi-Fi fix to bypass TBOX IPCP routing and enable internal Wi-Fi, thanks to @evgley
 - USB: follow device re-enumeration during retries and abort `openDevice()` immediately if the device detached, fixing AAWireless Gen1 reconnect loops (#1299)
 - Second screen: offer Android Auto a second display and send its picture to an Android display, the network, a USB adapter, or an RTP receiver, thanks to @o-jcardenass and @andreanicoletto
 - Locked unit: add opt-in two-finger media gestures (next/previous/play-pause) and two-finger swipe to toggle between Night overlay and map, thanks to @DukeShank

@@ -1981,4 +1981,8 @@
     <string name="hide_exit_button_label">Сховати кнопку виходу</string>
     <string name="hide_exit_button_summary">Попросити Android Auto сховати стрілку повернення до авто.</string>
     <string name="hide_exit_button_help">Просить Android Auto не показувати кнопку зі стрілкою повернення до системи авто вгорі панелі (GAL 5.0+). Застосується під час наступного підключення.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Виправити Wi-Fi для цього головного пристрою</string>
+    <string name="device_specific_lynk_co_wifi_summary">Дозволяє додатку працювати із вбудованим Wi-Fi пристрою.</string>
+    <string name="device_specific_lynk_co_wifi_help">Перевірено лише на Lynk &amp; Co 09.</string>
 </resources>

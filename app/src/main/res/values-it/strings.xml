@@ -1980,4 +1980,8 @@
     <string name="hide_exit_button_label">Nascondi il pulsante di uscita</string>
     <string name="hide_exit_button_summary">Chiedi ad Android Auto di nascondere la freccia di ritorno all\'auto.</string>
     <string name="hide_exit_button_help">Chiede ad Android Auto di non mostrare il pulsante con la freccia di ritorno all\'auto in cima alla barra (GAL 5.0+). Si applica alla prossima connessione.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Correggi il Wi-Fi per questa autoradio</string>
+    <string name="device_specific_lynk_co_wifi_summary">Consente all\'app di utilizzare il Wi-Fi interno dell\'autoradio.</string>
+    <string name="device_specific_lynk_co_wifi_help">Testato solo su Lynk &amp; Co 09.</string>
 </resources>

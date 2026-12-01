@@ -1976,4 +1976,8 @@
     <string name="hide_exit_button_label">Ascunde butonul de ieșire</string>
     <string name="hide_exit_button_summary">Cere Android Auto să ascundă săgeata de revenire la mașină.</string>
     <string name="hide_exit_button_help">Cere Android Auto să nu afișeze butonul cu săgeata de revenire la mașină în partea de sus a barei (GAL 5.0+). Se aplică la următoarea conectare.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Repară Wi-Fi pentru această unitate</string>
+    <string name="device_specific_lynk_co_wifi_summary">Permite aplicației să folosească Wi-Fi-ul intern al unității.</string>
+    <string name="device_specific_lynk_co_wifi_help">Testat doar pe Lynk &amp; Co 09.</string>
 </resources>

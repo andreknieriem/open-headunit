@@ -1972,4 +1972,8 @@
     <string name="hide_exit_button_label">종료 버튼 숨기기</string>
     <string name="hide_exit_button_summary">상태 표시줄의 차량으로 돌아가기 화살표를 숨기도록 Android Auto에 요청합니다.</string>
     <string name="hide_exit_button_help">레일 상단의 차량으로 돌아가기 화살표 버튼을 표시하지 않도록 Android Auto에 요청합니다(GAL 5.0+). 다음 연결부터 적용됩니다.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">이 헤드유닛의 Wi-Fi 수정</string>
+    <string name="device_specific_lynk_co_wifi_summary">앱이 헤드유닛의 내장 Wi-Fi와 함께 작동하도록 합니다.</string>
+    <string name="device_specific_lynk_co_wifi_help">Lynk &amp; Co 09에서만 테스트되었습니다.</string>
 </resources>

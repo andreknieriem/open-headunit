@@ -1980,4 +1980,8 @@
     <string name="hide_exit_button_label">終了ボタンを非表示</string>
     <string name="hide_exit_button_summary">ステータスバーの車へ戻る矢印を非表示にするようAndroid Autoに要求します。</string>
     <string name="hide_exit_button_help">レール上部の車へ戻る矢印ボタンを表示しないようAndroid Autoに要求します（GAL 5.0+）。次回の接続から適用されます。</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">このヘッドユニットのWi-Fiを修正</string>
+    <string name="device_specific_lynk_co_wifi_summary">アプリがヘッドユニット内蔵のWi-Fiを使用できるようにします。</string>
+    <string name="device_specific_lynk_co_wifi_help">Lynk &amp; Co 09 でのみテスト済みです。</string>
 </resources>

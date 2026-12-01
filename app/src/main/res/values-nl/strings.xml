@@ -1978,4 +1978,8 @@
     <string name="hide_exit_button_label">Afsluitknop verbergen</string>
     <string name="hide_exit_button_summary">Vraag Android Auto om de terug-naar-auto-pijl in de statusbalk te verbergen.</string>
     <string name="hide_exit_button_help">Vraagt Android Auto om de terug-naar-auto-pijlknop bovenaan de balk niet te tonen (GAL 5.0+). Wordt bij de volgende verbinding toegepast.</string>
+    <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_lynk_co_wifi">Wi-Fi voor deze headunit herstellen</string>
+    <string name="device_specific_lynk_co_wifi_summary">Laat deze app werken met de interne Wi-Fi van de headunit.</string>
+    <string name="device_specific_lynk_co_wifi_help">Alleen getest op Lynk &amp; Co 09.</string>
 </resources>

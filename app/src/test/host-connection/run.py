@@ -199,7 +199,7 @@ class AapTransport(
  private fun triggerFocusCycleRecovery(escalatable:Boolean,wireCorruption:Boolean){}
  private fun onKeyframeRepairedPicture(){}
  private fun send(message:AapMessage){}
- private fun sendEncryptedMessage(data:Any,length:Int)=0
+ private fun sendEncryptedMessage(data:Any,length:Int)=AapTlsWriter.Result.SENT
  private fun endFocusCycle(){}
  private fun handshake(conn:ProjectionConnection, usbIdentity:UsbRecoveryDevice?):Boolean {
   handshakeHook?.invoke()
@@ -217,6 +217,9 @@ class AapTransport(
  fun liveWorkers()=listOfNotNull(sendThread,pollThread,videoLane.thread,auxVideoLane?.thread).count{it.isAlive}
  companion object {const val MSG_POLL=1;const val KEEPALIVE_INTERVAL_MS=1_000L;@Volatile var handshakeHook:(()->Unit)?=null;var forcedFailure:HandshakeFailure?=null}
 '''
+# Double the I/O, but compile the extracted stop() against the production write outcomes.
+write_result=extract((base/'aap/AapTlsWriter.kt').read_text(), 'enum class Result')
+transport_head='object AapTlsWriter { '+write_result+' }\n'+transport_head
 callback_start=transport.index("    private val decoderErrorCallback:")
 callback_end=transport.index("    init {",callback_start)
 transport_head=transport_head.replace("// CALLBACK MEMBERS",transport[callback_start:callback_end])

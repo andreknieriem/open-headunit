@@ -18,11 +18,11 @@ class DeviceProfilesTest {
         val store = mutableMapOf<String, Any>()
         val settings = settings(store)
         assertEquals("none", DeviceProfiles.selected(settings).id)
-        assertTrue(DeviceProfiles.enabledHacks(settings).isEmpty())
+        assertTrue(DeviceProfiles.enabledHacks(mock(), settings).isEmpty())
         settings.modelKey = "adayo_haval"
-        assertTrue(DeviceProfiles.enabledHacks(settings).isEmpty())
+        assertTrue(DeviceProfiles.enabledHacks(mock(), settings).isEmpty())
         settings.modelKey = "unknown-model"
-        assertTrue(DeviceProfiles.enabledHacks(settings).isEmpty())
+        assertTrue(DeviceProfiles.enabledHacks(mock(), settings).isEmpty())
     }
 
     @Test
@@ -36,15 +36,33 @@ class DeviceProfilesTest {
         val hack = profile.hacks.single()
         assertEquals("adayo_haval", profile.id)
         assertTrue(settings.isEnabled(hack))
-        assertEquals(DeviceHackScope.PROJECTION_SESSION, DeviceProfiles.enabledHacks(settings).single().scope)
-        assertEquals(listOf(hack.id), DeviceProfiles.enabledHacks(settings).map { it.id })
+        assertEquals(DeviceHackScope.PROJECTION_SESSION, DeviceProfiles.enabledHacks(mock(), settings).single().scope)
+        assertEquals(listOf(hack.id), DeviceProfiles.enabledHacks(mock(), settings).map { it.id })
         settings.modelKey = "none"
-        assertTrue(DeviceProfiles.enabledHacks(settings).isEmpty())
+        assertTrue(DeviceProfiles.enabledHacks(mock(), settings).isEmpty())
         settings.modelKey = "adayo_haval"
         assertTrue(settings.isEnabled(hack))
         settings.setEnabled(hack, false)
         assertFalse(store["device-specific-pause-projection-on-reverse"] as Boolean)
-        assertTrue(DeviceProfiles.enabledHacks(settings).isEmpty())
+        assertTrue(DeviceProfiles.enabledHacks(mock(), settings).isEmpty())
+    }
+
+    @Test
+    fun `Lynk and Co wifi fix is off by default and does not wait for a projection`() {
+        val store = mutableMapOf<String, Any>()
+        val settings = settings(store)
+        settings.modelKey = "lynk_co"
+        val profile = DeviceProfiles.selected(settings)
+        assertEquals("lynk_co", profile.id)
+        assertTrue(DeviceProfiles.enabledHacks(mock(), settings).isEmpty())
+
+        val hack = profile.hacks.single()
+        assertEquals("lynk_co.wifi_ipcp_service", hack.id)
+        assertTrue(hack.isAvailable())
+        settings.setEnabled(hack, true)
+        val spec = DeviceProfiles.enabledHacks(mock(), settings).single()
+        assertEquals(DeviceHackScope.SERVICE, spec.scope)
+        assertTrue(store["device-specific-lynk-co-wifi-ipcp"] as Boolean)
     }
 
     @Test

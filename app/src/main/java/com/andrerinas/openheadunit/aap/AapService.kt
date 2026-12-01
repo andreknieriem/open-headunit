@@ -244,7 +244,7 @@ class AapService : Service() {
 
     private fun refreshDeviceHacks() {
         deviceHackManager?.reconcile(
-            DeviceProfiles.enabledHacks(DeviceSpecificHeadUnitSettings(this)),
+            DeviceProfiles.enabledHacks(this, DeviceSpecificHeadUnitSettings(this)),
             projectionActive = !isDestroying &&
                 commManager.connectionState.value is CommManager.ConnectionState.TransportStarted
         )

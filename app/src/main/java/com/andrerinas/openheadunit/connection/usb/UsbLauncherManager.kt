@@ -1033,7 +1033,31 @@ class UsbLauncherManager(val service: AapService) {
                     commManager.connectionState.value is CommManager.ConnectionState.Connecting) return
             }
             if (settingsRestart != null && !settingsRestart.acceptsSettingsRestart(commManager.connectionState.value)) return
-            val currentDevice = if (settingsRestart == null) device else {
+            val currentDevice = if (settingsRestart == null) {
+                if (retryCount == 0) device else {
+                    val usbManager = UsbDeviceCompat.usbManager(service)
+                    val list = usbManager?.deviceList
+                    if (list == null) {
+                        device
+                    } else {
+                        val matches = list.values.filter {
+                            UsbDeviceCompat.isInAccessoryMode(it) && UsbDeviceCompat.isConnectable(service, it) &&
+                                UsbDeviceCompat.getUniqueName(it) == UsbDeviceCompat.getUniqueName(device)
+                        }
+                        val fresh = matches.firstOrNull { it.deviceName == device.deviceName }
+                            ?: matches.singleOrNull()
+                            ?: run {
+                                AppLog.i("UsbLauncher: stopping USB retry — ${UsbDeviceCompat.getUniqueName(device)} is no longer in accessory mode")
+                                return
+                            }
+                        if (fresh !== device && !usbManager.hasPermission(fresh)) {
+                            AppLog.i("UsbLauncher: stopping USB retry — re-enumerated ${fresh.deviceName} awaits permission")
+                            return
+                        }
+                        fresh
+                    }
+                }
+            } else {
                 if (SystemClock.elapsedRealtime() >= settingsRestart.settingsRestartUntilMs) return
                 val usbManager = UsbDeviceCompat.usbManager(service) ?: return
                 // AOA re-enumeration changes UsbDevice and permission even for the same phone.

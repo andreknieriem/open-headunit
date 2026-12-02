@@ -123,6 +123,28 @@ object CarPlayNativeWiring {
         )
     }
 
+    /** Builds the wireless CarPlay manager, or null below API 21. */
+    fun wirelessManager(
+        service: Context,
+        aaSessionLive: () -> Boolean,
+        onRaiseScreen: () -> Unit,
+    ): com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager? {
+        if (Build.VERSION.SDK_INT < IphoneUsbPolicy.API_FLOOR) return null
+        val context = service.applicationContext
+        val app = App.provide(context)
+        val metrics = context.resources.displayMetrics
+        return com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager(
+            context = context,
+            video = VideoDecoderBoxSink(app.videoDecoder),
+            audio = AudioDecoderBoxSink(app.audioDecoder, app.settings),
+            gate = ArbiterBoxGate,
+            aaSessionLive = aaSessionLive,
+            displaySize = { metrics.widthPixels to metrics.heightPixels },
+            densityDpi = { metrics.densityDpi },
+            onRaiseScreen = onRaiseScreen,
+        )
+    }
+
     /** The Android Auto test the service gives the manager, for the callers that have no service at hand. */
     fun aaSessionLive(context: Context): () -> Boolean {
         val comm = com.andrerinas.openheadunit.App.provide(context).commManager

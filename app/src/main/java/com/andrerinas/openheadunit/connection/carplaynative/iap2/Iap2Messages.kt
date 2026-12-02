@@ -161,7 +161,7 @@ object Iap2Messages {
             }
         }
 
-    /** The wireless 0x4301 StartSession carrying the AP IPv4/IPv6 addresses, Wi-Fi credentials, and AirPlay port. */
+    /** The wireless 0x4301 StartSession carrying the AP SSID, passphrase, channel, IPv4/IPv6 addresses, and AirPlay port. */
     class StartWirelessSession(
         val addresses: List<String>,
         val port: Int,
@@ -170,6 +170,7 @@ object Iap2Messages {
         val deviceIdentifier: String,
         val publicKey: String,
         val sourceVersion: String,
+        val channel: Int = 36,
     ) {
         init {
             require(addresses.isNotEmpty()) { "at least one address is required" }
@@ -182,14 +183,11 @@ object Iap2Messages {
 
         fun frame(): Iap2Frame = Iap2Csm.build(CARPLAY_START_SESSION) {
             group(1) {
-                for (addr in addresses) string(0, addr)
-                string(1, ssid)
-                if (!passphrase.isNullOrEmpty()) {
-                    string(2, passphrase)
-                    u8(4, 2) // WPA2
-                } else {
-                    u8(4, 0) // Open
-                }
+                string(0, ssid)
+                string(1, passphrase ?: "")
+                u8(2, channel.coerceIn(0, 255))
+                for (addr in addresses) string(3, addr)
+                u8(4, if (!passphrase.isNullOrEmpty()) 2 else 0)
             }
             u32(2, port.toLong())
             string(3, deviceIdentifier)

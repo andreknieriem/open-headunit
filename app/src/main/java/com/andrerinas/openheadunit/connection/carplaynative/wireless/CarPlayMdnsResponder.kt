@@ -34,7 +34,7 @@ class CarPlayMdnsResponder(
         val publicKeyHex: String,
         val airPlayPort: Int = 7000,
         val sourceVersion: String = "320.17",
-        val features: String = "0x4C140380,0x61",
+        val features: String = "0x44540380,0x61",
         val flags: String = "0x4",
     )
 
@@ -116,8 +116,11 @@ class CarPlayMdnsResponder(
 
     private fun runLoop(sock: MulticastSocket) {
         val announce = buildAnnouncement(ttlSeconds = DEFAULT_TTL)
+        val phoneQuery = buildPtrQuery("_carplay-ctrl._tcp.local")
         sendPacket(sock, announce)
+        sendPacket(sock, phoneQuery)
         var lastAnnounceMs = System.currentTimeMillis()
+        var lastQueryMs = lastAnnounceMs
         var initialBurst = 2
         val buf = ByteArray(4096)
         val packet = DatagramPacket(buf, buf.size)
@@ -128,6 +131,10 @@ class CarPlayMdnsResponder(
                 sendPacket(sock, announce)
                 lastAnnounceMs = now
                 if (initialBurst > 0) initialBurst--
+            }
+            if (discoveredPhone == null && now - lastQueryMs >= 3_000L) {
+                sendPacket(sock, phoneQuery)
+                lastQueryMs = now
             }
             packet.length = buf.size
             try {
@@ -273,6 +280,20 @@ class CarPlayMdnsResponder(
             AppLog.i("CarPlayWireless: mDNS discovered ${found.instanceName} at ${addr.hostAddress}:${found.port}")
             onPhoneService(found)
         }
+    }
+
+    private fun buildPtrQuery(service: String): ByteArray {
+        val out = ByteArrayOutputStream(64)
+        writeU16(out, 0)
+        writeU16(out, 0) // standard query
+        writeU16(out, 1) // QDCOUNT = 1
+        writeU16(out, 0)
+        writeU16(out, 0)
+        writeU16(out, 0)
+        out.write(encodeName(service))
+        writeU16(out, TYPE_PTR)
+        writeU16(out, CLASS_IN)
+        return out.toByteArray()
     }
 
     private fun sendPacket(sock: MulticastSocket, bytes: ByteArray) {

@@ -272,6 +272,21 @@ class AapService : Service() {
 
     /** The manager if one was made, without making it: for a path that must not start native CarPlay. */
     val carPlayNativeManagerIfMade: CarPlayNativeManager? get() = if (carPlayNativeLazy.isInitialized()) carPlayNativeLazy.value else null
+
+    private val carPlayWirelessLazy = lazy {
+        CarPlayNativeWiring.wirelessManager(
+            this,
+            aaSessionLive = { commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting },
+            onRaiseScreen = { serviceScope.launch(Dispatchers.Main) { raiseCarPlayNative() } },
+        )
+    }
+
+    /** The wireless CarPlay manager, or null below API 21. Stopped in [onDestroy]. */
+    val carPlayWirelessManager: com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager?
+        get() = carPlayWirelessLazy.value
+
+    val carPlayWirelessManagerIfMade: com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager?
+        get() = if (carPlayWirelessLazy.isInitialized()) carPlayWirelessLazy.value else null
     private val selfLauncherManager = SelfLauncherManager(this, wifiLauncherManager)
     private val carKeysManager by lazy { App.provide(this).carKeysManager }
 
@@ -1428,6 +1443,9 @@ class AapService : Service() {
         scheduleBootLoopStrikeClear()
         registerNetworkMonitor()
         FloatingButtonManager.update(this)
+        if (CarPlayNativeWiring.enabled(this)) {
+            serviceScope.launch(Dispatchers.IO) { carPlayWirelessManager?.start() }
+        }
     }
 
     /** Enables Android Automotive UI mode so the system uses car-optimised layouts. */
@@ -3649,6 +3667,7 @@ class AapService : Service() {
         if (Build.VERSION.SDK_INT >= 26) WifiScanControl.end(this)
         if (carPlayBoxLazy.isInitialized()) carPlayBoxLazy.value.stop("service ending")
         if (carPlayNativeLazy.isInitialized()) carPlayNativeLazy.value?.stop("service ending")
+        if (carPlayWirelessLazy.isInitialized()) carPlayWirelessLazy.value?.stopAll()
         ConnectionArbiter.actions = null
         // The hold outlives this instance; the next one arms from its own onCreate.
         WirelessSleepHold.clear()

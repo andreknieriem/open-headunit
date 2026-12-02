@@ -143,9 +143,10 @@ class CarPlayMdnsResponderTest {
         ).frame()
         assertEquals(Iap2Messages.CARPLAY_START_SESSION, startWireless.messageId)
         val group1 = Iap2Csm.parseParams(startWireless.first(1)!!)
-        assertEquals("192.168.43.1", group1.first { it.id == 0 }.payload.toString(Charsets.UTF_8).trimEnd('\u0000'))
-        assertEquals("OpenHU-5G", group1.first { it.id == 1 }.payload.toString(Charsets.UTF_8).trimEnd('\u0000'))
-        assertEquals("secret123", group1.first { it.id == 2 }.payload.toString(Charsets.UTF_8).trimEnd('\u0000'))
+        assertEquals("OpenHU-5G", group1.first { it.id == 0 }.payload.toString(Charsets.UTF_8).trimEnd('\u0000'))
+        assertEquals("secret123", group1.first { it.id == 1 }.payload.toString(Charsets.UTF_8).trimEnd('\u0000'))
+        assertEquals(36, Iap2Csm.readU8(group1.first { it.id == 2 }.payload))
+        assertEquals("192.168.43.1", group1.first { it.id == 3 }.payload.toString(Charsets.UTF_8).trimEnd('\u0000'))
         assertEquals(2, Iap2Csm.readU8(group1.first { it.id == 4 }.payload))
     }
 

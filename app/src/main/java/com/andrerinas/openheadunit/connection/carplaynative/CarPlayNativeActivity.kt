@@ -28,7 +28,10 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
 
     private val settings: Settings by lazy { Settings(this) }
     private val videoDecoder by lazy { App.provide(this).videoDecoder }
-    private val manager: CarPlayNativeManager? get() = AapService.instance?.carPlayNativeManager
+    private val wiredManager: CarPlayNativeManager? get() = AapService.instance?.carPlayNativeManagerIfMade
+    private val wirelessManager: com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager?
+        get() = AapService.instance?.carPlayWirelessManagerIfMade
+    private var usingWireless = false
     private val touch = CarPlayNativeTouch()
     private lateinit var container: FrameLayout
     private lateinit var projectionView: ProjectionView
@@ -48,10 +51,13 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
         projectionView = findViewById(R.id.carplay_box_view)
         projectionView.appliesProjectionScale = false
 
-        val native = manager
+        val wired = wiredManager
+        val wireless = wirelessManager
+        usingWireless = wired?.isLive != true && wireless?.isLive == true
         // Read before the live check, so an end between the two still moves the counter past this value.
-        val startEnds = native?.ends?.value ?: 0
-        if (native == null || !native.isLive) {
+        val startEnds = if (usingWireless) wireless?.ends?.value ?: 0 else wired?.ends?.value ?: 0
+        val live = if (usingWireless) wireless?.isLive == true else wired?.isLive == true
+        if (!live) {
             AppLog.i("CarPlayNativeActivity: no live native session, closing")
             finish()
             return
@@ -59,21 +65,37 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                manager?.stop(CarPlayNativeManager.USER_EXIT)
+                if (usingWireless) {
+                    wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
+                } else {
+                    wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
+                }
                 finish()
             }
         })
         container.setOnTouchListener { _, event -> onTouch(event) }
         projectionView.addCallback(this)
 
-        lifecycleScope.launch {
-            native.phase.collect { if (CarPlayNativeScreenPolicy.finish(it, native.isLive)) finish() }
-        }
-        lifecycleScope.launch {
-            native.ends.collect { if (CarPlayNativeScreenPolicy.finishOnEnds(startEnds, it)) finish() }
-        }
-        lifecycleScope.launch {
-            native.videoSize.collect { size -> if (size != null) fitView(size.first, size.second) }
+        if (usingWireless && wireless != null) {
+            lifecycleScope.launch {
+                wireless.phase.collect { if (CarPlayNativeScreenPolicy.finish(it, wireless.isLive)) finish() }
+            }
+            lifecycleScope.launch {
+                wireless.ends.collect { if (CarPlayNativeScreenPolicy.finishOnEnds(startEnds, it)) finish() }
+            }
+            lifecycleScope.launch {
+                wireless.videoSize.collect { size -> if (size != null) fitView(size.first, size.second) }
+            }
+        } else if (wired != null) {
+            lifecycleScope.launch {
+                wired.phase.collect { if (CarPlayNativeScreenPolicy.finish(it, wired.isLive)) finish() }
+            }
+            lifecycleScope.launch {
+                wired.ends.collect { if (CarPlayNativeScreenPolicy.finishOnEnds(startEnds, it)) finish() }
+            }
+            lifecycleScope.launch {
+                wired.videoSize.collect { size -> if (size != null) fitView(size.first, size.second) }
+            }
         }
     }
 
@@ -90,15 +112,17 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
     }
 
     private fun onTouch(event: MotionEvent): Boolean {
-        val native = manager ?: return false
-        val size = native.videoSize.value ?: return true
+        val size = if (usingWireless) wirelessManager?.videoSize?.value else wiredManager?.videoSize?.value
+        if (size == null) return true
         val ending = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL
         val lifting = if (event.actionMasked == MotionEvent.ACTION_POINTER_UP) event.actionIndex else -1
         val points = (0 until event.pointerCount).map { i ->
             CarPlayNativeTouch.Point(event.getPointerId(i), event.getX(i), event.getY(i), down = !ending && i != lifting)
         }
         val contacts = touch.contacts(points, container.width.toFloat(), container.height.toFloat(), size.first, size.second, settings.videoFitMode)
-        if (contacts.isNotEmpty()) native.sendTouch(contacts)
+        if (contacts.isNotEmpty()) {
+            if (usingWireless) wirelessManager?.sendTouch(contacts) else wiredManager?.sendTouch(contacts)
+        }
         if (ending) touch.reset()
         return true
     }
@@ -108,7 +132,7 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
     override fun onSurfaceChanged(surface: Surface, width: Int, height: Int, kind: VideoSurfaceKind) {
         videoDecoder.setSurface(surface)
         ownedSurface = surface
-        manager?.onSurfaceReady(width, height)
+        if (usingWireless) wirelessManager?.onSurfaceReady(width, height) else wiredManager?.onSurfaceReady(width, height)
     }
 
     override fun onSurfaceDestroyed(surface: Surface) {

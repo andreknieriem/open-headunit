@@ -56,10 +56,11 @@ import com.andrerinas.openheadunit.utils.Utils
  * Core AAP message pump.
  *
  * Owns three [HandlerThread]s:
- * - **Send** (`AapTransport:Handler::Send`) — encrypts and delivers outbound messages.
- * - **Poll** (`AapTransport:Handler::Poll`) — reads, decrypts, and dispatches inbound messages.
- * - **Video** (`AapTransport:Handler::Video`) — assembles and decodes the picture, so the
+ * - **Send** (`Aap::Send`) — encrypts and delivers outbound messages.
+ * - **Poll** (`Aap::Poll`) — reads, decrypts, and dispatches inbound messages.
+ * - **Video** (`Aap::Video`) — assembles and decodes the picture, so the
  *   decoder's own backpressure park cannot hold the socket shut on every other channel.
+ * A second-screen session adds a fourth, **Video aux** (`Aap::VideoAux`), for its stream.
  *
  * Lifecycle: [startHandshake] → [startReading] → message loop → [stop]/[quit].
  *
@@ -864,7 +865,7 @@ class AapTransport(
             )
         }
         aapAudio.bindPresentationController(presentationController)
-        videoLane = VideoLane(Channel.ID_VID, aapVideo, "AapTransport:Handler::Video", ::currentMediaSession, ::sendMediaAck)
+        videoLane = VideoLane(Channel.ID_VID, aapVideo, AapThreadNames.VIDEO, ::currentMediaSession, ::sendMediaAck)
 
         // A rebuilt codec resumes on a P-frame and can render nothing until an IDR arrives, which
         // the phone sends on its own ~69s cadence and which nothing in AAP can request. So this is
@@ -1187,7 +1188,7 @@ class AapTransport(
         // The aux sink is announced as H.264 only, so the main picture's codec does not apply.
         auxAnnouncedCodec?.let(video::recordAnnouncedCodec)
         val lane = VideoLane(
-            Channel.ID_VID2, video, "AapTransport:Handler::VideoAux", ::currentMediaSession, ::sendMediaAck,
+            Channel.ID_VID2, video, AapThreadNames.VIDEO_AUX, ::currentMediaSession, ::sendMediaAck,
         )
         val opened = synchronized(lifecycleLock) {
             // quit snapshots the workers under this lock, so a lane started here is always joined.
@@ -1244,12 +1245,12 @@ class AapTransport(
 
                 videoLane.start()
 
-                sendThread = HandlerThread("AapTransport:Handler::Send", Process.THREAD_PRIORITY_AUDIO)
+                sendThread = HandlerThread(AapThreadNames.SEND, Process.THREAD_PRIORITY_AUDIO)
                 sendThread!!.start()
                 sendHandler = Handler(sendThread!!.looper, sendHandlerCallback)
                 sendHandler?.post { LegacyOptimizer.setHighPriority() }
 
-                pollThread = HandlerThread("AapTransport:Handler::Poll", Process.THREAD_PRIORITY_AUDIO)
+                pollThread = HandlerThread(AapThreadNames.POLL, Process.THREAD_PRIORITY_AUDIO)
                 pollThread!!.start()
                 pollHandler = Handler(pollThread!!.looper, pollHandlerCallback)
                 pollHandler?.post { LegacyOptimizer.setHighPriority() }

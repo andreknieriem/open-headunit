@@ -886,7 +886,7 @@
     <string name="onb_audio_focus_title">โฟกัสเสียง</string>
     <string name="onb_audio_more_hint">คุณเปลี่ยนค่าเหล่านี้ได้ภายหลังที่ การตั้งค่า → สตรีมเสียง</string>
     <string name="use_aac_audio">ใช้เสียง AAC</string>
-    <string name="use_aac_audio_description">ใช้ตัวแปลงสัญญาณ AAC สำหรับเสียงเพื่อประหยัดแบนด์วิดท์ ในเซสชันไร้สายบนความถี่ 2.4 GHz ตัวเลือกนี้จะเปิดอัตโนมัติขณะที่เปิด \"ลดวิดีโอบนลิงก์ 2.4 GHz\" อยู่</string>
+    <string name="use_aac_audio_description">ใช้ตัวแปลงสัญญาณ AAC สำหรับเสียงเพื่อประหยัดแบนด์วิดท์ ในเซสชันไร้สายที่เครื่องอ่านได้ว่าเป็น 2.4 GHz ตัวเลือกนี้จะเปิดอัตโนมัติขณะที่เปิด \"ลดคุณภาพวิดีโอบนลิงก์ 2.4 GHz\" อยู่ เครื่องที่ใช้ต่ำกว่า Android 5 อ่านย่านความถี่ของตัวเองไม่ได้ จึงใช้ AAC เฉพาะเมื่อคุณเปิดตัวเลือกนี้</string>
     <string name="use_aac_audio_summary">ใช้เสียง AAC เพื่อประหยัดแบนด์วิดท์</string>
     <string name="attach_hw_dsp_equalizer">ตัวกระตุ้นอีควอไลเซอร์ DSP ฮาร์ดแวร์</string>
     <string name="attach_hw_dsp_equalizer_description">แนบเอฟเฟกต์อีควอไลเซอร์จำลองกับเซสชันเสียงเพื่อบังคับให้ส่งเสียงผ่าน DSP ฮาร์ดแวร์บนเฮดยูนิตบางรุ่น ควรปิดไว้หากใช้ ViPER4Android / ViperFX หรือเสียงอู้อี้บน Android รุ่นเก่า</string>
@@ -1480,9 +1480,9 @@
     <string name="connection_issue_banner_wifi_radio_off">Wi-Fi ของยูนิตนี้ปิดอยู่ และ Android ไม่อนุญาตให้แอปเปิดให้ เปิด Wi-Fi หรือแตะเพื่อใช้ฮอตสปอตของยูนิตนี้แทน</string>
     <string name="native_aa_requires_wifi">Native Android Auto ต้องการ Wi-Fi ของเครื่องนี้ โปรดเปิดใช้งาน</string>
     <string name="narrow_band_profile_cap">ลดคุณภาพวิดีโอบนลิงก์ 2.4 GHz</string>
-    <string name="narrow_band_profile_cap_description">บนลิงก์ 2.4 GHz จะขอจากโทรศัพท์สูงสุด 720p, 30 fps และเสียง AAC แทนการตั้งค่าวิดีโอของคุณ จากการวัด สตรีมอัตราเต็มบนลิงก์นี้ไม่แสดงภาพเลย ส่วนสตรีมที่ต่ำกว่ายังคงอยู่ได้ ปิดเพื่อให้ได้ตามที่ตั้งไว้ทุกประการ และคาดว่าจะได้ภาพว่างหากลิงก์รับไม่ไหว</string>
-    <string name="narrow_band_profile_cap_summary">บน 2.4 GHz จะขอ 720p, 30 fps และเสียง AAC จากโทรศัพท์</string>
-    <string name="connection_issue_banner_video_link_too_slow">ลิงก์ Wi-Fi ช้าเกินไปสำหรับวิดีโอ แอปจึงลดเป็น 720p ที่ 30 FPS แตะเพื่อตั้งความละเอียดเอง เครือข่าย 5 GHz ก็ช่วยได้เช่นกัน</string>
+    <string name="narrow_band_profile_cap_description">บนลิงก์ 2.4 GHz จะขอจากโทรศัพท์สูงสุด 720p, 30 fps และเสียง AAC แทนการตั้งค่าวิดีโอของคุณ จากการวัด สตรีมอัตราเต็มบนลิงก์นี้ไม่แสดงภาพเลย ส่วนสตรีมที่ต่ำกว่าใช้งานได้ เครื่องที่ใช้ต่ำกว่า Android 5 คงเสียงแบบไม่บีบอัดไว้ เพราะ AAC เสียมากกว่าได้ ปิดตัวเลือกนี้เพื่อให้ได้ตามที่ตั้งไว้พอดี แต่ภาพอาจว่างเปล่าหากลิงก์รับไม่ไหว</string>
+    <string name="narrow_band_profile_cap_summary">บน 2.4 GHz จะขอ 720p และ 30 fps จากโทรศัพท์ และขอเสียง AAC ตั้งแต่ Android 5</string>
+    <string name="connection_issue_banner_video_link_too_slow">ลิงก์ Wi-Fi ช้าเกินไปสำหรับวิดีโอ แอปจึงขอ 720p ที่ 30 FPS สูงสุดจากโทรศัพท์ แตะเพื่อตั้งความละเอียดที่ต่ำลงเอง เครือข่าย 5 GHz ก็ช่วยได้เช่นกัน</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">ยูนิตนี้ไม่ใช้ช่องสัญญาณ 5 GHz ที่คุณเลือก และไปเลือกช่องที่โทรศัพท์บางรุ่นมองไม่เห็น แตะเพื่อเปลี่ยน Wi-Fi Direct เป็น 2.4 GHz ซึ่งใช้ได้กับทุกรุ่น</string>
     <string name="connection_issue_banner_headunit_server_deaf">เซิร์ฟเวอร์เฮดยูนิตของ Android Auto บนโทรศัพท์ของคุณหยุดตอบสนอง ให้หยุดแล้วเริ่มใหม่ในการตั้งค่านักพัฒนาซอฟต์แวร์ของ Android Auto บนโทรศัพท์</string>
     <string name="connection_issue_banner_stale_endpoint">โทรศัพท์ของคุณกำลังใช้ที่อยู่เครือข่ายเก่าของยูนิตนี้ หากเชื่อมต่อไม่ได้ ให้ลบยูนิตนี้ออกใน Android Auto บนโทรศัพท์ แล้วเชื่อมต่อใหม่</string>

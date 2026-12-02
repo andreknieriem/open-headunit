@@ -1182,17 +1182,23 @@ class Settings(private val context: Context) {
         set(value) { prefs.edit().putInt("wifi-direct-group-name-changes", value).apply() }
 
     /**
-     * Set once three wireless sessions in a row set up every channel and rendered nothing.
+     * Set once three wireless sessions in a row on one link set up every channel and rendered nothing.
      *
      * The conclusion rather than the counter, the way `playback-focus-self-defeating` is: the
      * streak itself is [com.andrerinas.openheadunit.connection.VideoStarvationPolicy]'s and lives
      * in memory. Cleared only by the user changing the resolution or the frame rate, because the
      * cap is what makes the session render and clearing it on a rendering session would earn it
-     * again every time.
+     * again every time. Read it through CommManager.linkProvedTooSlow, which applies it to the
+     * session's link.
      */
-    var videoProfileStarvationCap: Boolean
+    var videoProfileStarvationCapStored: Boolean
         get() = prefs.getBoolean("video-profile-starvation-cap", false)
         set(value) { prefs.edit().putBoolean("video-profile-starvation-cap", value).apply() }
+
+    /** The links [videoProfileStarvationCapStored] covers, encoded by VideoStarvationPolicy. Empty means every link, which is how a cap stored before links were kept reads. */
+    var videoProfileStarvationCapLinks: Set<String>
+        get() = prefs.getStringSet("video-profile-starvation-cap-links", null)?.toSet() ?: emptySet()
+        set(value) { prefs.edit().putStringSet("video-profile-starvation-cap-links", HashSet(value)).apply() }
 
     /**
      * Asks the decoder for low-latency mode, through whichever key its vendor understands.

@@ -448,7 +448,7 @@
     <string name="separate_audio_streams_description">Rozdziela dźwięki multimediów, nawigacji i powiadomień na osobne kanały audio zamiast jednego wspólnego (może nie działać poprawnie na niektórych urządzeniach).</string>
     <string name="separate_audio_streams_summary">Multimedia, wskazówki i dźwięki systemowe dostają własne strumienie wyjściowe.</string>
     <string name="use_aac_audio">Użyj dźwięku AAC</string>
-    <string name="use_aac_audio_description">Używaj kodeka AAC do przesyłania dźwięku, aby zmniejszyć zużycie pasma. W połączeniu bezprzewodowym 2,4 GHz włącza się automatycznie, gdy aktywna jest opcja „Niższa jakość obrazu przy łączu 2,4 GHz”.</string>
+    <string name="use_aac_audio_description">Używa kodeka AAC dla dźwięku, aby oszczędzać przepustowość. W sesji bezprzewodowej, którą urządzenie odczytuje jako 2,4 GHz, opcja włącza się automatycznie, dopóki włączone jest \"Niższa jakość obrazu przy łączu 2,4 GHz\". Urządzenie z Androidem starszym niż 5 nie odczyta swojego pasma, więc używa AAC tylko po włączeniu tej opcji.</string>
     <string name="use_aac_audio_summary">Używa dźwięku AAC, aby oszczędzać pasmo.</string>
     <string name="attach_hw_dsp_equalizer">Wyzwalacz sprzętowego korektora DSP</string>
     <string name="attach_hw_dsp_equalizer_description">Dodaje neutralny korektor do sesji audio, aby wymusić sprzętowe przetwarzanie DSP w wybranych stacjach. Pozostaw wyłączone, jeśli korzystasz z ViPER4Android / ViperFX lub jeśli dźwięk w starszych wersjach Androida jest przytłumiony.</string>
@@ -1341,9 +1341,9 @@
     <string name="auto_restart_wifi_summary">Sam restartuje Wi-Fi, gdy Wi-Fi Direct się zawiesi. Wymaga roota lub lokalnego ADB.</string>
     <string name="auto_restart_wifi_description">Sam wyłącza i włącza Wi-Fi, gdy Wi-Fi Direct się zawiesi, co może się zdarzyć po zamknięciu aplikacji w trakcie sesji. Wymaga roota lub lokalnego ADB. Nigdy nie działa w trakcie sesji.</string>
     <string name="narrow_band_profile_cap">Niższa jakość obrazu przy łączu 2,4 GHz</string>
-    <string name="narrow_band_profile_cap_description">Na łączu 2,4 GHz prosi telefon o najwyżej 720p, 30 kl./s i dźwięk AAC zamiast Twoich ustawień wideo. Na takim łączu strumień z pełną przepływnością w pomiarach nie pokazał żadnego obrazu, a niższy się utrzymał. Wyłącz, aby dostać dokładnie to, co ustawiono, i licz się z pustym obrazem, jeśli łącze tego nie uniesie.</string>
-    <string name="narrow_band_profile_cap_summary">Na 2,4 GHz prosi telefon o 720p, 30 kl./s i dźwięk AAC.</string>
-    <string name="connection_issue_banner_video_link_too_slow">Łącze WiFi było za wolne dla obrazu, więc aplikacja obniżyła go do 720p przy 30 FPS. Dotknij, aby samodzielnie ustawić rozdzielczość. Pomaga też sieć 5 GHz.</string>
+    <string name="narrow_band_profile_cap_description">Na łączu 2,4 GHz prosi telefon o najwyżej 720p, 30 fps i dźwięk AAC zamiast Twoich ustawień wideo. W pomiarach strumień o pełnej przepływności nie pokazywał na tym łączu żadnego obrazu, a niższy działał. Urządzenie z Androidem starszym niż 5 zachowuje nieskompresowany dźwięk, bo AAC kosztuje je więcej, niż oszczędza. Wyłącz opcję, aby dostać dokładnie swoje ustawienia, ale obraz może być pusty, gdy łącze ich nie udźwignie.</string>
+    <string name="narrow_band_profile_cap_summary">Na 2,4 GHz prosi telefon o 720p i 30 fps oraz o dźwięk AAC od Androida 5.</string>
+    <string name="connection_issue_banner_video_link_too_slow">Łącze Wi-Fi było za wolne dla obrazu, więc aplikacja prosi telefon o najwyżej 720p przy 30 FPS. Dotknij, aby samodzielnie ustawić niższą rozdzielczość. Pomaga też sieć 5 GHz.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">To urządzenie nie chciało użyć wybranego przez ciebie kanału 5 GHz i wybrało taki, którego niektóre telefony nie widzą. Dotknij, aby przełączyć WiFi Direct na 2,4 GHz, które działa wszędzie.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Serwer jednostki głównej Android Auto w telefonie przestał odpowiadać. W telefonie zatrzymaj go i uruchom ponownie w opcjach programisty Android Auto.</string>
     <string name="connection_issue_banner_hands_free_held">Inne urządzenie korzysta z połączenia głośnomówiącego tego urządzenia, którego potrzebuje Android Auto. Odłącz je, a to urządzenie ponowi próbę.</string>

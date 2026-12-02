@@ -54,6 +54,11 @@ class AudioDecoder {
         val track = audioTracks[channel] ?: return true
         return track.playbackOwner !== owner || track.isQuiescent(nowMs)
     }
+    /** True when a drain poll can release [owner]: its input closed, or it lost the channel. */
+    internal fun mayDrain(channel: Int, owner: Any): Boolean {
+        val track = audioTracks[channel] ?: return true
+        return track.playbackOwner !== owner || track.isInputClosed
+    }
     @Synchronized fun getTrack(channel: Int, session: PlaybackSession = activeSession): AudioTrackWrapper? {
         if (!accepts(session)) return null
         val track = audioTracks[channel] ?: return null

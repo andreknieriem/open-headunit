@@ -101,7 +101,7 @@ The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Autom
 - Carplay Integration
 
 ## Changelog
-### 4.1.0-beta4
+### 4.1.0
 - USB: probe an idle USB link with a GAL control ping before showing "Connection lost" during paused full-screen media (#1372), thanks to @emotionbug
 - Device-specific: add Lynk & Co (09) Wi-Fi fix to bypass TBOX IPCP routing and enable internal Wi-Fi, thanks to @evgley
 - USB: follow device re-enumeration during retries and abort `openDevice()` immediately if the device detached, fixing AAWireless Gen1 reconnect loops (#1299)
@@ -109,8 +109,6 @@ The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Autom
 - Locked unit: add opt-in two-finger media gestures (next/previous/play-pause) and two-finger swipe to toggle between Night overlay and map, thanks to @DukeShank
 - Settings: move GAL compatibility mode to General and clarify its help text, thanks to @o-jcardenass
 - Update check: read the release version from the APK filename instead of the tag name, thanks to @o-jcardenass
-
-### 4.1.0-beta3
 - Video: show late map frames immediately instead of dropping them when wireless transfer exhausts the GAL pacing window, thanks to @o-jcardenass
 - Video: show the newest decoded picture even when video falls behind audio. Under load, the bundled FFmpeg decoder stops pacing before its input queue fills and makes room for recovery frames without discarding queued codec configuration.
 - Connection: ignore USB version replies that started before the opening request and reject replies completed after the negotiation deadline.

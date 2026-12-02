@@ -101,6 +101,9 @@ The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Autom
 - Carplay Integration
 
 ## Changelog
+### 4.2.0-alpha1 (unreleased)
+- First CarPlay Support. Thanks to @o-jcardenass for the initial implementation
+
 ### 4.1.0
 - USB: probe an idle USB link with a GAL control ping before showing "Connection lost" during paused full-screen media (#1372), thanks to @emotionbug
 - Device-specific: add Lynk & Co (09) Wi-Fi fix to bypass TBOX IPCP routing and enable internal Wi-Fi, thanks to @evgley

@@ -35,6 +35,10 @@ object Iap2Messages {
 
     const val CARPLAY_AVAILABILITY = 0x4300
     const val CARPLAY_START_SESSION = 0x4301
+    const val WIRELESS_CARPLAY_UPDATE = 0x4E0D
+    const val PHONE_TRANSPORT_INFO = 0x4E0E
+    const val REQUEST_WIFI_INFORMATION = 0x5702
+    const val WIFI_INFORMATION = 0x5703
 
     const val START_EA_SESSION = 0xEA00
     const val STOP_EA_SESSION = 0xEA01
@@ -119,6 +123,79 @@ object Iap2Messages {
         val wired = frame.first(0) ?: return null
         val flag = Iap2Csm.parseParams(wired).firstOrNull { it.id == 0 } ?: return null
         return Iap2Csm.readU8(flag.payload) != 0
+    }
+
+    /** Whether the wireless side (param 1) of a 0x4300 says the iPhone offers Wireless CarPlay, or null when absent. */
+    fun wirelessAvailable(frame: Iap2Frame): Boolean? {
+        val wireless = frame.first(1) ?: return null
+        val flag = Iap2Csm.parseParams(wireless).firstOrNull { it.id == 0 } ?: return null
+        return Iap2Csm.readU8(flag.payload) != 0
+    }
+
+    /** Whether a 0x4E0D WirelessCarPlayUpdate says Wireless CarPlay is available. */
+    fun wirelessUpdateAvailable(frame: Iap2Frame): Boolean? {
+        val flag = frame.first(0) ?: return null
+        if (flag.isEmpty()) return null
+        return Iap2Csm.readU8(flag) == 1
+    }
+
+    /** The iPhone's Bluetooth MAC address from a 0x4E0E PhoneTransportInfo message, or null when absent. */
+    fun phoneBluetoothAddress(frame: Iap2Frame): String? {
+        val raw = frame.first(0) ?: return null
+        val text = raw.toString(Charsets.UTF_8).trimEnd('\u0000').trim()
+        return text.ifEmpty { null }
+    }
+
+    /** The 0x5703 WiFiInformation reply to 0x5702 RequestWiFiInformation for Wireless CarPlay. */
+    fun wifiInformation(ssid: String, passphrase: String?, channel: Int? = null): Iap2Frame =
+        Iap2Csm.build(WIFI_INFORMATION) {
+            string(1, ssid)
+            if (!passphrase.isNullOrEmpty()) {
+                string(2, passphrase)
+                u8(3, 2) // WPA2
+            } else {
+                u8(3, 0) // Open
+            }
+            if (channel != null && channel in 1..255) {
+                u8(4, channel)
+            }
+        }
+
+    /** The wireless 0x4301 StartSession carrying the AP IPv4/IPv6 addresses, Wi-Fi credentials, and AirPlay port. */
+    class StartWirelessSession(
+        val addresses: List<String>,
+        val port: Int,
+        val ssid: String,
+        val passphrase: String?,
+        val deviceIdentifier: String,
+        val publicKey: String,
+        val sourceVersion: String,
+    ) {
+        init {
+            require(addresses.isNotEmpty()) { "at least one address is required" }
+            require(port in 1..0xFFFF) { "port out of range" }
+            require(ssid.isNotEmpty() && '\u0000' !in ssid) { "invalid SSID" }
+            for (text in addresses + listOf(deviceIdentifier, publicKey, sourceVersion)) {
+                require(text.isNotEmpty() && '\u0000' !in text) { "a wireless start session text is empty or holds a NUL" }
+            }
+        }
+
+        fun frame(): Iap2Frame = Iap2Csm.build(CARPLAY_START_SESSION) {
+            group(1) {
+                for (addr in addresses) string(0, addr)
+                string(1, ssid)
+                if (!passphrase.isNullOrEmpty()) {
+                    string(2, passphrase)
+                    u8(4, 2) // WPA2
+                } else {
+                    u8(4, 0) // Open
+                }
+            }
+            u32(2, port.toLong())
+            string(3, deviceIdentifier)
+            string(4, publicKey)
+            string(5, sourceVersion)
+        }
     }
 
     /** The message ids a 0x1D03 lists in parameters 6 and 7, and the other parameter ids it flags. */

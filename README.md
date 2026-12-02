@@ -14,7 +14,7 @@ https://github.com/mikereidis/headunit
 
 It runs on Android 4.1 and newer (Android 5.0 and newer for the Play Store build). Besides the stores above, you can download APKs from the [Releases page](https://github.com/andreknieriem/open-headunit/releases).
 
-**Contents:** [How to use](#how-to-use) · [Known Issues](#known-issues) · [Planned](#planned) · [Changelog](#changelog) · [Contributing](#contributing)
+**Contents:** [How to use](#how-to-use) · [Apple CarPlay (Experimental)](#apple-carplay-experimental) · [Known Issues](#known-issues) · [Planned](#planned) · [Changelog](#changelog) · [Contributing](#contributing)
 
 ## NOTE!
 **Android Auto 17.4 and newer can prevent legacy wireless triggers from launching projection, including Self-Mode and automated startup via Wireless Helper. Rooted devices have a workaround: re-enable Android Auto's wireless startup receiver.**
@@ -88,6 +88,28 @@ adb shell am start -a android.intent.action.VIEW -d "headunit://connect?ip=192.1
 
 The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Automation) lists every command.
 
+### Apple CarPlay (Experimental)
+
+> **Status: Experimental & Untested — Testers Wanted!**
+>
+> Initial Apple CarPlay support has been merged, but **we do not own an iPhone/iOS device to test it on real hardware yet**. If you have an iPhone (or a USB CarPlay dongle) and want to help test, please try it out and report your results along with exported logs (`OHU_Log_*`) in a [GitHub Issue](https://github.com/andreknieriem/open-headunit/issues).
+
+Open Headunit supports two ways to run CarPlay:
+
+#### 1. USB CarPlay Dongle (No Certificate Required)
+- Supports standard USB CarPlay boxes (such as Carlinkit CPC200-CCPA / AutoKit-compatible dongles).
+- **No MFi certificate is needed**, because the dongle itself contains the Apple MFi authentication chip in hardware.
+- Enable under **Settings → CarPlay → USB CarPlay Box**.
+
+#### 2. Native Wired USB CarPlay (Android 5.0+, No VPN Required)
+- Connects directly to an iPhone over USB (usbmux + iAP2 + AirPlay) using a built-in userspace IPv6/TCP/UDP stack over USB CDC-NCM — **no Android VPN service or VPN consent dialog is required**, and it is available in both the GitHub and Play Store builds.
+- **MFi Identity / Certificate Requirement:**
+  - Apple requires MFi authentication for native CarPlay connections.
+  - **Open Headunit does NOT bundle or distribute any Apple MFi certificates or private keys** for legal and licensing reasons.
+  - To use Native USB CarPlay, you must provide your own MFi identity (from your own MFi license or your own licensed hardware) as a **PKCS#7 certificate** and matching **PKCS#8 private key** (PEM or DER format, up to 64 KiB each).
+  - Import the files under **Settings → CarPlay → Import MFi Identity**, then enable **Native CarPlay**.
+  - If you do not have an MFi identity, use a **USB CarPlay Dongle** (Option 1 above) instead.
+
 ## Known Issues
 - **Google Maps in Portrait Mode:** Touch interactions (searching, scrolling) within Google Maps may not work as expected when using Portrait Mode on some devices. **Fix:** Try reducing the **Pixel density (DPI)** setting to **below 200** (e.g., 190) in the app settings. This often restores full functionality.
 - **Wireless Connection Drops:** If the connection drops frequently, disable **"WiFi Assistant"** or **"Switch between networks"** in your phone's WiFi settings to prevent it from killing the connection due to "no internet." Check battery saving options.
@@ -98,7 +120,7 @@ The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Autom
 
 ## Planned
 - more customization options for the UI and the app itself
-- Carplay Integration
+- CarPlay testing, stabilization & Wireless CarPlay UI integration
 
 ## Changelog
 ### 4.2.0-alpha1 (unreleased)

@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.carplaynative.net
 
+import android.os.SystemClock
 import com.andrerinas.openheadunit.connection.carplaynative.usb.EthernetLink
 import java.io.Closeable
 import java.io.IOException
@@ -45,7 +46,7 @@ object UserspaceCarPlayNetworkOpener : CarPlayNetworkOpener {
         hostMac: ByteArray,
         onFirstInbound: () -> Unit,
         onError: (String) -> Unit,
-    ): CarPlayNetwork = UserspaceIpv6Stack(ncm, hostMac, onFirstInbound, onError).also { it.start() }
+    ): CarPlayNetwork = UserspaceIpv6Stack(ncm, hostMac, onFirstInbound, onError, clock = SystemClock::elapsedRealtime).also { it.start() }
 }
 
 /**

@@ -42,6 +42,8 @@ class UserspaceIpv6Stack(
     override val sockets: AirPlaySocketFactory get() = this
 
     private val localMss: Int = mtu - IPV6_HEADER_BYTES - TCP_HEADER_BYTES
+    // Smallest window growth worth a pure ACK after a read (RFC 1122 4.2.3.3).
+    private val windowUpdateBytes: Int = minOf(TCP_RCV_BUFFER_BYTES / 2, 2 * localMss)
     private val closed = AtomicBoolean(false)
     private val started = AtomicBoolean(false)
     private val firstInboundSeen = AtomicBoolean(false)
@@ -580,7 +582,10 @@ class UserspaceIpv6Stack(
         private var synAcked = false
         private var peerFin = false
         private var localFin = false
-        private var connClosed = false
+        private var connClosed = false // dead: reset, timeout, abort, or both FINs done
+        private var appClosed = false // the app called close(); the FIN may still be unacked
+        private var lastAdvertisedBytes = 0 // window the peer last saw, in bytes
+        private var finWait2DeadlineMs: Long? = null // set when our FIN is acked before the peer's FIN
         private var resetReason: String? = null
         @Volatile private var readTimeoutMs = 0
 
@@ -611,9 +616,25 @@ class UserspaceIpv6Stack(
             )
         }
 
-        private fun advertisedWindowLocked(): Int {
+        private fun windowFieldLocked(): Int {
             val free = (TCP_RCV_BUFFER_BYTES - rxBufferedBytes).coerceAtLeast(0)
             return (free ushr localWscaleShift).coerceIn(0, 0xffff)
+        }
+
+        /** The window field for a segment we send; it also records what the peer now sees. */
+        private fun advertisedWindowLocked(): Int {
+            val field = windowFieldLocked()
+            lastAdvertisedBytes = field shl localWscaleShift
+            return field
+        }
+
+        /** Takes the connection out of the table. The one place that does it. */
+        private fun leaveTableLocked(reason: String?) {
+            if (reason != null) resetReason = reason
+            connClosed = true
+            unacked.clear()
+            connLock.notifyAll()
+            tcpConnections.remove(key, this)
         }
 
         fun onSegment(
@@ -632,22 +653,20 @@ class UserspaceIpv6Stack(
             var sendAckNum = 0
             var sendAckWin = 0
             var resendSynAck = false
+            var synAckWin = 0
 
             synchronized(connLock) {
                 if (connClosed) return
 
                 if ((flags and TCP_RST) != 0) {
-                    resetReason = "peer reset TCP connection"
-                    connClosed = true
-                    unacked.clear()
-                    connLock.notifyAll()
-                    tcpConnections.remove(key, this)
+                    leaveTableLocked("peer reset TCP connection")
                     return
                 }
 
                 // Duplicate SYN while SYN-ACK is still unacked: retransmit SYN-ACK.
                 if ((flags and TCP_SYN) != 0 && !synAcked) {
                     resendSynAck = true
+                    synAckWin = advertisedWindowLocked()
                 }
 
                 if ((flags and TCP_ACK) != 0) {
@@ -658,10 +677,6 @@ class UserspaceIpv6Stack(
                             val removed = unacked.removeFirst()
                             if (removed.isSyn) synAcked = true
                         }
-                        if (localFin && sndUna == sndNxt && peerFin) {
-                            connClosed = true
-                            tcpConnections.remove(key, this)
-                        }
                         connLock.notifyAll()
                     } else if (!synAcked && ack == sndNxt) {
                         synAcked = true
@@ -670,21 +685,23 @@ class UserspaceIpv6Stack(
                     }
                 }
 
-                if (payloadLen > 0 && !peerFin) {
-                    acceptPayloadLocked(seq, frame, payloadOff, payloadLen)
+                if (payloadLen > 0) {
+                    if (!peerFin) acceptPayloadLocked(seq, frame, payloadOff, payloadLen)
+                    needAck = true
+                } else if ((flags and (TCP_FIN or TCP_SYN)) == 0 && seq != rcvNxt) {
+                    // Keepalive or zero-window probe: RFC 793 wants an ACK for an unacceptable segment.
                     needAck = true
                 }
 
                 if ((flags and TCP_FIN) != 0) {
                     val finSeq = seq + payloadLen
-                    if (finSeq == rcvNxt) {
+                    if (finSeq == rcvNxt && !peerFin) {
                         rcvNxt++
                         peerFin = true
-                        needAck = true
                         connLock.notifyAll()
-                    } else if (seqGreater(finSeq, rcvNxt)) {
-                        needAck = true
                     }
+                    // A FIN we already took (the peer missed our ACK) or one behind a gap is ACKed too.
+                    needAck = true
                 }
 
                 if (needAck) {
@@ -692,10 +709,16 @@ class UserspaceIpv6Stack(
                     sendAckNum = rcvNxt
                     sendAckWin = advertisedWindowLocked()
                 }
+
+                // Our FIN is acked: leave once the peer's FIN is in too, else linger (FIN_WAIT_2) for it.
+                if (localFin && sndUna == sndNxt) {
+                    if (peerFin) leaveTableLocked(null)
+                    else if (finWait2DeadlineMs == null) finWait2DeadlineMs = clock() + FIN_WAIT_2_LINGER_MS
+                }
             }
 
             if (resendSynAck) {
-                sendTcpSegment(peerMac, peerIp, localPort, peerPort, sndUna, rcvNxt, TCP_SYN or TCP_ACK, advertisedWindowLocked(), options = buildSynAckOptions())
+                sendTcpSegment(peerMac, peerIp, localPort, peerPort, sndUna, rcvNxt, TCP_SYN or TCP_ACK, synAckWin, options = buildSynAckOptions())
             } else if (needAck) {
                 sendTcpSegment(peerMac, peerIp, localPort, peerPort, sendAckSeq, sendAckNum, TCP_ACK, sendAckWin)
             }
@@ -745,7 +768,12 @@ class UserspaceIpv6Stack(
             val toResend = ArrayList<Triple<UnackedSegment, Int, Int>>()
             var timedOut = false
             synchronized(connLock) {
-                if (connClosed || unacked.isEmpty()) return
+                if (connClosed) return
+                if (unacked.isEmpty()) {
+                    val deadline = finWait2DeadlineMs
+                    if (deadline != null && nowMs - deadline >= 0) leaveTableLocked(null)
+                    return
+                }
                 for (seg in unacked) {
                     val rto = (RETRANSMIT_BASE_MS shl seg.retries.coerceAtMost(4))
                     if (nowMs - seg.sentAtMs >= rto) {
@@ -758,13 +786,7 @@ class UserspaceIpv6Stack(
                         toResend.add(Triple(seg, rcvNxt, advertisedWindowLocked()))
                     }
                 }
-                if (timedOut) {
-                    resetReason = "TCP retransmit timeout"
-                    connClosed = true
-                    unacked.clear()
-                    connLock.notifyAll()
-                    tcpConnections.remove(key, this)
-                }
+                if (timedOut) leaveTableLocked("TCP retransmit timeout")
             }
             for ((seg, ackNum, win) in toResend) {
                 val flags = when {
@@ -781,13 +803,9 @@ class UserspaceIpv6Stack(
             val rstSeq: Int
             synchronized(connLock) {
                 if (connClosed) return
-                resetReason = reason
-                connClosed = true
                 rstSeq = sndNxt
-                unacked.clear()
-                connLock.notifyAll()
+                leaveTableLocked(reason)
             }
-            tcpConnections.remove(key, this)
             if (sendRst) {
                 sendTcpSegment(peerMac, peerIp, localPort, peerPort, rstSeq, 0, TCP_RST, 0)
             }
@@ -816,7 +834,7 @@ class UserspaceIpv6Stack(
                 synchronized(connLock) {
                     while (rxChunks.isEmpty()) {
                         if (peerFin) return -1
-                        if (connClosed) {
+                        if (connClosed || appClosed) {
                             val err = resetReason
                             if (err != null) throw SocketException(err)
                             return -1
@@ -829,7 +847,6 @@ class UserspaceIpv6Stack(
                             try { connLock.wait(250) } catch (_: InterruptedException) { throw SocketException("interrupted") }
                         }
                     }
-                    val beforeWin = advertisedWindowLocked()
                     val head = rxChunks.first()
                     val avail = head.size - rxOffset
                     readCount = minOf(len, avail)
@@ -840,12 +857,13 @@ class UserspaceIpv6Stack(
                         rxChunks.removeFirst()
                         rxOffset = 0
                     }
-                    val afterWin = advertisedWindowLocked()
-                    if (beforeWin < localMss && afterWin >= localMss * 2) {
+                    // Only a window the peer saw as small is worth a pure ACK; a mostly empty buffer sends none.
+                    val grown = (windowFieldLocked() shl localWscaleShift) - lastAdvertisedBytes
+                    if (lastAdvertisedBytes < TCP_RCV_BUFFER_BYTES / 2 && grown >= windowUpdateBytes) {
                         sendWinUpdate = true
                         ackSeq = sndNxt
                         ackNum = rcvNxt
-                        ackWin = afterWin
+                        ackWin = advertisedWindowLocked()
                     }
                 }
                 if (sendWinUpdate) {
@@ -867,10 +885,10 @@ class UserspaceIpv6Stack(
                     val win: Int
                     val chunk: ByteArray
                     synchronized(connLock) {
-                        while (!connClosed && !localFin && (sndNxt - sndUna) >= peerWindowBytes) {
+                        while (!connClosed && !appClosed && (sndNxt - sndUna) >= peerWindowBytes) {
                             try { connLock.wait(50) } catch (_: InterruptedException) { throw SocketException("interrupted") }
                         }
-                        if (connClosed || localFin) throw SocketException(resetReason ?: "TCP connection closed")
+                        if (connClosed || appClosed) throw SocketException(resetReason ?: "TCP connection closed")
                         val inFlight = sndNxt - sndUna
                         val canSend = (peerWindowBytes - inFlight).coerceAtLeast(1)
                         val chunkLen = minOf(remaining, peerMss, canSend)
@@ -894,6 +912,7 @@ class UserspaceIpv6Stack(
             var ackNum = 0
             var win = 0
             synchronized(connLock) {
+                appClosed = true
                 if (!localFin && !connClosed) {
                     localFin = true
                     sendFin = true
@@ -903,13 +922,12 @@ class UserspaceIpv6Stack(
                     win = advertisedWindowLocked()
                     unacked.addLast(UnackedSegment(finSeq, ByteArray(0), isFin = true, sentAtMs = clock()))
                 }
-                connClosed = true
+                // The connection stays in the table until both FINs are done, so onTimer can resend ours.
                 connLock.notifyAll()
             }
             if (sendFin) {
                 sendTcpSegment(peerMac, peerIp, localPort, peerPort, finSeq, ackNum, TCP_FIN or TCP_ACK, win)
             }
-            tcpConnections.remove(key, this)
         }
     }
 
@@ -960,6 +978,8 @@ class UserspaceIpv6Stack(
         private const val TIMER_TICK_MS = 50L
         private const val RETRANSMIT_BASE_MS = 250L
         private const val MAX_RETRIES = 10
+        // Linux waits 60 s in FIN_WAIT_2; a session opens many short sockets, and the iPhone closes promptly.
+        private const val FIN_WAIT_2_LINGER_MS = 10_000L
         private const val JOIN_MS = 2000L
 
         private val ALL_NODES_MULTICAST = byteArrayOf(

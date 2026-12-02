@@ -395,10 +395,251 @@ class UserspaceIpv6StackTest {
     }
 
     // -------------------------------------------------------------------------
+    // Window update, close and old-segment ACKs
+    // -------------------------------------------------------------------------
+
+    private class Conn(val stream: AirPlayTcpStream, val serverIsn: Int, val clientIsn: Int, val clientPort: Int, val port: Int)
+
+    private fun UserspaceIpv6Stack.feed(seq: Int, ack: Int, flags: Int, conn: Conn, payload: ByteArray = ByteArray(0)) {
+        onEthernetFrame(
+            EthernetIpv6.build(
+                phoneMac, hostMac,
+                buildTcpIpv6(phoneIp, localIpv6Bytes, conn.clientPort, conn.port, seq, ack, flags, 65535, ByteArray(0), payload),
+            ),
+        )
+    }
+
+    private fun connect(stack: UserspaceIpv6Stack, link: MemoryEthernetLink, scaled: Boolean): Conn {
+        val port = 7100
+        val listener = stack.bindTcp(port)
+        val clientPort = 42000
+        val clientIsn = 20_000
+        val opts = if (scaled) byteArrayOf(2, 4, 0x05, 0xa0.toByte(), 3, 3, 4, 1) else byteArrayOf(2, 4, 0x05, 0xa0.toByte())
+        stack.onEthernetFrame(
+            EthernetIpv6.build(
+                phoneMac, hostMac,
+                buildTcpIpv6(phoneIp, stack.localIpv6Bytes, clientPort, port, clientIsn, 0, 0x02, 65535, opts, ByteArray(0)),
+            ),
+        )
+        val synAck = extractTcp(link.pollOut(), stack.localIpv6Bytes, phoneIp)
+        stack.onEthernetFrame(
+            EthernetIpv6.build(
+                phoneMac, hostMac,
+                buildTcpIpv6(phoneIp, stack.localIpv6Bytes, clientPort, port, clientIsn + 1, synAck.seq + 1, 0x10, 65535, ByteArray(0), ByteArray(0)),
+            ),
+        )
+        val stream = listener.accept()
+        stream.setSoTimeout(2000)
+        return Conn(stream, synAck.seq, clientIsn, clientPort, port)
+    }
+
+    private fun drain(link: MemoryEthernetLink, stack: UserspaceIpv6Stack): List<ParsedTcp> {
+        val out = ArrayList<ParsedTcp>()
+        while (true) {
+            val f = link.outbound.poll() ?: break
+            out += extractTcp(f, stack.localIpv6Bytes, phoneIp)
+        }
+        return out
+    }
+
+    private fun windowUpdateAfterSlowReader(scaled: Boolean) {
+        val link = MemoryEthernetLink()
+        val stack = UserspaceIpv6Stack(link, hostMac)
+        stack.start()
+        try {
+            val c = connect(stack, link, scaled)
+            drain(link, stack)
+            val segment = ByteArray(1400) { 7 }
+            val total = 512 * 1024
+            var sent = 0
+            while (sent < total) {
+                val n = minOf(segment.size, total - sent)
+                stack.feed(c.clientIsn + 1 + sent, c.serverIsn + 1, 0x10, c, segment.copyOf(n))
+                sent += n
+            }
+            assertEquals("buffer full advertises a zero window", 0, drain(link, stack).last().window)
+
+            val buf = ByteArray(1400)
+            c.stream.inputStream.read(buf)
+            assertTrue("one small read must not send an update", drain(link, stack).isEmpty())
+
+            var got = 1400
+            val updates = ArrayList<ParsedTcp>()
+            while (got < total) {
+                got += c.stream.inputStream.read(buf)
+                updates += drain(link, stack)
+            }
+            assertTrue("a drained buffer must send window updates", updates.isNotEmpty())
+            assertTrue(updates.all { it.flags == 0x10 && it.payload.isEmpty() && it.ack == c.clientIsn + 1 + total })
+            val shift = if (scaled) 4 else 0
+            val lastBytes = updates.last().window shl shift
+            val expect = if (scaled) 256 * 1024 else 32 * 1024
+            assertTrue("last window $lastBytes", lastBytes >= expect)
+        } finally {
+            stack.close()
+        }
+    }
+
+    @Test fun readReopensAFullScaledReceiveWindow() = windowUpdateAfterSlowReader(scaled = true)
+
+    @Test fun readReopensAFullUnscaledReceiveWindow() = windowUpdateAfterSlowReader(scaled = false)
+
+    @Test fun steadyReadsWithAMostlyEmptyBufferSendNoWindowUpdate() {
+        val link = MemoryEthernetLink()
+        val stack = UserspaceIpv6Stack(link, hostMac)
+        stack.start()
+        try {
+            val c = connect(stack, link, scaled = true)
+            drain(link, stack)
+            val segment = ByteArray(1400) { 7 }
+            val buf = ByteArray(1400)
+            var sent = 0
+            // Ten 30 KB video frames, each drained by the reader before the next one comes.
+            repeat(10) {
+                repeat(22) {
+                    stack.feed(c.clientIsn + 1 + sent, c.serverIsn + 1, 0x10, c, segment)
+                    sent += segment.size
+                }
+                drain(link, stack)
+                var got = 0
+                while (got < 22 * segment.size) got += c.stream.inputStream.read(buf)
+                assertTrue("a read sent a pure window ACK", drain(link, stack).isEmpty())
+            }
+        } finally {
+            stack.close()
+        }
+    }
+
+    @Test fun closeKeepsRetransmittingDataAndFinUntilTheFinIsAcked() {
+        val link = MemoryEthernetLink()
+        val stack = UserspaceIpv6Stack(link, hostMac)
+        stack.start()
+        try {
+            val c = connect(stack, link, scaled = true)
+            drain(link, stack)
+            val reply = "reply".toByteArray()
+            c.stream.outputStream.write(reply)
+            c.stream.close()
+            val finSeq = c.serverIsn + 1 + reply.size
+            // Drop the first transmission of both segments, then wait for the timer to resend them.
+            val seen = ArrayList<ParsedTcp>()
+            val deadline = System.currentTimeMillis() + 3000
+            while (System.currentTimeMillis() < deadline) {
+                val f = link.outbound.poll(100, TimeUnit.MILLISECONDS) ?: continue
+                seen += extractTcp(f, stack.localIpv6Bytes, phoneIp)
+                val fins = seen.count { it.flags and 0x01 != 0 }
+                val datas = seen.count { it.payload.isNotEmpty() }
+                if (fins >= 2 && datas >= 2) break
+            }
+            assertTrue("data resent", seen.count { it.payload.isNotEmpty() } >= 2)
+            assertTrue("FIN resent", seen.count { it.flags and 0x01 != 0 } >= 2)
+            assertTrue(seen.none { it.flags and 0x04 != 0 })
+            try { c.stream.outputStream.write(1); fail("write after close") } catch (_: java.net.SocketException) { }
+
+            link.outbound.clear()
+            stack.feed(c.clientIsn + 1, finSeq + 1, 0x10, c)
+            assertEquals(null, link.outbound.poll(300, TimeUnit.MILLISECONDS))
+            // FIN_WAIT_2: the connection waits in the table for the peer's FIN, so this draws no RST.
+            stack.feed(c.clientIsn + 1, finSeq + 1, 0x10, c)
+            assertEquals(null, link.outbound.poll(300, TimeUnit.MILLISECONDS))
+            stack.feed(c.clientIsn + 1, finSeq + 1, 0x11, c)
+            val ack = drain(link, stack).single()
+            assertEquals(0x10, ack.flags)
+            assertEquals(c.clientIsn + 2, ack.ack)
+            // Both FINs are done: the connection left the table, and a further segment draws an RST.
+            stack.feed(c.clientIsn + 2, finSeq + 1, 0x10, c)
+            val rst = extractTcp(link.pollOut(), stack.localIpv6Bytes, phoneIp)
+            assertTrue(rst.flags and 0x04 != 0)
+        } finally {
+            stack.close()
+        }
+    }
+
+    @Test fun finWait2LeavesTheTableAtTheLingerDeadlineWithoutAnRst() {
+        val link = MemoryEthernetLink()
+        val now = AtomicLong(1_000_000L)
+        val stack = UserspaceIpv6Stack(link, hostMac, clock = { now.get() })
+        stack.start()
+        try {
+            val c = connect(stack, link, scaled = false)
+            c.stream.close()
+            val fin = extractTcp(link.pollOut(), stack.localIpv6Bytes, phoneIp)
+            assertTrue(fin.flags and 0x01 != 0)
+            drain(link, stack)
+            stack.feed(c.clientIsn + 1, fin.seq + 1, 0x10, c)
+
+            now.addAndGet(9_999L)
+            Thread.sleep(300) // several timer ticks
+            assertTrue("no RST while lingering", drain(link, stack).isEmpty())
+            stack.feed(c.clientIsn + 1, fin.seq + 1, 0x10, c)
+            assertEquals("still in the table before the deadline", null, link.outbound.poll(300, TimeUnit.MILLISECONDS))
+
+            now.addAndGet(1L)
+            Thread.sleep(300)
+            assertTrue("the linger deadline sends nothing", drain(link, stack).isEmpty())
+            stack.feed(c.clientIsn + 1, fin.seq + 1, 0x10, c)
+            val rst = extractTcp(link.pollOut(), stack.localIpv6Bytes, phoneIp)
+            assertTrue("left the table after the deadline", rst.flags and 0x04 != 0)
+        } finally {
+            stack.close()
+        }
+    }
+
+    @Test fun closedConnectionStillAcksThePeerFin() {
+        val link = MemoryEthernetLink()
+        val stack = UserspaceIpv6Stack(link, hostMac)
+        stack.start()
+        try {
+            val c = connect(stack, link, scaled = false)
+            c.stream.close()
+            val fin = extractTcp(link.pollOut(), stack.localIpv6Bytes, phoneIp)
+            assertTrue(fin.flags and 0x01 != 0)
+            drain(link, stack)
+            stack.feed(c.clientIsn + 1, fin.seq, 0x11, c)
+            val ack = extractTcp(link.pollOut(), stack.localIpv6Bytes, phoneIp)
+            assertEquals(0x10, ack.flags)
+            assertEquals(c.clientIsn + 2, ack.ack)
+        } finally {
+            stack.close()
+        }
+    }
+
+    @Test fun oldAndProbeSegmentsDrawAnAckButAPureAckAtRcvNxtDoesNot() {
+        val link = MemoryEthernetLink()
+        val stack = UserspaceIpv6Stack(link, hostMac)
+        stack.start()
+        try {
+            val c = connect(stack, link, scaled = false)
+            drain(link, stack)
+            val data = "abc".toByteArray()
+            stack.feed(c.clientIsn + 1, c.serverIsn + 1, 0x18, c, data)
+            drain(link, stack)
+            val rcvNxt = c.clientIsn + 1 + data.size
+
+            stack.feed(rcvNxt, c.serverIsn + 1, 0x10, c)
+            assertTrue("pure ACK at rcvNxt gets no reply", drain(link, stack).isEmpty())
+
+            stack.feed(rcvNxt - 1, c.serverIsn + 1, 0x10, c)
+            assertEquals("keepalive probe", rcvNxt, drain(link, stack).single().ack)
+
+            stack.feed(c.clientIsn + 1, c.serverIsn + 1, 0x18, c, data)
+            assertEquals("old data", rcvNxt, drain(link, stack).single().ack)
+
+            stack.feed(rcvNxt, c.serverIsn + 1, 0x11, c)
+            assertEquals("first FIN", rcvNxt + 1, drain(link, stack).single().ack)
+            stack.feed(rcvNxt, c.serverIsn + 1, 0x11, c)
+            assertEquals("repeated FIN", rcvNxt + 1, drain(link, stack).single().ack)
+        } finally {
+            stack.close()
+        }
+    }
+
+
+    // -------------------------------------------------------------------------
     // Packet helpers
     // -------------------------------------------------------------------------
 
-    private class ParsedTcp(val seq: Int, val ack: Int, val flags: Int, val payload: ByteArray)
+    private class ParsedTcp(val seq: Int, val ack: Int, val flags: Int, val payload: ByteArray, val window: Int = 0)
 
     private fun extractTcp(frame: ByteArray, expectedSrc: ByteArray, expectedDst: ByteArray): ParsedTcp {
         val view = EthernetIpv6.parseIpv6View(frame)!!
@@ -416,7 +657,7 @@ class UserspaceIpv6StackTest {
         val hdrLen = ((tcp[12].toInt() ushr 4) and 0x0f) * 4
         val flags = tcp[13].toInt() and 0xff
         val payload = tcp.copyOfRange(hdrLen, tcp.size)
-        return ParsedTcp(seq, ack, flags, payload)
+        return ParsedTcp(seq, ack, flags, payload, readU16(tcp, 14))
     }
 
     private fun buildIpv6(src: ByteArray, dst: ByteArray, nextHeader: Int, hopLimit: Int, payload: ByteArray): ByteArray {

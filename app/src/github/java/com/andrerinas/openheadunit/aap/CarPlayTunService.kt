@@ -3,8 +3,10 @@ package com.andrerinas.openheadunit.aap
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.system.OsConstants
+import androidx.annotation.RequiresApi
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.VpnControl
 
@@ -27,6 +29,11 @@ class CarPlayTunService : VpnService() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+            request.onFailed("CarPlay tunnel requires Android 5.0+")
+            stopSelf()
+            return START_NOT_STICKY
+        }
         try {
             // A live tunnel belongs to its caller: a second start fails and leaves that descriptor open.
             if (liveTun() != null) {
@@ -40,17 +47,7 @@ class CarPlayTunService : VpnService() {
                 stopSelf()
                 return START_NOT_STICKY
             }
-            val established = Builder()
-                .addAddress(TUN_ADDRESS, PREFIX)
-                .addRoute(TUN_ROUTE, PREFIX)
-                .setSession("Open Headunit CarPlay")
-                .setMtu(MTU)
-                .setBlocking(true)
-                // Without an app list every UID would route through this tunnel.
-                .addAllowedApplication(packageName)
-                // A VPN with no IPv4 address blocks IPv4 for the allowed app unless the family is allowed.
-                .allowFamily(OsConstants.AF_INET)
-                .establish() ?: throw IllegalStateException("establish returned null")
+            val established = establishTunnel() ?: throw IllegalStateException("establish returned null")
             tun = established
             AppLog.i("CarPlayNative: tunnel established ($TUN_ADDRESS/$PREFIX)")
             try { request.onReady(established) } catch (e: RuntimeException) {
@@ -96,6 +93,19 @@ class CarPlayTunService : VpnService() {
         closeTun()
         super.onDestroy()
     }
+
+    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
+    private fun establishTunnel(): ParcelFileDescriptor? = Builder()
+        .addAddress(TUN_ADDRESS, PREFIX)
+        .addRoute(TUN_ROUTE, PREFIX)
+        .setSession("Open Headunit CarPlay")
+        .setMtu(MTU)
+        .setBlocking(true)
+        // Without an app list every UID would route through this tunnel.
+        .addAllowedApplication(packageName)
+        // A VPN with no IPv4 address blocks IPv4 for the allowed app unless the family is allowed.
+        .allowFamily(OsConstants.AF_INET)
+        .establish()
 
     private fun closeTun() {
         val open = tun

@@ -7,6 +7,8 @@ import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
+import android.os.Build
+import androidx.annotation.RequiresApi
 import com.andrerinas.openheadunit.utils.AppLog
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -15,6 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * It holds no rule, the rules sit in [IphoneUsbPolicy] and [IphoneConfiguration]. Every call here is API 21 (configurations, `setConfiguration`).
  * Follows xcertplay (https://github.com/shilapi/xcertplay) `transport/IphoneUsbHost.kt` and LIVI (https://github.com/f-io/LIVI) crate iap2-usbmux `usb_pipe.rs`.
  */
+@RequiresApi(Build.VERSION_CODES.LOLLIPOP)
 object AndroidIphoneUsb {
     /** The configuration the iPhone starts in. Closing the link sets it back, as LIVI does. */
     const val DEFAULT_CONFIGURATION = 4

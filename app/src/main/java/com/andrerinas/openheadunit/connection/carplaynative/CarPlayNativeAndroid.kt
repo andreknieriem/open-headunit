@@ -5,6 +5,7 @@ import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.SystemClock
+import androidx.annotation.RequiresApi
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.BuildConfig
 import com.andrerinas.openheadunit.connection.carplaybox.AudioDecoderBoxSink
@@ -37,11 +38,12 @@ class AndroidIphoneDevice(val usb: UsbDevice) : IphoneDevice {
     override val id: String get() = usb.deviceName
     override val vendorId: Int get() = usb.vendorId
     override val productId: Int get() = usb.productId
-    override val productName: String? get() = usb.productName
-    override val label: String get() = usb.productName ?: "iPhone"
+    override val productName: String? get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) usb.productName else null
+    override val label: String get() = productName ?: "iPhone"
 }
 
 /** [ask] is the launcher's own permission request, so one rule dedups every ask. */
+@RequiresApi(Build.VERSION_CODES.LOLLIPOP)
 class AndroidIphoneUsbPort(
     private val manager: UsbManager,
     private val ask: (UsbDevice) -> Unit,
@@ -125,7 +127,6 @@ object CarPlayNativeWiring {
         val metrics = context.resources.displayMetrics
         return CarPlayNativeManager(
             usb = AndroidIphoneUsbPort(usbManager, ask),
-            tunnel = VpnTunnelControl(context),
             // Both hold private keys, so both live outside Android backup.
             carkit = LockdownCarkitOpener(File(context.noBackupFilesDir, "carplay/pair")),
             storage = AirPlayStorage(File(context.noBackupFilesDir, "carplay/airplay")),
@@ -137,7 +138,8 @@ object CarPlayNativeWiring {
                 CarPlayNativeInputs(
                     enabled = enabled(context),
                     sdk = Build.VERSION.SDK_INT,
-                    tunAvailable = VpnControl.isCarPlayTunAvailable(),
+                    // Userspace IPv6/TCP/UDP stack runs directly over USB CDC-NCM without VpnService.
+                    tunAvailable = true,
                     signer = CarPlayIdentityFile.signer(context, base64),
                     aaSessionLive = aaSessionLive(),
                 )
@@ -145,7 +147,6 @@ object CarPlayNativeWiring {
             product = CarPlayNativeProduct("Open Headunit", "OpenHeadunit1,1", "Open Headunit", BuildConfig.VERSION_NAME, "1.0"),
             displaySize = { metrics.widthPixels to metrics.heightPixels },
             densityDpi = { metrics.densityDpi },
-            bindAddress = { TunnelAddress.find() },
         )
     }
 
@@ -165,7 +166,7 @@ object CarPlayNativeWiring {
         val sdk = android.os.Build.VERSION.SDK_INT
         // A file stat, not a parse: the session parses the identity when it starts.
         val signer = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = CarPlayIdentityFile.present(context, sdk))
-        val unavailable = CarPlayNativeAvailability.check(sdk, com.andrerinas.openheadunit.utils.VpnControl.isCarPlayTunAvailable(), signer)
+        val unavailable = CarPlayNativeAvailability.check(sdk, tunAvailable = true, signerChoice = signer)
         return CarPlayNativeAvailability.effectiveEnabled(true, unavailable)
     }
 }

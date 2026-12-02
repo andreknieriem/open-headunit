@@ -33,6 +33,8 @@ class CarPlayNativeManagerTest {
     private val openers = ArrayList<AutoCloseable>()
     @Volatile private var enabled = true
     @Volatile private var aaLive = false
+    @Volatile private var holdSessionInputs: CountDownLatch? = null
+    private val sessionInputsCalls = java.util.concurrent.atomic.AtomicInteger()
 
     private val product = CarPlayNativeProduct("Open Headunit", "OHU-1", "Open Headunit", "1.0", "1.0")
 
@@ -44,16 +46,22 @@ class CarPlayNativeManagerTest {
         fx = NativeFixtures(folder.root)
         log = LogCapture()
         manager = CarPlayNativeManager(
-            usb = fx.usb, tunnel = fx.tunnel, carkit = fx.carkit, storage = fx.storage, video = fx.video, audio = fx.audio, gate = fx.gate,
-            inputs = { CarPlayNativeInputs(enabled, 34, true, fx.signer, aaLive) },
+            usb = fx.usb, carkit = fx.carkit, storage = fx.storage, video = fx.video, audio = fx.audio, gate = fx.gate,
+            inputs = {
+                if (Thread.currentThread().name == "carplay-native-session") {
+                    sessionInputsCalls.incrementAndGet()
+                    holdSessionInputs?.await(10, TimeUnit.SECONDS)
+                }
+                CarPlayNativeInputs(enabled, 34, true, fx.signer, aaLive)
+            },
             product = product, displaySize = { 1280 to 720 }, densityDpi = { 160 },
-            bindAddress = { fx.loopback }, clock = fx.clock::now, tickMs = 10, peerGate = { _, _ -> true },
+            network = fx.network, clock = fx.clock::now, tickMs = 10, peerGate = { _, _ -> true },
         )
     }
 
     @After fun tearDown() {
-        fx.tunnel.holdPrepared?.countDown()
-        fx.tunnel.holdStop?.countDown()
+        holdSessionInputs?.countDown()
+        fx.network.holdStop?.countDown()
         fx.carkit.holdFirst?.countDown()
         manager.stop("test over")
         openers.asReversed().forEach { runCatching { it.close() } }
@@ -88,12 +96,12 @@ class CarPlayNativeManagerTest {
 
     @Test fun aWholeSessionRunsFromAttachToUserExitAndClosesInOrder() {
         val start = startSession()
-        assertEquals("fe80::2", start.address)
+        assertEquals("fe80::11:22ff:fe33:4455", start.address)
         assertEquals("02:11:22:33:44:55", start.deviceIdentifier)
         assertEquals(64, start.publicKey.length)
         assertTrue(start.port > 0)
         assertEquals(listOf("native /dev/bus/usb/001/005"), fx.gate.begins)
-        assertEquals(1, fx.tunnel.starts.get())
+        assertEquals(1, fx.network.starts.get())
         assertEquals(1, fx.video.hook?.let { 1 } ?: 0)
         assertEquals(1, fx.audio.opened)
         awaitPhase(Phase.StartSent)
@@ -127,11 +135,11 @@ class CarPlayNativeManagerTest {
         assertTrue(manager.userExited)
         awaitPhase(Phase.Ended(CarPlayNativeManager.USER_EXIT))
         assertEquals(
-            listOf("gate begin", "tun closed (airplay closed)", "ncm closed", "usb pipe closed", "tunnel stopped", "gate end"),
+            listOf("gate begin", "network closed (airplay closed)", "ncm closed", "usb pipe closed", "gate end"),
             fx.order.toList(),
         )
         assertEquals(1, fx.gate.ends.get())
-        assertEquals(1, fx.tunnel.stops.get())
+        assertEquals(1, fx.network.stops.get())
         assertEquals(1, fx.audio.closed)
         assertEquals(null, fx.video.hook)
         assertEquals(1, log.count("link lost (user exit)"))
@@ -157,7 +165,7 @@ class CarPlayNativeManagerTest {
         fx.usb.phones.clear()
         val second = startSession()
         assertEquals(2, fx.gate.begins.size)
-        assertEquals(2, fx.tunnel.starts.get())
+        assertEquals(2, fx.network.starts.get())
         assertEquals(2, fx.usb.opens.get())
         awaitPhase(Phase.StartSent)
         assertEquals(null, manager.videoSize.value)
@@ -179,7 +187,7 @@ class CarPlayNativeManagerTest {
         manager.stop("second")
         awaitPhase(Phase.Ended("first"))
         assertEquals(1, fx.gate.ends.get())
-        assertEquals(1, fx.tunnel.stops.get())
+        assertEquals(1, fx.network.stops.get())
         assertEquals(1, log.count("link lost"))
     }
 
@@ -297,26 +305,6 @@ class CarPlayNativeManagerTest {
         assertEquals(0, fx.usb.opens.get())
     }
 
-    @Test fun theDummyVpnRefusesBeforeTheArbiterAndTheTunnel() {
-        fx.tunnel.dummyUp = true
-        manager.onAttach(device)
-        assertTrue(awaitTrue { manager.phase.value is Phase.Ended })
-        assertEquals(1, log.count("CarPlayNative: refused, the dummy VPN holds the VPN slot"))
-        assertEquals(0, fx.gate.begins.size)
-        assertEquals(0, fx.gate.ends.get())
-        assertEquals(0, fx.tunnel.starts.get())
-        assertEquals(0, fx.usb.opens.get())
-        assertEquals(0, log.count("link lost"))
-    }
-
-    @Test fun aMissingVpnConsentEndsWithItsLine() {
-        fx.tunnel.prepared = false
-        manager.onAttach(device)
-        assertTrue(awaitTrue { manager.phase.value is Phase.Ended })
-        assertEquals(1, log.count("CarPlayNative: VPN consent missing"))
-        assertEquals(0, fx.gate.begins.size)
-    }
-
     @Test fun theArbiterRefusingEndsTheAttemptAndNeverEndsAFlagItDidNotSet() {
         fx.gate.refuse = true
         manager.onAttach(device)
@@ -389,27 +377,22 @@ class CarPlayNativeManagerTest {
         assertEquals(0, fx.usb.asked.get())
     }
 
-    @Test fun theTunnelAddressMissingEndsTheSessionAndClosesWhatOpened() {
-        val missing = CarPlayNativeManager(
-            usb = fx.usb, tunnel = fx.tunnel, carkit = fx.carkit, storage = fx.storage, video = fx.video, audio = fx.audio, gate = fx.gate,
-            inputs = { CarPlayNativeInputs(true, 34, true, fx.signer, false) },
-            product = product, displaySize = { 1280 to 720 }, densityDpi = { 160 },
-            bindAddress = { null }, clock = fx.clock::now, tickMs = 10, peerGate = { _, _ -> true },
-        )
-        missing.onAttach(device)
-        assertTrue(awaitTrue(10_000) { missing.phase.value is Phase.Ended })
-        assertEquals(1, log.count("link lost (the tunnel address is not on any interface)"))
+    @Test fun aNetworkOpenFailureEndsTheSessionAndClosesWhatOpened() {
+        fx.network.failOpen = java.io.IOException("userspace network failed to open")
+        manager.onAttach(device)
+        assertTrue(awaitTrue(10_000) { manager.phase.value is Phase.Ended })
+        assertEquals(1, log.count("link lost (userspace network failed to open)"))
         assertEquals(1, fx.gate.ends.get())
-        assertEquals(1, fx.tunnel.stops.get())
-        assertEquals(listOf("gate begin", "tun closed (airplay closed)", "ncm closed", "usb pipe closed", "tunnel stopped", "gate end"), fx.order.toList())
+        assertEquals(listOf("gate begin", "ncm closed", "usb pipe closed", "gate end"), fx.order.toList())
     }
 
     // An end at each step: the gate and the sinks are given back exactly as often as they were taken.
 
     private fun holdBeforeTheGate(): CountDownLatch {
-        val release = CountDownLatch(1).also { fx.tunnel.holdPrepared = it }
+        sessionInputsCalls.set(0)
+        val release = CountDownLatch(1).also { holdSessionInputs = it }
         assertTrue(manager.onAttach(device))
-        assertTrue("the session thread reached the consent check", awaitTrue { fx.tunnel.preparedCalls.get() == 1 })
+        assertTrue("the session thread reached the inputs check", awaitTrue { sessionInputsCalls.get() == 1 })
         return release
     }
 
@@ -442,11 +425,11 @@ class CarPlayNativeManagerTest {
     @Test fun aUserExitAtEachPhaseGivesBackTheGateAndTheSinksOnce() {
         val phases = listOf("before the gate", "pairing", "start sent", "network up", "airplay")
         for ((index, phase) in phases.withIndex()) {
-            fx.tunnel.holdPrepared = null
+            holdSessionInputs = null
             fx.carkit.holdFirst = null
             var release = CountDownLatch(0)
             when (phase) {
-                "before the gate" -> release = holdBeforeTheGate().also { fx.tunnel.preparedCalls.set(0) }
+                "before the gate" -> release = holdBeforeTheGate()
                 "pairing" -> {
                     // The carkit hold applies to the first open of the fake only, so count this attempt as the first.
                     fx.carkit.opens.set(0)
@@ -481,10 +464,10 @@ class CarPlayNativeManagerTest {
 
     @Test fun aReplugWhileTheOldCloseRunsWaitsForItAndTheNextSessionKeepsItsOwnTicker() {
         startSession()
-        val hold = CountDownLatch(1).also { fx.tunnel.holdStop = it }
+        val hold = CountDownLatch(1).also { fx.network.holdStop = it }
         val unplug = Thread { manager.onDetach(device) }.apply { start() }
         try {
-            assertTrue("the close reached the tunnel step", awaitTrue { fx.tunnel.stops.get() == 1 })
+            assertTrue("the close reached the network step", awaitTrue { fx.network.stops.get() == 1 })
             assertTrue(manager.onAttach(device))
             Thread.sleep(300)
             assertEquals("no second session while the first closes", 1, fx.gate.begins.size)
@@ -541,12 +524,12 @@ class CarPlayNativeManagerTest {
 
     // The end counter, a user exit during a close, a tunnel held by another owner and a replay of a gone device.
 
-    /** Starts a session, holds its close in the tunnel step, ends it and returns the hold. */
+    /** Starts a session, holds its close in the network step, ends it and returns the hold. */
     private fun endWithTheCloseHeld(reason: String): CountDownLatch {
         startSession()
-        val hold = CountDownLatch(1).also { fx.tunnel.holdStop = it }
+        val hold = CountDownLatch(1).also { fx.network.holdStop = it }
         manager.stop(reason)
-        assertTrue("the close reached the tunnel step", awaitTrue { fx.tunnel.stops.get() == 1 })
+        assertTrue("the close reached the network step", awaitTrue { fx.network.stops.get() == 1 })
         return hold
     }
 
@@ -592,17 +575,6 @@ class CarPlayNativeManagerTest {
         assertTrue(awaitTrue { log.count("the waiting attach of iPhone is dropped") == 1 })
         assertEquals(0, fx.usb.asked.get())
         assertEquals(1, fx.gate.begins.size)
-    }
-
-    @Test fun aTunnelThatAnotherOwnerHoldsRefusesTheSessionAndIsLeftAlone() {
-        fx.tunnel.carPlayUp = true
-        assertTrue(manager.onAttach(device))
-        awaitEnded()
-        assertEquals(1, log.count("CarPlayNative: refused, a CarPlay tunnel is already up (the tunnel check holds it)"))
-        assertEquals(0, fx.gate.begins.size)
-        assertEquals(0, fx.tunnel.starts.get())
-        assertEquals(0, fx.tunnel.stops.get())
-        assertEquals(0, fx.usb.opens.get())
     }
 
     @Test fun aConnectionThatReplacesTheStreamingOneAndClosesBeforeSetupEndsTheSessionAfterFifteenSeconds() {

@@ -165,7 +165,10 @@ object CarPlayIdentityFile {
     // Below API 21 nothing is stored or read.
     fun storable(sdk: Int): Boolean = sdk >= Build.VERSION_CODES.LOLLIPOP
 
-    private fun dir(context: Context): File = File(context.noBackupFilesDir, "carplay")
+    private fun dir(context: Context): File = File(
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) context.noBackupFilesDir else context.filesDir,
+        "carplay",
+    )
 
     fun certificateFile(context: Context): File = File(dir(context), "certificate.p7b")
 

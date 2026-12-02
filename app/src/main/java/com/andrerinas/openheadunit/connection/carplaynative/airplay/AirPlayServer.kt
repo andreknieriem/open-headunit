@@ -9,12 +9,14 @@ import com.andrerinas.openheadunit.connection.carplaynative.codec.BinaryPlist
 import com.andrerinas.openheadunit.connection.carplaynative.codec.PlistException
 import com.andrerinas.openheadunit.connection.carplaynative.codec.PlistValue
 import com.andrerinas.openheadunit.connection.carplaynative.codec.Rtsp
+import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlaySocketFactory
+import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlayTcpListener
+import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlayTcpStream
+import com.andrerinas.openheadunit.connection.carplaynative.net.JvmAirPlaySocketFactory
 import com.andrerinas.openheadunit.utils.AppLog
 import java.io.Closeable
 import java.io.IOException
 import java.net.InetAddress
-import java.net.ServerSocket
-import java.net.Socket
 import java.net.SocketTimeoutException
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -39,6 +41,7 @@ class AirPlayServer(
     private val acceptsPeer: (InetAddress) -> Boolean = { PeerGate.isNcmPeer(it, bindAddress) },
     private val nanoClock: () -> Long = System::nanoTime,
     private val wallClock: () -> Long = System::currentTimeMillis,
+    private val sockets: AirPlaySocketFactory = JvmAirPlaySocketFactory(bindAddress),
 ) : Closeable {
 
     interface Listener {
@@ -65,7 +68,7 @@ class AirPlayServer(
     private val formats = AudioChannelFormats()
     private val throttle = KeyFrameThrottle()
     @Volatile private var current: Connection? = null
-    @Volatile private var server: ServerSocket? = null
+    @Volatile private var server: AirPlayTcpListener? = null
     private val maxX = (info.main.widthPixels and 0xffff).toInt()
     private val maxY = (info.main.heightPixels and 0xffff).toInt()
     private val touchLogged = AtomicBoolean(false)
@@ -74,7 +77,7 @@ class AirPlayServer(
     /** Binds the control listener and returns its port. Call once. */
     fun start(): Int {
         check(!closed.get() && server == null) { "AirPlayServer is single use" }
-        val listening = resources.track(ServerSocket(0, 2, bindAddress))
+        val listening = resources.track(sockets.bindTcp(0, 2))
         server = listening
         resources.spawn("carplay-airplay-accept") { acceptLoop(listening) }
         return listening.localPort
@@ -109,11 +112,11 @@ class AirPlayServer(
         resources.close()
     }
 
-    private fun acceptLoop(listening: ServerSocket) {
+    private fun acceptLoop(listening: AirPlayTcpListener) {
         while (!closed.get()) {
             val socket = try { listening.accept() } catch (_: IOException) { return }
-            val peer = socket.inetAddress
-            if (peer == null || !acceptsPeer(peer)) {
+            val peer = socket.peerAddress
+            if (!acceptsPeer(peer)) {
                 AppLog.w("CarPlayNative: AirPlay connection from a host outside the NCM link refused")
                 runCatching { socket.close() }
                 continue
@@ -139,7 +142,7 @@ class AirPlayServer(
         if (ended.compareAndSet(false, true)) listener.onEnded(reason)
     }
 
-    private inner class Connection(private val socket: Socket, val peer: InetAddress, private val number: Int) {
+    private inner class Connection(private val socket: AirPlayTcpStream, val peer: InetAddress, private val number: Int) {
         private val own = Resources()
         private val isClosed = AtomicBoolean(false)
         private val pairSetup = PairSetup(identity, pairings)
@@ -152,7 +155,7 @@ class AirPlayServer(
         private val queueLogged = AtomicBoolean(false)
         @Volatile private var cipher: ControlCipher? = null
         @Volatile private var eventCipher: ControlCipher? = null
-        @Volatile private var eventSocket: Socket? = null
+        @Volatile private var eventSocket: AirPlayTcpStream? = null
         @Volatile var eventReady = false
             private set
         @Volatile var setupDone = false
@@ -192,9 +195,9 @@ class AirPlayServer(
         private fun run() {
             var reason = "the phone closed the control connection"
             try {
-                socket.soTimeout = POLL_MS
-                val input = socket.getInputStream()
-                val output = socket.getOutputStream()
+                socket.setSoTimeout(POLL_MS)
+                val input = socket.inputStream
+                val output = socket.outputStream
                 val buffer = ByteArray(READ_BYTES)
                 while (!isClosed.get()) {
                     val count = try { input.read(buffer) } catch (_: SocketTimeoutException) {
@@ -285,15 +288,15 @@ class AirPlayServer(
             if (sessionOpen) { AppLog.w("CarPlayNative: a second session SETUP was refused"); return null }
             sessionOpen = true
             val quiet = PhoneSilence(elapsed()).also { silence = it }
-            val timingPort = TimingChannel(bindAddress, peer, session.peerTimingPort, own, quiet, elapsed, nanoClock, wallClock).listen()
-            val keepAlivePort = if (session.wantsKeepAlive) KeepAliveChannel(bindAddress, peer, own, quiet, elapsed).listen() else null
+            val timingPort = TimingChannel(sockets, peer, session.peerTimingPort, own, quiet, elapsed, nanoClock, wallClock).listen()
+            val keepAlivePort = if (session.wantsKeepAlive) KeepAliveChannel(sockets, peer, own, quiet, elapsed).listen() else null
             val eventPort = openEvent()
             val features = SetupNegotiation.enabledFeatures(session.offeredFeatures, info.main.viewArea != null)
             return SetupNegotiation.sessionResponse(timingPort, eventPort, keepAlivePort, features)
         }
 
         private fun openEvent(): Int {
-            val listening = own.track(ServerSocket(0, 1, bindAddress))
+            val listening = own.track(sockets.bindTcp(0, 1))
             own.spawn("carplay-event-accept") {
                 try {
                     val accepted = own.track(listening.acceptFrom(peer) { AppLog.w("CarPlayNative: event channel refused a host outside the session") })
@@ -306,9 +309,9 @@ class AirPlayServer(
             return listening.localPort
         }
 
-        private fun serveEvents(event: Socket) {
+        private fun serveEvents(event: AirPlayTcpStream) {
             val shared = pairVerify.sharedSecret ?: return close("pair-verify secret missing", quiet = false)
-            event.tcpNoDelay = true
+            event.setTcpNoDelay(true)
             val keys = StreamKeys.events(shared)
             val sealing = ControlCipher(keys.readKey, keys.writeKey)
             eventCipher = sealing
@@ -319,7 +322,7 @@ class AirPlayServer(
             var pending = ByteArray(0)
             var framed = ByteArray(0)
             val buffer = ByteArray(READ_BYTES)
-            val input = event.getInputStream()
+            val input = event.inputStream
             var reason = "the event channel closed"
             try {
                 while (!isClosed.get()) {
@@ -368,7 +371,7 @@ class AirPlayServer(
         private fun writeSealed(plainBytes: ByteArray) {
             synchronized(eventWriteLock) {
                 val sealing = eventCipher ?: return
-                val out = (eventSocket ?: return).getOutputStream()
+                val out = (eventSocket ?: return).outputStream
                 out.write(sealing.encrypt(plainBytes))
                 out.flush()
             }
@@ -402,7 +405,7 @@ class AirPlayServer(
                     if (screen === group && !isClosed.get()) close(reason, quiet = false)
                 }
             }
-            val port = ScreenReceiver(StreamKeys.dataStream(shared, id), bindAddress, peer, group, video, events).listen()
+            val port = ScreenReceiver(StreamKeys.dataStream(shared, id), sockets, peer, group, video, events).listen()
             return SetupNegotiation.screenEntry(InfoPlist.STREAM_TYPE_MAIN_SCREEN, port)
         }
 
@@ -420,7 +423,7 @@ class AirPlayServer(
             audioStreams.remove(stream.type)?.close()
             val group = Resources().also { audioStreams[stream.type] = it; own.track(it) }
             val receiver = AudioReceiver(
-                StreamKeys.dataStream(shared, id), bindAddress, peer, stream.type, stream.audioType, format, channel, formats, audio, group,
+                StreamKeys.dataStream(shared, id), sockets, peer, stream.type, stream.audioType, format, channel, formats, audio, group,
             )
             val (data, control) = receiver.listen()
             return SetupNegotiation.audioEntry(stream, data, control)

@@ -4,6 +4,8 @@ import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
+import android.os.Build
+import androidx.annotation.RequiresApi
 import com.andrerinas.openheadunit.utils.AppLog
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -13,6 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * API 21 calls only (`UsbConfiguration`); `claimInterface`, `setInterface` and `getRawDescriptors` are older.
  * Follows xcertplay (https://github.com/shilapi/xcertplay) `transport/NcmUsbBridge.kt` `open`.
  */
+@RequiresApi(Build.VERSION_CODES.LOLLIPOP)
 object AndroidNcm {
     class Opened(val link: NcmUsbLink, val hostMac: ByteArray?)
 

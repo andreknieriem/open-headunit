@@ -17,6 +17,9 @@ import com.andrerinas.openheadunit.connection.carplaynative.iap2.Iap2Identificat
 import com.andrerinas.openheadunit.connection.carplaynative.iap2.Iap2Link
 import com.andrerinas.openheadunit.connection.carplaynative.iap2.Iap2Messages
 import com.andrerinas.openheadunit.connection.carplaynative.iap2.Iap2Pump
+import com.andrerinas.openheadunit.connection.carplaynative.net.CarPlayNetwork
+import com.andrerinas.openheadunit.connection.carplaynative.net.CarPlayNetworkOpener
+import com.andrerinas.openheadunit.connection.carplaynative.net.UserspaceCarPlayNetworkOpener
 import com.andrerinas.openheadunit.connection.carplaynative.usb.BlockingDuplexByteStream
 import com.andrerinas.openheadunit.connection.carplaynative.usb.EthernetLink
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneModeAnswer
@@ -24,12 +27,10 @@ import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbLink
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbPipe
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbPolicy
 import com.andrerinas.openheadunit.connection.carplaynative.usb.MuxConnector
-import com.andrerinas.openheadunit.connection.carplaynative.usb.TunProbePacket
 import com.andrerinas.openheadunit.connection.carplaynative.usb.UsbmuxHost
 import com.andrerinas.openheadunit.utils.AppLog
 import java.io.IOException
 import java.net.InetAddress
-import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -51,7 +52,7 @@ interface IphoneDevice {
 class NcmOpened(val link: EthernetLink, val hostMac: ByteArray?)
 
 /** An iPhone with its CarPlay configuration set and its usbmux interface claimed. [close] undoes both. */
-interface OpenedIphone : AutoCloseable {
+interface OpenedIphone : java.io.Closeable {
     val pipe: IphoneUsbPipe
     val configurationId: Int
 
@@ -112,12 +113,11 @@ class CarPlayNativeInputs(
 
 /**
  * Runs native CarPlay sessions; [CarPlayNativeSession] holds every rule and deadline, this class the threads and sockets.
- * One session at a time: an attach during a close waits for it. One closer thread closes in order: AirPlay, the bridge,
- * NCM, iAP2 and carkit, usbmux, the usbmux link (it restores the iPhone's configuration), the tunnel, the sinks, the flag.
+ * One session at a time: an attach during a close waits for it. One closer thread closes in order: AirPlay, the userspace
+ * IPv6 stack, NCM, iAP2 and carkit, usbmux, the usbmux link (it restores the iPhone's configuration), USB, the sinks, the flag.
  */
 class CarPlayNativeManager(
     private val usb: IphoneUsbPort,
-    private val tunnel: TunnelControl,
     private val carkit: CarkitOpener,
     private val storage: AirPlayStorage,
     private val video: BoxVideoSink,
@@ -127,8 +127,7 @@ class CarPlayNativeManager(
     private val product: CarPlayNativeProduct,
     private val displaySize: () -> Pair<Int, Int>,
     private val densityDpi: () -> Int,
-    /** The tunnel address as a bindable address, or null when no interface holds it. Blocking. */
-    private val bindAddress: () -> InetAddress?,
+    private val network: CarPlayNetworkOpener = UserspaceCarPlayNetworkOpener,
     private val clock: () -> Long = { SystemClock.elapsedRealtime() },
     private val tickMs: Long = 250L,
     /** Which hosts may open the AirPlay connection: the iPhone side of the NCM link. The tests open it to the loopback. */
@@ -398,10 +397,8 @@ class CarPlayNativeManager(
         private var usbLink: IphoneUsbLink? = null
         private var host: UsbmuxHost? = null
         private var ncmLink: EthernetLink? = null
-        private var tun: TunPort? = null
-        private var bridge: Ipv6TunBridge? = null
+        private var net: CarPlayNetwork? = null
         private var carkitStream: BlockingDuplexByteStream? = null
-        private var tunnelRequested = false
 
         val isCancelled: Boolean get() = synchronized(lock) { closed }
 
@@ -423,10 +420,6 @@ class CarPlayNativeManager(
         private fun steps() {
             val now = inputs()
             val signer = now.signer ?: return refuse("refused, no MFi signer is set up")
-            if (tunnel.isDummyVpnUp()) return refuse("refused, the dummy VPN holds the VPN slot")
-            if (!tunnel.isPrepared()) return refuse("VPN consent missing")
-            // Another owner (the tunnel check) holds the tunnel; this session must not start or stop it.
-            if (tunnel.isCarPlayTunRunning()) return refuse("refused, a CarPlay tunnel is already up (the tunnel check holds it)")
             val begun = synchronized(lock) {
                 if (closed) throw Cancelled()
                 gate.begin("native ${device.id}", now.aaSessionLive).also { gateBegun = it }
@@ -461,21 +454,22 @@ class CarPlayNativeManager(
             val mac = HostMacPolicy.resolve(ncm.hostMac)
             val macText = HostMacPolicy.text(mac.mac)
             if (!mac.fromDescriptor) AppLog.i("CarPlayNative: NCM host MAC not in the descriptor; using $macText")
-            val port = openTunnel()
-            val ipv6 = Ipv6TunBridge(
-                ncm.link, port, mac.mac,
-                onFirstInbound = { AppLog.i("CarPlayNative: USB network up"); post(Event.FirstNcmFrame) },
-                onError = { post(Event.Fail(it)) },
-            )
-            adopt(ipv6, { it.close() }) { bridge = it }
-            ipv6.start()
+            val activeNet = adopt(
+                network.open(
+                    ncm.link, mac.mac,
+                    onFirstInbound = { AppLog.i("CarPlayNative: USB network up"); post(Event.FirstNcmFrame) },
+                    onError = { post(Event.Fail(it)) },
+                ),
+                { it.close() },
+            ) { net = it }
 
             val identity = storage.identity()
-            val address = bindAddress() ?: throw IOException("the tunnel address is not on any interface")
+            val address = activeNet.localAddress
             val (width, height) = displaySize()
             val server = AirPlayServer(
                 address, CarPlayNativeInfo.config(product, macText, width, height, densityDpi()), identity, storage.pairings(),
                 signer, video, audio, AirPlayEvents(this), clock, { peer -> peerGate(peer, address) },
+                sockets = activeNet.sockets,
             )
             adopt(server, { it.close() }) { airplay = it }
             val airplayPort = server.start()
@@ -492,26 +486,11 @@ class CarPlayNativeManager(
                 product.firmwareVersion, product.hardwareVersion, iphone.ncmControlInterface,
             )
             val start = Iap2Messages.StartSession(
-                Ipv6Text.format(TunProbePacket.TUN_ADDRESS), airplayPort, macText, hex(identity.publicKey), CarPlayNativeInfo.SOURCE_VERSION,
+                Ipv6Text.format(activeNet.localIpv6Bytes), airplayPort, macText, hex(identity.publicKey), CarPlayNativeInfo.SOURCE_VERSION,
             )
             val running = Iap2Pump(service.stream, Iap2Link(), Iap2Control(signer, identification, start), clock, Iap2Events(this))
             adopt(running, { it.stop() }) { pump = it }
             running.start()
-        }
-
-        private fun openTunnel(): TunPort {
-            val ready = CountDownLatch(1)
-            var port: TunPort? = null
-            var failure: String? = null
-            synchronized(lock) { tunnelRequested = true }
-            tunnel.start({ port = it; ready.countDown() }, { failure = it; ready.countDown() })
-            val deadline = clock() + CarPlayTunnelCheck.ESTABLISH_TIMEOUT_MS
-            while (!ready.await(POLL_MS, TimeUnit.MILLISECONDS)) {
-                if (isCancelled) throw Cancelled()
-                if (clock() >= deadline) throw IOException("the tunnel did not start in ${CarPlayTunnelCheck.ESTABLISH_TIMEOUT_MS / 1000} s")
-            }
-            failure?.let { throw IOException("the tunnel failed ($it)") }
-            return adopt(port ?: throw IOException("the tunnel gave no descriptor"), { it.close() }) { tun = it }
         }
 
         /** A refusal before the session starts logs its own line and ends the attempt. */
@@ -537,14 +516,13 @@ class CarPlayNativeManager(
             }
             try {
                 step("airplay") { airplay?.close() }
-                step("bridge") { bridge?.close() ?: tun?.close() }
+                step("network") { net?.close() }
                 step("ncm") { ncmLink?.close() }
                 step("iap2") { pump?.stop(); carkitStream?.close() }
                 step("usbmux host") { host?.close() }
                 step("iap2 thread") { pump?.join(JOIN_MS) }
                 step("usbmux link") { usbLink?.close() }
                 step("usb") { opened?.close() }
-                step("tunnel") { if (tunnelRequested) tunnel.stop() }
                 if (closeSinks) step("sinks") { video.unhookKeyframeRequests(); audio.close(); video.stop("CarPlay native ended") }
             } finally {
                 // The arbiter flag is given back last, on every path, and only by the session that set it.

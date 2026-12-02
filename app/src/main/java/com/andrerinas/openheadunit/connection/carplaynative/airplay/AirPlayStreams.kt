@@ -2,16 +2,15 @@ package com.andrerinas.openheadunit.connection.carplaynative.airplay
 
 import com.andrerinas.openheadunit.connection.carplaybox.BoxAudioSink
 import com.andrerinas.openheadunit.connection.carplaybox.BoxVideoSink
+import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlaySocketFactory
+import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlayTcpListener
+import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlayTcpStream
+import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlayUdpEndpoint
 import com.andrerinas.openheadunit.decoder.video.ParameterSetInspector
 import com.andrerinas.openheadunit.utils.AppLog
 import java.io.Closeable
 import java.io.IOException
-import java.net.DatagramPacket
-import java.net.DatagramSocket
 import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.ServerSocket
-import java.net.Socket
 
 /**
  * The sockets and threads of one AirPlay connection. [close] closes every socket, newest first, then ends and joins the threads.
@@ -53,11 +52,11 @@ internal class Resources : Closeable {
 }
 
 /** Accepts until the connection comes from [expected]; any other host is closed unread. */
-internal fun ServerSocket.acceptFrom(expected: InetAddress, onRejected: (InetAddress?) -> Unit): Socket {
+internal fun AirPlayTcpListener.acceptFrom(expected: InetAddress, onRejected: (InetAddress?) -> Unit): AirPlayTcpStream {
     while (true) {
         val socket = accept()
-        if (PeerGate.accepts(expected, socket.inetAddress)) return socket
-        onRejected(socket.inetAddress)
+        if (PeerGate.accepts(expected, socket.peerAddress)) return socket
+        onRejected(socket.peerAddress)
         runCatching { socket.close() }
     }
 }
@@ -69,7 +68,7 @@ internal fun ServerSocket.acceptFrom(expected: InetAddress, onRejected: (InetAdd
  */
 internal class ScreenReceiver(
     key: ByteArray,
-    private val bindAddress: InetAddress,
+    private val sockets: AirPlaySocketFactory,
     private val peer: InetAddress,
     private val resources: Resources,
     private val video: BoxVideoSink,
@@ -88,17 +87,17 @@ internal class ScreenReceiver(
     private var droppedLogged = false
 
     fun listen(): Int {
-        val server = resources.track(ServerSocket(0, 1, bindAddress))
+        val server = resources.track(sockets.bindTcp(port = 0, backlog = 1))
         resources.spawn("carplay-screen") { serve(server) }
         return server.localPort
     }
 
-    private fun serve(server: ServerSocket) {
+    private fun serve(server: AirPlayTcpListener) {
         var reason = "screen stream closed"
         try {
             val socket = resources.track(server.acceptFrom(peer) { AppLog.w("CarPlayNative: screen stream refused a host outside the session") })
             runCatching { server.close() }
-            val input = socket.getInputStream()
+            val input = socket.inputStream
             val buffer = ByteArray(READ_BYTES)
             while (true) {
                 val count = input.read(buffer)
@@ -165,7 +164,7 @@ internal class ScreenReceiver(
  */
 internal class AudioReceiver(
     key: ByteArray,
-    private val bindAddress: InetAddress,
+    private val sockets: AirPlaySocketFactory,
     private val peer: InetAddress,
     private val streamType: Int,
     private val audioType: String,
@@ -180,24 +179,18 @@ internal class AudioReceiver(
 
     /** The data port and the control port. */
     fun listen(): Pair<Int, Int> {
-        val data = resources.track(bind())
-        val control = resources.track(bind())
+        val data = resources.track(sockets.bindUdp(port = 0, receiveBufferBytes = RECEIVE_BUFFER_BYTES))
+        val control = resources.track(sockets.bindUdp(port = 0, receiveBufferBytes = RECEIVE_BUFFER_BYTES))
         resources.spawn("carplay-audio") { receive(data) }
         resources.spawn("carplay-audio-control") { drain(control) }
         return data.localPort to control.localPort
     }
 
-    private fun bind(): DatagramSocket = DatagramSocket(null).also {
-        it.bind(InetSocketAddress(bindAddress, 0))
-        runCatching { it.receiveBufferSize = RECEIVE_BUFFER_BYTES }
-    }
-
-    private fun receive(socket: DatagramSocket) {
+    private fun receive(socket: AirPlayUdpEndpoint) {
         val sinkFormat = format.sinkFormat
         val buffer = ByteArray(DATAGRAM_BYTES)
-        val packet = DatagramPacket(buffer, buffer.size)
         while (true) {
-            try { packet.length = buffer.size; socket.receive(packet) } catch (_: IOException) { return }
+            val packet = try { socket.receive(buffer) } catch (_: IOException) { return }
             if (!PeerGate.accepts(peer, packet.address)) {
                 if (!foreignLogged) { foreignLogged = true; AppLog.w("CarPlayNative: audio datagram from a host outside the session dropped") }
                 continue
@@ -219,9 +212,9 @@ internal class AudioReceiver(
         }
     }
 
-    private fun drain(socket: DatagramSocket) {
-        val packet = DatagramPacket(ByteArray(DATAGRAM_BYTES), DATAGRAM_BYTES)
-        while (true) try { socket.receive(packet) } catch (_: IOException) { return }
+    private fun drain(socket: AirPlayUdpEndpoint) {
+        val buffer = ByteArray(DATAGRAM_BYTES)
+        while (true) try { socket.receive(buffer) } catch (_: IOException) { return }
     }
 
     private companion object {
@@ -236,7 +229,7 @@ internal class AudioReceiver(
  * Follows xcertplay (https://github.com/shilapi/xcertplay) `airplay/NtpClock.kt` and DiPlay (https://github.com/shihabal3amri/DiPlay) `airplay/NtpClock.kt`.
  */
 internal class TimingChannel(
-    private val bindAddress: InetAddress,
+    private val sockets: AirPlaySocketFactory,
     private val peer: InetAddress,
     private val peerPort: Int,
     private val resources: Resources,
@@ -247,17 +240,16 @@ internal class TimingChannel(
 ) {
     private val sync = NtpSync(nanoClock(), wallClock())
     fun listen(): Int {
-        val socket = resources.track(DatagramSocket(null).also { it.bind(InetSocketAddress(bindAddress, 0)) })
+        val socket = resources.track(sockets.bindUdp(port = 0))
         resources.spawn("carplay-timing-rx") { receive(socket) }
         if (peerPort > 0) resources.spawn("carplay-timing-tx") { send(socket) }
         return socket.localPort
     }
 
-    private fun receive(socket: DatagramSocket) {
+    private fun receive(socket: AirPlayUdpEndpoint) {
         val buffer = ByteArray(RECEIVE_BYTES)
-        val packet = DatagramPacket(buffer, buffer.size)
         while (true) {
-            try { packet.length = buffer.size; socket.receive(packet) } catch (_: IOException) { return }
+            val packet = try { socket.receive(buffer) } catch (_: IOException) { return }
             val fromPeer = PeerGate.accepts(peer, packet.address)
             if (!fromPeer) continue
             silence.heard(elapsed())
@@ -265,19 +257,18 @@ internal class TimingChannel(
             when (NtpPacket.type(bytes)) {
                 NtpPacket.PT_REQUEST -> {
                     val reply = synchronized(sync) { sync.answer(bytes, nanoClock()) } ?: continue
-                    try { socket.send(DatagramPacket(reply, reply.size, packet.socketAddress)) } catch (_: IOException) { return }
+                    try { socket.send(reply, reply.size, packet.address, packet.port) } catch (_: IOException) { return }
                 }
                 NtpPacket.PT_RESPONSE -> synchronized(sync) { sync.onResponse(bytes, fromPeer, nanoClock()) }
             }
         }
     }
 
-    private fun send(socket: DatagramSocket) {
-        val destination = InetSocketAddress(peer, peerPort)
+    private fun send(socket: AirPlayUdpEndpoint) {
         try {
             while (true) {
                 val request = synchronized(sync) { sync.nextRequest(nanoClock()) }
-                try { socket.send(DatagramPacket(request, request.size, destination)) } catch (_: IOException) { return }
+                try { socket.send(request, request.size, peer, peerPort) } catch (_: IOException) { return }
                 Thread.sleep(REQUEST_INTERVAL_MS)
             }
         } catch (_: InterruptedException) {
@@ -293,18 +284,18 @@ internal class TimingChannel(
 
 /** The keep-alive port only listens: a datagram from the phone tells us it is there. */
 internal class KeepAliveChannel(
-    private val bindAddress: InetAddress,
+    private val sockets: AirPlaySocketFactory,
     private val peer: InetAddress,
     private val resources: Resources,
     private val silence: PhoneSilence,
     private val elapsed: () -> Long,
 ) {
     fun listen(): Int {
-        val socket = resources.track(DatagramSocket(null).also { it.bind(InetSocketAddress(bindAddress, 0)) })
+        val socket = resources.track(sockets.bindUdp(port = 0))
         resources.spawn("carplay-keepalive") {
-            val packet = DatagramPacket(ByteArray(512), 512)
+            val buffer = ByteArray(512)
             while (true) {
-                try { packet.length = 512; socket.receive(packet) } catch (_: IOException) { return@spawn }
+                val packet = try { socket.receive(buffer) } catch (_: IOException) { return@spawn }
                 if (PeerGate.accepts(peer, packet.address)) silence.heard(elapsed())
             }
         }

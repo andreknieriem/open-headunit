@@ -2829,14 +2829,7 @@ class SettingsFragment : Fragment() {
                     checkChanges()
                     updateSettingsList()
                 } else {
-                    // Null once this app is the prepared VPN app, as for the dummy VPN toggle.
-                    val consent = VpnControl.consentIntent(requireContext())
-                    if (consent == null) {
-                        enableCarPlayNative()
-                    } else {
-                        carPlayConsentRequested = true
-                        vpnConsentLauncher.launch(consent)
-                    }
+                    enableCarPlayNative()
                 }
             }
         ))
@@ -3813,7 +3806,7 @@ class SettingsFragment : Fragment() {
     /** The first reason this unit cannot run native CarPlay, or null. The attach path asks the same rule. */
     private fun carPlayNativeUnavailable(): CarPlayNativeAvailability.Unavailable? = CarPlayNativeAvailability.check(
         sdk = Build.VERSION.SDK_INT,
-        tunAvailable = VpnControl.isCarPlayTunAvailable(),
+        tunAvailable = true,
         signerChoice = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = carPlayIdentityValid),
     )
 
@@ -3823,18 +3816,12 @@ class SettingsFragment : Fragment() {
         CarPlayNativeAvailability.Unavailable.NoSigner -> R.string.carplay_native_unavailable_signer
     }
 
-    /** VPN consent is given: turn the switch on, then run the tunnel check off the main thread and show its line. */
+    /** Turns native CarPlay on (uses the userspace IPv6 stack over USB CDC-NCM, no VPN consent required). */
     private fun enableCarPlayNative() {
         pendingCarPlayNativeEnabled = true
-        carPlayTunnelStatus = getString(R.string.carplay_native_tunnel_checking)
+        carPlayTunnelStatus = null
         checkChanges()
         updateSettingsList()
-        val appContext = requireContext().applicationContext
-        viewLifecycleOwner.lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) { CarPlayNativeWiring.tunnelCheck(appContext).run() }
-            carPlayTunnelStatus = result.line.removePrefix("CarPlayNative: ")
-            updateSettingsList()
-        }
     }
 
     private fun carPlayNativeStatusText(): String {
@@ -5790,7 +5777,9 @@ class SettingsFragment : Fragment() {
 private class OpenAnyFiles : androidx.activity.result.contract.ActivityResultContract<String, List<Uri>>() {
     override fun createIntent(context: Context, input: String): Intent {
         val action = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_GET_CONTENT
-        return Intent(action).addCategory(Intent.CATEGORY_OPENABLE).setType(input).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        return Intent(action).addCategory(Intent.CATEGORY_OPENABLE).setType(input).apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
     }
 
     override fun parseResult(resultCode: Int, intent: Intent?): List<Uri> {

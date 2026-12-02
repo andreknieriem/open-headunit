@@ -11,7 +11,7 @@ import java.util.ArrayDeque
 class UsbmuxHost(
     private val sendBytes: (ByteArray) -> Unit,
     private val clock: () -> Long,
-) : MuxConnector, AutoCloseable {
+) : MuxConnector, java.io.Closeable {
     @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     private val lock = Object()
     private val writeLock = Any()

@@ -92,7 +92,7 @@ The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Autom
 
 > **Status: Experimental & Untested — Testers Wanted!**
 >
-> Initial Apple CarPlay support has been merged, but **we do not own an iPhone/iOS device to test it on real hardware yet**. If you have an iPhone (or a USB CarPlay dongle) and want to help test, please try it out and report your results along with exported logs (`OHU_Log_*`) in a [GitHub Issue](https://github.com/andreknieriem/open-headunit/issues).
+> Initial Apple CarPlay support has been merged, but **we do not own an iPhone/iOS device to test it on real hardware yet**. If you have an iPhone (or a USB CarPlay dongle) and want to help test, please download the [CarPlay test APK](https://github.com/andreknieriem/open-headunit/suites/126749655993/artifacts/15597747156) (`sha256:8babcb358cbbe5adae4d3ade67cf5567606ba724217babbe2cb08a43282f28b1`, requires GitHub login) and report your results along with exported logs (`OHU_Log_*`) in a [GitHub Issue](https://github.com/andreknieriem/open-headunit/issues).
 
 Open Headunit supports two ways to run CarPlay:
 
@@ -124,7 +124,8 @@ Open Headunit supports two ways to run CarPlay:
 
 ## Changelog
 ### 4.2.0-alpha1 (unreleased)
-- First CarPlay Support. Thanks to @o-jcardenass for the initial implementation
+- First CarPlay Support (experimental, untested — testers wanted!). Thanks to @o-jcardenass for the initial implementation.
+- Test APK: [Download `app-github-debug-apk`](https://github.com/andreknieriem/open-headunit/suites/126749655993/artifacts/15597747156) (`sha256:8babcb358cbbe5adae4d3ade67cf5567606ba724217babbe2cb08a43282f28b1`, requires GitHub login)
 
 ### 4.1.0
 - USB: probe an idle USB link with a GAL control ping before showing "Connection lost" during paused full-screen media (#1372), thanks to @emotionbug

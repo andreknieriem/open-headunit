@@ -283,6 +283,10 @@
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </service>
+        <service
+            android:name=".aap.EmbeddedProjectionHostService"
+            android:exported="true"
+            android:permission="android.permission.MANAGE_ACTIVITY_STACKS" />
         <service android:name=".location.GpsLocationService" />
         <service
             android:name=".main.FloatingButtonService"

@@ -1739,7 +1739,7 @@ class AapTransport(
     }
 
     internal fun gainVideoFocus() {
-        context.sendBroadcast(ProjectionActivityRequest())
+        context.sendBroadcast(ProjectionActivityRequest().putExtra(ProjectionRequestPolicy.EXTRA_VIDEO_SETUP, true))
     }
 
     internal fun captureMediaAck(channel: Int): Int? = mediaSessions.ackSession(channel)

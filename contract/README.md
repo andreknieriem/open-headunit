@@ -16,6 +16,16 @@ The app kept its original Play Store listing when it was renamed, so the two nev
 the wrong one silently does nothing — there is no error. Copy the lines below rather than typing
 them.
 
+## Hosting the projection on another display
+
+A system launcher with `android.permission.MANAGE_ACTIVITY_STACKS` can bind explicitly to
+`com.andrerinas.openheadunit.aap.EmbeddedProjectionHostService` in the installed app package
+using `BIND_AUTO_CREATE`. Bind when the projection pane becomes visible and wait for
+`onServiceConnected` before initiating the connection. Keep the binding while the pane is
+waiting for a phone or reconnecting, and unbind when the pane is hidden. There are no Binder
+methods to call. The binding tells Open Headunit that the launcher will supply the projection
+window. Opening Open Headunit directly or explicitly raising the projection still works.
+
 ## Sending a command
 
 Everything goes to one receiver:

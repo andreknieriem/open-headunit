@@ -1091,6 +1091,7 @@ class AapService : Service() {
 
         if (commManager.isConnected) {
             // Connection still alive — return to projection screen
+            if (EmbeddedProjectionHostService.isBound) return
             if (App.isPiPActive) {
                 AppLog.i("WakeDetect: connection active, but PiP is active. Skipping return to full screen.")
                 return
@@ -1470,7 +1471,7 @@ class AapService : Service() {
                         sessionEndedByHand = false // A mark from a disconnect that found no session.
                         unprojectedEndsInARow = ProjectionRaiseDeadlinePolicy.endsInARowAfter(
                             unprojectedEndsInARow, projected = false, userRequested = commManager.attemptUserRequested)
-                        armProjectionRaiseDeadline(launchAapProjectionActivity())
+                        armProjectionRaiseDeadline(launchAapProjectionActivity(automatic = true))
                     }
                     is CommManager.ConnectionState.TransportStarted -> {
                         if (commManager.isProjectionVideoFocusSuppressed) {
@@ -1659,7 +1660,7 @@ class AapService : Service() {
      *   there is no overlay permission. False on the call path, where it would compete with the
      *   call screen's own full-screen intent.
      */
-    private fun launchAapProjectionActivity(allowNotificationFallback: Boolean = true): Boolean {
+    private fun launchAapProjectionActivity(allowNotificationFallback: Boolean = true, automatic: Boolean = false): Boolean {
         if (App.isPiPActive) {
             AppLog.i("AapService: Skipping projection launch because PiP is active")
             return false
@@ -1668,6 +1669,11 @@ class AapService : Service() {
         if (suppressNextProjectionRaise) {
             suppressNextProjectionRaise = false
             AppLog.i("AapService: Not raising the projection, a no_ui command asked for the session only")
+            return false
+        }
+
+        if (automatic && !needsAutomaticProjectionWindow()) {
+            AppLog.i("AapService: projection window already provided, skipping automatic launch")
             return false
         }
 
@@ -1717,6 +1723,11 @@ class AapService : Service() {
         return true
     }
 
+    private fun needsAutomaticProjectionWindow() = ProjectionRequestPolicy.needsAutomaticWindow(
+        projectionResumed = AapProjectionActivity.isForeground,
+        hostBound = EmbeddedProjectionHostService.isBound
+    )
+
     /**
      * A handshake that never becomes a picture used to sit on a live socket indefinitely. One
      * retry, then the session ends so the phone can start a fresh one instead of waiting.
@@ -1728,12 +1739,13 @@ class AapService : Service() {
         projectionRaiseJob = serviceScope.launch {
             delay(ProjectionRaiseDeadlinePolicy.DEADLINE_MS)
             if (commManager.connectionState.value is CommManager.ConnectionState.TransportStarted) return@launch
+            if (!needsAutomaticProjectionWindow()) return@launch
             when (ProjectionRaiseDeadlinePolicy.actionFor(projectionRaisesThisSession, unprojectedEndsInARow)) {
                 ProjectionRaiseDeadlinePolicy.Action.RETRY_RAISE -> {
                     AppLog.w("AapService: the handshake finished ${ProjectionRaiseDeadlinePolicy.DEADLINE_MS}ms " +
                         "ago and the projection screen has not come up, so nothing is reading the " +
                         "session. Raising it again.")
-                    armProjectionRaiseDeadline(launchAapProjectionActivity())
+                    armProjectionRaiseDeadline(launchAapProjectionActivity(automatic = true))
                 }
                 ProjectionRaiseDeadlinePolicy.Action.END_AND_RECOVER -> {
                     AppLog.e("AapService: the projection screen never came up, so this session can " +
@@ -3390,6 +3402,7 @@ class AapService : Service() {
     }
 
     private fun launchMainActivityForBluetooth() {
+        if (EmbeddedProjectionHostService.isBound && !MainActivity.bluetoothStartsSelfMode(this)) return
         try {
             startActivity(Intent(this, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -4390,6 +4403,7 @@ class AapService : Service() {
     }
 
     private fun launchMainActivityOnBoot() {
+        if (EmbeddedProjectionHostService.isBound) return
         // Android < 10: no background activity start restrictions
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             AppLog.i("Boot auto-start: launching directly (API ${Build.VERSION.SDK_INT} < 29)")

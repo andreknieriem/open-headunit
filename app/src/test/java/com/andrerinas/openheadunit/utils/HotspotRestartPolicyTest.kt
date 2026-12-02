@@ -26,4 +26,22 @@ class HotspotRestartPolicyTest {
         assertEquals(Outcome.GIVE_UP, HotspotRestartPolicy.afterHold(false, false, false))
         assertEquals(Outcome.GIVE_UP, HotspotRestartPolicy.afterHold(false, true, false))
     }
+
+    @Test
+    fun `up with no private address is a failed restart, not a confirmed one`() {
+        assertEquals(Outcome.NO_ADDRESS, HotspotRestartPolicy.afterHold(true, true, false, addressed = false))
+        assertEquals(Outcome.NO_ADDRESS, HotspotRestartPolicy.afterHold(true, true, true, addressed = false))
+    }
+
+    @Test
+    fun `an address read that failed does not fail the restart`() {
+        assertEquals(Outcome.CONFIRMED, HotspotRestartPolicy.afterHold(true, true, false, addressed = null))
+        assertEquals(Outcome.CONFIRMED, HotspotRestartPolicy.afterHold(true, true, false, addressed = true))
+    }
+
+    @Test
+    fun `a missing address does not change the down cases`() {
+        assertEquals(Outcome.ASK_AGAIN, HotspotRestartPolicy.afterHold(true, false, false, addressed = false))
+        assertEquals(Outcome.GIVE_UP, HotspotRestartPolicy.afterHold(false, true, false, addressed = false))
+    }
 }

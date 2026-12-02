@@ -2358,7 +2358,7 @@ class SettingsFragment : Fragment() {
                     nameResId = R.string.external_power_grant_label,
                     value = getString(if (granted) R.string.external_power_grant_allowed else R.string.external_power_grant_missing),
                     onClick = { _ ->
-                        if (granted) confirmRemoveScreenOffGrant(requireContext(), "SettingsFragment") { updateSettingsList() }
+                        if (granted) confirmRemoveScreenOffGrant(this@SettingsFragment, "SettingsFragment") { updateSettingsList() }
                         else requestScreenOffGrant(requireContext(), "SettingsFragment")
                     }
                 ))

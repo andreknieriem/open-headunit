@@ -509,7 +509,7 @@ class AutoStartFragment : Fragment() {
                     nameResId = R.string.external_power_grant_label,
                     value = getString(if (granted) R.string.external_power_grant_allowed else R.string.external_power_grant_missing),
                     onClick = {
-                        if (granted) confirmRemoveScreenOffGrant(requireContext(), "AutoStartFragment") { updateSettingsList() }
+                        if (granted) confirmRemoveScreenOffGrant(this@AutoStartFragment, "AutoStartFragment") { updateSettingsList() }
                         else requestScreenOffGrant(requireContext(), "AutoStartFragment")
                     }
                 ))

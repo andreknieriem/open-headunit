@@ -3,6 +3,10 @@ package com.andrerinas.openheadunit.main.settings
 import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import androidx.fragment.app.Fragment
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.ScreenPower
@@ -26,8 +30,13 @@ fun requestScreenOffGrant(context: Context, caller: String) {
     }
 }
 
-/** Asks before removing the screen-off grant; [onRemoved] runs after the removal attempt. */
-fun confirmRemoveScreenOffGrant(context: Context, caller: String, onRemoved: () -> Unit) {
+/**
+ * Asks before removing the screen-off grant. [onRemoved] runs once the grant reads as gone, or
+ * after a short wait at the latest (see [ScreenOffGrantRemovalPolicy]), and only while [fragment]
+ * still shows its page.
+ */
+fun confirmRemoveScreenOffGrant(fragment: Fragment, caller: String, onRemoved: () -> Unit) {
+    val context = fragment.requireContext()
     MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
         .setTitle(R.string.external_power_grant_label)
         .setMessage(R.string.external_power_grant_remove_message)
@@ -38,8 +47,30 @@ fun confirmRemoveScreenOffGrant(context: Context, caller: String, onRemoved: () 
             } catch (e: Exception) {
                 AppLog.w("$caller: could not remove the device admin: ${e.message}")
             }
-            onRemoved()
+            whenGrantRemoved(fragment, onRemoved)
         }
         .setNegativeButton(R.string.cancel, null)
         .show()
+}
+
+/**
+ * removeActiveAdmin returns before the removal is done, so a refresh right after it still shows
+ * the grant as held. Checks again until it is gone, then calls [onRemoved].
+ */
+private fun whenGrantRemoved(fragment: Fragment, onRemoved: () -> Unit) {
+    val handler = Handler(Looper.getMainLooper())
+    val startedAt = SystemClock.elapsedRealtime()
+    val check = object : Runnable {
+        override fun run() {
+            if (!fragment.isAdded || fragment.view == null) return
+            val stillGranted = ScreenPower.hasLockGrant(fragment.requireContext())
+            val elapsedMs = SystemClock.elapsedRealtime() - startedAt
+            if (ScreenOffGrantRemovalPolicy.shouldCheckAgain(stillGranted, elapsedMs)) {
+                handler.postDelayed(this, ScreenOffGrantRemovalPolicy.RECHECK_MS)
+            } else {
+                onRemoved()
+            }
+        }
+    }
+    check.run()
 }

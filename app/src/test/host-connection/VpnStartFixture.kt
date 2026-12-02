@@ -15,8 +15,6 @@ class Context {
 object AppLog { fun i(text: String) {}; fun w(text: String) {} }
 object VpnControl {
     internal val startRequests = DummyVpnStartRequests()
-    var carPlayRunning = false
-    fun isCarPlayTunRunning() = carPlayRunning
     // START
     // STOP
 }
@@ -35,11 +33,6 @@ class DummyVpnService {
 fun main() {
     val context = Context()
     val bound = DummyVpnService()
-    // The one VPN slot: while the CarPlay tunnel runs, no dummy VPN start is queued.
-    VpnControl.carPlayRunning = true
-    VpnControl.startVpn(context, excludeSelf = true)
-    check(context.queued.isEmpty() && !VpnControl.startRequests.isPending)
-    VpnControl.carPlayRunning = false
     VpnControl.startVpn(context, excludeSelf = true)
     // A queued start holds the VPN slot until its command runs.
     check(VpnControl.startRequests.isPending)

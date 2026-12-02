@@ -1,0 +1,180 @@
+package com.andrerinas.openheadunit.connection.bluetooth.hzbhd
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.os.IBinder
+import android.os.Looper
+import android.os.Parcel
+import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.DeviceAction
+import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.Failure
+import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.BluetoothHelper
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/**
+ * Client for the hzbhd head-unit Bluetooth service. It sends no real action before the descriptor
+ * check and the probe pass for the binder, and never one outside [HzbhdBtServicePolicy.ALLOWED_ACTIONS].
+ * Every call blocks: run it off the main thread.
+ */
+class HzbhdBtService(context: Context) {
+    private val appContext = context.applicationContext ?: context
+    private val lock = Any()
+
+    // Set by open(), restored by close().
+    private var binder: IBinder? = null
+    private var connection: ServiceConnection? = null
+
+    /** What [send] reached: [sent] actions got a clean reply, [failure] is why it stopped. */
+    data class Outcome(val sent: List<DeviceAction>, val failure: Failure?)
+
+    private class Reply(val exceptionClass: String?, val message: String?) {
+        val ok get() = exceptionClass == null
+    }
+
+    /** True when the unit has the vendor package. Asked each time, so an install shows at once. */
+    fun isHzbhdUnit(): Boolean {
+        val pm = appContext.packageManager
+        val intent = Intent(HzbhdBtServicePolicy.ACTION).setPackage(HzbhdBtServicePolicy.PACKAGE)
+        if (runCatching { pm.resolveService(intent, 0) != null }.getOrDefault(false)) return true
+        return runCatching { pm.getPackageInfo(HzbhdBtServicePolicy.PACKAGE, 0); true }.getOrDefault(false)
+    }
+
+    /** Finds a binder, checks its descriptor and probes it. Returns null when real actions may go. */
+    fun open(): Failure? = synchronized(lock) {
+        if (onMainThread()) { AppLog.w("HzbhdBtService: open refused on the main thread."); return Failure.NO_SERVICE }
+        if (unsupported) return Failure.UNSUPPORTED
+        val current = binder
+        if (current != null && current.isBinderAlive && current === verified) return null
+        close()
+        var mismatch = false
+        for (candidate in candidates()) {
+            val descriptor = runCatching { candidate.second.interfaceDescriptor }.getOrNull()
+            if (descriptor != HzbhdBtServicePolicy.DESCRIPTOR) {
+                logOther(candidate.first, descriptor, everyTime = !undo)
+                mismatch = true
+                continue
+            }
+            AppLog.i("HzbhdBtService: route ${candidate.first}, descriptor matches.")
+            val reply = transact(candidate.second, HzbhdBtServicePolicy.PROBE_ACTION, "")
+            val verdict = HzbhdBtServicePolicy.probeVerdict(reply.exceptionClass, reply.message)
+            AppLog.i("HzbhdBtService: probe ${if (verdict.pass) "PASS" else "FAIL"}: ${verdict.reason}.")
+            if (!verdict.pass) {
+                unsupported = true
+                close()
+                return Failure.PROBE_FAILED
+            }
+            binder = candidate.second
+            verified = candidate.second
+            return null
+        }
+        close()
+        return if (mismatch) Failure.DESCRIPTOR_MISMATCH else Failure.NO_SERVICE
+    }
+
+    /** Sends in order and stops at the first failure. Call [open] first and get null. */
+    fun send(actions: List<DeviceAction>): Outcome = synchronized(lock) {
+        val sent = ArrayList<DeviceAction>()
+        val target = binder
+        if (onMainThread() || target == null || target !== verified || unsupported) {
+            AppLog.w("HzbhdBtService: no verified service, nothing sent.")
+            return Outcome(sent, if (unsupported) Failure.UNSUPPORTED else Failure.NO_SERVICE)
+        }
+        for (action in actions) {
+            if (!HzbhdBtServicePolicy.mayTransmit(action)) {
+                AppLog.w("HzbhdBtService: refused to send ${action.name}.")
+                return Outcome(sent, Failure.ACTION_FAILED)
+            }
+            val reply = transact(target, action.name, action.address)
+            AppLog.i("HzbhdBtService: ${action.name} ${HzbhdBtServicePolicy.mask(action.address)}: " +
+                if (reply.ok) "done." else "${reply.exceptionClass}: ${reply.message}.")
+            if (reply.ok) { sent.add(action); continue }
+            if (HzbhdBtServicePolicy.isUnknownAction(reply.exceptionClass, reply.message)) {
+                unsupported = true
+                return Outcome(sent, Failure.UNSUPPORTED)
+            }
+            return Outcome(sent, Failure.ACTION_FAILED)
+        }
+        Outcome(sent, null)
+    }
+
+    fun close() = synchronized(lock) {
+        binder = null
+        verified = null
+        val c = connection
+        connection = null
+        if (c != null) runCatching { appContext.unbindService(c) }
+    }
+
+    /** The explicit bind first, then the ServiceManager names, each as (route, binder). */
+    private fun candidates(): List<Pair<String, IBinder>> {
+        val list = ArrayList<Pair<String, IBinder>>()
+        bind()?.let { list.add("bindService" to it) }
+        val names = (HzbhdBtServicePolicy.SERVICE_NAMES +
+            BluetoothHelper.listBluetoothServices().filter { it.startsWith(HzbhdBtServicePolicy.SERVICE_NAME_PREFIX) }).distinct()
+        for (name in names) BluetoothHelper.serviceBinder(name)?.let { list.add("ServiceManager $name" to it) }
+        return list
+    }
+
+    private fun bind(): IBinder? {
+        val got = arrayOfNulls<IBinder>(1)
+        val latch = CountDownLatch(1)
+        val conn = object : ServiceConnection {
+            override fun onServiceConnected(name: ComponentName?, service: IBinder?) { got[0] = service; latch.countDown() }
+            override fun onServiceDisconnected(name: ComponentName?) { got[0] = null }
+        }
+        val intent = Intent(HzbhdBtServicePolicy.ACTION).setPackage(HzbhdBtServicePolicy.PACKAGE)
+        val started = try { appContext.bindService(intent, conn, Context.BIND_AUTO_CREATE) } catch (e: Exception) {
+            AppLog.w("HzbhdBtService: bindService failed: ${e.message}")
+            false
+        }
+        if (!started || !latch.await(BIND_WAIT_MS, TimeUnit.MILLISECONDS)) {
+            AppLog.i("HzbhdBtService: bindService gave no binder (started=$started).")
+            runCatching { appContext.unbindService(conn) }
+            return null
+        }
+        connection = conn
+        return got[0]
+    }
+
+    /** Every session start logs it, so a reporter's log always names an unknown interface. */
+    private fun logOther(route: String, descriptor: String?, everyTime: Boolean) {
+        if (!logged.add("$route|$descriptor") && !everyTime) return
+        AppLog.i("HzbhdBtService: $route has descriptor $descriptor, not the one we speak.")
+    }
+
+    private fun transact(target: IBinder, action: String, address: String): Reply {
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        return try {
+            data.writeInterfaceToken(HzbhdBtServicePolicy.DESCRIPTOR)
+            data.writeString(action)
+            data.writeString(address)
+            if (!target.transact(HzbhdBtServicePolicy.TRANSACTION_SEND_DEVICE_ACTION, data, reply, 0)) {
+                Reply("android.os.RemoteException", "transact returned false")
+            } else {
+                reply.readException()
+                Reply(null, null)
+            }
+        } catch (e: Exception) {
+            Reply(e.javaClass.name, e.message)
+        } finally {
+            data.recycle()
+            reply.recycle()
+        }
+    }
+
+    private fun onMainThread() = Looper.myLooper() == Looper.getMainLooper()
+
+    private var verified: IBinder? = null
+
+    companion object {
+        private const val BIND_WAIT_MS = 3_000L
+
+        /** One failed probe or an unknown action ends the vendor route until the process restarts. */
+        @Volatile private var unsupported = false
+        private val logged = java.util.Collections.synchronizedSet(HashSet<String>())
+    }
+}

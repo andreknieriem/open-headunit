@@ -268,6 +268,69 @@ class CarPlayNativeSessionTest {
         assertEquals(listOf<Action>(Action.End("user exit", begun = true)), exit.take())
     }
 
+    @Test fun aLinkLostThenADetachInsideTheGraceEndsOnceAsUnplugged() {
+        val run = session().at(1, Event.Opened).also { it.take() }
+        run.at(1_000, Event.LinkLost("link lost (NCM read failed)"))
+        assertEquals(emptyList<Action>(), run.take())
+        run.at(1_250, Event.Tick)
+        assertEquals(emptyList<Action>(), run.take())
+        run.at(1_300, Event.Detached)
+        assertEquals(listOf<Action>(Action.End("unplugged", begun = true)), run.take())
+        run.at(3_000, Event.Tick)
+        assertEquals(emptyList<Action>(), run.take())
+    }
+
+    @Test fun aLinkLostAloneEndsWithItsReasonAfterTheGraceAndNotBefore() {
+        val run = airPlay(1_000)
+        run.at(2_000, Event.LinkLost("link lost (pipe)"))
+        run.at(2_499, Event.Tick)
+        assertEquals(emptyList<Action>(), run.take())
+        run.at(2_500, Event.Tick)
+        assertEquals(listOf<Action>(Action.End("link lost (pipe)", begun = true)), run.take())
+        run.at(2_750, Event.Tick)
+        assertEquals(emptyList<Action>(), run.take())
+    }
+
+    @Test fun theFirstLinkLostKeepsItsReasonAndItsTime() {
+        val run = session().at(1, Event.Opened).also { it.take() }
+        run.at(1_000, Event.LinkLost("first")).at(1_400, Event.LinkLost("second"))
+        run.at(1_500, Event.Tick)
+        assertEquals(listOf<Action>(Action.End("first", begun = true)), run.take())
+    }
+
+    @Test fun aFailInsideTheGraceIsAbsorbedAndAUserExitStillEndsAtOnce() {
+        // The dead pipe wakes the iAP2 pump: its Fail neither ends the session nor replaces the link reason.
+        val detach = session().at(1, Event.Opened).also { it.take() }
+        detach.at(1_000, Event.LinkLost("link lost")).at(1_002, Event.Fail("iAP2 stream failed (DeviceUnavailable)"))
+        assertEquals(emptyList<Action>(), detach.take())
+        detach.at(1_134, Event.Detached)
+        assertEquals(listOf<Action>(Action.End("unplugged", begun = true)), detach.take())
+
+        val grace = session().at(1, Event.Opened).also { it.take() }
+        grace.at(1_000, Event.LinkLost("link lost")).at(1_100, Event.Fail("AirPlay: ended"))
+        grace.at(1_499, Event.Tick)
+        assertEquals(emptyList<Action>(), grace.take())
+        grace.at(1_500, Event.Tick).at(2_000, Event.Tick)
+        assertEquals(listOf<Action>(Action.End("link lost", begun = true)), grace.take())
+
+        val exit = session().at(1, Event.Opened).also { it.take() }
+        exit.at(1_000, Event.LinkLost("link lost")).at(1_100, Event.UserExit)
+        assertEquals(listOf<Action>(Action.End("user exit", begun = true)), exit.take())
+
+        val stop = session().at(1, Event.Opened).also { it.take() }
+        stop.at(1_000, Event.LinkLost("link lost")).at(1_100, Event.Stop("service ending"))
+        assertEquals(listOf<Action>(Action.End("service ending", begun = true)), stop.take())
+    }
+
+    @Test fun aLinkLostBeforeBeginActsAsAFail() {
+        val idle = Run().at(0, Event.LinkLost("link lost"))
+        assertEquals(Phase.Ended("link lost"), idle.phase)
+        val waiting = Run().at(0, Event.Attached(Attach.RequestMode)).at(1, Event.ModeAccepted).also { it.take() }
+        waiting.at(2, Event.LinkLost("link lost"))
+        assertEquals(Phase.Ended("link lost"), waiting.phase)
+        assertEquals(listOf<Action>(Action.Log("CarPlayNative: link lost"), Action.End("link lost", begun = false)), waiting.take())
+    }
+
     @Test fun anEndedStateTakesNoMoreEvents() {
         val run = session().at(1, Event.Fail("x")).also { it.take() }
         for (event in listOf(Event.Tick, Event.Opened, Event.Attached(Attach.Open), Event.UserExit, Event.Detached, Event.FirstNcmFrame)) {

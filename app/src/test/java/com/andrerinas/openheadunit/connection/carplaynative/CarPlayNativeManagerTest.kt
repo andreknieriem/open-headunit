@@ -224,6 +224,35 @@ class CarPlayNativeManagerTest {
         assertFalse(manager.userExited)
     }
 
+    @Test fun aDeadUsbmuxPipeWhileStreamingThenTheDetachEndsOnceAsUnplugged() {
+        val start = startSession()
+        awaitPhase(Phase.StartSent)
+        fx.usb.ethernets.single().deliver(ncmFrameFromPhone(mac, start.port))
+        awaitPhase(Phase.NetworkUp)
+        val phone = phoneConnects(start.port)
+        awaitPhase(Phase.AirPlay)
+        phone.pair(fx.storage.identity())
+        assertEquals(200, phone.authSetup().status)
+        val ports = phone.setupSession(null)
+        phone.connectEvents(ports.event)
+        val streams = phone.setupStreams(phone.stream(110, 9))
+        val screen = phone.connectScreen(streams.single()["dataPort"]!!.asLong!!.toInt())
+        phone.sendScreenConfig(screen, H264Fixtures.avcc(H264Fixtures.sps(320, 240)))
+        phone.sendScreenFrame(screen, 9, byteArrayOf(0, 0, 0, 2, 0x65, 1))
+        awaitPhase(Phase.Streaming)
+
+        // The pipe dies first: the usbmux reader gives up and wakes the iAP2 pump. The detach comes 134 ms later.
+        fx.usb.iphones.single().close()
+        assertTrue(awaitTrue { log.count("USB read failed 5 times in a row") >= 1 })
+        Thread.sleep(134)
+        manager.onDetach(device)
+        awaitEnded()
+        assertEquals(Phase.Ended("unplugged"), manager.phase.value)
+        assertEquals(1, log.count("link lost (unplugged)"))
+        assertEquals(1, log.count("link lost"))
+        assertEquals(1, fx.gate.ends.get())
+    }
+
     @Test fun theDetachOfAnotherDeviceChangesNothing() {
         startSession()
         manager.onDetach(FakePhone(id = "/dev/bus/usb/001/009"))

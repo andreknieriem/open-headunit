@@ -237,7 +237,7 @@ class CarPlayNativeManager(
             }
             state.phase == Phase.Idle || state.phase is Phase.Ended
         }
-        if (!idle) feed(if (reason == USER_EXIT) Event.UserExit else Event.Fail(reason))
+        if (!idle) feed(if (reason == USER_EXIT) Event.UserExit else Event.Stop(reason))
     }
 
     fun onSurfaceReady(width: Int, height: Int) {
@@ -442,7 +442,8 @@ class CarPlayNativeManager(
             )
             lateinit var mux: UsbmuxHost
             lateinit var link: IphoneUsbLink
-            link = IphoneUsbLink(iphone.pipe, clock, { mux.onBytes(it) }, { reason -> mux.onLinkEnded(reason); post(Event.Fail(reason.removePrefix(PREFIX))) })
+            // LinkLost goes first: onLinkEnded wakes the iAP2 pump, and its Fail must find the loss recorded.
+            link = IphoneUsbLink(iphone.pipe, clock, { mux.onBytes(it) }, { reason -> post(Event.LinkLost(reason.removePrefix(PREFIX))); mux.onLinkEnded(reason) })
             mux = UsbmuxHost({ link.write(it) }, clock)
             adopt(link, { it.close() }) { usbLink = it }
             adopt(mux, { it.close() }) { host = it }
@@ -458,7 +459,7 @@ class CarPlayNativeManager(
                 network.open(
                     ncm.link, mac.mac,
                     onFirstInbound = { AppLog.i("CarPlayNative: USB network up"); post(Event.FirstNcmFrame) },
-                    onError = { post(Event.Fail(it)) },
+                    onError = { post(Event.LinkLost(it)) },
                 ),
                 { it.close() },
             ) { net = it }

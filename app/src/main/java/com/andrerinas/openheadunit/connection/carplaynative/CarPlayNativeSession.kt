@@ -15,6 +15,9 @@ object CarPlayNativeSession {
     const val AIRPLAY_FIRST_MS = 2_000L
     const val AIRPLAY_AFTER_RESEND_MS = 10_000L
 
+    /** A dead pipe is named an unplug if the detach follows within this; the gap measured 134 ms. */
+    const val DETACH_GRACE_MS = 500L
+
     /** From auth success to the first 0x4300. Neither reference bounds this wait, so 30 s. */
     const val START_REQUEST_MS = 30_000L
 
@@ -49,6 +52,9 @@ object CarPlayNativeSession {
         val resent: Boolean = false,
         /** AirPlay control connections that ended before SETUP, for the end line. */
         val airplayDrops: Int = 0,
+        /** When a live link reported itself dead and the detach has not come yet. */
+        val linkLostAt: Long = NEVER,
+        val linkLostReason: String = "",
     ) {
         /** True from the moment the arbiter flag may be set. */
         val begun: Boolean get() = phase is Phase.Opening || phase is Phase.Pairing || phase is Phase.Iap2 || phase is Phase.Authenticating ||
@@ -77,6 +83,10 @@ object CarPlayNativeSession {
         object Detached : Event()
         object UserExit : Event()
         data class Fail(val reason: String) : Event()
+        /** An end the app asks for, other than the user exit. It ends at once, also inside the link-loss grace. */
+        data class Stop(val reason: String) : Event()
+        /** The USB pipe or the NCM link died. Android's detach may follow at once, so the end waits [DETACH_GRACE_MS]. */
+        data class LinkLost(val reason: String) : Event()
         object Tick : Event()
     }
 
@@ -140,7 +150,14 @@ object CarPlayNativeSession {
                 else -> end(state, "unplugged")
             }
             Event.UserExit -> if (state.phase == Phase.Idle) ignore(state) else end(state, "user exit")
-            is Event.Fail -> end(state, event.reason)
+            // Inside the grace a Fail follows from the dead pipe, so the first link loss keeps its reason.
+            is Event.Fail -> if (state.linkLostAt != NEVER) ignore(state) else end(state, event.reason)
+            is Event.Stop -> end(state, event.reason)
+            is Event.LinkLost -> when {
+                !state.begun -> end(state, event.reason)
+                state.linkLostAt != NEVER -> ignore(state)
+                else -> Result(state.copy(linkLostAt = nowMs, linkLostReason = event.reason), emptyList())
+            }
             Event.Tick -> tick(state, nowMs)
         }
     }
@@ -205,6 +222,7 @@ object CarPlayNativeSession {
     }
 
     private fun tick(state: State, nowMs: Long): Result {
+        if (state.linkLostAt != NEVER && nowMs - state.linkLostAt >= DETACH_GRACE_MS) return end(state, state.linkLostReason)
         if (nowMs < state.deadlineAt) return ignore(state)
         return when (state.phase) {
             Phase.AwaitReenumeration -> end(state, "the iPhone did not come back in CarPlay mode in ${REENUMERATION_MS / 1000} s; not started")

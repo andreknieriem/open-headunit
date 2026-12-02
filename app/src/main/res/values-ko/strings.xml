@@ -1397,6 +1397,9 @@
     <string name="locked_gestures">잠금 중 제스처</string>
     <string name="locked_gestures_summary">두 손가락: 좌우로 스와이프하면 트랙 변경, 탭하면 재생/일시정지.</string>
     <string name="locked_gestures_help">이 기기가 잠겨 있는 동안 두 손가락으로 오른쪽으로 스와이프하면 다음 트랙, 왼쪽은 이전 트랙, 두 손가락으로 탭하면 재생 또는 일시정지합니다. 보낸 키는 짧은 알림으로 표시됩니다. 제스처는 미디어 키로만 휴대전화에 전달되며 재생 외에는 아무것도 제어하지 않습니다. 터치는 Android Auto에 절대 전달되지 않습니다. 한 손가락 터치는 “잠김” 알림만 표시합니다.</string>
+    <string name="relock_idle">사용하지 않으면 다시 잠금</string>
+    <string name="relock_idle_summary">일정 시간 사용하지 않으면 이 기기를 잠급니다. 잠금 상태 화면은 계속 표시됩니다.</string>
+    <string name="relock_idle_help">잠금 해제된 기기는 화면이 켜져 있는 동안 계속 열려 있으며, 프로젝션은 화면을 켜진 상태로 유지합니다. 여기에서 시간을 설정하면 그 시간 동안 프로젝션을 터치하지 않고 키도 누르지 않았을 때 기기가 스스로 잠깁니다. 화면이 잠시 어두워진 다음 잠금 상태 화면을 다시 표시합니다. 화면을 끄는 권한이 필요하며 프로젝션이 앞에 있을 때만 시간을 셉니다.</string>
     <string name="audio_stream_settings">오디오 스트림</string>
     <string name="audio_stream_settings_description">각 Android Auto 오디오 채널에 사용할 시스템 스트림을 선택하세요.</string>
     <string name="audio_stream_settings_info">Android Auto는 미디어, 안내 음성, 시스템 소리의 세 채널로 오디오를 보냅니다. 각 채널의 오디오는 시스템 스트림으로 헤드유닛에 전달됩니다. 선택한 스트림에 따라 볼륨 키로 조절하는 음량 항목이 달라집니다. 많은 헤드유닛에서는 앰프의 음소거가 해제되는지도 스트림에 따라 달라집니다. 저장하기 전에 스피커 버튼으로 해당 스트림의 테스트음을 들어 보세요.</string>

@@ -1404,6 +1404,9 @@
     <string name="locked_gestures">Gestos com bloqueio</string>
     <string name="locked_gestures_summary">Dois dedos: deslize para a esquerda ou direita para trocar a faixa, toque para tocar/pausar.</string>
     <string name="locked_gestures_help">Enquanto esta unidade estiver bloqueada, deslize dois dedos para a direita para a próxima faixa, para a esquerda para a anterior, ou toque com dois dedos para tocar ou pausar; um aviso curto mostra a tecla enviada. Os gestos chegam ao celular apenas como teclas de mídia, que controlam somente a reprodução; os toques nunca chegam ao Android Auto. Um toque com um dedo só mostra o aviso “Bloqueado”.</string>
+    <string name="relock_idle">Bloquear novamente por inatividade</string>
+    <string name="relock_idle_summary">Bloqueia esta unidade após um tempo sem uso. A visualização bloqueada continua na tela.</string>
+    <string name="relock_idle_help">Uma unidade desbloqueada permanece aberta enquanto a tela estiver ligada, e a projeção mantém a tela ligada. Com um tempo definido aqui, a unidade se bloqueia sozinha quando a projeção fica esse tempo sem ser tocada e sem nenhuma tecla pressionada. A tela escurece por um momento e depois mostra de novo a visualização bloqueada. Isso exige a permissão para desligar a tela e só conta enquanto a projeção está em primeiro plano.</string>
     <string name="audio_stream_settings">Fluxos de áudio</string>
     <string name="audio_stream_settings_description">Escolha o fluxo do sistema em que cada canal do Android Auto toca.</string>
     <string name="audio_stream_settings_info">O Android Auto envia áudio em três canais: Mídia, Orientação e Sons do sistema. Cada um chega à central multimídia por um fluxo do sistema, e o fluxo escolhido define a tecla de volume que ele segue e, em muitas centrais, se o amplificador é ativado para ele. Use o botão do alto-falante para ouvir um tom de teste no fluxo antes de salvar.</string>

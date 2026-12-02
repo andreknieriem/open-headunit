@@ -1400,6 +1400,9 @@
     <string name="locked_gestures">Gesturi când este blocat</string>
     <string name="locked_gestures_summary">Două degete: glisați la stânga sau la dreapta pentru altă piesă, atingeți pentru redare/pauză.</string>
     <string name="locked_gestures_help">Cât timp această unitate este blocată, glisați cu două degete spre dreapta pentru piesa următoare, spre stânga pentru cea anterioară sau atingeți cu două degete pentru redare sau pauză; un mesaj scurt numește tasta trimisă. Gesturile ajung la telefon doar ca taste media, care controlează numai redarea; atingerile nu ajung niciodată la Android Auto. O atingere cu un deget afișează doar mesajul „Blocat”.</string>
+    <string name="relock_idle">Blochează din nou la inactivitate</string>
+    <string name="relock_idle_summary">Blochează unitatea după un timp fără utilizare. Vizualizarea blocată rămâne pe ecran.</string>
+    <string name="relock_idle_help">O unitate deblocată rămâne deschisă cât timp ecranul este aprins, iar proiecția ține ecranul aprins. Cu un timp setat aici, unitatea se blochează singură după ce proiecția nu a fost atinsă și nicio tastă nu a fost apăsată atât timp. Ecranul se întunecă pentru o clipă, apoi afișează din nou vizualizarea blocată. Este necesară permisiunea de a stinge ecranul și contează doar cât timp proiecția este în prim-plan.</string>
     <string name="audio_stream_settings">Fluxuri audio</string>
     <string name="audio_stream_settings_description">Alege fluxul de sistem pe care se redă fiecare canal Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto trimite sunetul pe trei canale: Media, Ghidare și Sunete de sistem. Fiecare ajunge la unitatea auto pe un flux de sistem, iar fluxul ales stabilește ce tastă de volum urmează și, pe multe unități, dacă amplificatorul se activează pentru el. Folosește butonul difuzorului pentru a auzi un ton de test pe flux înainte de salvare.</string>

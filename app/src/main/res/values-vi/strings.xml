@@ -1404,6 +1404,9 @@
     <string name="locked_gestures">Cử chỉ khi đang khóa</string>
     <string name="locked_gestures_summary">Hai ngón: vuốt trái hoặc phải để đổi bài, chạm để phát hoặc tạm dừng.</string>
     <string name="locked_gestures_help">Khi thiết bị này đang khóa, vuốt hai ngón sang phải để chuyển bài tiếp theo, sang trái để về bài trước, hoặc chạm bằng hai ngón để phát hoặc tạm dừng; một thông báo ngắn cho biết phím đã gửi. Cử chỉ chỉ đến điện thoại dưới dạng phím đa phương tiện, chỉ điều khiển việc phát; thao tác chạm không bao giờ đến Android Auto. Chạm một ngón chỉ hiện thông báo “Đã khóa”.</string>
+    <string name="relock_idle">Khóa lại khi không hoạt động</string>
+    <string name="relock_idle_summary">Khóa thiết bị này sau một thời gian không sử dụng. Chế độ xem khi khóa vẫn hiển thị.</string>
+    <string name="relock_idle_help">Thiết bị đã mở khóa sẽ vẫn mở chừng nào màn hình còn bật, và màn hình chiếu giữ cho màn hình luôn bật. Khi đặt thời gian ở đây, thiết bị tự khóa sau khi màn hình chiếu không được chạm và không có phím nào được nhấn trong khoảng thời gian đó. Màn hình tối đi trong giây lát, rồi hiển thị lại chế độ xem khi khóa. Tính năng này cần quyền tắt màn hình và chỉ tính khi màn hình chiếu đang ở phía trước.</string>
     <string name="audio_stream_settings">Luồng âm thanh</string>
     <string name="audio_stream_settings_description">Chọn luồng hệ thống mà mỗi kênh Android Auto sẽ phát trên đó.</string>
     <string name="audio_stream_settings_info">Android Auto gửi âm thanh qua ba kênh: Đa phương tiện, Chỉ dẫn và Âm thanh hệ thống. Mỗi kênh được chuyển tới đầu máy qua một luồng hệ thống. Luồng bạn chọn quyết định kênh đó theo phím âm lượng nào và, trên nhiều đầu máy, có bật tiếng bộ khuếch đại cho kênh đó hay không. Hãy dùng nút loa để nghe âm thanh thử trên luồng trước khi lưu.</string>

@@ -1406,6 +1406,9 @@
     <string name="locked_gestures">ロック中のジェスチャー</string>
     <string name="locked_gestures_summary">2本指：左右にスワイプで曲を変更、タップで再生/一時停止。</string>
     <string name="locked_gestures_help">このユニットがロックされている間、2本指で右にスワイプすると次の曲、左で前の曲、2本指でタップすると再生または一時停止します。送信したキーは短いメッセージで表示されます。ジェスチャーはメディアキーとしてのみスマートフォンに届き、再生以外は操作できません。タッチが Android Auto に届くことはありません。1本指のタッチでは「ロック中」のメッセージが表示されるだけです。</string>
+    <string name="relock_idle">操作がないときに再ロック</string>
+    <string name="relock_idle_summary">一定時間使用がないとこのユニットをロックします。ロック中の表示はそのまま残ります。</string>
+    <string name="relock_idle_help">ロックを解除したユニットは画面がオンの間は開いたままになり、投影画面は画面をオンのままにします。ここで時間を設定すると、投影画面にその時間タッチもキー操作もなかった場合にユニットが自動的にロックされます。画面が一瞬暗くなり、その後ロック中の表示に戻ります。画面をオフにする権限が必要で、投影画面が前面にあるときだけ時間を数えます。</string>
     <string name="audio_stream_settings">オーディオストリーム</string>
     <string name="audio_stream_settings_description">Android Auto の各チャンネルを再生するシステムストリームを選択します。</string>
     <string name="audio_stream_settings_info">Android Auto は音声を「メディア」「音声案内」「システム音」の 3 チャンネルで送信します。各チャンネルはシステムストリーム経由でヘッドユニットに届き、選んだストリームによって連動する音量キーが決まります。多くのヘッドユニットでは、そもそもアンプが作動するかどうかも左右します。保存する前にスピーカーボタンでテスト音を鳴らして確認してください。</string>

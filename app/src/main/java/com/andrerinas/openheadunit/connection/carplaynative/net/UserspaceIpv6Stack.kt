@@ -153,7 +153,7 @@ class UserspaceIpv6Stack(
         }
 
         if (firstInboundSeen.compareAndSet(false, true)) {
-            AppLog.i("CarPlayNative: first NCM frame from the iPhone (userspace IPv6)")
+            AppLog.i("CarPlayNative: first NCM frame from the iPhone (userspace IPv6, local=${localAddress.hostAddress})")
             onFirstInbound()
         }
 

@@ -77,7 +77,9 @@ class AirPlayServer(
     /** Binds the control listener and returns its port. Call once. */
     fun start(): Int {
         check(!closed.get() && server == null) { "AirPlayServer is single use" }
-        val listening = resources.track(sockets.bindTcp(0, 2))
+        val listening = resources.track(
+            try { sockets.bindTcp(7000, 2) } catch (_: IOException) { sockets.bindTcp(0, 2) },
+        )
         server = listening
         resources.spawn("carplay-airplay-accept") { acceptLoop(listening) }
         return listening.localPort

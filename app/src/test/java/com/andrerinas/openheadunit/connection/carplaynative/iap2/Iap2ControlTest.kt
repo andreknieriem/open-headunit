@@ -230,14 +230,26 @@ class Iap2ControlTest {
         assertFalse(all.contains(signature.copyOf(8).toHex()))
     }
 
-    @Test fun identificationOutOfOrderMessagesFailAndAuthenticationMessagesBeforeAcceptanceToo() {
+    @Test fun identificationOutOfOrderMessagesFailAndAuthBeforeIdentificationSucceeds() {
         val c = control()
         c.start(0)
-        assertEquals(1, fails(c.onFrame(frame(0xAA00), 0)).size)
+        assertEquals(listOf("CarPlayNative: unexpected iAP2 message 0x4300 during identification"), fails(c.onFrame(frame(0x4300), 0)))
         val d = control()
         d.start(0)
         d.onFrame(frame(0x1D02), 0)
         assertEquals(listOf("CarPlayNative: unexpected iAP2 message 0x4300 during authentication"), fails(d.onFrame(frame(0x4300), 0)))
+
+        // Modern iOS runs MFi authentication (0xAA00..0xAA05) before identification (0x1D00..0x1D02).
+        val authFirst = control()
+        authFirst.start(0)
+        assertEquals(listOf(0xAA01), ids(authFirst.onFrame(frame(0xAA00), 100)))
+        assertEquals(listOf(0xAA03), ids(authFirst.onFrame(frame(0xAA02) { bytes(0, ByteArray(32)) }, 200)))
+        val authDone = authFirst.onFrame(frame(0xAA05), 300)
+        assertTrue(authDone.none { it is Iap2Control.Action.Ready })
+        assertEquals(listOf(0x1D01), ids(authFirst.onFrame(frame(0x1D00), 400)))
+        val idDone = authFirst.onFrame(frame(0x1D02), 500)
+        assertTrue(idDone.any { it is Iap2Control.Action.Ready })
+        assertEquals(listOf(0x4301), ids(authFirst.onFrame(frame(0x4300), 600)))
     }
 
     @Test fun aCertificateRequestAnswersWithTheSignersCertificate() {

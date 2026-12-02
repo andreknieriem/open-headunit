@@ -23,10 +23,10 @@ class Iap2IdentificationTest {
 
     @Test fun theParameterIdsAreTheRecordedOnesWithTheUsbHostComponent() {
         val ids = Iap2Identification.build(config).params().map { it.id }
-        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 16, 18), ids)
+        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 16, 18, 20), ids)
         // The recorded wireless list: 0..10, 12, 13, 17 (Bluetooth), 18 and 24 (wireless CarPlay).
         val wireless = listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 17, 18, 24)
-        assertEquals(wireless - listOf(17, 24), ids - 16)
+        assertEquals(wireless - listOf(17, 24), ids - listOf(16, 20))
     }
 
     @Test fun theMessageListsAreTheRecordedOnesWithoutTheWirelessIdsAndWithPowerSource() {

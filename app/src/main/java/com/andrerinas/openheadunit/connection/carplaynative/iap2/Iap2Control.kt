@@ -30,9 +30,12 @@ class Iap2Control(
         class Incoming(val frame: Iap2Frame) : Action()
     }
 
-    private enum class Stage { Idle, Identifying, Authenticating, Running, Failed }
+    private enum class Stage { Idle, Handshake, Running, Failed }
 
     private var stage = Stage.Idle
+    private var identified = false
+    private var authenticated = false
+    private var authStarted = false
     private var deadlineMs = 0L
     private var omitted: Set<Int> = emptySet()
     private var retried = false
@@ -45,25 +48,24 @@ class Iap2Control(
 
     val failed: Boolean get() = stage == Stage.Failed
 
-    /** Call once the link is up. The phone sends 0x1D00 next. */
+    /** Call once the link is up. Modern iOS may run MFi auth (0xAA00) before identification (0x1D00), or vice versa. */
     fun start(nowMs: Long): List<Action> {
         check(stage == Stage.Idle) { "Iap2Control is single use" }
-        stage = Stage.Identifying
+        stage = Stage.Handshake
         deadlineMs = nowMs + IDENTIFY_TIMEOUT_MS
         return emptyList()
     }
 
     fun tick(nowMs: Long): List<Action> {
-        if ((stage == Stage.Identifying || stage == Stage.Authenticating) && nowMs >= deadlineMs) {
-            val what = if (stage == Stage.Identifying) "identification" else "authentication"
+        if (stage == Stage.Handshake && nowMs >= deadlineMs) {
+            val what = if (!identified) "identification" else "authentication"
             return fail("CarPlayNative: iAP2 $what timed out")
         }
         return emptyList()
     }
 
     fun onFrame(frame: Iap2Frame, nowMs: Long): List<Action> = when (stage) {
-        Stage.Identifying -> identifying(frame, nowMs)
-        Stage.Authenticating -> authenticating(frame)
+        Stage.Handshake -> handshake(frame, nowMs)
         Stage.Running -> running(frame)
         else -> emptyList()
     }
@@ -78,15 +80,41 @@ class Iap2Control(
         return listOf(Action.Send(Iap2Messages.stopMediaRemote()))
     }
 
-    private fun identifying(frame: Iap2Frame, nowMs: Long): List<Action> = when (frame.messageId) {
+    private fun handshake(frame: Iap2Frame, nowMs: Long): List<Action> = when (frame.messageId) {
         Iap2Messages.START_IDENTIFICATION -> listOf(Action.Send(Iap2Identification.build(identification, omitted)))
         Iap2Messages.IDENTIFICATION_ACCEPTED -> {
-            stage = Stage.Authenticating
-            deadlineMs = nowMs + AUTHENTICATE_TIMEOUT_MS
-            listOf(Action.Log(IDENTIFICATION_ACCEPTED_LINE))
+            identified = true
+            val actions = ArrayList<Action>()
+            actions += Action.Log(IDENTIFICATION_ACCEPTED_LINE)
+            if (authenticated) {
+                actions += enterRunning()
+            } else {
+                deadlineMs = nowMs + AUTHENTICATE_TIMEOUT_MS
+            }
+            actions
         }
         Iap2Messages.IDENTIFICATION_REJECTED -> rejected(frame)
-        else -> unexpected(frame, "identification")
+        Iap2Messages.REQUEST_CERTIFICATE -> {
+            if (!identified && !authStarted) {
+                authStarted = true
+                deadlineMs = maxOf(deadlineMs, nowMs + AUTHENTICATE_TIMEOUT_MS)
+            }
+            signed { Iap2Messages.certificate(signer.certificate()) }
+        }
+        Iap2Messages.REQUEST_CHALLENGE -> challenge(frame)
+        Iap2Messages.AUTHENTICATION_SUCCEEDED -> {
+            authenticated = true
+            val actions = ArrayList<Action>()
+            actions += Action.Log("CarPlayNative: authentication succeeded")
+            if (identified) {
+                actions += enterRunning()
+            } else {
+                deadlineMs = nowMs + IDENTIFY_TIMEOUT_MS
+            }
+            actions
+        }
+        Iap2Messages.AUTHENTICATION_FAILED -> fail("CarPlayNative: the iPhone rejected the MFi signature")
+        else -> unexpected(frame, if (!identified) "identification" else "authentication")
     }
 
     private fun rejected(frame: Iap2Frame): List<Action> {
@@ -105,14 +133,6 @@ class Iap2Control(
         omitted = rejection.messageIds
         val line = "CarPlayNative: iAP2 identification again without " + omitted.joinToString(",") { Iap2Messages.hexId(it) }
         return listOf(Action.Log(line), Action.Send(Iap2Identification.build(identification, omitted)))
-    }
-
-    private fun authenticating(frame: Iap2Frame): List<Action> = when (frame.messageId) {
-        Iap2Messages.REQUEST_CERTIFICATE -> signed { Iap2Messages.certificate(signer.certificate()) }
-        Iap2Messages.REQUEST_CHALLENGE -> challenge(frame)
-        Iap2Messages.AUTHENTICATION_SUCCEEDED -> succeeded()
-        Iap2Messages.AUTHENTICATION_FAILED -> fail("CarPlayNative: the iPhone rejected the MFi signature")
-        else -> unexpected(frame, "authentication")
     }
 
     private fun challenge(frame: Iap2Frame): List<Action> {
@@ -137,11 +157,10 @@ class Iap2Control(
         fail("CarPlayNative: the MFi signer answer does not fit a message")
     }
 
-    private fun succeeded(): List<Action> {
+    private fun enterRunning(): List<Action> {
         stage = Stage.Running
         mediaRemoteOn = true
         val actions = ArrayList<Action>()
-        actions += Action.Log("CarPlayNative: authentication succeeded")
         actions += Action.Send(Iap2Messages.powerSourceUpdate(AVAILABLE_CURRENT_MA))
         for (subscription in Iap2Messages.subscriptions()) actions += Action.Send(subscription)
         actions += Action.Send(Iap2Messages.startMediaRemote())
@@ -191,7 +210,7 @@ class Iap2Control(
         const val AUTHENTICATE_TIMEOUT_MS = 30_000L
         const val MAX_AVAILABILITY_REPLIES = 3
 
-        /** What the phone may draw over the cable. */
-        const val AVAILABLE_CURRENT_MA = 2400
+        /** What the phone may draw over the cable (500 mA keeps tablet OTG ports from browning out). */
+        const val AVAILABLE_CURRENT_MA = 500
     }
 }

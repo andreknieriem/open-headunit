@@ -65,9 +65,7 @@ class AndroidIphoneUsbPort(
             override val usbmuxEndpoints: Pair<Int, Int>
                 get() = IphoneConfiguration.usbmuxInterface(opened.configuration)?.let { IphoneConfiguration.usbmuxEndpoints(it) }
                     ?.let { it.first.address to it.second.address } ?: (0 to 0)
-            override val ncmControlInterface: Int
-                get() = IphoneConfiguration.ncm(opened.configuration)?.control?.id
-                    ?: throw IphoneUsbException.Protocol("the iPhone configuration has no NCM function")
+            override val ncmControlInterface: Int get() = 0
 
             override fun openNcm(): NcmOpened = AndroidNcm.open(opened) { SystemClock.elapsedRealtime() }.let { NcmOpened(it.link, it.hostMac) }
 

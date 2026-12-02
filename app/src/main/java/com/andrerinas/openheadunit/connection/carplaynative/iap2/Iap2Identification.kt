@@ -61,7 +61,7 @@ object Iap2Identification {
         string(12, LANGUAGE)
         string(13, LANGUAGE)
         group(16) {
-            u16(0, 0)
+            u16(0, 0xF0F4)
             string(1, "USBHostTransport")
             void(2)
             u8(3, config.carPlayUsbInterface)
@@ -71,6 +71,12 @@ object Iap2Identification {
             u16(0, Iap2Messages.MEDIA_REMOTE_COMPONENT)
             string(1, "Media Playback Remote")
             u8(2, 1)
+        }
+        group(20) {
+            u16(0, 0xF0F2)
+            string(1, "VehicleInfo")
+            u8(2, 0)
+            string(6, config.name)
         }
     }
 }

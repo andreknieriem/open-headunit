@@ -52,18 +52,29 @@ object IphoneConfiguration {
         return if (out != null && input != null) out to input else null
     }
 
-    /** The CDC NCM control interface (02/0D) and the CDC data interface (class 0A), alternate 1 first. Never Apple Ethernet. */
-    fun ncm(configuration: Configuration): NcmFunction? {
-        val control = configuration.interfaces.firstOrNull { it.interfaceClass == NCM_CONTROL_CLASS && it.subclass == NCM_CONTROL_SUBCLASS }
-            ?: return null
-        val data = configuration.interfaces
-            .filter { it.interfaceClass == NCM_DATA_CLASS && bulkPair(it) != null }
-            .minByOrNull { if (it.alternate == NCM_DATA_ALTERNATE) 0 else 1 }
-            ?: return null
-        val (bulkIn, bulkOut) = bulkPair(data) ?: return null
-        val status = control.endpoints.singleOrNull { it.isIn && it.isInterrupt }
-        return NcmFunction(control, data, status, bulkIn, bulkOut)
+    /** All CDC NCM functions (control 02/0D + paired data class 0A, alternate 1 first). Never Apple Ethernet. */
+    fun ncmFunctions(configuration: Configuration): List<NcmFunction> {
+        val controls = configuration.interfaces.filter { it.interfaceClass == NCM_CONTROL_CLASS && it.subclass == NCM_CONTROL_SUBCLASS }
+        val result = ArrayList<NcmFunction>(controls.size)
+        for (control in controls) {
+            val pairedData = configuration.interfaces
+                .filter { it.interfaceClass == NCM_DATA_CLASS && it.id == control.id + 1 && bulkPair(it) != null }
+                .minByOrNull { if (it.alternate == NCM_DATA_ALTERNATE) 0 else 1 }
+                ?: if (controls.size == 1) {
+                    configuration.interfaces
+                        .filter { it.interfaceClass == NCM_DATA_CLASS && bulkPair(it) != null }
+                        .minByOrNull { if (it.alternate == NCM_DATA_ALTERNATE) 0 else 1 }
+                } else null
+            if (pairedData == null) continue
+            val (bulkIn, bulkOut) = bulkPair(pairedData) ?: continue
+            val status = control.endpoints.singleOrNull { it.isIn && it.isInterrupt }
+            result += NcmFunction(control, pairedData, status, bulkIn, bulkOut)
+        }
+        return result
     }
+
+    /** The first CDC NCM control interface (02/0D) and its paired CDC data interface (class 0A), alternate 1 first. */
+    fun ncm(configuration: Configuration): NcmFunction? = ncmFunctions(configuration).firstOrNull()
 
     fun describe(configuration: Configuration): String = configuration.interfaces.joinToString(",") {
         "${it.id}/${it.alternate}:${it.interfaceClass.toString(16)}.${it.subclass.toString(16)}.${it.protocol.toString(16)}x${it.endpoints.size}"

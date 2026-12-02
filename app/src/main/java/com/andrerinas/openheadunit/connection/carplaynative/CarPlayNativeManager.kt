@@ -452,7 +452,7 @@ class CarPlayNativeManager(
             val ncm = iphone.openNcm()
             adopt(ncm.link, { it.close() }) { ncmLink = it }
             val mac = HostMacPolicy.resolve(ncm.hostMac)
-            val macText = HostMacPolicy.text(mac.mac)
+            val macText = HostMacPolicy.text(mac.mac).uppercase(java.util.Locale.US)
             if (!mac.fromDescriptor) AppLog.i("CarPlayNative: NCM host MAC not in the descriptor; using $macText")
             val activeNet = adopt(
                 network.open(
@@ -486,8 +486,9 @@ class CarPlayNativeManager(
                 product.firmwareVersion, product.hardwareVersion, iphone.ncmControlInterface,
             )
             val start = Iap2Messages.StartSession(
-                Ipv6Text.format(activeNet.localIpv6Bytes), airplayPort, macText, hex(identity.publicKey), CarPlayNativeInfo.SOURCE_VERSION,
+                Ipv6Text.format(activeNet.localIpv6Bytes), airplayPort, macText, hex(identity.publicKey), "320.17",
             )
+            AppLog.i("CarPlayNative: advertising AirPlay at [${start.address}]:${start.port} (id=${start.deviceIdentifier}, ver=${start.sourceVersion})")
             val running = Iap2Pump(service.stream, Iap2Link(), Iap2Control(signer, identification, start), clock, Iap2Events(this))
             adopt(running, { it.stop() }) { pump = it }
             running.start()

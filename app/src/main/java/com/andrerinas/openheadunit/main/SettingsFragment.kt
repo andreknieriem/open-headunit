@@ -352,14 +352,6 @@ class SettingsFragment : Fragment() {
     private var vpnConsentRequested = false
     private val vpnConsentLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val granted = result.resultCode == android.app.Activity.RESULT_OK
-        if (carPlayConsentRequested) {
-            carPlayConsentRequested = false
-            if (granted) enableCarPlayNative()
-            else ToastUtils.showToast(requireContext(), R.string.carplay_native_consent_denied, Toast.LENGTH_LONG, force = true)
-            // The CarPlay ask owns this result: the dummy VPN's toast below would replace its own.
-            updateSettingsList()
-            return@registerForActivityResult
-        }
         if (vpnConsentRequested) {
             pendingKeepDummyVpnDuringSession = granted
             checkChanges()
@@ -407,8 +399,6 @@ class SettingsFragment : Fragment() {
     private var mfiVerdict: MfiChipLocationPolicy.Verdict? = null
     private var carPlayIdentityValid = false
     private var carPlayNativeChecked = false
-    private var carPlayTunnelStatus: String? = null
-    private var carPlayConsentRequested = false
 
     private val androidBase64: (String) -> ByteArray = { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
 
@@ -2825,7 +2815,6 @@ class SettingsFragment : Fragment() {
             onCheckedChanged = { isChecked ->
                 if (!isChecked || nativeUnavailable != null) {
                     pendingCarPlayNativeEnabled = false
-                    carPlayTunnelStatus = null
                     checkChanges()
                     updateSettingsList()
                 } else {
@@ -3819,7 +3808,6 @@ class SettingsFragment : Fragment() {
     /** Turns native CarPlay on (uses the userspace IPv6 stack over USB CDC-NCM, no VPN consent required). */
     private fun enableCarPlayNative() {
         pendingCarPlayNativeEnabled = true
-        carPlayTunnelStatus = null
         checkChanges()
         updateSettingsList()
     }
@@ -3841,7 +3829,7 @@ class SettingsFragment : Fragment() {
             is MfiChipLocationPolicy.Verdict.Candidate -> getString(R.string.carplay_native_chip_candidate, verdict.path)
             is MfiChipLocationPolicy.Verdict.None -> getString(R.string.carplay_native_chip_none, verdict.reason)
         }
-        return listOfNotNull("$signer. $chip", carPlayTunnelStatus).joinToString(". ")
+        return "$signer. $chip"
     }
 
     private fun launchCarPlayIdentityPicker() {

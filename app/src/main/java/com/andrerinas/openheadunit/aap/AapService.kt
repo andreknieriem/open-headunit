@@ -89,7 +89,6 @@ import com.andrerinas.openheadunit.connection.carplaybox.VideoDecoderBoxSink
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeActivity
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeManager
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeScreenPolicy
-import com.andrerinas.openheadunit.connection.carplaynative.CarPlayTunnelHoldPolicy
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring
 import com.andrerinas.openheadunit.connection.ConnectionArbiter
 import com.andrerinas.openheadunit.connection.ConnectionPriorityPolicy
@@ -265,24 +264,6 @@ class AapService : Service() {
                     raiseCarPlayNative()
                 }
             }
-        }
-    }
-
-    /** Debug builds only: runs the tunnel check and holds the tunnel, so a rig run can reach the dummy VPN refusal. */
-    private val carPlayTunnelHoldReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action != CarPlayTunnelHoldPolicy.ACTION) return
-            val decision = CarPlayTunnelHoldPolicy.decide(
-                intent.getIntExtra(CarPlayTunnelHoldPolicy.EXTRA_SECONDS, 0),
-                aaSessionLive = CarPlayNativeWiring.aaSessionLive(applicationContext)(),
-                nativeLive = carPlayNativeManagerIfMade?.isLive == true,
-            )
-            val seconds = when (decision) {
-                is CarPlayTunnelHoldPolicy.Decision.Refused -> return AppLog.w(decision.line)
-                is CarPlayTunnelHoldPolicy.Decision.Hold -> decision.seconds
-            }
-            Thread({ CarPlayNativeWiring.tunnelCheck(applicationContext).run(seconds, { !serviceScope.isActive }) }, "carplay-tunnel-hold")
-                .apply { isDaemon = true; start() }
         }
     }
 
@@ -2578,13 +2559,6 @@ class AapService : Service() {
         ConnectionArbiter.actions = arbiterActions
         usbLauncherManager.register()
         stationScanMonitor.start(this)
-        if (BuildConfig.DEBUG) {
-            // Exported for the shell, and the DUMP permission keeps every app out: only `adb shell am broadcast` reaches it.
-            ContextCompat.registerReceiver(
-                this, carPlayTunnelHoldReceiver, IntentFilter(CarPlayTunnelHoldPolicy.ACTION),
-                CarPlayTunnelHoldPolicy.SENDER_PERMISSION, null, ContextCompat.RECEIVER_EXPORTED,
-            )
-        }
         ContextCompat.registerReceiver(
             this, nightModeUpdateReceiver,
             IntentFilter(ACTION_REQUEST_NIGHT_MODE_UPDATE),
@@ -3748,7 +3722,6 @@ class AapService : Service() {
         } catch (_: Exception) {}
         usbLauncherManager.unregister()
         try { unregisterReceiver(mediaButtonReceiver) } catch (_: Exception) {}
-        try { unregisterReceiver(carPlayTunnelHoldReceiver) } catch (_: Exception) {}
         try { unregisterReceiver(wakeDetectReceiver) } catch (_: Exception) {}
         sleepReplayJob?.cancel()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {

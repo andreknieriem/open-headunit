@@ -18,7 +18,6 @@ import com.andrerinas.openheadunit.connection.carplaynative.usb.EthernetLink
 import com.andrerinas.openheadunit.connection.carplaynative.usb.FakeIphone
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneModeAnswer
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbPipe
-import com.andrerinas.openheadunit.connection.carplaynative.usb.TunProbePacket
 import com.andrerinas.openheadunit.connection.carplaynative.usb.UsbmuxCodec
 import java.io.File
 import java.io.IOException
@@ -96,52 +95,6 @@ internal class FakeEthernet(private val order: MutableList<String>) : EthernetLi
     override fun send(frame: ByteArray, timeoutMs: Int): Boolean { sent.add(frame); return true }
 
     override fun close() { if (!closed) { closed = true; order += "ncm closed" } }
-}
-
-internal class FakeTunPort(private val order: MutableList<String>, private val probe: () -> String) : TunPort {
-    private val written = LinkedBlockingQueue<ByteArray>()
-    @Volatile private var closed = false
-
-    override fun read(buffer: ByteArray): Int {
-        while (!closed) {
-            val next = written.poll(20, TimeUnit.MILLISECONDS) ?: continue
-            next.copyInto(buffer)
-            return next.size
-        }
-        return -1
-    }
-
-    override fun write(buffer: ByteArray, offset: Int, length: Int) {}
-
-    override fun close() { if (!closed) { closed = true; order += "tun closed (airplay ${probe()})" } }
-}
-
-internal class FakeTunnel(private val order: MutableList<String>, private val probe: () -> String) : TunnelControl {
-    @Volatile var dummyUp = false
-    @Volatile var prepared = true
-    /** Holds the session thread in the consent check, the last step before the arbiter. */
-    @Volatile var holdPrepared: java.util.concurrent.CountDownLatch? = null
-    /** Holds the close in its tunnel step. */
-    @Volatile var holdStop: java.util.concurrent.CountDownLatch? = null
-    val preparedCalls = AtomicInteger()
-    val starts = AtomicInteger()
-    val stops = AtomicInteger()
-
-    override fun isDummyVpnUp() = dummyUp
-    /** Another owner (the tunnel check) holds the tunnel. */
-    @Volatile var carPlayUp = false
-    override fun isCarPlayTunRunning() = carPlayUp
-    override fun isPrepared(): Boolean {
-        preparedCalls.incrementAndGet()
-        holdPrepared?.await(10, TimeUnit.SECONDS)
-        return prepared
-    }
-    override fun start(onReady: (TunPort) -> Unit, onFailed: (String) -> Unit) { starts.incrementAndGet(); onReady(FakeTunPort(order, probe)) }
-    override fun stop() {
-        stops.incrementAndGet()
-        holdStop?.await(10, TimeUnit.SECONDS)
-        order += "tunnel stopped"
-    }
 }
 
 internal class FakeGate(private val order: MutableList<String>) : BoxGate {
@@ -234,8 +187,19 @@ internal class SkewClock {
     fun advance(ms: Long) { skew.addAndGet(ms) }
 }
 
-internal fun ncmFrameFromPhone(hostMac: ByteArray, airPlayPort: Int): ByteArray =
-    EthernetIpv6.build(byteArrayOf(0x0a, 1, 2, 3, 4, 5), hostMac, TunProbePacket.syn(airPlayPort))
+internal fun ncmFrameFromPhone(hostMac: ByteArray, airPlayPort: Int): ByteArray {
+    // Minimal 40-byte IPv6 header carrying a 20-byte TCP payload to trigger onFirstInbound.
+    val ipv6 = ByteArray(60).apply {
+        this[0] = 0x60
+        this[5] = 20
+        this[6] = 6
+        this[7] = 64
+        this[8] = 0xfe.toByte(); this[9] = 0x80.toByte(); this[23] = 1
+        this[24] = 0xfe.toByte(); this[25] = 0x80.toByte(); this[39] = 2
+        this[42] = (airPlayPort ushr 8).toByte(); this[43] = airPlayPort.toByte()
+    }
+    return EthernetIpv6.build(byteArrayOf(0x0a, 1, 2, 3, 4, 5), hostMac, ipv6)
+}
 
 internal fun canConnect(address: InetAddress, port: Int): Boolean = try { Socket(address, port).use { true } } catch (_: IOException) { false }
 
@@ -300,7 +264,6 @@ internal class NativeFixtures(folder: File) {
     val loopback: InetAddress = InetAddress.getLoopbackAddress()
     @Volatile var airPlayPort = 0
     val usb = FakeUsb(order, byteArrayOf(0x02, 0x11, 0x22, 0x33, 0x44, 0x55))
-    val tunnel = FakeTunnel(order) { if (airPlayPort != 0 && canConnect(loopback, airPlayPort)) "open" else "closed" }
     val network = FakeCarPlayNetworkOpener(loopback, order) { if (airPlayPort != 0 && canConnect(loopback, airPlayPort)) "open" else "closed" }
     val gate = FakeGate(order)
     val carkit = FakeCarkit()

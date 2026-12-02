@@ -11,8 +11,6 @@ import com.andrerinas.openheadunit.BuildConfig
 import com.andrerinas.openheadunit.connection.carplaybox.AudioDecoderBoxSink
 import com.andrerinas.openheadunit.connection.carplaybox.VideoDecoderBoxSink
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.AirPlayStorage
-import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbPolicy
-import com.andrerinas.openheadunit.utils.VpnControl
 import com.andrerinas.openheadunit.connection.carplaynative.lockdown.LockdownClient
 import com.andrerinas.openheadunit.connection.carplaynative.lockdown.PairRecordStore
 import com.andrerinas.openheadunit.connection.carplaynative.usb.AndroidIphoneUsb
@@ -21,14 +19,9 @@ import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneConfigurat
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneModeAnswer
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbException
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbPipe
+import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbPolicy
 import com.andrerinas.openheadunit.connection.carplaynative.usb.MuxConnector
-import com.andrerinas.openheadunit.connection.carplaynative.usb.TunProbePacket
-import com.andrerinas.openheadunit.utils.AppLog
 import java.io.File
-import java.net.Inet6Address
-import java.net.InetAddress
-import java.net.NetworkInterface
-import java.net.SocketException
 
 /**
  * The Android side of the session: the `UsbDevice` calls, the lockdown client and the tunnel address. It holds no
@@ -93,24 +86,6 @@ class LockdownCarkitOpener(private val pairDirectory: File) : CarkitOpener {
     }
 }
 
-/** The address of the tunnel as the kernel holds it, with its scope. The interface shows up a moment after the tunnel starts. */
-object TunnelAddress {
-    fun find(attempts: Int = 20, pauseMs: Long = 100L): InetAddress? {
-        repeat(attempts) {
-            val found = try {
-                NetworkInterface.getNetworkInterfaces()?.toList()?.flatMap { it.inetAddresses.toList() }
-                    ?.firstOrNull { it is Inet6Address && it.address.contentEquals(TunProbePacket.TUN_ADDRESS) }
-            } catch (e: SocketException) {
-                AppLog.w("CarPlayNative: the interface list could not be read (${e.javaClass.simpleName})")
-                null
-            }
-            if (found != null) return found
-            try { Thread.sleep(pauseMs) } catch (_: InterruptedException) { return null }
-        }
-        return null
-    }
-}
-
 /** Builds the production pieces of native CarPlay from a context. */
 object CarPlayNativeWiring {
     private val base64: (String) -> ByteArray = { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
@@ -149,10 +124,6 @@ object CarPlayNativeWiring {
             densityDpi = { metrics.densityDpi },
         )
     }
-
-    /** The user preflight for the tunnel, over the real VPN seam. Blocking: run it off the main thread. */
-    fun tunnelCheck(context: Context): CarPlayTunnelCheck =
-        CarPlayTunnelCheck(VpnTunnelControl(context), ServerSocketProbeListeners, { SystemClock.elapsedRealtime() }, aaSessionLive(context))
 
     /** The Android Auto test the service gives the manager, for the callers that have no service at hand. */
     fun aaSessionLive(context: Context): () -> Boolean {

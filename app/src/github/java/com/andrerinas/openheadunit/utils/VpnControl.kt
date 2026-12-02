@@ -3,11 +3,8 @@ package com.andrerinas.openheadunit.utils
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
-import android.os.Build
-import android.os.ParcelFileDescriptor
 import androidx.annotation.StringRes
 import com.andrerinas.openheadunit.R
-import com.andrerinas.openheadunit.aap.CarPlayTunService
 import com.andrerinas.openheadunit.aap.DummyVpnService
 
 /**
@@ -27,10 +24,6 @@ object VpnControl {
      * is that `activeNetwork` is non-null *for our own process*.
      */
     fun startVpn(context: Context, excludeSelf: Boolean = false) {
-        if (isCarPlayTunRunning()) {
-            AppLog.i("VpnControl: CarPlay holds the VPN slot; not starting DummyVpnService")
-            return
-        }
         AppLog.i("VpnControl: Starting DummyVpnService (GitHub Build, excludeSelf=$excludeSelf)")
         val request = startRequests.issue()
         try {
@@ -87,18 +80,7 @@ object VpnControl {
 
     fun isVpnAvailable(): Boolean = true
 
-    /** The tunnel Builder calls are API 21. */
-    fun isCarPlayTunAvailable(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
-
-    /** Brings up the CarPlay tunnel and hands over its descriptor on the main thread. The caller closes it. Ask [isPrepared] first. */
-    fun startCarPlayTun(context: Context, onReady: (ParcelFileDescriptor) -> Unit, onFailed: (String) -> Unit) =
-        CarPlayTunService.start(context, onReady, onFailed)
-
-    fun stopCarPlayTun(context: Context) = CarPlayTunService.stop(context)
-
-    fun isCarPlayTunRunning(): Boolean = CarPlayTunService.isRunning()
-
-    /** True while DummyVpnService holds any descriptor, Self Mode or session, or a start is pending. The one VPN slot is then taken. */
+    /** True while DummyVpnService holds any descriptor, Self Mode or session, or a start is pending. */
     fun isDummyVpnUp(): Boolean = DummyVpnService.isUp() || startRequests.isPending
 
     /**

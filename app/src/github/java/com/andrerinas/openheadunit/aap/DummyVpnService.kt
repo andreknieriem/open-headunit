@@ -67,12 +67,6 @@ class DummyVpnService : VpnService() {
                 }
             }
 
-            // The CarPlay tunnel may have been asked for after this start was queued, and the VPN slot is single.
-            if (VpnControl.isCarPlayTunRunning()) {
-                AppLog.i("DummyVpnService: CarPlay holds the VPN slot; not establishing")
-                if (vpnInterface == null) stopSelf()
-                return
-            }
             val previous = vpnInterface
             // establish() replaces the active interface, so build the new one before closing the
             // old descriptor.

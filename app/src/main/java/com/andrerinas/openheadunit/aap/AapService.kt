@@ -2,7 +2,7 @@ package com.andrerinas.openheadunit.aap
 
 import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
 import com.andrerinas.openheadunit.connection.SettingsRestartRecovery
-import com.andrerinas.openheadunit.connection.bluetooth.HandsFreeHold
+import com.andrerinas.openheadunit.connection.bluetooth.CallControl
 import com.andrerinas.openheadunit.connection.bluetooth.HandsFreeHoldPolicy
 import java.util.concurrent.atomic.AtomicReference
 import com.andrerinas.openheadunit.connection.bluetooth.PeerRecord
@@ -185,7 +185,7 @@ class AapService : Service() {
     val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     // Set in onCreate, so nothing outlives the service. sessionPhoneAddress is the Native AA peer.
-    private var handsFreeHold: HandsFreeHold? = null
+    private var callControl: CallControl? = null
     private var sessionPhoneAddress: String? = null
     private val handoffPeer = AtomicReference<PeerRecord?>(null)
     private var holdSerial = HandsFreeHoldPolicy.NO_SESSION
@@ -1362,11 +1362,11 @@ class AapService : Service() {
         super.onCreate()
         AppLog.i("AapService creating...")
         instance = this
-        handsFreeHold = HandsFreeHold(
+        callControl = CallControl(
             this, serviceScope, App.provide(this).settings,
             isSessionLive = { commManager.isConnected },
             isSelfMode = { selfLauncherManager.isActive }
-        )
+        ).also { it.repairStale() }
         // A dark screen is not evidence that the car is on.
         if (ScreenPower.isInteractive(this) != false) AccPowerState.noteOn()
 
@@ -1808,7 +1808,7 @@ class AapService : Service() {
         val serial = commManager.connectedSerial
         // The collector can miss a whole Connected, Disconnected, Connected: a new serial is a new phone.
         if (HandsFreeHoldPolicy.isNewSession(holdSerial, serial)) {
-            handsFreeHold?.end("the session ended")
+            callControl?.end("the session ended")
             val nativeWireless = commManager.isWirelessSession && wifiLauncherManager.active is WifiLauncherNative
             val now = SystemClock.elapsedRealtime()
             var taken: PeerRecord?
@@ -1823,7 +1823,7 @@ class AapService : Service() {
             holdSerial = serial
             holdStartedAt = now
         }
-        handsFreeHold?.begin(sessionPhoneAddress)
+        callControl?.begin(sessionPhoneAddress)
     }
 
     // A new attempt keeps the record: the handoff comes before it. Only a Disconnected passes disconnectReachedSsl.
@@ -1831,7 +1831,7 @@ class AapService : Service() {
         sessionPhoneAddress = null
         if (disconnectReachedSsl != null) updateHandoffPeer { HandsFreeHoldPolicy.recordAfterDisconnect(it, disconnectReachedSsl, holdStartedAt) }
         holdSerial = HandsFreeHoldPolicy.NO_SESSION
-        handsFreeHold?.end(reason)
+        callControl?.end(reason)
     }
 
     private fun onConnected() {
@@ -3813,7 +3813,8 @@ class AapService : Service() {
         keyLearnTrack = null
         closeRetainedHct()
         endHandsFreeHold("the app stopped")
-        handsFreeHold = null
+        callControl?.shutdown()
+        callControl = null
         AppLog.i("AapService destroying... (wakeLock held=${bootWakeLock?.isHeld == true})")
         FloatingButtonManager.removeOverlay(this)
         stopForegroundForShutdown()

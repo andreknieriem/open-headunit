@@ -301,10 +301,10 @@ class HandsFreeHold(
     private fun audioMode(): Int =
         try { (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).mode } catch (e: Exception) { AudioManager.MODE_NORMAL }
 
-    private fun adapterOrNull(): BluetoothAdapter? =
+    internal fun adapterOrNull(): BluetoothAdapter? =
         try { BluetoothHelper.getBluetoothAdapter(context) } catch (e: Exception) { null }
 
-    private fun canConnect(adapter: BluetoothAdapter?): Boolean {
+    internal fun canConnect(adapter: BluetoothAdapter?): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
             return false

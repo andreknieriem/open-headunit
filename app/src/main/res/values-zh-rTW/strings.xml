@@ -1421,11 +1421,11 @@
     <string name="failed_aa_not_system">失敗：Android Auto 未作為系統應用程式安裝！</string>
     <string name="failed_aa_not_installed">失敗：未安裝 Android Auto！</string>
     <string name="raise_projection_during_call">通話期間停留在 Android Auto</string>
-    <string name="raise_projection_during_call_description">當通話畫面遮住 Android Auto 時，會將 Android Auto 重新帶到前景。適用於本機模式下的手機，以及自行處理來電的主機。在 FYT 主機上，會要求主機不顯示自己的通話列。部分裝置或韌體版本可能無法使用。</string>
+    <string name="raise_projection_during_call_description">當通話畫面遮住 Android Auto 時，會將 Android Auto 重新帶到前景。適用於本機模式下的手機，以及自行處理來電的主機。在 FYT 及部分其他主機上，會要求主機不顯示自己的通話列。部分裝置或韌體版本可能無法使用。</string>
     <string name="raise_projection_during_call_summary">將 Android Auto 重新帶到通話畫面上方。部分裝置可能無法使用。</string>
     <string name="keep_calls_on_phone">通話保留在手機上</string>
     <string name="keep_calls_on_phone_summary">Android Auto 期間通話保留在手機上。聲音來自手機。</string>
-    <string name="keep_calls_on_phone_description">Android Auto 執行時，應用程式會佔用手機的免持連線，因此本機內建的藍牙電話應用程式無法使用。來電會在手機上響鈴並通話，使用手機的麥克風，本機的通話畫面不會出現。通話聲音不會從車用喇叭發出。Android Auto 結束後，本機的免持功能可能會關閉幾分鐘。僅在透過本機通話音質不佳，或本機的通話畫面遮住 Android Auto 時才使用。</string>
+    <string name="keep_calls_on_phone_description">Android Auto 執行時，來電會留在手機上。部分機型上，應用程式會要求本機關閉對手機的免持功能。其他機型上，應用程式會佔用手機的免持連線，因此本機內建的藍牙電話應用程式無法使用。來電會在手機上響鈴並通話，使用手機的麥克風，本機的通話畫面不會出現。通話聲音不會從車用喇叭發出。Android Auto 結束後，本機可能要等手機再次連線後才能接聽來電。僅在透過本機通話音質不佳，或本機的通話畫面遮住 Android Auto 時才使用。</string>
     <string name="show_over_lock_screen">在螢幕鎖定畫面上顯示</string>
     <string name="show_over_lock_screen_summary">鎖定時仍顯示地圖和路線指引。觸控和按鍵無效。</string>
     <string name="show_over_lock_screen_help">在螢幕鎖定畫面上方顯示 Android Auto 畫面，不必解鎖就能查看地圖和路線指引。此裝置鎖定期間，不會有任何操作傳到手機：觸控、按鍵、旋鈕控制器和語音鍵都會被擋下，並將地圖切換到前景。唯一的例外是「鎖定時的手勢」，它可以傳送切換曲目和播放的媒體鍵。按「返回」即可用 PIN 碼、圖案或密碼解鎖；之後一切照常運作。手機本身的音樂、通話和語音助理不受影響。</string>

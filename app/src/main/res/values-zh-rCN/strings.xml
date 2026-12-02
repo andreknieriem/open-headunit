@@ -1421,11 +1421,11 @@
     <string name="failed_aa_not_system">失败：Android Auto 未作为系统应用安装！</string>
     <string name="failed_aa_not_installed">失败：未安装 Android Auto！</string>
     <string name="raise_projection_during_call">通话期间停留在 Android Auto</string>
-    <string name="raise_projection_during_call_description">当通话界面遮住 Android Auto 时，将 Android Auto 重新置于前台。适用于独立模式下的手机，以及自行接听电话的车机。在 FYT 车机上，会请求车机不显示自带的通话栏。部分设备或固件版本可能无效。</string>
+    <string name="raise_projection_during_call_description">当通话界面遮住 Android Auto 时，将 Android Auto 重新置于前台。适用于独立模式下的手机，以及自行接听电话的车机。在 FYT 及部分其他车机上，会请求车机不显示自带的通话栏。部分设备或固件版本可能无效。</string>
     <string name="raise_projection_during_call_summary">将 Android Auto 重新置于通话界面之上。部分设备可能无效。</string>
     <string name="keep_calls_on_phone">通话保留在手机上</string>
     <string name="keep_calls_on_phone_summary">Android Auto 期间通话保留在手机上。声音来自手机。</string>
-    <string name="keep_calls_on_phone_description">Android Auto 运行时，应用会占用手机的免提连接，因此本机自带的蓝牙电话应用无法使用它。来电在手机上响铃并通话，使用手机的麦克风，本机的通话界面不会出现。通话声音不会从车载扬声器发出。Android Auto 结束后，本机的免提可能会关闭几分钟。仅当通过本机通话音质不佳，或本机的通话界面遮住 Android Auto 时才使用。</string>
+    <string name="keep_calls_on_phone_description">Android Auto 运行时，来电会留在手机上。部分机型上，应用会请求本机关闭对手机的免提功能。其他机型上，应用会占用手机的免提连接，因此本机自带的蓝牙电话应用无法使用它。来电在手机上响铃并通话，使用手机的麦克风，本机的通话界面不会出现。通话声音不会从车载扬声器发出。Android Auto 结束后，本机可能要等手机再次连接后才能接听来电。仅当通过本机通话音质不佳，或本机的通话界面遮住 Android Auto 时才使用。</string>
     <string name="show_over_lock_screen">在锁屏上显示</string>
     <string name="show_over_lock_screen_summary">锁定时仍显示地图和路线指引。触摸和按键无效。</string>
     <string name="show_over_lock_screen_help">在锁屏上方显示 Android Auto 画面，无需解锁即可查看地图和路线指引。此设备锁定期间，不会有任何操作传到手机：触摸、按键、旋钮控制器和语音键都会被拦下，并把地图切换到前台。唯一的例外是“锁定时的手势”，它可以发送切换曲目和播放的媒体键。按“返回”可用 PIN 码、图案或密码解锁；之后一切照常工作。手机本身的音乐、通话和语音助理不受影响。</string>

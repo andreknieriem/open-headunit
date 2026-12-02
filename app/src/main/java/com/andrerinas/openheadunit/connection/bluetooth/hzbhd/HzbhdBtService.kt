@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Client for the hzbhd head-unit Bluetooth service. It sends no real action before the descriptor
  * check and the probe pass for the binder, and never one outside [HzbhdBtServicePolicy.ALLOWED_ACTIONS].
- * Every call blocks: run it off the main thread.
+ * Every call blocks: run it off the main thread. [open] and [send] take undo = true for a restore.
  */
 class HzbhdBtService(context: Context) {
     private val appContext = context.applicationContext ?: context
@@ -43,9 +43,9 @@ class HzbhdBtService(context: Context) {
     }
 
     /** Finds a binder, checks its descriptor and probes it. Returns null when real actions may go. */
-    fun open(): Failure? = synchronized(lock) {
+    fun open(undo: Boolean = false): Failure? = synchronized(lock) {
         if (onMainThread()) { AppLog.w("HzbhdBtService: open refused on the main thread."); return Failure.NO_SERVICE }
-        if (unsupported) return Failure.UNSUPPORTED
+        if (blocked(undo)) return Failure.UNSUPPORTED
         val current = binder
         if (current != null && current.isBinderAlive && current === verified) return null
         close()
@@ -62,7 +62,7 @@ class HzbhdBtService(context: Context) {
             val verdict = HzbhdBtServicePolicy.probeVerdict(reply.exceptionClass, reply.message)
             AppLog.i("HzbhdBtService: probe ${if (verdict.pass) "PASS" else "FAIL"}: ${verdict.reason}.")
             if (!verdict.pass) {
-                unsupported = true
+                probeFailed = true
                 close()
                 return Failure.PROBE_FAILED
             }
@@ -75,12 +75,12 @@ class HzbhdBtService(context: Context) {
     }
 
     /** Sends in order and stops at the first failure. Call [open] first and get null. */
-    fun send(actions: List<DeviceAction>): Outcome = synchronized(lock) {
+    fun send(actions: List<DeviceAction>, undo: Boolean = false): Outcome = synchronized(lock) {
         val sent = ArrayList<DeviceAction>()
         val target = binder
-        if (onMainThread() || target == null || target !== verified || unsupported) {
+        if (onMainThread() || target == null || target !== verified || blocked(undo)) {
             AppLog.w("HzbhdBtService: no verified service, nothing sent.")
-            return Outcome(sent, if (unsupported) Failure.UNSUPPORTED else Failure.NO_SERVICE)
+            return Outcome(sent, if (blocked(undo)) Failure.UNSUPPORTED else Failure.NO_SERVICE)
         }
         for (action in actions) {
             if (!HzbhdBtServicePolicy.mayTransmit(action)) {
@@ -92,7 +92,7 @@ class HzbhdBtService(context: Context) {
                 if (reply.ok) "done." else "${reply.exceptionClass}: ${reply.message}.")
             if (reply.ok) { sent.add(action); continue }
             if (HzbhdBtServicePolicy.isUnknownAction(reply.exceptionClass, reply.message)) {
-                unsupported = true
+                unknownAction = true
                 return Outcome(sent, Failure.UNSUPPORTED)
             }
             return Outcome(sent, Failure.ACTION_FAILED)
@@ -166,6 +166,9 @@ class HzbhdBtService(context: Context) {
         }
     }
 
+    /** A failed probe blocks everything. An unknown action blocks only a begin: an undo may still go. */
+    private fun blocked(undo: Boolean) = probeFailed || (unknownAction && !undo)
+
     private fun onMainThread() = Looper.myLooper() == Looper.getMainLooper()
 
     private var verified: IBinder? = null
@@ -173,8 +176,9 @@ class HzbhdBtService(context: Context) {
     companion object {
         private const val BIND_WAIT_MS = 3_000L
 
-        /** One failed probe or an unknown action ends the vendor route until the process restarts. */
-        @Volatile private var unsupported = false
+        // Both last until the process restarts.
+        @Volatile private var probeFailed = false
+        @Volatile private var unknownAction = false
         private val logged = java.util.Collections.synchronizedSet(HashSet<String>())
     }
 }

@@ -114,7 +114,7 @@ import java.io.File
 
 class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, VideoDimensionsListener {
 
-    private enum class OverlayState { STARTING, RECONNECTING, HIDDEN }
+    private enum class OverlayState { STARTING, RECONNECTING, USB_IDLE, HIDDEN }
 
     private lateinit var projectionView: IProjectionView
     private val videoDecoder: VideoDecoder by lazy { App.provide(this).videoDecoder }
@@ -290,20 +290,24 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             val gap = SystemClock.elapsedRealtime() - lastFrame
             val linkQuiet = linkQuietMs()
             val pictureStopped = gap > ProjectionWatchdogPolicy.FRAME_GAP_MS
-            if (overlayState == OverlayState.HIDDEN &&
-                ProjectionWatchdogPolicy.shouldShowReconnecting(gap, linkQuiet)
-            ) {
+            val quiet = ProjectionWatchdogPolicy.shouldShowReconnecting(gap, linkQuiet)
+            val usb = commManager.isUsbSession
+            val watchingIdle = overlayState == OverlayState.HIDDEN || overlayState == OverlayState.USB_IDLE
+            val showLost = watchingIdle && quiet && (!usb || commManager.usbIdleProbeTimedOut())
+            if (overlayState == OverlayState.HIDDEN && showLost) {
                 AppLog.w(
                     "AapProjectionActivity: picture idle for ${gap}ms and the link has been silent " +
                         "for ${describeQuiet(linkQuiet)} - treating this as a lost connection"
                 )
-                showReconnectingOverlay()
+                showReconnectingOverlay(if (usb) OverlayState.USB_IDLE else OverlayState.RECONNECTING)
+            } else if (overlayState == OverlayState.USB_IDLE && !showLost) {
+                hideReconnectingOverlay("USB idle check cleared")
             } else if (overlayState == OverlayState.RECONNECTING && gap < 2000) {
                 hideReconnectingOverlay("frames resumed")
             } else {
                 if (!pictureStopped) {
                     lastIdleReportMs = 0L
-                } else if (overlayState == OverlayState.HIDDEN) {
+                } else if (overlayState == OverlayState.HIDDEN && !quiet) {
                     reportIdlePicture(gap, linkQuiet)
                 }
                 // Decoder producing but display possibly frozen (issue #650).
@@ -1735,9 +1739,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         ToastUtils.showToast(this, getString(text), Toast.LENGTH_LONG)
     }
 
-    private fun showReconnectingOverlay() {
+    private fun showReconnectingOverlay(state: OverlayState = OverlayState.RECONNECTING) {
         AppLog.i("Showing reconnecting overlay")
-        overlayState = OverlayState.RECONNECTING
+        overlayState = state
         val overlay = findViewById<View>(R.id.loading_overlay) ?: return
         if (settings.hudMirroring) {
             overlay.scaleX = -1.0f

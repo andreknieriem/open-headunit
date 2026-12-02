@@ -362,6 +362,8 @@ class CommManager(
     val lastAapMessageMs: Long
         get() = _transport?.lastMessageReceivedMs ?: 0L
 
+    internal fun usbIdleProbeTimedOut(): Boolean = _transport?.usbIdleProbeTimedOut() == true
+
     /**
      * `true` while a connection exists **or** one is being set up.
      *

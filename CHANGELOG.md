@@ -1,6 +1,10 @@
 # Changelog
-### 4.2.0-alpha1 (unreleased)
-- First CarPlay Support. Thanks to @o-jcardenass for the initial implementation
+### 4.2.0-alpha1
+- Apple CarPlay (experimental, verified on real hardware): supports USB CarPlay dongles, Native Wired USB CarPlay (userspace IPv6/TCP/UDP over USB CDC-NCM, no VPN required), and Native Wireless CarPlay (Bluetooth iAP2 + 5 GHz Wi-Fi Direct + mDNS + AirPlay; native modes require a user-supplied MFi identity) (#1374), thanks to @o-jcardenass for the initial implementation and TCP/unplug hardening
+- Performance & Video: cut CPU work during projection sessions and at start-up on slow head units, and narrow the 2.4 GHz video cap to the wireless links that need it (#1332), thanks to @o-jcardenass
+- Topway / Audio & Media Keys: only ask `com.ts.MainUI` to switch audio to Android when Audio Sink is enabled (preventing unwanted AUX/radio switching on OEM Bluetooth setups like BMW iDrive and Mercedes NTG5.2), and preserve media key passthrough when Media Key Routing is set to Never or Auto with an active Bluetooth link (#1381, fixes #1379, #1380)
+- Home: simplify USB wireless dongle wording on the primary card so "Connect wirelessly" is shown once instead of repeating wireless labels (#1383)
+- Build: enable R8 optimization (`proguard-android-optimize.txt`) for release builds
 
 ### 4.1.0
 - USB: probe an idle USB link with a GAL control ping before showing "Connection lost" during paused full-screen media (#1372), thanks to @emotionbug

@@ -3829,7 +3829,15 @@ class SettingsFragment : Fragment() {
             is MfiChipLocationPolicy.Verdict.Candidate -> getString(R.string.carplay_native_chip_candidate, verdict.path)
             is MfiChipLocationPolicy.Verdict.None -> getString(R.string.carplay_native_chip_none, verdict.reason)
         }
-        return "$signer. $chip"
+        val wireless = com.andrerinas.openheadunit.aap.AapService.instance?.carPlayWirelessManagerIfMade
+        val wirelessStatus = when {
+            wireless == null -> null
+            wireless.isLive -> getString(R.string.carplay_native_wireless_connected)
+            wireless.isListening && !wireless.hasRealBluetoothMac -> getString(R.string.carplay_native_wireless_bt_mac_hint)
+            wireless.isListening -> getString(R.string.carplay_native_wireless_listening)
+            else -> null
+        }
+        return listOfNotNull(signer, chip, wirelessStatus).joinToString(". ")
     }
 
     private fun launchCarPlayIdentityPicker() {

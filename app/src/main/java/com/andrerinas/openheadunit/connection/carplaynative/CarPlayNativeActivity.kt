@@ -19,6 +19,7 @@ import com.andrerinas.openheadunit.decoder.video.DecoderStopPolicy
 import com.andrerinas.openheadunit.decoder.video.VideoSurfaceKind
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.utils.SystemUI
 import com.andrerinas.openheadunit.view.IProjectionView
 import com.andrerinas.openheadunit.view.ProjectionView
 import kotlinx.coroutines.launch
@@ -50,6 +51,13 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
         container = findViewById(R.id.carplay_box_container)
         projectionView = findViewById(R.id.carplay_box_view)
         projectionView.appliesProjectionScale = false
+        SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
+        container.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                val size = if (usingWireless) wirelessManager?.videoSize?.value else wiredManager?.videoSize?.value
+                if (size != null) fitView(size.first, size.second)
+            }
+        }
 
         val wired = wiredManager
         val wireless = wirelessManager
@@ -138,6 +146,20 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
     override fun onSurfaceDestroyed(surface: Surface) {
         videoDecoder.detachSurfaceIfCurrent(surface, DecoderStopPolicy.REASON_SURFACE_DESTROYED)
         if (ownedSurface === surface) ownedSurface = null
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::container.isInitialized) {
+            SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && ::container.isInitialized) {
+            SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
+        }
     }
 
     override fun onDestroy() {

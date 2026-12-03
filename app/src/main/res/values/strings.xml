@@ -1702,6 +1702,9 @@
     <string name="carplay_native_signer_none">Signer: none</string>
     <string name="carplay_native_chip_candidate">MFi path found (%1$s), chip unknown</string>
     <string name="carplay_native_chip_none">No MFi path (%1$s)</string>
+    <string name="carplay_native_wireless_listening">Wireless: listening</string>
+    <string name="carplay_native_wireless_connected">Wireless: connected</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Wireless: Bluetooth MAC hidden by Android — set Bluetooth Address under Wireless Connection</string>
     <string name="carplay_native_import">Import certificate and key</string>
     <string name="carplay_native_import_hint">Choose one PEM file with your own certificate and key, or pick the certificate file and the key file together.</string>
     <string name="carplay_native_import_ok">Certificate and key imported</string>

@@ -937,6 +937,9 @@
     <string name="carplay_native_signer_none">Signatur: keine</string>
     <string name="carplay_native_chip_candidate">MFi-Pfad gefunden (%1$s), Chip unbekannt</string>
     <string name="carplay_native_chip_none">Kein MFi-Pfad (%1$s)</string>
+    <string name="carplay_native_wireless_listening">Kabellos: empfangsbereit</string>
+    <string name="carplay_native_wireless_connected">Kabellos: verbunden</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Kabellos: Bluetooth-MAC von Android versteckt — Bluetooth-Adresse unter Kabellose Verbindung eintragen</string>
     <string name="carplay_native_import">Zertifikat und Schlüssel importieren</string>
     <string name="carplay_native_import_hint">Wähle eine PEM-Datei mit deinem eigenen Zertifikat und Schlüssel oder wähle die Zertifikatsdatei und die Schlüsseldatei zusammen aus.</string>
     <string name="carplay_native_import_ok">Zertifikat und Schlüssel importiert</string>

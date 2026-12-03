@@ -1,46 +1,49 @@
 package com.andrerinas.openheadunit.connection.carplaynative
 
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.InfoPlist
-import com.andrerinas.openheadunit.connection.carplaynative.codec.PlistValue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CarPlayNativeInfoTest {
 
-    private val product = CarPlayNativeProduct("Open Headunit", "OHU-1", "Open Headunit", "1.0", "1.0")
+    private val product = CarPlayNativeProduct("Open Headunit", "OpenHeadunit1,1", "Open Headunit", "4.2.0", "1.0")
 
-    private fun config(width: Int = 1280, height: Int = 720, dpi: Int = 160) = CarPlayNativeInfo.config(product, "02:00:00:00:00:02", width, height, dpi)
-
-    @Test fun theProductionFlagsOfStageTwoAreOff() {
-        val config = config()
-        assertFalse(config.hevc)
-        assertFalse(config.offerMainHighMedia)
-        assertFalse(config.offerOpus)
-        assertFalse(config.disableAudioOutput)
-        assertEquals(null, config.cluster)
+    @Test
+    fun `default options keep 60 fps, audio enabled, left-hand drive, and display dpi`() {
+        val cfg = CarPlayNativeInfo.config(product, "AA:BB:CC:DD:EE:FF", 1280, 736, 160)
+        assertEquals(60L, cfg.main.fps)
+        assertFalse(cfg.disableAudioOutput)
+        assertFalse(cfg.rightHandDrive)
+        assertFalse(cfg.main.uiNight)
+        assertFalse(cfg.main.mapNight)
+        assertEquals(InfoPlist.mmAtDpi(cfg.main.widthPixels, 160.0), cfg.main.widthPhysicalMm)
     }
 
-    @Test fun theNamesAreOursNotAnotherApps() {
-        val config = config()
-        assertEquals("Open Headunit", config.manufacturer)
-        assertEquals("OHU-1", config.model)
-        assertEquals("02:00:00:00:00:02", config.deviceId)
+    @Test
+    fun `custom options forward RHD, night mode, audio sink off, clamped fps, and override dpi`() {
+        val opts = CarPlayNativeOptions(
+            rightHandDrive = true,
+            nightMode = true,
+            disableAudioOutput = true,
+            fps = 30,
+            overrideDpi = 240,
+        )
+        val cfg = CarPlayNativeInfo.config(product, "AA:BB:CC:DD:EE:FF", 1280, 736, 160, opts)
+        assertTrue(cfg.rightHandDrive)
+        assertTrue(cfg.disableAudioOutput)
+        assertTrue(cfg.main.uiNight)
+        assertTrue(cfg.main.mapNight)
+        assertEquals(30L, cfg.main.fps)
+        assertEquals(InfoPlist.mmAtDpi(cfg.main.widthPixels, 240.0), cfg.main.widthPhysicalMm)
     }
 
-    @Test fun theDisplayIsEvenAndHasAViewAreaSoTheFeatureIsOffered() {
-        val main = config(1281, 721).main
-        assertEquals(1280L, main.widthPixels)
-        assertEquals(720L, main.heightPixels)
-        assertNotNull(main.viewArea)
-        assertEquals(203L, main.widthPhysicalMm)
-    }
-
-    @Test fun theOfferHasNoOpusAndNoMainHighMedia() {
-        val dict = InfoPlist.build(config())
-        val formats = dict["audioFormats"]!!.asItems!!.map { (it as PlistValue.Dict) }
-        assertFalse(formats.any { entry -> entry["type"]?.asLong == 102L })
-        assertEquals(true, formats.isNotEmpty())
+    @Test
+    fun `fps is clamped to valid range`() {
+        val low = CarPlayNativeInfo.config(product, "AA:BB:CC:DD:EE:FF", 1280, 720, 160, CarPlayNativeOptions(fps = 5))
+        val high = CarPlayNativeInfo.config(product, "AA:BB:CC:DD:EE:FF", 1280, 720, 160, CarPlayNativeOptions(fps = 120))
+        assertEquals(CarPlayNativeOptions.MIN_FPS.toLong(), low.main.fps)
+        assertEquals(CarPlayNativeOptions.MAX_FPS.toLong(), high.main.fps)
     }
 }

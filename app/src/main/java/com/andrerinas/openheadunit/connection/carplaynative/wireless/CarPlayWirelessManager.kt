@@ -61,6 +61,9 @@ class CarPlayWirelessManager(
     private val densityDpi: () -> Int,
     private val onRaiseScreen: () -> Unit,
     private val clock: () -> Long = SystemClock::elapsedRealtime,
+    private val options: () -> com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeOptions = {
+        com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeOptions()
+    },
 ) : Closeable {
 
     private val appContext = context.applicationContext
@@ -86,6 +89,11 @@ class CarPlayWirelessManager(
     val videoSize: StateFlow<Pair<Int, Int>?> = videoSizeFlow.asStateFlow()
 
     @Volatile var isLive: Boolean = false
+        private set
+
+    val isListening: Boolean get() = running.get()
+
+    @Volatile var hasRealBluetoothMac: Boolean = true
         private set
 
     private var server: AirPlayServer? = null
@@ -117,6 +125,7 @@ class CarPlayWirelessManager(
             return false
         }
         val (btMacBytes, hasRealBtMac) = resolveBluetoothMac()
+        hasRealBluetoothMac = hasRealBtMac
         val macText = formatMac(btMacBytes)
         val identity = storage.identity()
         val publicKeyHex = hex(identity.publicKey)
@@ -126,7 +135,7 @@ class CarPlayWirelessManager(
             val wildcard = InetAddress.getByName("0.0.0.0")
             val airPlay = AirPlayServer(
                 bindAddress = wildcard,
-                info = CarPlayNativeInfo.config(product, macText, width, height, densityDpi()),
+                info = CarPlayNativeInfo.config(product, macText, width, height, densityDpi(), options()),
                 identity = identity,
                 pairings = storage.pairings(),
                 signer = signer,

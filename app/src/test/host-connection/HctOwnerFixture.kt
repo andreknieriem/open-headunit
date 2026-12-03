@@ -18,7 +18,10 @@ class AapService {
     var releaseParked: () -> Unit = {}
     fun releaseParkedHct() = releaseParked()
     val appliedSettings = mutableListOf<Boolean>()
+    val carPlayWirelessManagerIfMade: CarPlayWirelessStub? = null
+    val carPlayWirelessManager: CarPlayWirelessStub? = null
     companion object {
+        var instance: AapService? = null
         fun applyWirelessSettings(context: AapService, startWireless: Boolean) {
             context.appliedSettings.add(startWireless)
             if (!startWireless) context.stopWirelessForCommand(fromSettings = true)
@@ -26,6 +29,8 @@ class AapService {
     }
     // STOP_WIRELESS
 }
+class CarPlayWirelessStub { fun close() = Unit; suspend fun start() = Unit }
+object CarPlayNativeWiring { fun enabled(context: AapService) = false }
 interface CancelRestart { fun cancelPendingSettingsRestart() = Unit }
 class RecordingLauncher { var onStop: () -> Unit = {}; fun stop() = onStop() }
 class Settings {
@@ -33,6 +38,8 @@ class Settings {
     var connectionModes = setOf(ConnectionMode.USB, ConnectionMode.WIFI)
     var wifiConnectionMode = WifiLauncherMode.NATIVE
     fun showsWifi() = connectionModes.isEmpty() || ConnectionMode.WIFI in connectionModes
+    fun showsAndroidAuto() = true
+    fun showsCarPlay() = false
 }
 enum class WifiLauncherMode { NATIVE, MANUAL }
 object WirelessRearmPolicy { fun requiresRearm(before: Boolean, after: Boolean) = before != after }

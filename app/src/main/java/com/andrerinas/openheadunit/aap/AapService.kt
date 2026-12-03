@@ -205,6 +205,10 @@ class AapService : Service() {
      */
     private val stationScanMonitor = StationScanMonitor()
     private val usbLauncherManager = UsbLauncherManager(this)
+
+    fun checkAlreadyConnectedUsb() {
+        usbLauncherManager.checkAlreadyConnected(force = true)
+    }
     private val carPlayBoxLazy = lazy {
         val app = App.provide(this)
         CarPlayBoxManager(
@@ -1435,15 +1439,18 @@ class AapService : Service() {
         // and wireless arms as it always did.
         usbLauncherManager.checkAlreadyConnected()
 
+        val appSettings = App.provide(this).settings
         if (applyBootLoopGuard()) {
             AppLog.w("AapService: Wireless bring-up paused by the boot-loop guard. USB and the rest of the app are unaffected.")
-        } else {
+        } else if (appSettings.showsAndroidAuto()) {
             initWifiModeWithOptionalWait()
+        } else {
+            AppLog.i("AapService: Android Auto disabled by projection platform; skipping AA wireless bring-up")
         }
         scheduleBootLoopStrikeClear()
         registerNetworkMonitor()
         FloatingButtonManager.update(this)
-        if (CarPlayNativeWiring.enabled(this)) {
+        if (appSettings.showsCarPlay() && appSettings.showsWifi() && CarPlayNativeWiring.enabled(this)) {
             serviceScope.launch(Dispatchers.IO) { carPlayWirelessManager?.start() }
         }
     }

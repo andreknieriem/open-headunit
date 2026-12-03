@@ -106,7 +106,65 @@
             </LinearLayout>
         </ScrollView>
 
-        <!-- Step 2: Connection (USB / WiFi) -->
+        <!-- Step 2: Platform (Android Auto / Apple CarPlay / Both) -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingBottom="24dp"
+            android:clipToPadding="false">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/onb_platform_title"
+                    android:textAppearance="?attr/textAppearanceHeadline5"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/onb_platform_help"
+                    android:textAppearance="?attr/textAppearanceBody2" />
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/onb_platform_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="vertical"
+                    app:singleSelection="true"
+                    app:selectionRequired="true">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/onb_platform_aa"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/projection_platform_android_auto" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/onb_platform_carplay"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/projection_platform_carplay" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/onb_platform_both"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/projection_platform_both" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/onb_change_later"
+                    android:textAppearance="?attr/textAppearanceCaption" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Step 3: Connection (USB / WiFi / Self Mode) -->
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -167,6 +225,7 @@
                     android:layout_marginTop="12dp"
                     android:textAppearance="?attr/textAppearanceCaption" />
                 <TextView
+                    android:id="@+id/onb_conn_warning"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -174,6 +233,70 @@
                     android:background="@drawable/bg_setting_single"
                     android:text="@string/onb_connection_warning"
                     android:textColor="?attr/colorError"
+                    android:textAppearance="?attr/textAppearanceCaption" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/onb_change_later"
+                    android:textAppearance="?attr/textAppearanceCaption" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Step 4: Apple CarPlay (shown when CarPlay or Both is selected) -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingBottom="24dp"
+            android:clipToPadding="false">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/onb_carplay_title"
+                    android:textAppearance="?attr/textAppearanceHeadline5"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/onb_carplay_help"
+                    android:textAppearance="?attr/textAppearanceBody2" />
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/onb_carplay_box_switch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/carplay_box_title" />
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/onb_carplay_native_switch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/carplay_native_title" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/onb_carplay_import_button"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/carplay_native_import" />
+                <TextView
+                    android:id="@+id/onb_carplay_import_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="?attr/textAppearanceCaption" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:padding="12dp"
+                    android:background="@drawable/bg_setting_single"
+                    android:text="@string/onb_carplay_hint"
                     android:textAppearance="?attr/textAppearanceCaption" />
                 <TextView
                     android:layout_width="match_parent"

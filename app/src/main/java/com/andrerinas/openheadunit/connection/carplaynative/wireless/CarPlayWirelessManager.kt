@@ -61,6 +61,9 @@ class CarPlayWirelessManager(
     private val densityDpi: () -> Int,
     private val onRaiseScreen: () -> Unit,
     private val clock: () -> Long = SystemClock::elapsedRealtime,
+    private val options: () -> com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeOptions = {
+        com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeOptions()
+    },
 ) : Closeable {
 
     private val appContext = context.applicationContext
@@ -88,6 +91,11 @@ class CarPlayWirelessManager(
     @Volatile var isLive: Boolean = false
         private set
 
+    val isListening: Boolean get() = running.get()
+
+    @Volatile var hasRealBluetoothMac: Boolean = true
+        private set
+
     private var server: AirPlayServer? = null
     private var mdns: CarPlayMdnsResponder? = null
     private var bluetooth: CarPlayBluetoothIap2? = null
@@ -101,7 +109,10 @@ class CarPlayWirelessManager(
     private var sessionActive = false
 
     fun start(): Boolean {
-        if (!running.compareAndSet(false, true)) return true
+        if (!running.compareAndSet(false, true)) {
+            if (!isLive && !aaSessionLive()) nudgeReconnect()
+            return true
+        }
         val signer = CarPlayIdentityFile.signer(appContext, base64)
         if (signer == null) {
             AppLog.i("CarPlayWireless: not started (no MFi identity configured)")
@@ -117,6 +128,7 @@ class CarPlayWirelessManager(
             return false
         }
         val (btMacBytes, hasRealBtMac) = resolveBluetoothMac()
+        hasRealBluetoothMac = hasRealBtMac
         val macText = formatMac(btMacBytes)
         val identity = storage.identity()
         val publicKeyHex = hex(identity.publicKey)
@@ -126,7 +138,7 @@ class CarPlayWirelessManager(
             val wildcard = InetAddress.getByName("0.0.0.0")
             val airPlay = AirPlayServer(
                 bindAddress = wildcard,
-                info = CarPlayNativeInfo.config(product, macText, width, height, densityDpi()),
+                info = CarPlayNativeInfo.config(product, macText, width, height, densityDpi(), options()),
                 identity = identity,
                 pairings = storage.pairings(),
                 signer = signer,
@@ -162,7 +174,7 @@ class CarPlayWirelessManager(
             if (adapter != null) {
                 val bt = CarPlayBluetoothIap2(
                     adapter = adapter,
-                    isBusy = { isLive },
+                    isBusy = { isLive || aaSessionLive() },
                     onIap2Connected = { device, stream ->
                         onBluetoothIap2Connected(device, stream, signer, btMacBytes, hasRealBtMac, macText, identity.pairingId, publicKeyHex)
                     },
@@ -192,6 +204,9 @@ class CarPlayWirelessManager(
         return server?.sendTouch(contacts, size.first, size.second) == true
     }
 
+    fun sendHidReport(uid: Long, report: ByteArray): Boolean =
+        server?.sendHidReport(uid, report) == true
+
     /** Ends the current active wireless CarPlay projection session without stopping the background listener. */
     fun stopSession(reason: String) {
         val wasActive: Boolean
@@ -212,8 +227,10 @@ class CarPlayWirelessManager(
             mdns?.resetDiscovery()
         }
         if (reason == CarPlayNativeManager.USER_EXIT) {
-            // Rebind AirPlayServer by cycling the connection cleanly on user exit.
-            bluetooth?.dropActiveLink()
+            // Fully disconnect on user exit: close AirPlay, Bluetooth iAP2, mDNS, and the P2P AP
+            // so the iPhone does not auto-reconnect 2 seconds later and can rejoin normal Wi-Fi.
+            // Tapping "Start Wireless CarPlay" on the Home screen calls start() again cleanly.
+            close()
         }
     }
 
@@ -232,6 +249,14 @@ class CarPlayWirelessManager(
         releaseMulticastLock()
     }
 
+    /** Clears any stale BT iAP2 handoff and refreshes mDNS discovery so an idle iPhone reconnects. */
+    fun nudgeReconnect() {
+        AppLog.i("CarPlayWireless: nudging idle reconnect")
+        activeIap2Runner?.stop()
+        activeIap2Runner = null
+        mdns?.resetDiscovery()
+    }
+
     override fun close() = stopAll()
 
     @SuppressLint("MissingPermission")
@@ -246,6 +271,11 @@ class CarPlayWirelessManager(
         publicKeyHex: String,
     ) {
         activeIap2Runner?.stop()
+        if (aaSessionLive()) {
+            AppLog.i("CarPlayWireless: BT iAP2 from ${device.address} ignored (Android Auto session is active)")
+            runCatching { stream.close() }
+            return
+        }
         val wifi = resolveWifiNetwork()
         if (wifi == null) {
             AppLog.w("CarPlayWireless: BT iAP2 from ${device.address} dropped (no active Wi-Fi)")
@@ -270,21 +300,26 @@ class CarPlayWirelessManager(
     }
 
     private inner class WirelessAirPlayEvents : AirPlayServer.Listener {
-        override fun onControlConnection(peer: String) {
-            AppLog.i("CarPlayWireless: AirPlay control connection from $peer")
+        override fun onControlConnectionAccepted(peer: String): Boolean {
             synchronized(sessionLock) {
-                if (!sessionActive) {
-                    if (!gate.begin("wireless $peer", aaSessionLive())) {
-                        AppLog.w("CarPlayWireless: AirPlay connection refused by ConnectionArbiter")
-                        return
-                    }
-                    sessionActive = true
-                    video.hookKeyframeRequests { reason -> server?.requestKeyframe(reason) }
-                    audio.open()
+                if (sessionActive) return true
+                if (aaSessionLive() || !gate.begin("wireless $peer", aaSessionLive())) {
+                    AppLog.w("CarPlayWireless: AirPlay connection from $peer refused by ConnectionArbiter")
+                    activeIap2Runner?.stop()
+                    activeIap2Runner = null
+                    return false
                 }
+                sessionActive = true
+                video.hookKeyframeRequests { reason -> server?.requestKeyframe(reason) }
+                audio.open()
                 isLive = true
                 phaseFlow.value = Phase.AirPlay
             }
+            return true
+        }
+
+        override fun onControlConnection(peer: String) {
+            AppLog.i("CarPlayWireless: AirPlay control connection from $peer")
             onRaiseScreen()
         }
 
@@ -465,7 +500,7 @@ class CarPlayWirelessManager(
     private fun startBondedProbe(adapter: BluetoothAdapter, bt: CarPlayBluetoothIap2) {
         Thread({
             while (running.get()) {
-                if (!isLive && !bt.isIap2Connected && runCatching { adapter.isEnabled }.getOrDefault(false)) {
+                if (!isLive && !aaSessionLive() && !bt.isIap2Connected && runCatching { adapter.isEnabled }.getOrDefault(false)) {
                     val lastPhone = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_LAST_PHONE_BT, null)
                     val bonded = runCatching { adapter.bondedDevices.orEmpty() }.getOrDefault(emptySet())
                         .sortedByDescending { dev ->
@@ -477,7 +512,7 @@ class CarPlayWirelessManager(
                             }
                         }
                     for (dev in bonded) {
-                        if (!running.get() || isLive || bt.isIap2Connected) break
+                        if (!running.get() || isLive || aaSessionLive() || bt.isIap2Connected) break
                         if (bt.connectTo(dev)) {
                             appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                                 .edit().putString(KEY_LAST_PHONE_BT, dev.address).apply()

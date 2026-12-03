@@ -45,6 +45,12 @@ class AirPlayServer(
 ) : Closeable {
 
     interface Listener {
+        /**
+         * Gate called before accepting an incoming control connection. Returning `false` closes the
+         * socket immediately without starting RTSP/video/audio or replacing an active session.
+         */
+        fun onControlConnectionAccepted(peer: String): Boolean = true
+
         /** The phone opened a control connection. [peer] is the short address text. */
         fun onControlConnection(peer: String)
 
@@ -96,6 +102,10 @@ class AirPlayServer(
         return sent
     }
 
+    /** Sends an arbitrary HID report (media, telephony, knob) on the event channel. */
+    fun sendHidReport(uid: Long, report: ByteArray): Boolean =
+        current?.send(AirPlayCommands.hidSendReport(uid, report)) == true
+
     /** Asks the phone for a key frame of the main screen, at most once a second. [reason] goes to the log. */
     fun requestKeyframe(reason: String) {
         val connection = current
@@ -125,6 +135,11 @@ class AirPlayServer(
             }
             val text = Ipv6Text.of(peer)
             AppLog.i("CarPlayNative: AirPlay connection from $text")
+            if (!listener.onControlConnectionAccepted(text)) {
+                AppLog.w("CarPlayNative: AirPlay connection from $text refused by listener")
+                runCatching { socket.close() }
+                continue
+            }
             listener.onControlConnection(text)
             current?.close("replaced by a new connection", quiet = true)
             val connection = Connection(socket, peer, connectionCount.incrementAndGet())

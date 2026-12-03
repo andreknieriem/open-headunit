@@ -1302,6 +1302,16 @@ class Settings(private val context: Context) {
         get() = VehicleTypePolicy.sanitised(prefs.getInt("vehicle-type", VehicleTypePolicy.CAR))
         set(value) { prefs.edit().putInt("vehicle-type", value).apply() }
 
+    /**
+     * The car's own Bluetooth devices - its stereo, not the phone. While one is connected the unit
+     * announces a car whatever [vehicleType] says, so one unit can serve a car and a two-wheeler.
+     * Empty leaves the pick alone. Read after unlock only, so no device-protected mirror.
+     * See CarLinkPolicy.
+     */
+    var carBluetoothDeviceMacs: Set<String>
+        get() = prefs.getStringSet("vehicle-car-bt-macs", null) ?: emptySet()
+        set(value) { prefs.edit().putStringSet("vehicle-car-bt-macs", value).apply() }
+
     var headUnitMake: String
         get() = prefs.getString("head-unit-make", "Google")!!
         set(value) { prefs.edit().putString("head-unit-make", value).apply() }

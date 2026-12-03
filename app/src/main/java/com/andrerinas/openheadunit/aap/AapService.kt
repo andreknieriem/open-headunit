@@ -205,6 +205,10 @@ class AapService : Service() {
      */
     private val stationScanMonitor = StationScanMonitor()
     private val usbLauncherManager = UsbLauncherManager(this)
+
+    fun checkAlreadyConnectedUsb() {
+        usbLauncherManager.checkAlreadyConnected(force = true)
+    }
     private val carPlayBoxLazy = lazy {
         val app = App.provide(this)
         CarPlayBoxManager(

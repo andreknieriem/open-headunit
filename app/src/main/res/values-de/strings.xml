@@ -953,6 +953,13 @@
     <string name="onb_carplay_hint">Tipp: Siri muss auf dem iPhone aktiviert sein. Für kabelloses CarPlay ab Android 9 ggf. die Bluetooth-Adresse in den Einstellungen eintragen.</string>
     <string name="onb_carplay_identity_loaded">MFi-Identität importiert und bereit.</string>
     <string name="onb_carplay_identity_missing">Noch keine MFi-Identität importiert (für USB-CarPlay-Dongles optional).</string>
+    <string name="home_title_carplay_ready">iPhone verbinden</string>
+    <string name="home_subtitle_carplay_listening">Warte auf iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + 5 GHz WLAN</string>
+    <string name="home_action_back_to_carplay">Zurück zu Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">Kabelloses CarPlay starten</string>
+    <string name="home_action_connect_carplay_usb">USB-Verbindung prüfen</string>
+    <string name="carplay_connecting">Apple CarPlay wird verbunden…</string>
     <string name="carplay_native_import">Zertifikat und Schlüssel importieren</string>
     <string name="carplay_native_import_hint">Wähle eine PEM-Datei mit deinem eigenen Zertifikat und Schlüssel oder wähle die Zertifikatsdatei und die Schlüsseldatei zusammen aus.</string>
     <string name="carplay_native_import_ok">Zertifikat und Schlüssel importiert</string>

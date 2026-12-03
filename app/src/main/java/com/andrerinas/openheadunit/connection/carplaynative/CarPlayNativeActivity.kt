@@ -43,6 +43,7 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
     private val touch = CarPlayNativeTouch()
     private lateinit var container: FrameLayout
     private lateinit var projectionView: ProjectionView
+    private var loadingOverlay: android.view.View? = null
     private var ownedSurface: Surface? = null
     private var isKeyEventReceiverRegistered = false
 
@@ -67,6 +68,7 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
         setContentView(R.layout.activity_carplay_box)
         container = findViewById(R.id.carplay_box_container)
         projectionView = findViewById(R.id.carplay_box_view)
+        loadingOverlay = findViewById(R.id.carplay_loading_overlay)
         projectionView.appliesProjectionScale = false
         SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
         container.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
@@ -87,6 +89,8 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
             finish()
             return
         }
+        val initialSize = if (usingWireless) wireless?.videoSize?.value else wired?.videoSize?.value
+        loadingOverlay?.visibility = if (initialSize == null) android.view.View.VISIBLE else android.view.View.GONE
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -109,7 +113,12 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
                 wireless.ends.collect { if (CarPlayNativeScreenPolicy.finishOnEnds(startEnds, it)) finish() }
             }
             lifecycleScope.launch {
-                wireless.videoSize.collect { size -> if (size != null) fitView(size.first, size.second) }
+                wireless.videoSize.collect { size ->
+                    if (size != null) {
+                        fitView(size.first, size.second)
+                        hideLoadingOverlay()
+                    }
+                }
             }
         } else if (wired != null) {
             lifecycleScope.launch {
@@ -119,9 +128,27 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
                 wired.ends.collect { if (CarPlayNativeScreenPolicy.finishOnEnds(startEnds, it)) finish() }
             }
             lifecycleScope.launch {
-                wired.videoSize.collect { size -> if (size != null) fitView(size.first, size.second) }
+                wired.videoSize.collect { size ->
+                    if (size != null) {
+                        fitView(size.first, size.second)
+                        hideLoadingOverlay()
+                    }
+                }
             }
         }
+    }
+
+    private fun hideLoadingOverlay() {
+        val overlay = loadingOverlay ?: return
+        if (overlay.visibility != android.view.View.VISIBLE) return
+        overlay.animate()
+            .alpha(0f)
+            .setDuration(200L)
+            .withEndAction {
+                overlay.visibility = android.view.View.GONE
+                overlay.alpha = 1f
+            }
+            .start()
     }
 
     private fun fitView(videoW: Int, videoH: Int) {

@@ -1718,6 +1718,13 @@
     <string name="onb_carplay_hint">Tip: Make sure Siri is enabled on your iPhone. For Wireless CarPlay on Android 9+, set your headunit\'s Bluetooth Address in Settings if Android hides it.</string>
     <string name="onb_carplay_identity_loaded">MFi identity imported and ready.</string>
     <string name="onb_carplay_identity_missing">No MFi identity imported yet (optional for USB CarPlay dongles).</string>
+    <string name="home_title_carplay_ready">Connect your iPhone</string>
+    <string name="home_subtitle_carplay_listening">Waiting for iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + 5 GHz Wi-Fi</string>
+    <string name="home_action_back_to_carplay">Back to Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">Start Wireless CarPlay</string>
+    <string name="home_action_connect_carplay_usb">Check USB connection</string>
+    <string name="carplay_connecting">Connecting to Apple CarPlay…</string>
     <string name="carplay_native_import">Import certificate and key</string>
     <string name="carplay_native_import_hint">Choose one PEM file with your own certificate and key, or pick the certificate file and the key file together.</string>
     <string name="carplay_native_import_ok">Certificate and key imported</string>

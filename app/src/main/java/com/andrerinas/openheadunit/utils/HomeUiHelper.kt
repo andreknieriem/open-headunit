@@ -563,10 +563,47 @@ object HomeUiHelper {
         val action = rootView.findViewById<TextView>(R.id.home_primary_action)
         val icon = rootView.findViewById<ImageView>(R.id.home_primary_icon)
         val usbAsWireless = settings.usbWirelessDongle
-        kicker?.text = context.getString(kickerRes(decision, usbAsWireless))
-        title?.text = title(context, decision, phoneName, usbAsWireless)
-        subtitle?.text = stage?.let { context.getString(it.label) } ?: context.getString(subtitleRes(decision, usbAsWireless))
-        val actionLabel = context.getString(actionRes(decision, usbAsWireless))
+        val carPlayOnly = !settings.showsAndroidAuto()
+        val svc = com.andrerinas.openheadunit.aap.AapService.instance
+        val carPlayLive = svc?.carPlayNativeManagerIfMade?.isLive == true ||
+            svc?.carPlayWirelessManagerIfMade?.isLive == true
+        val carPlayWirelessListening = svc?.carPlayWirelessManagerIfMade?.isListening == true
+
+        val kickerText: String
+        val titleText: String
+        val subtitleText: String?
+        val actionLabel: String
+        if (carPlayLive || carPlayOnly) {
+            kickerText = context.getString(R.string.category_carplay)
+            titleText = when {
+                carPlayLive -> context.getString(R.string.home_title_active)
+                decision.primary == Connection.WIFI -> context.getString(R.string.home_title_wifi_ready)
+                else -> context.getString(R.string.home_title_carplay_ready)
+            }
+            subtitleText = when {
+                carPlayLive -> null
+                carPlayWirelessListening -> context.getString(R.string.home_subtitle_carplay_listening)
+                decision.primary == Connection.WIFI -> context.getString(R.string.home_subtitle_carplay_wireless)
+                else -> context.getString(R.string.home_subtitle_usb)
+            }
+            actionLabel = when {
+                carPlayLive -> context.getString(R.string.home_action_back_to_carplay)
+                decision.primary == Connection.WIFI -> context.getString(R.string.home_action_start_carplay_wireless)
+                else -> context.getString(R.string.home_action_connect_carplay_usb)
+            }
+        } else {
+            kickerText = context.getString(kickerRes(decision, usbAsWireless))
+            titleText = title(context, decision, phoneName, usbAsWireless)
+            subtitleText = stage?.let { context.getString(it.label) }
+                ?: context.getString(subtitleRes(decision, usbAsWireless))
+            actionLabel = context.getString(actionRes(decision, usbAsWireless))
+        }
+        kicker?.text = kickerText
+        title?.text = titleText
+        subtitle?.apply {
+            text = subtitleText.orEmpty()
+            visibility = if (subtitleText.isNullOrEmpty()) View.GONE else View.VISIBLE
+        }
         action?.contentDescription = actionLabel
         // fitCardWidth() may have dropped the icon for a card too narrow for icon and label.
         val actionIconFittedOff = action?.getTag(R.id.home_action_icon_fit) == contentWidthOf(rootView)

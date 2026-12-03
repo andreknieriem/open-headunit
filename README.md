@@ -782,4 +782,6 @@ A new car or a $600+ headunit is NOT required to enjoy the integration and distr
 
 This headunit app can turn a Android 4.1+ tablet supporting USB Host mode into a basic Android Auto compatible headunit.
 
-Android, Google Play, Google Maps, Google Play Music and Android Auto are trademarks of Google Inc.
+Android, Google Play, Google Maps, Google Play Music and Android Auto are trademarks of Google LLC.
+
+Apple, iPhone, Siri, AirPlay and CarPlay are trademarks of Apple Inc., registered in the U.S. and other countries. Open Headunit is an independent project and is not affiliated with or endorsed by Google LLC or Apple Inc.

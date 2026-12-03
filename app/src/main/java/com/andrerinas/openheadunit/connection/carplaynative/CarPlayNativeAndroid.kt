@@ -161,7 +161,8 @@ object CarPlayNativeWiring {
 
     /** The setting as every reader takes it: off while this unit cannot run native CarPlay. Cheap enough for the main thread. */
     fun enabled(context: Context): Boolean {
-        if (!com.andrerinas.openheadunit.App.provide(context).settings.carPlayNativeEnabled) return false
+        val settings = com.andrerinas.openheadunit.App.provide(context).settings
+        if (!settings.showsCarPlay() || !settings.carPlayNativeEnabled) return false
         val sdk = android.os.Build.VERSION.SDK_INT
         // A file stat, not a parse: the session parses the identity when it starts.
         val signer = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = CarPlayIdentityFile.present(context, sdk))

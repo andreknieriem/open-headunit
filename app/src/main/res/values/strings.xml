@@ -1725,6 +1725,7 @@
     <string name="home_action_start_carplay_wireless">Start Wireless CarPlay</string>
     <string name="home_action_connect_carplay_usb">Check USB connection</string>
     <string name="carplay_connecting">Connecting to Apple CarPlay…</string>
+    <string name="exit_dialog_title_carplay">Exit Apple CarPlay?</string>
     <string name="carplay_native_import">Import certificate and key</string>
     <string name="carplay_native_import_hint">Choose one PEM file with your own certificate and key, or pick the certificate file and the key file together.</string>
     <string name="carplay_native_import_ok">Certificate and key imported</string>

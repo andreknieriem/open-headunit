@@ -133,16 +133,45 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
         }
     }
 
+    private data class ExitOption(val titleResId: Int, val iconResId: Int, val iconColor: Int)
+
     private fun showExitDialog() {
-        val options = arrayOf(
-            getString(R.string.exit_dialog_stop),
-            getString(R.string.exit_dialog_background),
+        val exitScale = settings.uiScaleExitDialogPercent / 100f
+        val dialogContext = if (exitScale != 1f && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN_MR1) {
+            androidx.appcompat.view.ContextThemeWrapper(this, theme).apply {
+                val configuration = android.content.res.Configuration(this@CarPlayNativeActivity.resources.configuration)
+                configuration.densityDpi = (this@CarPlayNativeActivity.resources.displayMetrics.densityDpi * exitScale).toInt()
+                applyOverrideConfiguration(configuration)
+            }
+        } else {
+            this
+        }
+        val builder = com.google.android.material.dialog.MaterialAlertDialogBuilder(dialogContext, R.style.DarkAlertDialog)
+        val dialogInflater = android.view.LayoutInflater.from(builder.context)
+        val options = listOf(
+            ExitOption(R.string.exit_dialog_stop, R.drawable.ic_stop, android.graphics.Color.RED),
+            ExitOption(R.string.exit_dialog_background, R.drawable.ic_home, android.graphics.Color.LTGRAY),
         )
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.DarkAlertDialog)
-            .setTitle(R.string.exit_dialog_title)
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> {
+        val adapter = object : android.widget.BaseAdapter() {
+            override fun getCount(): Int = options.size
+            override fun getItem(position: Int): Any = options[position]
+            override fun getItemId(position: Int): Long = position.toLong()
+            override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
+                val view = convertView ?: dialogInflater.inflate(R.layout.dialog_exit_item, parent, false)
+                val option = options[position]
+                view.findViewById<android.widget.TextView>(R.id.text).setText(option.titleResId)
+                view.findViewById<android.widget.ImageView>(R.id.icon).apply {
+                    setImageResource(option.iconResId)
+                    setColorFilter(option.iconColor)
+                }
+                return view
+            }
+        }
+        builder
+            .setTitle(R.string.exit_dialog_title_carplay)
+            .setAdapter(adapter) { _, which ->
+                when (options[which].titleResId) {
+                    R.string.exit_dialog_stop -> {
                         if (usingWireless) {
                             wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
                         } else {
@@ -150,7 +179,7 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
                         }
                         finish()
                     }
-                    1 -> {
+                    R.string.exit_dialog_background -> {
                         // Leave the session running and return to the app home screen.
                         finish()
                     }

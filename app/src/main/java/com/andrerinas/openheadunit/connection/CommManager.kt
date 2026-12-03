@@ -1498,7 +1498,7 @@ class CommManager(
      * enough that toggling media audio on the phone's Bluetooth entry takes effect without
      * reconnecting, which is how this gets tested.
      */
-    private fun btMediaLinkForKeys(): Boolean? {
+    internal fun btMediaLinkForKeys(): Boolean? {
         val now = SystemClock.elapsedRealtime()
         // Nullable rather than a zero stamp: a head unit that starts projecting seconds after boot
         // has an elapsedRealtime small enough to look like a fresh cache entry.
@@ -1512,16 +1512,7 @@ class CommManager(
         return state
     }
 
-    private fun isMediaKey(code: Int): Boolean {
-        return code == KeyEvent.KEYCODE_MEDIA_NEXT ||
-               code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ||
-               code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
-               code == KeyEvent.KEYCODE_MEDIA_PLAY ||
-               code == KeyEvent.KEYCODE_MEDIA_PAUSE ||
-               code == KeyEvent.KEYCODE_MEDIA_STOP ||
-               code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD ||
-               code == KeyEvent.KEYCODE_MEDIA_REWIND
-    }
+    private fun isMediaKey(code: Int): Boolean = ProjectionKeyPolicy.isMediaKey(code)
 
     /**
      * [Legacy] Internal transport send. Use sendKey() for physical button inputs.

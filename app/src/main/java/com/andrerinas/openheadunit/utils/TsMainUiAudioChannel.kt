@@ -20,19 +20,40 @@ object TsMainUiAudioChannel {
     private const val RETRY_DELAY_MS = 1000L
 
     @Volatile private var present: Boolean? = null
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler: Handler by lazy { Handler(Looper.getMainLooper()) }
+    @Volatile private var retryPending = false
 
     fun isPresent(context: Context): Boolean = present ?: runCatching {
         context.packageManager.getPackageInfo(MAINUI_PACKAGE, 0)
     }.isSuccess.also { present = it }
 
-    /** Asks MainUI to hand the speakers back to Android. Does nothing on other units. */
-    fun restore(context: Context, reason: String) {
-        if (!isPresent(context)) return
+    /**
+     * Only ask MainUI for Android speakers when Open Headunit itself outputs audio (Audio Sink on).
+     * When audio stays on the car's own Bluetooth / OEM system, sending `CLOSEMEDIA` forces OEM
+     * interfaces (e.g. BMW iDrive, Mercedes NTG5.2) to switch away from car Bluetooth to AUX/radio.
+     */
+    internal fun shouldRestore(mainUiPresent: Boolean, audioSinkEnabled: Boolean): Boolean =
+        mainUiPresent && audioSinkEnabled
+
+    /** Asks MainUI to hand the speakers back to Android when Audio Sink is enabled. */
+    fun restore(context: Context, reason: String, audioSinkEnabled: Boolean) {
+        if (!shouldRestore(isPresent(context), audioSinkEnabled)) return
         val app = context.applicationContext
         send(app)
-        handler.postDelayed({ send(app) }, RETRY_DELAY_MS)
+        retryPending = true
+        handler.removeCallbacksAndMessages(null)
+        handler.postDelayed({
+            retryPending = false
+            send(app)
+        }, RETRY_DELAY_MS)
         AppLog.i("TsMainUiAudioChannel: asked $MAINUI_PACKAGE for Android audio ($reason)")
+    }
+
+    /** Cancels any pending retry broadcast when leaving projection. */
+    fun cancel() {
+        if (!retryPending) return
+        retryPending = false
+        handler.removeCallbacksAndMessages(null)
     }
 
     private fun send(context: Context) {

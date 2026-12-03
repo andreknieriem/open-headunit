@@ -1440,6 +1440,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         watchdogHandler.removeCallbacks(exitRunnable)
         watchdogHandler.removeCallbacks(fytCallScreenRunnable)
         FytCallScreen.restore(this)
+        TsMainUiAudioChannel.cancel()
         if (isOrientationReceiverRegistered) {
             unregisterReceiver(orientationReceiver)
             isOrientationReceiverRegistered = false
@@ -1501,7 +1502,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         closeCallRaiseEpisode("the projection is back in front")
         AppLog.i("AapProjectionActivity: onResume")
         // Coming back from the stock car screen on a Topway unit leaves the speakers on the car.
-        TsMainUiAudioChannel.restore(this, "projection resumed")
+        // Only ask MainUI for Android audio when Audio Sink is enabled; when audio stays on OEM
+        // car Bluetooth, sending CLOSEMEDIA forces iDrive/NTG5.2 to switch away to AUX/radio.
+        TsMainUiAudioChannel.restore(this, "projection resumed", settings.enableAudioSink)
         showAuxDisplay()
         // Show the one-time rename notice even here, on top of an active projection.
         RenameNotice.maybeShow(this, App.provide(this).settings)
@@ -3075,9 +3078,19 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
 
         // A bound volume key goes on to CommManager like any other key.
+        // Unbound media keys that MediaKeyRoutingPolicy leaves to OEM Bluetooth/firmware must also
+        // pass through via super.dispatchKeyEvent instead of being swallowed here.
+        val btLinkForMedia = if (ProjectionKeyPolicy.isMediaKey(event.keyCode)) {
+            commManager.btMediaLinkForKeys()
+        } else {
+            null
+        }
         if (event.keyCode == KeyEvent.KEYCODE_BACK ||
             ProjectionKeyPolicy.isLocalKey(event.keyCode, cachedKeyBindings, volumeToPhone, "projection") ||
-            (ProjectionKeyPolicy.isVolumeKey(event.keyCode) && !transportStarted)) {
+            (ProjectionKeyPolicy.isVolumeKey(event.keyCode) && !transportStarted) ||
+            ProjectionKeyPolicy.mediaKeyLeftToFirmware(
+                event.keyCode, cachedKeyBindings, settings.mediaKeyRouting, btLinkForMedia
+            )) {
             return super.dispatchKeyEvent(event)
         }
 

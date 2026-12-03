@@ -208,4 +208,82 @@ class ProjectionKeyPolicyTest {
         assertFalse(ProjectionKeyPolicy.firmwareKeepsKey(KeyEvent.KEYCODE_MEDIA_NEXT, emptyMap(), false, false, false))
         assertFalse(ProjectionKeyPolicy.firmwareKeepsKey(null, emptyMap(), false, true, false))
     }
+
+    @Test
+    fun `unbound media keys stay with the firmware when media key routing is NEVER`() {
+        val mediaKeys = listOf(
+            KeyEvent.KEYCODE_MEDIA_NEXT,
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+            KeyEvent.KEYCODE_MEDIA_PLAY,
+            KeyEvent.KEYCODE_MEDIA_PAUSE,
+        )
+        for (code in mediaKeys) {
+            assertTrue(
+                ProjectionKeyPolicy.mediaKeyLeftToFirmware(
+                    code, emptyMap(), MediaKeyRoutingPolicy.Mode.NEVER, null
+                )
+            )
+            assertTrue(
+                ProjectionKeyPolicy.firmwareKeepsKey(
+                    code, emptyMap(), false, false, false,
+                    MediaKeyRoutingPolicy.Mode.NEVER, null
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `unbound media keys stay with the firmware when media key routing is AUTO and BT link is active`() {
+        val next = KeyEvent.KEYCODE_MEDIA_NEXT
+        assertTrue(
+            ProjectionKeyPolicy.firmwareKeepsKey(
+                next, emptyMap(), false, false, false,
+                MediaKeyRoutingPolicy.Mode.AUTO, true
+            )
+        )
+        assertFalse(
+            ProjectionKeyPolicy.firmwareKeepsKey(
+                next, emptyMap(), false, false, false,
+                MediaKeyRoutingPolicy.Mode.AUTO, false
+            )
+        )
+        assertFalse(
+            ProjectionKeyPolicy.firmwareKeepsKey(
+                next, emptyMap(), false, false, false,
+                MediaKeyRoutingPolicy.Mode.AUTO, null
+            )
+        )
+    }
+
+    @Test
+    fun `bound, ignored, locked, or learning media keys are not left to the firmware`() {
+        val next = KeyEvent.KEYCODE_MEDIA_NEXT
+        val bound = mapOf(next to InputAction.AaKey(KeyEvent.KEYCODE_DPAD_RIGHT))
+        val ignored = mapOf(next to InputAction.Ignore)
+        assertFalse(
+            ProjectionKeyPolicy.firmwareKeepsKey(
+                next, bound, false, false, false,
+                MediaKeyRoutingPolicy.Mode.NEVER, null
+            )
+        )
+        assertFalse(
+            ProjectionKeyPolicy.firmwareKeepsKey(
+                next, ignored, false, false, false,
+                MediaKeyRoutingPolicy.Mode.NEVER, null
+            )
+        )
+        assertFalse(
+            ProjectionKeyPolicy.firmwareKeepsKey(
+                next, emptyMap(), false, true, false,
+                MediaKeyRoutingPolicy.Mode.NEVER, null
+            )
+        )
+        assertFalse(
+            ProjectionKeyPolicy.firmwareKeepsKey(
+                next, emptyMap(), false, false, true,
+                MediaKeyRoutingPolicy.Mode.NEVER, null
+            )
+        )
+    }
 }

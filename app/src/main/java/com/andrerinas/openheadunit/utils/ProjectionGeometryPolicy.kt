@@ -87,6 +87,26 @@ object ProjectionGeometryPolicy {
         (videoH * coverScaleFactor(panelW, panelH, videoW, videoH)).roundToInt()
 
     /**
+     * The scale factor at which the negotiated buffer is projected when computing margins.
+     * In COVER mode the buffer is scaled up to cover the panel ([coverScaleFactor]) even on small
+     * panels where [fit] leaves `scaleFactor` at 1.0, so the announced margin must reflect the rows
+     * or columns that COVER actually crops rather than assuming 1:1 pixels.
+     */
+    fun marginScaleFactor(
+        mode: Settings.VideoFitMode,
+        panelW: Int,
+        panelH: Int,
+        videoW: Int,
+        videoH: Int,
+    ): Float {
+        if (videoW <= 0 || videoH <= 0) return 1.0f
+        if (mode == Settings.VideoFitMode.COVER) {
+            return coverScaleFactor(panelW, panelH, videoW, videoH)
+        }
+        return fit(panelW, panelH, videoW, videoH).scaleFactor
+    }
+
+    /**
      * The visible canvas: the negotiated buffer minus the margin the phone was told to keep clear.
      * Every scale below is expressed against it, because it is what the panel actually shows.
      */

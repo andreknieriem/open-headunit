@@ -203,6 +203,7 @@ class SystemUIInsetsTest {
         width: Int = 1000,
         height: Int = 600,
         resolution: Settings.Resolution = Settings.Resolution._1280x720,
+        fitMode: Settings.VideoFitMode = Settings.VideoFitMode.FILL,
     ): Settings {
         val activity = controller.get()
         val settings = Settings(activity).apply {
@@ -210,7 +211,7 @@ class SystemUIInsetsTest {
             fullscreenMode = Settings.FullscreenMode.IMMERSIVE
             viewMode = Settings.ViewMode.SURFACE
             forcedScale = true
-            videoFitMode = Settings.VideoFitMode.FILL
+            videoFitMode = fitMode
             resolutionId = resolution.id
             dpiPixelDensity = 160
             pixelAspectRatioE4 = 10000
@@ -893,5 +894,24 @@ class SystemUIInsetsTest {
         } finally {
             other.pause().stop().destroy()
         }
+    }
+
+    @Test
+    fun `COVER enlarged surface at 720p on 1920x640 usable is ignored and keeps 0x293 margins`() {
+        prepareProjection(1920, 640, Settings.Resolution._1280x720, Settings.VideoFitMode.COVER)
+        assertEquals(1920, HeadUnitScreenConfig.getUsableWidth())
+        assertEquals(640, HeadUnitScreenConfig.getUsableHeight())
+        assertEquals(0, HeadUnitScreenConfig.getWidthMargin())
+        assertEquals(293, HeadUnitScreenConfig.getHeightMargin())
+        assertEquals(1920, HeadUnitScreenConfig.getCoverWidth())
+        assertEquals(1080, HeadUnitScreenConfig.getCoverHeight())
+
+        // ProjectionViewScaler resizes SurfaceView to 1920x1080 in COVER mode.
+        // That surface callback must not overwrite the 1920x640 usable canvas or zero the margins.
+        assertFalse(HeadUnitScreenConfig.updateSurfaceDimensions(1920, 1080))
+        assertEquals(1920, HeadUnitScreenConfig.getUsableWidth())
+        assertEquals(640, HeadUnitScreenConfig.getUsableHeight())
+        assertEquals(0, HeadUnitScreenConfig.getWidthMargin())
+        assertEquals(293, HeadUnitScreenConfig.getHeightMargin())
     }
 }

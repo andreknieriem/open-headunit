@@ -265,4 +265,19 @@ class ProjectionGeometryPolicyTest {
         assertEquals(10000, ProjectionGeometryPolicy.pixelAspectRatioE4(fill, 1920, 720, 1280, 720, 1280, 0))
         assertEquals(10000, ProjectionGeometryPolicy.pixelAspectRatioE4(fill, 0, 0, 1280, 720, 0, 0))
     }
+
+    @Test
+    fun `720p in COVER on 1920x640 usable computes 0x293 margin using cover scale 1_5`() {
+        val scale = ProjectionGeometryPolicy.marginScaleFactor(cover, 1920, 640, 1280, 720)
+        assertEquals(1.5f, scale, 0.0001f)
+        assertEquals(0, ProjectionGeometryPolicy.widthMargin(1280, 1920, scale))
+        assertEquals(293, ProjectionGeometryPolicy.heightMargin(720, 640, scale))
+    }
+
+    @Test
+    fun `FILL and CONTAIN keep fit scale factor for margins`() {
+        assertEquals(1.0f, ProjectionGeometryPolicy.marginScaleFactor(fill, 1920, 640, 1280, 720), 0.0001f)
+        assertEquals(1.0f, ProjectionGeometryPolicy.marginScaleFactor(contain, 1920, 640, 1280, 720), 0.0001f)
+        assertEquals(1.0f, ProjectionGeometryPolicy.marginScaleFactor(cover, 1920, 640, 1920, 1080), 0.0001f)
+    }
 }

@@ -759,14 +759,22 @@ object HeadUnitScreenConfig {
     @Synchronized
     fun getHeightMargin(): Int {
         val fallback = adoptedFallback ?: return if (marginStrategy() == MarginStrategyPolicy.Strategy.PAR) 0
-            else ProjectionGeometryPolicy.heightMargin(getNegotiatedHeight(), screenHeightPx, scaleFactor)
+            else {
+                val (w, h) = activeSize()
+                val marginScale = ProjectionGeometryPolicy.marginScaleFactor(videoFitMode, screenWidthPx, screenHeightPx, w, h)
+                ProjectionGeometryPolicy.heightMargin(h, screenHeightPx, marginScale)
+            }
         return scaledFallbackMargins(fallback).height
     }
 
     @Synchronized
     fun getWidthMargin(): Int {
         val fallback = adoptedFallback ?: return if (marginStrategy() == MarginStrategyPolicy.Strategy.PAR) 0
-            else ProjectionGeometryPolicy.widthMargin(getNegotiatedWidth(), screenWidthPx, scaleFactor)
+            else {
+                val (w, h) = activeSize()
+                val marginScale = ProjectionGeometryPolicy.marginScaleFactor(videoFitMode, screenWidthPx, screenHeightPx, w, h)
+                ProjectionGeometryPolicy.widthMargin(w, screenWidthPx, marginScale)
+            }
         return scaledFallbackMargins(fallback).width
     }
 
@@ -776,7 +784,7 @@ object HeadUnitScreenConfig {
         val (pw, ph) = primarySize()
         val strategy = MarginStrategyPolicy.select(videoFitMode, screenWidthPx, screenHeightPx, pw, ph)
         if (strategy == MarginStrategyPolicy.Strategy.PAR) return VideoFallbackPolicy.Margins(0, 0)
-        val primaryScale = ProjectionGeometryPolicy.fit(screenWidthPx, screenHeightPx, pw, ph).scaleFactor
+        val primaryScale = ProjectionGeometryPolicy.marginScaleFactor(videoFitMode, screenWidthPx, screenHeightPx, pw, ph)
         return VideoFallbackPolicy.scaledMargins(
             pw, ph,
             ProjectionGeometryPolicy.widthMargin(pw, screenWidthPx, primaryScale),
@@ -870,6 +878,29 @@ object HeadUnitScreenConfig {
         if ((diffW > 0 && (active.first == finalSurfaceW || primary.first == finalSurfaceW)) ||
             (diffH > 0 && (active.second == finalSurfaceH || primary.second == finalSurfaceH))) {
             AppLog.i("[UI_DEBUG_FIX] Surface mismatch detected but matches negotiated resolution. Usable: ${screenWidthPx}x${screenHeightPx}, Actual surface: ${finalSurfaceW}x${finalSurfaceH}. Ignoring.")
+            return@updateGeometry false
+        }
+
+        // ProjectionViewScaler deliberately resizes SurfaceView to the COVER/CONTAIN or layout-scaled
+        // target size. Feeding that enlarged/shrunk surface back into the usable canvas would erase
+        // the margins mid-session and break touch mapping (#1378).
+        val matchesForcedScaledView = when (videoFitMode) {
+            Settings.VideoFitMode.COVER ->
+                kotlin.math.abs(finalSurfaceW - getCoverWidth()) <= SURFACE_MISMATCH_TOLERANCE &&
+                    kotlin.math.abs(finalSurfaceH - getCoverHeight()) <= SURFACE_MISMATCH_TOLERANCE
+            Settings.VideoFitMode.CONTAIN ->
+                kotlin.math.abs(finalSurfaceW - getAdjustedWidth()) <= SURFACE_MISMATCH_TOLERANCE &&
+                    kotlin.math.abs(finalSurfaceH - getAdjustedHeight()) <= SURFACE_MISMATCH_TOLERANCE
+            else -> false
+        }
+        val layoutScaledW = Math.round(screenWidthPx * kotlin.math.abs(getScaleX()))
+        val layoutScaledH = Math.round(screenHeightPx * kotlin.math.abs(getScaleY()))
+        val matchesLayoutScaledView =
+            (layoutScaledW != screenWidthPx || layoutScaledH != screenHeightPx) &&
+                kotlin.math.abs(finalSurfaceW - layoutScaledW) <= SURFACE_MISMATCH_TOLERANCE &&
+                kotlin.math.abs(finalSurfaceH - layoutScaledH) <= SURFACE_MISMATCH_TOLERANCE
+        if (matchesForcedScaledView || matchesLayoutScaledView) {
+            AppLog.i("[UI_DEBUG_FIX] Surface mismatch detected but matches scaled $videoFitMode view. Usable: ${screenWidthPx}x${screenHeightPx}, Actual surface: ${finalSurfaceW}x${finalSurfaceH}. Ignoring.")
             return@updateGeometry false
         }
 

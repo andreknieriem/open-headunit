@@ -946,6 +946,13 @@
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="projection_platform_carplay">Apple CarPlay</string>
     <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Welche Smartphones nutzt du?</string>
+    <string name="onb_platform_help">Wähle Android Auto, Apple CarPlay oder beides. Der Assistent und die Einstellungen passen sich automatisch an.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Wähle, wie dein iPhone verbunden wird. USB-CarPlay-Dongles funktionieren ohne Zertifikat; Natives CarPlay benötigt eine eigene MFi-Identität.</string>
+    <string name="onb_carplay_hint">Tipp: Siri muss auf dem iPhone aktiviert sein. Für kabelloses CarPlay ab Android 9 ggf. die Bluetooth-Adresse in den Einstellungen eintragen.</string>
+    <string name="onb_carplay_identity_loaded">MFi-Identität importiert und bereit.</string>
+    <string name="onb_carplay_identity_missing">Noch keine MFi-Identität importiert (für USB-CarPlay-Dongles optional).</string>
     <string name="carplay_native_import">Zertifikat und Schlüssel importieren</string>
     <string name="carplay_native_import_hint">Wähle eine PEM-Datei mit deinem eigenen Zertifikat und Schlüssel oder wähle die Zertifikatsdatei und die Schlüsseldatei zusammen aus.</string>
     <string name="carplay_native_import_ok">Zertifikat und Schlüssel importiert</string>

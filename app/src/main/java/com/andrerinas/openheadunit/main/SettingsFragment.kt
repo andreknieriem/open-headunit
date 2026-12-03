@@ -5879,7 +5879,7 @@ class SettingsFragment : Fragment() {
 }
 
 /** One picker for every API level: `OpenDocument` needs API 19 and `minSdk` is 16. It returns one or more files. */
-private class OpenAnyFiles : androidx.activity.result.contract.ActivityResultContract<String, List<Uri>>() {
+internal class OpenAnyFiles : androidx.activity.result.contract.ActivityResultContract<String, List<Uri>>() {
     override fun createIntent(context: Context, input: String): Intent {
         val action = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_GET_CONTENT
         return Intent(action).addCategory(Intent.CATEGORY_OPENABLE).setType(input).apply {

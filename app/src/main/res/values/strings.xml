@@ -1711,6 +1711,13 @@
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="projection_platform_carplay">Apple CarPlay</string>
     <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Which phones do you use?</string>
+    <string name="onb_platform_help">Choose Android Auto, Apple CarPlay, or both. We will tailor the setup steps and settings to match.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Choose how you want to connect your iPhone. USB CarPlay dongles work without a certificate; Native CarPlay requires your own MFi identity.</string>
+    <string name="onb_carplay_hint">Tip: Make sure Siri is enabled on your iPhone. For Wireless CarPlay on Android 9+, set your headunit\'s Bluetooth Address in Settings if Android hides it.</string>
+    <string name="onb_carplay_identity_loaded">MFi identity imported and ready.</string>
+    <string name="onb_carplay_identity_missing">No MFi identity imported yet (optional for USB CarPlay dongles).</string>
     <string name="carplay_native_import">Import certificate and key</string>
     <string name="carplay_native_import_hint">Choose one PEM file with your own certificate and key, or pick the certificate file and the key file together.</string>
     <string name="carplay_native_import_ok">Certificate and key imported</string>

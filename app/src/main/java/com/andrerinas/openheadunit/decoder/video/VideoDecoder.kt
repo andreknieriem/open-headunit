@@ -133,10 +133,9 @@ class VideoDecoder(
         // indistinguishable in the log from one that is running perfectly.
         private const val SYNC_STALL_SUPPRESSED_LOG_INTERVAL_MS = 10000L
 
-        // Widest buffer alignment any decoder pads a picture dimension out to. Used to sanity
-        // check a reported crop rectangle against the buffer geometry: a real crop is at most
-        // this far below the buffer, so anything further off is not describing this stream.
+        // Ordinary alignment padding. TI Ducati also reserves large reference-image borders.
         private const val MAX_ALIGNMENT_PADDING = 64
+        private const val TI_DUCATI_DECODER = "OMX.TI.DUCATI1.VIDEO.DECODER"
 
         // Bounds on a picture size read out of a parameter set. Android Auto projects between
         // 800x480 and 3840x2160; these are wide enough to accept anything a head unit could
@@ -814,8 +813,17 @@ class VideoDecoder(
         val cropTop = key("crop-top")
         val cropBottom = key("crop-bottom")
 
-        val cropWidth = if (cropLeft != null && cropRight != null) cropRight - cropLeft + 1 else 0
-        val cropHeight = if (cropTop != null && cropBottom != null) cropBottom - cropTop + 1 else 0
+        fun extent(start: Int?, end: Int?, limit: Int): Int =
+            if (start != null && end != null && start >= 0 && end >= start && end < limit) end - start + 1 else 0
+        val cropWidth = extent(cropLeft, cropRight, bufferWidth)
+        val cropHeight = extent(cropTop, cropBottom, bufferHeight)
+        val fullCrop = cropLeft != null && cropRight != null && cropTop != null && cropBottom != null
+        if (fullCrop && (cropWidth <= 1 || cropHeight <= 1)) return bufferWidth to bufferHeight
+        // On CQ1301 Ducati reports 896x576 for an 800x480 picture at (32,24). Its complete
+        // output crop describes the current picture, including after a resolution change.
+        if (currentCodecName.equals(TI_DUCATI_DECODER, ignoreCase = true) && formatWidth != null && formatHeight != null &&
+            cropWidth in MIN_PLAUSIBLE_DIMENSION..MAX_PLAUSIBLE_WIDTH &&
+            cropHeight in MIN_PLAUSIBLE_DIMENSION..MAX_PLAUSIBLE_HEIGHT) return cropWidth to cropHeight
 
         return croppedOr(cropWidth, bufferWidth) to croppedOr(cropHeight, bufferHeight)
     }
@@ -831,7 +839,7 @@ class VideoDecoder(
      * MediaCodec on the next restart.
      */
     private fun croppedOr(crop: Int, buffer: Int): Int =
-        if (buffer > 0 && crop in (buffer - MAX_ALIGNMENT_PADDING)..buffer) crop else buffer
+        if (crop > 0 && crop in (buffer - MAX_ALIGNMENT_PADDING)..buffer) crop else buffer
 
     /**
      * Handles dynamic video dimension changes during the session.

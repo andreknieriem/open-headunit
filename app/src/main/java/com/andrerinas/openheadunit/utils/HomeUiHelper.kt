@@ -595,7 +595,7 @@ object HomeUiHelper {
             kickerText = context.getString(kickerRes(decision, usbAsWireless))
             titleText = title(context, decision, phoneName, usbAsWireless)
             subtitleText = stage?.let { context.getString(it.label) }
-                ?: context.getString(subtitleRes(decision, usbAsWireless))
+                ?: subtitleRes(decision, usbAsWireless)?.let { context.getString(it) }
             actionLabel = context.getString(actionRes(decision, usbAsWireless))
         }
         kicker?.text = kickerText
@@ -1126,7 +1126,15 @@ object HomeUiHelper {
         Status.ACTIVE_SESSION -> R.string.home_kicker_active
         Status.RECONNECTING -> R.string.home_kicker_last_connection
         else -> when (decision.primary) {
-            Connection.USB -> if (usbAsWireless) R.string.home_kicker_wireless else R.string.home_kicker_cable
+            Connection.USB -> if (usbAsWireless) {
+                if (decision.status == Status.READY || decision.status == Status.WAITING) {
+                    R.string.home_kicker_active
+                } else {
+                    R.string.home_kicker_wireless
+                }
+            } else {
+                R.string.home_kicker_cable
+            }
             Connection.WIFI -> R.string.home_kicker_wireless
             Connection.SELF -> R.string.self_mode
         }
@@ -1337,9 +1345,14 @@ object HomeUiHelper {
         return scale > 0f
     }
 
-    internal fun subtitleRes(decision: Decision, usbAsWireless: Boolean = false): Int = when {
+    internal fun subtitleRes(decision: Decision, usbAsWireless: Boolean = false): Int? = when {
         decision.status == Status.SEARCHING -> R.string.home_subtitle_searching
-        decision.primary == Connection.USB -> if (usbAsWireless) R.string.home_subtitle_usb_dongle else R.string.home_subtitle_usb
+        decision.primary == Connection.USB -> if (usbAsWireless) {
+            if (decision.status == Status.READY || decision.status == Status.WAITING) null
+            else R.string.home_subtitle_usb_dongle
+        } else {
+            R.string.home_subtitle_usb
+        }
         decision.primary == Connection.WIFI -> R.string.home_subtitle_wifi
         else -> R.string.home_subtitle_self
     }
@@ -1349,7 +1362,7 @@ object HomeUiHelper {
         Status.RECONNECTING -> R.string.home_action_connect_now
         Status.SEARCHING -> R.string.home_action_search_again
         else -> when (decision.primary) {
-            Connection.USB -> if (usbAsWireless) R.string.home_action_connect_wireless_dongle else R.string.home_action_connect_usb
+            Connection.USB -> if (usbAsWireless) R.string.home_action_connect_now else R.string.home_action_connect_usb
             Connection.WIFI -> R.string.home_action_connect_wifi
             Connection.SELF -> R.string.home_action_start_self_mode
         }

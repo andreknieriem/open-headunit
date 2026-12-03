@@ -33,6 +33,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.content.PermissionChecker
 import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.BuildConfig
 import com.andrerinas.openheadunit.device.DeviceHackManager
 import com.andrerinas.openheadunit.device.DeviceProfiles
 import com.andrerinas.openheadunit.device.DeviceSpecificHeadUnitSettings
@@ -80,6 +81,15 @@ import com.andrerinas.openheadunit.input.KeyLearnSilentTrack
 import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
 import com.andrerinas.openheadunit.connection.AutoConnectHoldPolicy
 import com.andrerinas.openheadunit.connection.CommManager
+import com.andrerinas.openheadunit.connection.carplaybox.AudioDecoderBoxSink
+import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxActivity
+import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxManager
+import com.andrerinas.openheadunit.connection.carplaybox.MicRecorderBoxMic
+import com.andrerinas.openheadunit.connection.carplaybox.VideoDecoderBoxSink
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeActivity
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeManager
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeScreenPolicy
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring
 import com.andrerinas.openheadunit.connection.ConnectionArbiter
 import com.andrerinas.openheadunit.connection.ConnectionPriorityPolicy
 import com.andrerinas.openheadunit.connection.ConnectionStage
@@ -99,6 +109,7 @@ import com.andrerinas.openheadunit.utils.LogExporter
 import com.andrerinas.openheadunit.utils.NightModeManager
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -194,6 +205,88 @@ class AapService : Service() {
      */
     private val stationScanMonitor = StationScanMonitor()
     private val usbLauncherManager = UsbLauncherManager(this)
+    private val carPlayBoxLazy = lazy {
+        val app = App.provide(this)
+        CarPlayBoxManager(
+            serviceScope,
+            VideoDecoderBoxSink(app.videoDecoder),
+            AudioDecoderBoxSink(app.audioDecoder, app.settings),
+            MicRecorderBoxMic(MicRecorder(this)),
+            aaSessionLive = {
+                commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting
+            },
+            displaySize = { resources.displayMetrics.widthPixels to resources.displayMetrics.heightPixels },
+            densityDpi = { resources.displayMetrics.densityDpi },
+        )
+    }
+
+    /** Brings the box screen up the way the AA raise does: directly, over other apps, or by notification. */
+    fun raiseCarPlayBox() = raiseCarPlayScreen(CarPlayBoxActivity.intent(this), "CarPlay box")
+
+    /** Brings the native CarPlay screen up the same way. */
+    fun raiseCarPlayNative() = raiseCarPlayScreen(CarPlayNativeActivity.intent(this), "CarPlay native")
+
+    private fun raiseCarPlayScreen(base: Intent, what: String) {
+        val intent = base.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        val strategy = ActivityLaunchPolicy.chooseLaunchStrategy(
+            Build.VERSION.SDK_INT, AppPermissions.isOverlayGranted(this), App.hasStartedActivity
+        )
+        AppLog.i("AapService: raising the $what screen by $strategy")
+        when (strategy) {
+            ActivityLaunchPolicy.LaunchStrategy.DIRECT ->
+                try { startActivity(intent) } catch (e: Exception) { AppLog.e("$what launch failed: ${e.message}") }
+            ActivityLaunchPolicy.LaunchStrategy.OVERLAY ->
+                if (!launchViaOverlayTrampoline(intent)) {
+                    try { startActivity(intent) } catch (e: Exception) { AppLog.e("$what launch failed: ${e.message}") }
+                }
+            ActivityLaunchPolicy.LaunchStrategy.NOTIFICATION -> launchProjectionViaNotification(intent)
+        }
+    }
+
+    /** The one CarPlay box session this service runs; stopped in [onDestroy]. */
+    val carPlayBoxManager: CarPlayBoxManager get() = carPlayBoxLazy.value
+
+    private val carPlayNativeLazy = lazy {
+        CarPlayNativeWiring.manager(
+            this,
+            aaSessionLive = { commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting },
+            ask = { usbLauncherManager.askUsbPermission(it, "CarPlayNative") },
+        )?.also { watchCarPlayNative(it) }
+    }
+
+    /** Raises the native screen once per session. The end counter tells a new session from the old one, as phases can merge. */
+    private fun watchCarPlayNative(native: CarPlayNativeManager) {
+        serviceScope.launch(Dispatchers.Main) {
+            var raisedAt: Int? = null
+            combine(native.phase, native.ends) { phase, ends -> phase to ends }.collect { (phase, ends) ->
+                if (CarPlayNativeScreenPolicy.raise(phase, native.isLive, ends, raisedAt)) {
+                    raisedAt = ends
+                    raiseCarPlayNative()
+                }
+            }
+        }
+    }
+
+    /** The one native CarPlay session this service runs, or null below API 21. Stopped in [onDestroy]. */
+    val carPlayNativeManager: CarPlayNativeManager? get() = carPlayNativeLazy.value
+
+    /** The manager if one was made, without making it: for a path that must not start native CarPlay. */
+    val carPlayNativeManagerIfMade: CarPlayNativeManager? get() = if (carPlayNativeLazy.isInitialized()) carPlayNativeLazy.value else null
+
+    private val carPlayWirelessLazy = lazy {
+        CarPlayNativeWiring.wirelessManager(
+            this,
+            aaSessionLive = { commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting },
+            onRaiseScreen = { serviceScope.launch(Dispatchers.Main) { raiseCarPlayNative() } },
+        )
+    }
+
+    /** The wireless CarPlay manager, or null below API 21. Stopped in [onDestroy]. */
+    val carPlayWirelessManager: com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager?
+        get() = carPlayWirelessLazy.value
+
+    val carPlayWirelessManagerIfMade: com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager?
+        get() = if (carPlayWirelessLazy.isInitialized()) carPlayWirelessLazy.value else null
     private val selfLauncherManager = SelfLauncherManager(this, wifiLauncherManager)
     private val carKeysManager by lazy { App.provide(this).carKeysManager }
 
@@ -1351,6 +1444,9 @@ class AapService : Service() {
         scheduleBootLoopStrikeClear()
         registerNetworkMonitor()
         FloatingButtonManager.update(this)
+        if (CarPlayNativeWiring.enabled(this)) {
+            serviceScope.launch(Dispatchers.IO) { carPlayWirelessManager?.start() }
+        }
     }
 
     /** Enables Android Automotive UI mode so the system uses car-optimised layouts. */
@@ -3582,6 +3678,9 @@ class AapService : Service() {
         deviceHackManager = null
         com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession.close(this)
         if (Build.VERSION.SDK_INT >= 26) WifiScanControl.end(this)
+        if (carPlayBoxLazy.isInitialized()) carPlayBoxLazy.value.stop("service ending")
+        if (carPlayNativeLazy.isInitialized()) carPlayNativeLazy.value?.stop("service ending")
+        if (carPlayWirelessLazy.isInitialized()) carPlayWirelessLazy.value?.stopAll()
         ConnectionArbiter.actions = null
         // The hold outlives this instance; the next one arms from its own onCreate.
         WirelessSleepHold.clear()

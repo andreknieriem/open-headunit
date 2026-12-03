@@ -14,7 +14,7 @@ https://github.com/mikereidis/headunit
 
 It runs on Android 4.1 and newer (Android 5.0 and newer for the Play Store build). Besides the stores above, you can download APKs from the [Releases page](https://github.com/andreknieriem/open-headunit/releases).
 
-**Contents:** [How to use](#how-to-use) · [Known Issues](#known-issues) · [Planned](#planned) · [Changelog](#changelog) · [Contributing](#contributing)
+**Contents:** [How to use](#how-to-use) · [Apple CarPlay (Experimental)](#apple-carplay-experimental) · [Known Issues](#known-issues) · [Planned](#planned) · [Changelog](#changelog) · [Contributing](#contributing)
 
 ## NOTE!
 **Android Auto 17.4 and newer can prevent legacy wireless triggers from launching projection, including Self-Mode and automated startup via Wireless Helper. Rooted devices have a workaround: re-enable Android Auto's wireless startup receiver.**
@@ -88,6 +88,32 @@ adb shell am start -a android.intent.action.VIEW -d "headunit://connect?ip=192.1
 
 The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Automation) lists every command.
 
+### Apple CarPlay (Experimental)
+
+> **Status: Experimental — Verified on Real Hardware (Wired USB & Wireless)**
+>
+> Native Wired USB CarPlay and Native Wireless CarPlay (Bluetooth + 5 GHz Wi-Fi Direct) are working on real hardware. See the **[Apple CarPlay Wiki Guide](https://github.com/andreknieriem/open-headunit/wiki/CarPlay)** or **[Website Docs](https://headunit.andrerinas.com/guides/carplay/)** for full setup instructions and troubleshooting.
+
+Open Headunit supports three ways to run CarPlay:
+
+#### 1. USB CarPlay Dongle (No Certificate Required)
+- Supports standard USB CarPlay boxes (such as Carlinkit CPC200-CCPA / AutoKit-compatible dongles).
+- **No MFi certificate is needed**, because the dongle itself contains the Apple MFi authentication chip in hardware.
+- Enable under **Settings → CarPlay → USB CarPlay Box**.
+
+#### 2. Native Wired USB CarPlay (Android 5.0+, No VPN Required)
+- Connects directly to an iPhone over USB (usbmux + iAP2 + AirPlay) using a built-in userspace IPv6/TCP/UDP stack over USB CDC-NCM — **no Android VPN service or VPN consent dialog is required**, and it is available in both the GitHub and Play Store builds.
+
+#### 3. Native Wireless CarPlay (Bluetooth + 5 GHz Wi-Fi Direct)
+- Connects over Bluetooth RFCOMM (iAP2), creates a 5 GHz Wi-Fi Direct AP automatically, exchanges Wi-Fi credentials, and streams AirPlay video/audio/touch over Wi-Fi.
+
+#### Requirements & Common Pitfalls (Native CarPlay)
+- **MFi Identity (PEM/DER):** Apple requires MFi authentication for native CarPlay. **Open Headunit does NOT bundle or distribute any Apple MFi certificates or private keys.** Import your own PKCS#7 certificate and matching PKCS#8 private key under **Settings → CarPlay → Import MFi Identity**, then enable **Native CarPlay**.
+- **Siri must be enabled on the iPhone:** Without Siri enabled (**iPhone Settings → Siri & Search**), CarPlay pairs but stays on a black screen.
+- **Bluetooth MAC on Android 9+ / Fire OS (Wireless):** If Android hides the hardware Bluetooth MAC from apps, enter your headunit's real Bluetooth MAC under **Settings → Wireless Connection → Bluetooth Address** and restart Open Headunit.
+- **Switching from Wired USB to Wireless:** If "Open Headunit" was previously paired over USB, forget it under **iPhone Settings → General → CarPlay**, remove the old Bluetooth bond on both devices, and pair Bluetooth fresh.
+- **5 GHz Wi-Fi & Quality OTG Cable:** Wireless CarPlay requires 5 GHz Wi-Fi; Wired USB on passive tablet OTG ports works best with a short data cable or powered hub and an unlocked iPhone on first connect.
+
 ## Known Issues
 - **Google Maps in Portrait Mode:** Touch interactions (searching, scrolling) within Google Maps may not work as expected when using Portrait Mode on some devices. **Fix:** Try reducing the **Pixel density (DPI)** setting to **below 200** (e.g., 190) in the app settings. This often restores full functionality.
 - **Wireless Connection Drops:** If the connection drops frequently, disable **"WiFi Assistant"** or **"Switch between networks"** in your phone's WiFi settings to prevent it from killing the connection due to "no internet." Check battery saving options.
@@ -98,9 +124,13 @@ The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Autom
 
 ## Planned
 - more customization options for the UI and the app itself
-- Carplay Integration
+- CarPlay testing, stabilization & Wireless CarPlay UI integration
 
 ## Changelog
+### 4.2.0-alpha1 (unreleased)
+- First CarPlay Support (experimental, untested — testers wanted!). Thanks to @o-jcardenass for the initial implementation.
+- Test APK: [Download `app-github-debug-apk`](https://github.com/andreknieriem/open-headunit/suites/126749655993/artifacts/15597747156) (`sha256:8babcb358cbbe5adae4d3ade67cf5567606ba724217babbe2cb08a43282f28b1`, requires GitHub login)
+
 ### 4.1.0
 - USB: probe an idle USB link with a GAL control ping before showing "Connection lost" during paused full-screen media (#1372), thanks to @emotionbug
 - Device-specific: add Lynk & Co (09) Wi-Fi fix to bypass TBOX IPCP routing and enable internal Wi-Fi, thanks to @evgley
@@ -740,6 +770,10 @@ Then set the passwords as environment variables, for example in `~/.zshrc` or `~
 export HEADUNIT_KEYSTORE_PASSWORD="YOUR_KEYSTORE_PASSWORD"
 export HEADUNIT_KEY_PASSWORD="YOUR_KEY_PASSWORD"
 ```
+
+## Credits
+
+CarPlay support is based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI).
 
 ## Original Headunit
 Headunit for Android Auto (tm)

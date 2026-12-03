@@ -522,7 +522,7 @@
     <string name="separate_audio_streams_description">Weist den Kanälen Medien, Ansagen und Systemtöne jeweils einen eigenen Ausgabestream zu, statt eines gemeinsamen Multimedia-Streams (funktioniert auf manchen Geräten möglicherweise nicht richtig).</string>
     <string name="separate_audio_streams_summary">Medien, Ansagen und Systemtöne erhalten eigene Ausgabe-Streams.</string>
     <string name="use_aac_audio">AAC-Audio verwenden</string>
-    <string name="use_aac_audio_description">Verwendet den AAC-Codec für Audio, um Bandbreite zu sparen. Bei einer kabellosen Sitzung über 2,4 GHz wird er automatisch aktiviert, solange „Video bei einer 2,4-GHz-Verbindung verringern“ aktiviert ist.</string>
+    <string name="use_aac_audio_description">Verwendet den AAC-Codec für Audio, um Bandbreite zu sparen. Bei einer kabellosen Sitzung, die das Gerät als 2,4 GHz erkennt, ist die Option automatisch aktiv, solange „Video bei einer 2,4-GHz-Verbindung verringern“ aktiviert ist. Ein Gerät mit Android unter 5 kann sein Band nicht erkennen und nutzt AAC nur, wenn du die Option aktivierst.</string>
     <string name="use_aac_audio_summary">AAC-Audio nutzen, um Bandbreite zu sparen.</string>
     <string name="attach_hw_dsp_equalizer">Auslöser für Hardware-DSP-Equalizer</string>
     <string name="attach_hw_dsp_equalizer_description">Hängt einen Dummy-Equalizer-Effekt an die Audiositzung an, um auf bestimmten Headunits das Hardware-DSP-Routing zu erzwingen. Deaktiviert lassen, wenn du ViPER4Android / ViperFX nutzt oder der Ton auf älteren Android-Versionen dumpf klingt.</string>
@@ -919,6 +919,31 @@
     <string name="hotspot_qr_description">Wireless Helper Konfigurations-QR-Code</string>
     <string name="scan_with_wireless_helper">Scanne diesen QR-Code mit dem QR-Scanner im Wireless Helper auf deinem Handy.</string>
     <string name="share_hotspot_qr_error">Die Zugangsdaten des aktiven WLAN-Hotspots konnten nicht abgerufen werden. Stelle sicher, dass der Hotspot und der Standort aktiviert sind.</string>
+    <string name="carplay_box_title">CarPlay-Box (experimentell)</string>
+    <string name="carplay_box_description">Öffnet eine angeschlossene CarPlay-Box. Lass diese App geöffnet. Mit dem iPhone nicht getestet.</string>
+    <string name="carplay_native_header">Natives CarPlay (experimentell)</string>
+    <string name="carplay_native_title">Natives CarPlay über USB</string>
+    <string name="carplay_native_description">Experimentell. iOS 17 und deine eigene Apple-Identität. Belegt den VPN-Platz.</string>
+    <string name="carplay_native_unavailable_api">Benötigt Android 5.0 oder neuer</string>
+    <string name="carplay_native_unavailable_tunnel">Diese Version hat keinen VPN-Tunnel für CarPlay</string>
+    <string name="carplay_native_unavailable_signer">Importiere zuerst deine eigene Apple-Identität</string>
+    <string name="carplay_native_consent_denied">VPN-Berechtigung verweigert. Natives CarPlay bleibt aus.</string>
+    <string name="carplay_native_tunnel_checking">VPN-Tunnel wird geprüft...</string>
+    <string name="carplay_native_status">Apple-Signatur</string>
+    <string name="carplay_native_checking">Gerät wird geprüft...</string>
+    <string name="carplay_native_signer_chip">Signatur: MFi-Chip</string>
+    <string name="carplay_native_signer_file">Signatur: importierte Datei</string>
+    <string name="carplay_native_signer_link">Signatur: LIVI Link</string>
+    <string name="carplay_native_signer_none">Signatur: keine</string>
+    <string name="carplay_native_chip_candidate">MFi-Pfad gefunden (%1$s), Chip unbekannt</string>
+    <string name="carplay_native_chip_none">Kein MFi-Pfad (%1$s)</string>
+    <string name="carplay_native_import">Zertifikat und Schlüssel importieren</string>
+    <string name="carplay_native_import_hint">Wähle eine PEM-Datei mit deinem eigenen Zertifikat und Schlüssel oder wähle die Zertifikatsdatei und die Schlüsseldatei zusammen aus.</string>
+    <string name="carplay_native_import_ok">Zertifikat und Schlüssel importiert</string>
+    <string name="carplay_native_import_wrong_key">Der Schlüssel gehört nicht zu diesem Zertifikat</string>
+    <string name="carplay_native_import_corrupt">Die Datei ist beschädigt oder abgeschnitten</string>
+    <string name="carplay_native_import_wrong_format">Die Dateien brauchen ein PKCS#7-Zertifikat und einen unverschlüsselten PKCS#8-Schlüssel (P-256 oder RSA) im DER- oder PEM-Format</string>
+    <string name="carplay_native_import_no_picker">Dieses Gerät hat keine Dateiauswahl</string>
 
     <!-- Brightness, quick settings, key back, backup section -->
     <string name="current_brightness_reading">Aktuelle Helligkeit: %d / 255</string>
@@ -1350,9 +1375,9 @@
     <string name="auto_restart_wifi_summary">WLAN selbstständig neu starten, wenn WiFi Direct hängt. Braucht Root oder lokales ADB.</string>
     <string name="auto_restart_wifi_description">Schaltet WLAN selbstständig aus und wieder ein, wenn WiFi Direct hängt. Das kann passieren, wenn die App mitten in einer Sitzung geschlossen wird. Braucht Root oder lokales ADB. Läuft nie während einer Sitzung.</string>
     <string name="narrow_band_profile_cap">Video bei einer 2,4-GHz-Verbindung verringern</string>
-    <string name="narrow_band_profile_cap_description">Fordert bei einer 2,4-GHz-Verbindung vom Smartphone höchstens 720p, 30 fps und AAC-Audio an, statt deiner Videoeinstellungen. Ein Stream mit voller Rate zeigte auf dieser Verbindung messbar gar kein Bild, ein niedrigerer hielt. Schalte die Option aus, um genau deine Einstellungen zu bekommen, und rechne mit einem leeren Bild, wenn die Verbindung sie nicht trägt.</string>
-    <string name="narrow_band_profile_cap_summary">Bei 2,4 GHz vom Smartphone 720p, 30 fps und AAC-Audio anfordern.</string>
-    <string name="connection_issue_banner_video_link_too_slow">Die WLAN-Verbindung war zu langsam für das Video, daher hat die App es auf 720p bei 30 FPS reduziert. Tippe hier, um die Auflösung selbst festzulegen. Ein 5-GHz-Netzwerk hilft ebenfalls.</string>
+    <string name="narrow_band_profile_cap_description">Bei einer 2,4-GHz-Verbindung fordert die App vom Smartphone höchstens 720p, 30 fps und AAC-Audio an, statt deiner Videoeinstellungen. Ein Stream mit voller Rate zeigte auf dieser Verbindung im Test gar kein Bild, ein niedrigerer blieb stabil. Ein Gerät mit Android unter 5 behält unkomprimiertes Audio, weil AAC es mehr kostet, als es spart. Deaktiviere die Option, um genau deine Einstellungen zu erhalten. Das Bild kann dann leer bleiben, wenn die Verbindung den Stream nicht trägt.</string>
+    <string name="narrow_band_profile_cap_summary">Bei 2,4 GHz vom Smartphone 720p und 30 fps anfordern, AAC-Audio ab Android 5.</string>
+    <string name="connection_issue_banner_video_link_too_slow">Die WLAN-Verbindung war zu langsam für das Video, daher fordert die App vom Smartphone höchstens 720p bei 30 FPS an. Tippe hier, um selbst eine niedrigere Auflösung festzulegen. Ein 5-GHz-Netzwerk hilft ebenfalls.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Dieses Gerät wollte den gewählten 5-GHz-Kanal nicht nutzen und hat einen gewählt, den manche Telefone nicht sehen. Tippe hier, um WiFi Direct auf 2,4 GHz umzustellen, das überall funktioniert.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Der Head-Unit-Server von Android Auto auf deinem Telefon antwortet nicht mehr. Stoppe ihn auf dem Telefon und starte ihn in den Entwicklereinstellungen von Android Auto erneut.</string>
     <string name="connection_issue_banner_hands_free_held">Ein anderes Gerät nutzt die Freisprechverbindung dieses Geräts, die Android Auto braucht. Trenne das andere Gerät, dann versucht dieses Gerät es erneut.</string>

@@ -448,7 +448,7 @@
     <string name="separate_audio_streams_description">يمنح قنوات الوسائط والإرشادات وأصوات النظام تدفقات إخراج خاصة بها بدلًا من تدفق وسائط واحد مشترك (قد لا يعمل بشكل صحيح على بعض الأجهزة).</string>
     <string name="separate_audio_streams_summary">تحصل الوسائط والإرشادات وأصوات النظام على مجاري إخراج خاصة بها.</string>
     <string name="use_aac_audio">استخدام ترميز AAC للصوت</string>
-    <string name="use_aac_audio_description">استخدام ترميز AAC للصوت لتوفير عرض النطاق. في جلسة لاسلكية على 2.4 غيغاهرتز، يُفعَّل هذا تلقائيًا ما دام خيار \"خفض جودة الفيديو على وصلة 2.4 غيغاهرتز\" مفعّلًا.</string>
+    <string name="use_aac_audio_description">استخدام ترميز AAC للصوت لتوفير عرض النطاق. في جلسة لاسلكية تقرؤها الوحدة على أنها 2.4 غيغاهرتز، يُفعَّل هذا تلقائيًا ما دام خيار \"خفض الفيديو على وصلة 2.4 غيغاهرتز\" مفعّلًا. لا تستطيع وحدة بنظام أقدم من Android 5 قراءة نطاقها، لذا تستخدم AAC فقط عند تفعيل هذا الخيار.</string>
     <string name="use_aac_audio_summary">يستخدم صوت AAC لتوفير عرض النطاق.</string>
     <string name="attach_hw_dsp_equalizer">مشغل معادل الصوت DSP للأجهزة</string>
     <string name="attach_hw_dsp_equalizer_description">يربط تأثير معادل صوت وهمي بجلسة الصوت لفرض التوجيه عبر DSP للأجهزة في وحدات معينة. اتركه معطلاً إذا كنت تستخدم ViPER4Android / ViperFX أو إذا كان الصوت مكتوماً على إصدارات Android القديمة.</string>
@@ -871,6 +871,31 @@
     <string name="hotspot_qr_description">رمز QR لتكوين Wireless Helper</string>
     <string name="scan_with_wireless_helper">امسح رمز QR هذا باستخدام ماسح QR في Wireless Helper على هاتفك.</string>
     <string name="share_hotspot_qr_error">تعذر استرداد بيانات اعتماد نقطة اتصال Wi-Fi النشطة. يرجى التأكد من تشغيل نقطة الاتصال وتمكين الموقع.</string>
+    <string name="carplay_box_title">صندوق CarPlay (تجريبي)</string>
+    <string name="carplay_box_description">يفتح صندوق CarPlay الموصول. أبقِ هذا التطبيق مفتوحًا. لم يُختبر مع iPhone.</string>
+    <string name="carplay_native_header">CarPlay الأصلي (تجريبي)</string>
+    <string name="carplay_native_title">CarPlay الأصلي عبر USB</string>
+    <string name="carplay_native_description">تجريبي. يتطلب iOS 17 وهوية Apple الخاصة بك. يستخدم خانة VPN.</string>
+    <string name="carplay_native_unavailable_api">يتطلب Android 5.0 أو إصدارًا أحدث</string>
+    <string name="carplay_native_unavailable_tunnel">لا يحتوي هذا الإصدار على نفق VPN لـ CarPlay</string>
+    <string name="carplay_native_unavailable_signer">استورد هوية Apple الخاصة بك أولاً</string>
+    <string name="carplay_native_consent_denied">تم رفض إذن VPN. يبقى CarPlay الأصلي متوقفًا.</string>
+    <string name="carplay_native_tunnel_checking">جارٍ فحص نفق VPN...</string>
+    <string name="carplay_native_status">موقّع Apple</string>
+    <string name="carplay_native_checking">جارٍ فحص هذه الوحدة...</string>
+    <string name="carplay_native_signer_chip">الموقّع: شريحة MFi</string>
+    <string name="carplay_native_signer_file">الموقّع: ملف مستورد</string>
+    <string name="carplay_native_signer_link">الموقّع: LIVI Link</string>
+    <string name="carplay_native_signer_none">الموقّع: لا يوجد</string>
+    <string name="carplay_native_chip_candidate">تم العثور على مسار MFi (%1$s)، الشريحة غير معروفة</string>
+    <string name="carplay_native_chip_none">لا يوجد مسار MFi (%1$s)</string>
+    <string name="carplay_native_import">استيراد الشهادة والمفتاح</string>
+    <string name="carplay_native_import_hint">اختر ملف PEM واحدًا يحتوي على شهادتك ومفتاحك، أو اختر ملف الشهادة وملف المفتاح معًا.</string>
+    <string name="carplay_native_import_ok">تم استيراد الشهادة والمفتاح</string>
+    <string name="carplay_native_import_wrong_key">المفتاح لا يخص هذه الشهادة</string>
+    <string name="carplay_native_import_corrupt">الملف تالف أو مقطوع</string>
+    <string name="carplay_native_import_wrong_format">يتطلب الملفان شهادة PKCS#7 ومفتاح PKCS#8 غير مشفّر من نوع P-256 أو RSA بصيغة DER أو PEM</string>
+    <string name="carplay_native_import_no_picker">لا يحتوي هذا الجهاز على أداة اختيار الملفات</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">السطوع الحالي: %d / 255</string>
@@ -1340,9 +1365,9 @@
     <string name="auto_restart_wifi_summary">يعيد تشغيل Wi-Fi تلقائيًا إذا تعطل WiFi Direct. يتطلب صلاحية الجذر أو ADB محلي.</string>
     <string name="auto_restart_wifi_description">يوقف Wi-Fi ويعيد تشغيله تلقائيًا إذا تعطل WiFi Direct، وقد يحدث ذلك بعد إغلاق التطبيق أثناء جلسة. يتطلب صلاحية الجذر أو ADB محلي. لا يعمل أبدًا أثناء جلسة.</string>
     <string name="narrow_band_profile_cap">خفض الفيديو على وصلة 2.4 غيغاهرتز</string>
-    <string name="narrow_band_profile_cap_description">على رابط 2.4 جيجاهرتز، يطلب من الهاتف 720p و30 إطارًا في الثانية وصوت AAC كحد أقصى بدلًا من إعدادات الفيديو لديك. على هذا الرابط لم يُظهر تدفق بالمعدل الكامل أي صورة في القياسات، بينما صمد التدفق الأقل. أوقفه للحصول على ما ضبطته تمامًا، وتوقع صورة فارغة إذا لم يحتمل الرابط ذلك.</string>
-    <string name="narrow_band_profile_cap_summary">على 2.4 جيجاهرتز، يطلب من الهاتف 720p و30 إطارًا في الثانية وصوت AAC.</string>
-    <string name="connection_issue_banner_video_link_too_slow">كانت وصلة WiFi أبطأ من أن تنقل الفيديو، لذا خفّضها التطبيق إلى 720p بمعدل 30 FPS. انقر لضبط الدقة بنفسك. تساعد شبكة 5 غيغاهرتز أيضًا.</string>
+    <string name="narrow_band_profile_cap_description">على وصلة 2.4 غيغاهرتز، يطلب من الهاتف 720p و30 fps وصوت AAC كحد أقصى بدل إعدادات الفيديو لديك. أظهرت القياسات أن بثًّا بالمعدل الكامل على هذه الوصلة لا يعرض أي صورة، بينما صمد بثّ أقل. تُبقي الوحدة الأقدم من Android 5 الصوت غير مضغوط لأن AAC يكلّفها أكثر مما يوفّر. أوقف الخيار لتحصل على ما ضبطته بالضبط، وتوقّع صورة فارغة إن لم تحتمل الوصلة ذلك.</string>
+    <string name="narrow_band_profile_cap_summary">على 2.4 غيغاهرتز، يطلب من الهاتف 720p و30 fps، وصوت AAC من Android 5.</string>
+    <string name="connection_issue_banner_video_link_too_slow">كانت وصلة WiFi أبطأ من أن تنقل الفيديو، لذا يطلب التطبيق من الهاتف 720p بحد أقصى بمعدل 30 FPS. انقر لتحديد دقة أقل بنفسك. تساعد شبكة 5 غيغاهرتز أيضًا.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">رفضت هذه الوحدة استخدام قناة 5 غيغاهرتز التي اخترتها واختارت قناة لا تراها بعض الهواتف. انقر لتحويل WiFi Direct إلى 2.4 غيغاهرتز، التي تعمل في كل مكان.</string>
     <string name="connection_issue_banner_headunit_server_deaf">توقف خادم الوحدة الرئيسية في Android Auto على هاتفك عن الاستجابة. على الهاتف، أوقفه ثم شغّله مرة أخرى في إعدادات المطوّرين الخاصة بـ Android Auto.</string>
     <string name="connection_issue_banner_hands_free_held">جهاز آخر يستخدم الاتصال الهاتفي الحر الخاص بهذه الوحدة، وهو اتصال يحتاجه Android Auto. افصل ذلك الجهاز وستعيد هذه الوحدة المحاولة.</string>

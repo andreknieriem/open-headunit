@@ -1902,45 +1902,6 @@ class VideoDecoder(
     private fun isParameterSet(kind: Int, hevc: Boolean): Boolean =
         if (hevc) kind in 32..34 else kind == 7 || kind == 8
 
-    /** Walks complete Annex-B access units without copying their NAL payloads. */
-    private inline fun forEachNal(buffer: ByteArray, offset: Int, size: Int, type: CodecType, callback: (Int, Int, Int) -> Unit) {
-        var currentPos = offset
-        val limit = offset + size
-
-        while (currentPos < limit - 3) {
-            var nalStart = -1
-            var startCodeLen = 0
-
-            for (i in currentPos until limit - 3) {
-                if (buffer[i].toInt() == 0 && buffer[i+1].toInt() == 0) {
-                    if (buffer[i+2].toInt() == 0 && buffer[i+3].toInt() == 1) {
-                        nalStart = i; startCodeLen = 4; break
-                    } else if (buffer[i+2].toInt() == 1) {
-                        nalStart = i; startCodeLen = 3; break
-                    }
-                }
-            }
-
-            if (nalStart != -1) {
-                var nalEnd = limit
-                for (j in (nalStart + startCodeLen) until limit - 3) {
-                    if (buffer[j].toInt() == 0 && buffer[j+1].toInt() == 0 &&
-                        (buffer[j+2].toInt() == 1 || (buffer[j+2].toInt() == 0 && buffer[j+3].toInt() == 1))) {
-                        nalEnd = j; break
-                    }
-                }
-
-                val header = nalStart + startCodeLen
-                if (header < nalEnd) {
-                    val first = buffer[header].toInt() and 0xFF
-                    val kind = if (type == CodecType.H265) (first and 0x7E) shr 1 else first and 0x1F
-                    callback(header, nalEnd - header, kind)
-                }
-                currentPos = nalEnd
-            } else break
-        }
-    }
-
 
     /**
      * Reads this session's sequence parameter set: picture size for the codec, and the buffering
@@ -2029,7 +1990,7 @@ class VideoDecoder(
         val hevc = type == CodecType.H265
         val retiring = pendingRetirements != 0
         var hasPicture = false
-        forEachNal(buffer, offset, size, type) { header, length, kind ->
+        ParameterSetScanner.forEachNal(buffer, offset, size, hevc) { header, length, kind ->
             if (!isParameterSet(kind, hevc)) {
                 // Only the retirement path needs VCL evidence, not the bounded codec-flag guess.
                 if (retiring &&
@@ -2331,13 +2292,13 @@ class VideoDecoder(
      *
      * Diagnostic only - see [ParameterSetTracker] for why nothing here writes to the stored CSD or
      * the configured size. Runs only on units the config scanner says carry parameter sets, which is
-     * keyframes and config messages; [forEachNal] never copies their picture payload.
+     * keyframes and config messages; [ParameterSetScanner.forEachNal] never copies their picture payload.
      */
     private fun trackParameterSets(data: ByteArray, offset: Int, size: Int, events: OutputEvents) {
         val hevc = currentCodecType == CodecType.H265
         var spsOffset = -1
         var spsLength = 0
-        forEachNal(data, offset, size, currentCodecType) { header, length, nalKind ->
+        ParameterSetScanner.forEachNal(data, offset, size, hevc) { header, length, nalKind ->
             if (!isParameterSet(nalKind, hevc)) return@forEachNal
             val kind = when (nalKind) {
                 32 -> ParameterSetTracker.Kind.VPS

@@ -129,8 +129,28 @@ internal class AapAudio(
         override fun run() {
             releaseDrainedPlaybackFocus(SystemClock.elapsedRealtime())
             drainPollScheduled.set(false)
-            if (playbackLease.snapshot().isNotEmpty()) scheduleDrainPoll()
+            rescheduleDrainPoll()
         }
+    }
+    private val openInputPollScheduled = java.util.concurrent.atomic.AtomicBoolean()
+    private val openInputPoll = object : Runnable {
+        override fun run() {
+            releaseDrainedPlaybackFocus(SystemClock.elapsedRealtime())
+            openInputPollScheduled.set(false)
+            rescheduleDrainPoll()
+        }
+    }
+
+    private fun rescheduleDrainPoll() {
+        when (PlaybackFocusPolicy.drainPollDelayMs(playbackLease.snapshot(), audioDecoder::mayDrain)) {
+            PlaybackFocusPolicy.DRAIN_POLL_MS -> scheduleDrainPoll()
+            PlaybackFocusPolicy.OPEN_INPUT_POLL_MS -> scheduleOpenInputPoll()
+        }
+    }
+
+    private fun scheduleOpenInputPoll() {
+        if (openInputPollScheduled.compareAndSet(false, true))
+            mainHandler.postDelayed(openInputPoll, PlaybackFocusPolicy.OPEN_INPUT_POLL_MS)
     }
 
     private fun releaseDrainedPlaybackFocus(nowMs: Long) {
@@ -143,7 +163,7 @@ internal class AapAudio(
     }
 
     private fun scheduleDrainPoll() {
-        if (drainPollScheduled.compareAndSet(false, true)) mainHandler.postDelayed(drainPoll, 50)
+        if (drainPollScheduled.compareAndSet(false, true)) mainHandler.postDelayed(drainPoll, PlaybackFocusPolicy.DRAIN_POLL_MS)
     }
 
     private val decoderSession: AudioDecoder.PlaybackSession
@@ -534,7 +554,8 @@ internal class AapAudio(
         // Android or a vendor service is slow. The posted request rechecks its lease so an old
         // channel cannot acquire focus after teardown or release a replacement's playback.
         val request = playbackLease.activity(channel, owner, SystemClock.elapsedRealtime())
-        scheduleDrainPoll()
+        // An open input cannot drain; until a Stop, the slow poll is only a safety net.
+        if (audioDecoder.mayDrain(channel, owner)) scheduleDrainPoll() else scheduleOpenInputPoll()
         if (request == null) return
         mainHandler.post {
             if (!playbackLease.accepts(request)) return@post

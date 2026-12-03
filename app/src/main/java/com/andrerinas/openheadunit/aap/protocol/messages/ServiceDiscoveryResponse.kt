@@ -463,14 +463,15 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
             context: Context,
             settings: com.andrerinas.openheadunit.utils.Settings
         ): Int = try {
+            val comm = App.provide(context).commManager
             NarrowBandProfilePolicy.cappedFrameRate(
                 fpsLimit = settings.fpsLimit,
                 supports5Ghz = WifiBandCapability.radioAnswerForCap(context, settings),
-                wirelessSession = App.provide(context).commManager.isWirelessSession,
+                wirelessSession = NarrowBandProfilePolicy.overRadio(comm.isWirelessSession, comm.isLoopbackSession),
                 capEnabled = settings.narrowBandProfileCap,
                 sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
                 bandUnreadable = WifiBandCapability.bandUnreadable(),
-                linkProvedTooSlow = settings.videoProfileStarvationCap,
+                linkProvedTooSlow = comm.linkProvedTooSlow,
             )
         } catch (e: Exception) {
             AppLog.d("[ServiceDiscovery] could not evaluate the band cap: ${e.message}")
@@ -487,14 +488,16 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
             settings: com.andrerinas.openheadunit.utils.Settings,
             userChoice: Boolean
         ): Boolean = try {
+            val comm = App.provide(context).commManager
             val aac = NarrowBandProfilePolicy.useAac(
                 userChoice = userChoice,
                 supports5Ghz = WifiBandCapability.radioAnswerForCap(context, settings),
-                wirelessSession = App.provide(context).commManager.isWirelessSession,
+                wirelessSession = NarrowBandProfilePolicy.overRadio(comm.isWirelessSession, comm.isLoopbackSession),
                 capEnabled = settings.narrowBandProfileCap,
                 sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
-                bandUnreadable = WifiBandCapability.bandUnreadable(),
-                linkProvedTooSlow = settings.videoProfileStarvationCap,
+                linkProvedTooSlow = comm.linkProvedTooSlow,
+                bandUnreadable = WifiBandCapability.platformCannotAsk(),
+                localHotspotNarrow = WifiBandCapability.isLocalHotspotNarrow(),
             )
             if (aac && !userChoice) {
                 AppLog.i("[ServiceDiscovery] AAC audio announced by the 2.4 GHz cap (Use AAC Audio is off)")
@@ -514,7 +517,9 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
          */
         private fun logNarrowBandProfile(context: Context, settings: com.andrerinas.openheadunit.utils.Settings) {
             val advice = try {
-                if (settings.narrowBandProfileCap && App.provide(context).commManager.isWirelessSession &&
+                val comm = App.provide(context).commManager
+                val overRadio = NarrowBandProfilePolicy.overRadio(comm.isWirelessSession, comm.isLoopbackSession)
+                if (settings.narrowBandProfileCap && overRadio &&
                     WifiBandCapability.supports5Ghz(context) == false &&
                     WifiBandCapability.radioAnswerForCap(context, settings) == null
                 ) {
@@ -526,11 +531,11 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
                 NarrowBandProfilePolicy.advice(
                     supports5Ghz = WifiBandCapability.radioAnswerForCap(context, settings),
                     fpsLimit = settings.fpsLimit,
-                    wirelessSession = App.provide(context).commManager.isWirelessSession,
+                    wirelessSession = overRadio,
                     capEnabled = settings.narrowBandProfileCap,
                     sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
                     bandUnreadable = WifiBandCapability.bandUnreadable(),
-                    linkProvedTooSlow = settings.videoProfileStarvationCap,
+                    linkProvedTooSlow = comm.linkProvedTooSlow,
                     localHotspotNarrow = WifiBandCapability.isLocalHotspotNarrow(),
                 )
             } catch (e: Exception) {

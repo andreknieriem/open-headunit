@@ -448,7 +448,7 @@
     <string name="separate_audio_streams_description">Виділяє каналам «Мультимедіа», «Підказки» та «Системні звуки» окремі вихідні потоки замість одного спільного мультимедійного потоку (може працювати некоректно на деяких пристроях).</string>
     <string name="separate_audio_streams_summary">Мультимедіа, підказки й системні звуки отримують власні вихідні потоки.</string>
     <string name="use_aac_audio">Використовувати аудіокодек AAC</string>
-    <string name="use_aac_audio_description">Використовує кодек AAC для звуку, щоб заощадити смугу пропускання. У бездротовому сеансі на частоті 2,4 ГГц він вмикається автоматично, поки ввімкнено «Знижувати якість відео на з’єднанні 2,4 ГГц».</string>
+    <string name="use_aac_audio_description">Використовує кодек AAC для звуку, щоб заощаджувати пропускну здатність. У бездротовому сеансі, який пристрій визначає як 2,4 ГГц, опція вмикається автоматично, доки ввімкнено \"Знижувати якість відео на з\'єднанні 2,4 ГГц\". Пристрій з Android нижче 5 не може визначити свій діапазон, тому використовує AAC, лише якщо ви ввімкнете цю опцію.</string>
     <string name="use_aac_audio_summary">Використовує звук AAC для економії смуги пропускання.</string>
     <string name="attach_hw_dsp_equalizer">Запуск апаратного DSP-еквалайзера</string>
     <string name="attach_hw_dsp_equalizer_description">Додає фіктивний еквалайзер до аудіосесії, щоб примусово задіяти апаратний DSP на деяких магнітолах. Залишайте вимкненим, якщо використовуєте ViPER4Android / ViperFX або якщо на старих версіях Android звук приглушений.</string>
@@ -872,6 +872,31 @@
     <string name="hotspot_qr_description">QR-код конфігурації Wireless Helper</string>
     <string name="scan_with_wireless_helper">Відскануйте цей QR-код за допомогою сканера в додатку Wireless Helper на телефоні.</string>
     <string name="share_hotspot_qr_error">Не вдалося отримати облікові дані активної точки доступу Wi-Fi. Переконайтеся, що точку доступу та геолокацію ввімкнено.</string>
+    <string name="carplay_box_title">Блок CarPlay (експериментально)</string>
+    <string name="carplay_box_description">Відкриває підключений блок CarPlay. Не закривайте цей застосунок. Не перевірено з iPhone.</string>
+    <string name="carplay_native_header">Нативний CarPlay (експериментально)</string>
+    <string name="carplay_native_title">Нативний CarPlay через USB</string>
+    <string name="carplay_native_description">Експериментально. iOS 17 і ваш власний ідентифікатор Apple. Займає слот VPN.</string>
+    <string name="carplay_native_unavailable_api">Потрібен Android 5.0 або новіший</string>
+    <string name="carplay_native_unavailable_tunnel">У цій збірці немає тунелю VPN для CarPlay</string>
+    <string name="carplay_native_unavailable_signer">Спершу імпортуйте власний ідентифікатор Apple</string>
+    <string name="carplay_native_consent_denied">Дозвіл на VPN відхилено. Нативний CarPlay залишається вимкненим.</string>
+    <string name="carplay_native_tunnel_checking">Перевірка тунелю VPN...</string>
+    <string name="carplay_native_status">Підпис Apple</string>
+    <string name="carplay_native_checking">Перевірка цього пристрою...</string>
+    <string name="carplay_native_signer_chip">Підпис: чип MFi</string>
+    <string name="carplay_native_signer_file">Підпис: імпортований файл</string>
+    <string name="carplay_native_signer_link">Підпис: LIVI Link</string>
+    <string name="carplay_native_signer_none">Підпис: немає</string>
+    <string name="carplay_native_chip_candidate">Знайдено шлях MFi (%1$s), чип невідомий</string>
+    <string name="carplay_native_chip_none">Немає шляху MFi (%1$s)</string>
+    <string name="carplay_native_import">Імпортувати сертифікат і ключ</string>
+    <string name="carplay_native_import_hint">Виберіть один файл PEM зі своїм сертифікатом і ключем або виберіть разом файл сертифіката і файл ключа.</string>
+    <string name="carplay_native_import_ok">Сертифікат і ключ імпортовано</string>
+    <string name="carplay_native_import_wrong_key">Ключ не належить до цього сертифіката</string>
+    <string name="carplay_native_import_corrupt">Файл пошкоджено або обрізано</string>
+    <string name="carplay_native_import_wrong_format">Потрібні файли із сертифікатом PKCS#7 і незашифрованим ключем PKCS#8 (P-256 або RSA) у форматі DER або PEM</string>
+    <string name="carplay_native_import_no_picker">На цьому пристрої немає вибору файлів</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Поточна яскравість: %d / 255</string>
@@ -1341,9 +1366,9 @@
     <string name="auto_restart_wifi_summary">Сам перезапускає Wi-Fi, якщо Wi-Fi Direct завис. Потрібен root або локальний ADB.</string>
     <string name="auto_restart_wifi_description">Сам вимикає й вмикає Wi-Fi, якщо Wi-Fi Direct завис. Це буває після закриття застосунку посеред сеансу. Потрібен root або локальний ADB. Ніколи не спрацьовує під час сеансу.</string>
     <string name="narrow_band_profile_cap">Знижувати якість відео на з\'єднанні 2,4 ГГц</string>
-    <string name="narrow_band_profile_cap_description">На з\'єднанні 2,4 ГГц просить у телефона щонайбільше 720p, 30 к/с і звук AAC замість ваших налаштувань відео. На такому з\'єднанні потік із повною швидкістю, за вимірами, не показав картинки взагалі, а менший тримався. Вимкніть, щоб отримати саме те, що ви задали, і чекайте порожню картинку, якщо з\'єднання не впорається.</string>
-    <string name="narrow_band_profile_cap_summary">На 2,4 ГГц просить у телефона 720p, 30 к/с і звук AAC.</string>
-    <string name="connection_issue_banner_video_link_too_slow">З\'єднання Wi-Fi було надто повільним для відео, тому додаток знизив якість до 720p і 30 кадр/с. Торкніться, щоб вибрати роздільність самостійно. Мережа 5 ГГц також допомагає.</string>
+    <string name="narrow_band_profile_cap_description">На з\'єднанні 2,4 ГГц запитує в телефона не більше ніж 720p, 30 к/с і звук AAC замість ваших налаштувань відео. У вимірах потік із повною швидкістю на такому з\'єднанні взагалі не показував зображення, а нижчий тримався. Пристрій з Android нижче 5 зберігає нестиснений звук, бо AAC коштує йому більше, ніж заощаджує. Вимкніть опцію, щоб отримати саме те, що ви задали, але зображення може бути порожнім, якщо з\'єднання не впорається.</string>
+    <string name="narrow_band_profile_cap_summary">На 2,4 ГГц запитує в телефона 720p і 30 к/с, а звук AAC з Android 5.</string>
+    <string name="connection_issue_banner_video_link_too_slow">З\'єднання Wi-Fi було надто повільним для відео, тому додаток просить у телефона не більше ніж 720p і 30 кадр/с. Торкніться, щоб самостійно вибрати нижчу роздільність. Мережа 5 ГГц також допомагає.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Цей пристрій не став використовувати вибраний вами канал 5 ГГц і вибрав такий, який деякі телефони не бачать. Торкніться, щоб перемкнути Wi-Fi Direct на 2,4 ГГц, який працює всюди.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Сервер головного пристрою Android Auto на вашому телефоні перестав відповідати. На телефоні зупиніть його й запустіть знову в налаштуваннях розробника Android Auto.</string>
     <string name="connection_issue_banner_hands_free_held">Інший пристрій займає з\'єднання hands-free цього пристрою, потрібне для Android Auto. Відключіть той пристрій, і цей повторить спробу.</string>

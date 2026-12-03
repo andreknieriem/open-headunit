@@ -94,7 +94,11 @@ class CommManager {
  private fun dropOwedScans(){}
  private fun noteHandshakeOutcome(silent:Boolean){}
  private fun settleSessionClaim(formed:Boolean){}
- private fun noteSessionEnded(renderedAnyFrame:Boolean, deliberateEnd:Boolean=false){}
+ @Volatile private var sessionLink:Pair<ProjectionConnection,VideoStarvationPolicy.Link>?=null
+ val linkReads=mutableListOf<ProjectionConnection>()
+ private fun readSessionLink(conn:ProjectionConnection):VideoStarvationPolicy.Link?{linkReads.add(conn);return if(conn is SocketProjectionConnection && !conn.isLoopbackPeer) VideoStarvationPolicy.Link("radio") else null}
+ val endedLinks=mutableListOf<VideoStarvationPolicy.Link?>()
+ private fun noteSessionEnded(renderedAnyFrame:Boolean, deliberateEnd:Boolean=false, link:VideoStarvationPolicy.Link?=null){endedLinks.add(link)}
  val connectionState get()=_connectionState
  val state get()=_connectionState.value
  fun owner()=checkNotNull(_transport)
@@ -232,6 +236,7 @@ transport_fixture=transport_head+'\n'.join(extract(transport,n) for n in [
 bulk=(base/'aap/AapReadMultipleMessages.kt').read_text()
 process=extract(bulk,'private fun processBulk()')
 (OUT/'AapReadRecoveryPolicy.kt').write_text((base/'aap/AapReadRecoveryPolicy.kt').read_text().replace('package com.andrerinas.openheadunit.aap', 'package lifecycle'))
+(OUT/'AapThreadNames.kt').write_text((base/'aap/AapThreadNames.kt').read_text().replace('package com.andrerinas.openheadunit.aap', 'package lifecycle'))
 support=r'''
 object AppLog {
  @Volatile var hook:((String)->Unit)?=null
@@ -299,6 +304,7 @@ object ConnectionIssue{const val HEADUNIT_SERVER_NOT_ANSWERING=0}
 object ConnectionIssues{fun clear(c:Context,issue:Int){}}
 object ConnectionStageTracker{fun endAttempt(){};fun clear(){};val stage=MutableStateFlow(ConnectionStage.NONE)}
 object ConnectionStage{const val NONE=0;const val USB_ATTACHED=1;const val USB_SWITCHING=2}
+object VideoStarvationPolicy{data class Link(val tag:String)}
 object TeardownGuard{fun runThenClose(teardown:()->Unit,close:()->Unit,onError:(String,Exception)->Unit){try{teardown()}catch(e:Exception){onError("teardown",e)}finally{close()}}}
 fun await(latch:CountDownLatch){check(latch.await(5,TimeUnit.SECONDS)){"probe barrier timed out"}}
 
@@ -759,6 +765,9 @@ fun terminalRouteSnapshots()=runBlocking {
   val ended=c.state as ConnectionState.Disconnected
   check(ended.hadPhysicalConnection && ended.wasLoopbackSession==loopback){"lost retiring route: $route"}
   c.cleanups()
+  val handshook=route=="transport"
+  check((c.endedLinks.lastOrNull()!=null)==(handshook && !loopback)){"wrong session link at end: $route loopback=$loopback ${c.endedLinks}"}
+  check(c.linkReads.size==(if(handshook)1 else 0)){"link read outside the handshake: $route ${c.linkReads}"}
   check(c.network()==null && !c.isLoopbackSession)
   check(ended.hadPhysicalConnection && ended.wasLoopbackSession==loopback){"cleanup changed route snapshot: $route"}
   c.close()

@@ -988,7 +988,7 @@
     <string name="onb_audio_focus_title">Audio focus</string>
     <string name="onb_audio_more_hint">You can change these again later under Settings → Audio Streams.</string>
     <string name="use_aac_audio">Use AAC Audio</string>
-    <string name="use_aac_audio_description">Use AAC codec for audio to save bandwidth. On a wireless session running on 2.4 GHz this is on automatically while \"Lower video on a 2.4 GHz link\" is on.</string>
+    <string name="use_aac_audio_description">Use AAC codec for audio to save bandwidth. On a wireless session that the unit reads as 2.4 GHz, this is on automatically while \"Lower video on a 2.4 GHz link\" is on. A unit below Android 5 cannot read its band, so it uses AAC only when you turn this on.</string>
     <string name="use_aac_audio_summary">Use AAC audio to save bandwidth.</string>
     <string name="attach_hw_dsp_equalizer">Hardware DSP Equalizer Trigger</string>
     <string name="attach_hw_dsp_equalizer_description">Attaches a dummy Equalizer effect to the audio session to force hardware DSP routing on specific headunits. Keep disabled if using ViPER4Android / ViperFX or if sound is muffled on older Android versions.</string>
@@ -1076,6 +1076,7 @@
     <string name="open_github_releases">Open GitHub Releases</string>
     <string name="download_apk">Download APK</string>
     <string name="about_title">About Open Headunit</string>
+    <string name="about_carplay_credit" translatable="false">CarPlay support is based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI)</string>
     <string name="copyright">© 2025-%d André Rinas</string>
 
     <!-- Safety Disclaimer -->
@@ -1604,9 +1605,9 @@
     <string name="connection_issue_banner_wifi_radio_off">This unit\'s WiFi is off, and Android does not let the app turn it on. Turn WiFi on, or tap to use this unit\'s hotspot instead.</string>
     <string name="native_aa_requires_wifi">Native Android Auto needs this unit\'s WiFi. Please turn it on.</string>
     <string name="narrow_band_profile_cap">Lower video on a 2.4 GHz link</string>
-    <string name="narrow_band_profile_cap_description">On a 2.4 GHz link, asks the phone for at most 720p, 30 fps and AAC audio instead of your video settings. A full-rate stream on that link was measured to show no picture at all, while a lower one held. Turn it off to get exactly what you set, and expect an empty picture if the link cannot carry it.</string>
-    <string name="narrow_band_profile_cap_summary">On 2.4 GHz, ask the phone for 720p, 30 fps and AAC audio.</string>
-    <string name="connection_issue_banner_video_link_too_slow">The WiFi link was too slow for video, so the app lowered it to 720p at 30 FPS. Tap to set the resolution yourself. A 5 GHz network also helps.</string>
+    <string name="narrow_band_profile_cap_description">On a 2.4 GHz link, asks the phone for at most 720p, 30 fps and AAC audio instead of your video settings. A full-rate stream on that link was measured to show no picture at all, while a lower one held. A unit below Android 5 keeps uncompressed audio, because AAC costs it more than it saves. Turn it off to get exactly what you set, and expect an empty picture if the link cannot carry it.</string>
+    <string name="narrow_band_profile_cap_summary">On 2.4 GHz, ask the phone for 720p and 30 fps, and for AAC audio from Android 5.</string>
+    <string name="connection_issue_banner_video_link_too_slow">The WiFi link was too slow for video, so the app asks the phone for at most 720p at 30 FPS. Tap to set a lower resolution yourself. A 5 GHz network also helps.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">This unit would not use the 5 GHz channel you chose and picked one some phones cannot see. Tap to switch WiFi Direct to 2.4 GHz, which works everywhere.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Android Auto\'s head unit server on your phone has stopped answering. On the phone, stop and start it again in Android Auto\'s developer settings.</string>
     <string name="connection_issue_banner_stale_endpoint">Your phone is trying an old network address for this unit. If it does not connect, forget this unit in Android Auto on your phone and connect again.</string>
@@ -1683,6 +1684,31 @@
     <string name="hotspot_qr_description">Wireless Helper Configuration QR Code</string>
     <string name="scan_with_wireless_helper">Scan this QR Code using the QR Scanner in Wireless Helper on your phone.</string>
     <string name="share_hotspot_qr_error">Could not retrieve active Wi-Fi hotspot credentials. Please ensure your hotspot is turned on and Location is enabled.</string>
+    <string name="carplay_box_title">CarPlay box (experimental)</string>
+    <string name="carplay_box_description">Opens a plugged-in CarPlay box. Keep this app open. Untested with an iPhone.</string>
+    <string name="carplay_native_header">Native CarPlay (experimental)</string>
+    <string name="carplay_native_title">Native CarPlay over USB</string>
+    <string name="carplay_native_description">Experimental. iOS 17 and your own Apple identity. Takes the VPN slot.</string>
+    <string name="carplay_native_unavailable_api">Needs Android 5.0 or later</string>
+    <string name="carplay_native_unavailable_tunnel">This build has no VPN tunnel for CarPlay</string>
+    <string name="carplay_native_unavailable_signer">Import your own Apple identity first</string>
+    <string name="carplay_native_consent_denied">VPN permission denied. Native CarPlay stays off.</string>
+    <string name="carplay_native_tunnel_checking">Checking the VPN tunnel...</string>
+    <string name="carplay_native_status">Apple signer</string>
+    <string name="carplay_native_checking">Checking this unit...</string>
+    <string name="carplay_native_signer_chip">Signer: MFi chip</string>
+    <string name="carplay_native_signer_file">Signer: imported file</string>
+    <string name="carplay_native_signer_link">Signer: LIVI Link</string>
+    <string name="carplay_native_signer_none">Signer: none</string>
+    <string name="carplay_native_chip_candidate">MFi path found (%1$s), chip unknown</string>
+    <string name="carplay_native_chip_none">No MFi path (%1$s)</string>
+    <string name="carplay_native_import">Import certificate and key</string>
+    <string name="carplay_native_import_hint">Choose one PEM file with your own certificate and key, or pick the certificate file and the key file together.</string>
+    <string name="carplay_native_import_ok">Certificate and key imported</string>
+    <string name="carplay_native_import_wrong_key">The key does not belong to this certificate</string>
+    <string name="carplay_native_import_corrupt">The file is damaged or cut</string>
+    <string name="carplay_native_import_wrong_format">The files need a PKCS#7 certificate and an unencrypted PKCS#8 key, P-256 or RSA, in DER or PEM form</string>
+    <string name="carplay_native_import_no_picker">This unit has no file picker</string>
     <string name="use_libusb">Use Native USB Driver</string>
     <string name="use_libusb_description">Use libusb for communication. Disable to use Android\'s standard USB API.</string>
     <string name="use_libusb_help">Uses the app\'s own USB library instead of the Android USB system for the cable connection to the phone. Leave it off. Turn it on only if a phone on USB is found but Android Auto does not start. It changes nothing for a wireless connection.</string>

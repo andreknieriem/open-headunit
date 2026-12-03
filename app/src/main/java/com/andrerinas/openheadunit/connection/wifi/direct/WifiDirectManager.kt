@@ -552,6 +552,9 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
     @Volatile
     private var generation = 0
 
+    /** Set by [stop], cleared by the next bring-up. A group-info answer that lands between them describes a group that is going away. */
+    @Volatile private var stopped = false
+
     /** One token per checkGroupAndCreate run, so a stale safety timer cannot clear a later run's guard. */
     private var checkGroupAndCreateToken = 0
 
@@ -1085,6 +1088,8 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
     }
 
     private fun registerReceiverIfNeeded() {
+        // Every bring-up passes here, so this is the start that matches stop().
+        stopped = false
         if (isReceiverRegistered) return
         try {
             val filter = IntentFilter().apply {
@@ -1414,7 +1419,8 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
 
             // The band the session actually runs on, for the narrow-band profile cap: a 5 GHz-capable
             // unit hosting a 2.4 GHz group is on the same narrow link a 2.4 GHz-only one is.
-            WifiBandCapability.reportSessionFrequency(frequency)
+            // A late answer to a request made before stop() must not bring the old group's band back.
+            if (!stopped) WifiBandCapability.reportSessionFrequency(frequency)
             WifiBandCapability.noteFrequency(App.provide(context).settings, frequency)
             val band = if (frequency > 4000) "5GHz" else if (frequency > 0) "2.4GHz" else "unknown"
             val channelLabel = if (WifiP2pChannelPolicy.is24GHz(frequency)) ", ${WifiP2pChannelPolicy.describe(frequency)}" else ""
@@ -3472,6 +3478,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
         }
         WifiBandCapability.reportSessionFrequency(0)
         generation++
+        stopped = true
         credentialsEpoch++
         isGroupCreatingOrCreated = false
         // Counted per bring-up, not per process: a mode the user re-arms is asking us to try again.

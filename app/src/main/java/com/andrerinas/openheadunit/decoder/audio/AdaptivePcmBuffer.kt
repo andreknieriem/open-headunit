@@ -279,13 +279,13 @@ internal class AdaptivePcmBuffer(
     var lastRenderRealFrames = 0
         private set
 
-    /** Renders one 10ms block. Returns true when there is real or concealed audio. */
+    /** Renders one 10ms block. Returns true when there is real or concealed audio.
+     * Every sample of [out] is written, so a caller may pass a used block. */
     @Synchronized fun render(out: ShortArray, nowMs: Long, outputBurstFrames: Int = cycleFrames): Boolean {
         lastRenderRealFrames = 0
         lastRenderSourceUs = Long.MIN_VALUE
         lastRenderGeneration = Long.MIN_VALUE
         require(out.size >= cycleSamples)
-        java.util.Arrays.fill(out, 0, cycleSamples, 0.toShort())
         val target = playbackTargetFrames()
         val waitMs = prerollWaitMs(target)
         if (closedPrefixSamples >= 0 &&
@@ -304,6 +304,7 @@ internal class AdaptivePcmBuffer(
             // The same rule applies after starvation, while an explicit end drains below it.
             if (!drainingPrefix && (count == 0 ||
                     (!ended && count / channels < target && nowMs - firstDataMs < waitMs))) {
+                java.util.Arrays.fill(out, 0, cycleSamples, 0.toShort())
                 if (endingFrames == 0) return false
                 renderEnding(out, 0)
                 System.arraycopy(out, 0, previousOutput, 0, cycleSamples)
@@ -351,6 +352,8 @@ internal class AdaptivePcmBuffer(
         val first = minOf(real, ring.size - readHead)
         System.arraycopy(ring, readHead, out, 0, first)
         System.arraycopy(ring, 0, out, first, real - first)
+        // Real PCM covers [0, real). Zero the tail only; PLC and the ending ramp write over it.
+        if (real < cycleSamples) java.util.Arrays.fill(out, real, cycleSamples, 0.toShort())
         if (catchUp > 0) {
             // Match the offset before overlapping for 5ms. The rest keeps its original
             // sample spacing; all channels use the same shift to preserve stereo timing.

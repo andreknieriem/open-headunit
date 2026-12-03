@@ -40,6 +40,10 @@ object NarrowBandProfilePolicy {
     /** Above this is 5 GHz. Zero is "the platform would not say", never 2.4 GHz. */
     const val MAX_24GHZ_FREQUENCY_MHZ = 4000
 
+    /** A loopback session uses a socket and no radio, so no band can limit it. */
+    fun overRadio(socketSession: Boolean, loopbackSession: Boolean): Boolean =
+        socketSession && !loopbackSession
+
     /**
      * Whether this session runs on a 2.4 GHz link, for either of the two reasons there are.
      *
@@ -53,13 +57,17 @@ object NarrowBandProfilePolicy {
      * means a WiFi service that refused on a unit that can be asked, and that unit must keep its
      * picture. This one means the platform has no such call, so a `true` here cannot have come
      * from a reading and does not save a unit from the cap.
+     *
+     * A live group above [MAX_24GHZ_FREQUENCY_MHZ] proves the band and overrules every term above.
      */
     fun runsNarrow(
         supports5Ghz: Boolean?,
         sessionFrequencyMhz: Int,
         bandUnreadable: Boolean = false,
     ): Boolean =
-        supports5Ghz == false || bandUnreadable || sessionFrequencyMhz in 1..MAX_24GHZ_FREQUENCY_MHZ
+        // A live group above 4000 MHz proves the band, whatever the radio said about itself.
+        sessionFrequencyMhz <= MAX_24GHZ_FREQUENCY_MHZ &&
+            (supports5Ghz == false || bandUnreadable || sessionFrequencyMhz in 1..MAX_24GHZ_FREQUENCY_MHZ)
 
     /**
      * The radio's answer as the cap reads it. `is5GHzBandSupported` describes the station side, and a
@@ -121,7 +129,9 @@ object NarrowBandProfilePolicy {
 
     /**
      * Whether to announce AAC for the audio sinks: the user's choice, or the cap's. Only ever adds
-     * AAC; a user who turned it on keeps it on every link.
+     * AAC; a user who turned it on keeps it on every link. Below API 21 ([bandUnreadable]) the cap
+     * never adds AAC, on either road: the decode costs more CPU than PCM costs on the link.
+     * A narrow local hotspot ([localHotspotNarrow], API 26 and up) still adds it.
      */
     fun useAac(
         userChoice: Boolean,
@@ -129,10 +139,11 @@ object NarrowBandProfilePolicy {
         wirelessSession: Boolean,
         capEnabled: Boolean,
         sessionFrequencyMhz: Int = 0,
-        bandUnreadable: Boolean = false,
-        linkProvedTooSlow: Boolean = false
-    ): Boolean = userChoice ||
-        caps(supports5Ghz, wirelessSession, capEnabled, sessionFrequencyMhz, bandUnreadable, linkProvedTooSlow)
+        linkProvedTooSlow: Boolean = false,
+        bandUnreadable: Boolean,
+        localHotspotNarrow: Boolean = false
+    ): Boolean = userChoice || (!bandUnreadable &&
+        caps(supports5Ghz, wirelessSession, capEnabled, sessionFrequencyMhz, bandUnreadable = localHotspotNarrow, linkProvedTooSlow))
 
     /**
      * The ceiling this link puts on the resolution, or null when it puts none.
@@ -172,12 +183,13 @@ object NarrowBandProfilePolicy {
         // The earned cap answers first: it is the one reason that is a measurement of this link
         // rather than an inference about it, and it applies whatever the band switch says.
         if (linkProvedTooSlow) {
+            // A narrow local hotspot also reads unreadable, but only an old platform keeps PCM.
+            val music = if (bandUnreadable && !localHotspotNarrow) "" else ", and the music is sent as AAC rather than uncompressed PCM"
             return "Connections here have repeatedly set up every channel and then ended without " +
                 "a single video frame arriving, which is a link that cannot carry the picture " +
                 "this unit is asking for. The phone is being asked for at most " +
-                "${CAPPED_RESOLUTION.resName} and $CAPPED_FRAME_RATE fps, and the music is sent " +
-                "as AAC rather than uncompressed PCM. Change the resolution or the frame rate in " +
-                "Video settings to take this back off."
+                "${CAPPED_RESOLUTION.resName} and $CAPPED_FRAME_RATE fps$music. " +
+                "Change the resolution or the frame rate in Video settings to take this back off."
         }
         if (!runsNarrow(supports5Ghz, sessionFrequencyMhz, bandUnreadable)) return null
         // Which of the three reasons this link is narrow, because the remedies differ: the first is
@@ -191,7 +203,8 @@ object NarrowBandProfilePolicy {
         }
         // The 2.4 GHz measurement belongs to the two arms it was taken on. The third arm has its
         // own unit and says so rather than borrowing theirs.
-        val evidence = if (supports5Ghz == false || sessionFrequencyMhz in 1..MAX_24GHZ_FREQUENCY_MHZ || localHotspotNarrow)
+        val realReading = supports5Ghz == false || sessionFrequencyMhz in 1..MAX_24GHZ_FREQUENCY_MHZ || localHotspotNarrow
+        val evidence = if (realReading)
             "on a 2.4 GHz access point, a full-rate stream died having sent no frame at all where " +
                 "a lower one held indefinitely"
         else
@@ -204,10 +217,12 @@ object NarrowBandProfilePolicy {
                 "is switched off in Video settings. Measured $evidence. Nothing here has been " +
                 "changed for you."
         }
+        val music = if (realReading)
+            " The music is sent as AAC rather than uncompressed PCM, a fraction of the bytes."
+        else ""
         return "$why. The phone is being " +
             "asked for at most ${CAPPED_RESOLUTION.resName} and $CAPPED_FRAME_RATE fps rather than " +
-            "what Video settings say: measured $evidence. The music is sent as " +
-            "AAC rather than uncompressed PCM, a fraction of the bytes. Turn off \"Lower video on " +
+            "what Video settings say: measured $evidence.$music Turn off \"Lower video on " +
             "a 2.4 GHz link\" in Video settings to be given what you asked for instead."
     }
 }

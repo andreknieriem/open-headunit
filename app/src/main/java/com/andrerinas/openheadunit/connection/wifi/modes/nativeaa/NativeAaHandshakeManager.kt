@@ -4157,11 +4157,9 @@ class NativeAaHandshakeManager(
                 if (readerClosed) {
                     delay(budgetMs)
                 } else {
-                    // Polled with tryReceive() rather than awaited with a timeout around
-                    // receive(): cancelling a suspended receive can consume the element it was
-                    // about to hand over, and losing the phone's Type 2 that way would stall the
-                    // handshake until its stage deadline for no visible reason. tryReceive()
-                    // cannot lose anything; 25 ms of latency costs nothing here.
+                    // tryReceive(), not receive() under a timeout: cancelling a suspended receive
+                    // can consume the phone's Type 2 and stall the handshake to its deadline.
+                    // The step comes from the session: 25 ms in the exchange, one tick when held.
                     val deadline = SystemClock.elapsedRealtime() + budgetMs
                     var msg: ProtobufMessage? = null
                     while (true) {
@@ -4177,7 +4175,7 @@ class NativeAaHandshakeManager(
                             break
                         }
                         if (SystemClock.elapsedRealtime() >= deadline) break
-                        delay(25)
+                        delay(session.pollStepMs())
                     }
                     if (msg != null) {
                         AppLog.i("NativeAA: [RX] Received Type ${msg.type} (Payload size: ${msg.payload.size})")

@@ -3,6 +3,7 @@ package com.andrerinas.openheadunit.decoder.audio
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy.Mode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -207,5 +208,39 @@ class PlaybackFocusPolicyTest {
     @Test
     fun `auto is the stored default so an unset preference takes focus until it learns not to`() {
         assertEquals(0, Mode.AUTO.value)
+    }
+
+    // --- the drain poll delay ---
+
+    private fun leased(vararg channels: Int) = channels.associateWith { PlaybackFocusLease.Activity(Any(), 1L) }
+
+    @Test
+    fun `an empty lease needs no drain poll`() {
+        assertEquals(0L, PlaybackFocusPolicy.drainPollDelayMs(emptyMap()) { _, _ -> true })
+    }
+
+    @Test
+    fun `only open inputs leave the slow safety poll`() {
+        assertEquals(500L, PlaybackFocusPolicy.drainPollDelayMs(leased(1)) { _, _ -> false })
+    }
+
+    @Test
+    fun `one closed input among open ones gets the fast poll`() {
+        assertEquals(50L, PlaybackFocusPolicy.drainPollDelayMs(leased(1, 2)) { channel, _ -> channel == 2 })
+    }
+
+    @Test
+    fun `the poll asks about each leased channel with its owner`() {
+        val map = leased(1, 2)
+        val asked = ArrayList<Pair<Int, Any>>()
+        PlaybackFocusPolicy.drainPollDelayMs(map) { channel, owner -> asked += channel to owner; false }
+        assertEquals(map.map { (c, a) -> c to a.owner }.toSet(), asked.toSet())
+        for ((channel, owner) in asked) assertSame(map[channel]!!.owner, owner)
+    }
+
+    @Test
+    fun `a channel with no track may drain so the fast poll runs`() {
+        // AudioDecoder.mayDrain answers true for a missing track.
+        assertEquals(50L, PlaybackFocusPolicy.drainPollDelayMs(leased(3)) { _, _ -> true })
     }
 }

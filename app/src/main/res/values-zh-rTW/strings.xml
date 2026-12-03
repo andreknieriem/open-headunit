@@ -447,7 +447,7 @@
     <string name="separate_audio_streams_description">讓媒體、語音導引和系統音效頻道各自使用專屬的輸出串流，而非共用單一多媒體串流（在某些裝置上可能無法正常運作）。</string>
     <string name="separate_audio_streams_summary">媒體、語音導引和系統音效各自使用獨立的輸出串流。</string>
     <string name="use_aac_audio">使用 AAC 音訊</string>
-    <string name="use_aac_audio_description">使用 AAC 編碼處理音訊以節省頻寬。在 2.4 GHz 上執行的無線連線中，只要開啟「在 2.4 GHz 連線時降低影像」，就會自動啟用此選項。</string>
+    <string name="use_aac_audio_description">使用 AAC 編碼處理音訊以節省頻寬。在裝置判定為 2.4 GHz 的無線連線中，只要開啟「在 2.4 GHz 連線時降低影像品質」，就會自動啟用此選項。Android 5 以下的裝置無法讀取其頻段，只有在你開啟此選項時才會使用 AAC。</string>
     <string name="use_aac_audio_summary">使用 AAC 音訊以節省頻寬。</string>
     <string name="attach_hw_dsp_equalizer">硬體 DSP 等化器觸發器</string>
     <string name="attach_hw_dsp_equalizer_description">在音訊工作階段附加一個虛設的等化器效果，以在特定車機上強制進行硬體 DSP 路由。如果使用 ViPER4Android / ViperFX，或在舊版 Android 上聲音沉悶，請保持停用。</string>
@@ -871,6 +871,31 @@
     <string name="hotspot_qr_description">Wireless Helper 設定 QR 碼</string>
     <string name="scan_with_wireless_helper">請在手機上使用 Wireless Helper 的 QR 碼掃描器，掃描此 QR 碼。</string>
     <string name="share_hotspot_qr_error">無法取得目前無線基地台的登入資訊。請確認無線基地台已開啟，且已啟用位置資訊。</string>
+    <string name="carplay_box_title">CarPlay 盒(實驗性)</string>
+    <string name="carplay_box_description">開啟已插入的 CarPlay 盒。請保持此應用程式開啟。尚未在 iPhone 上測試。</string>
+    <string name="carplay_native_header">原生 CarPlay(實驗性)</string>
+    <string name="carplay_native_title">透過 USB 使用原生 CarPlay</string>
+    <string name="carplay_native_description">實驗性。需要 iOS 17 和你自己的 Apple 身分。會佔用 VPN。</string>
+    <string name="carplay_native_unavailable_api">需要 Android 5.0 或以上版本</string>
+    <string name="carplay_native_unavailable_tunnel">此版本沒有適用於 CarPlay 的 VPN 通道</string>
+    <string name="carplay_native_unavailable_signer">請先匯入你自己的 Apple 身分</string>
+    <string name="carplay_native_consent_denied">VPN 權限遭拒。原生 CarPlay 維持關閉。</string>
+    <string name="carplay_native_tunnel_checking">正在檢查 VPN 通道...</string>
+    <string name="carplay_native_status">Apple 簽署者</string>
+    <string name="carplay_native_checking">正在檢查此裝置...</string>
+    <string name="carplay_native_signer_chip">簽署者:MFi 晶片</string>
+    <string name="carplay_native_signer_file">簽署者:已匯入的檔案</string>
+    <string name="carplay_native_signer_link">簽署者:LIVI Link</string>
+    <string name="carplay_native_signer_none">簽署者:無</string>
+    <string name="carplay_native_chip_candidate">找到 MFi 路徑(%1$s),晶片不明</string>
+    <string name="carplay_native_chip_none">無 MFi 路徑(%1$s)</string>
+    <string name="carplay_native_import">匯入憑證和金鑰</string>
+    <string name="carplay_native_import_hint">請選擇一個包含您自己憑證和金鑰的 PEM 檔案,或同時選擇憑證檔案和金鑰檔案。</string>
+    <string name="carplay_native_import_ok">已匯入憑證和金鑰</string>
+    <string name="carplay_native_import_wrong_key">此金鑰不屬於這個憑證</string>
+    <string name="carplay_native_import_corrupt">檔案已損毀或不完整</string>
+    <string name="carplay_native_import_wrong_format">檔案需要包含 PKCS#7 憑證和未加密的 PKCS#8 金鑰(P-256 或 RSA),格式為 DER 或 PEM</string>
+    <string name="carplay_native_import_no_picker">此裝置沒有檔案選擇器</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">目前亮度：%d / 255</string>
@@ -1336,9 +1361,9 @@
     <string name="auto_restart_wifi_summary">WiFi Direct 卡住時自動重新啟動 Wi-Fi。需要 root 或本機 ADB。</string>
     <string name="auto_restart_wifi_description">WiFi Direct 卡住時自動關閉再開啟 Wi-Fi。在工作階段中途關閉應用程式後可能發生這種情況。需要 root 或本機 ADB。工作階段期間絕不執行。</string>
     <string name="narrow_band_profile_cap">在 2.4 GHz 連線時降低影像品質</string>
-    <string name="narrow_band_profile_cap_description">在 2.4 GHz 連結上，向手機要求最高 720p、30 fps 和 AAC 音訊，而不使用你的影片設定。實測在該連結上，全速率串流完全沒有畫面，而較低速率的串流可以維持。關閉後會使用你設定的參數；如果連結無法負荷，可能出現空白畫面。</string>
-    <string name="narrow_band_profile_cap_summary">在 2.4 GHz 上，向手機要求 720p、30 fps 和 AAC 音訊。</string>
-    <string name="connection_issue_banner_video_link_too_slow">Wi-Fi 連線速度過慢，無法傳輸影片，因此應用程式已降為 720p、30 FPS。輕觸以自行設定解析度。使用 5 GHz 網路也有幫助。</string>
+    <string name="narrow_band_profile_cap_description">在 2.4 GHz 連線上，會向手機要求最高 720p、30 fps 和 AAC 音訊，取代你的影像設定。實測顯示，該連線上全速率的串流完全沒有畫面，較低速率的串流則能維持。Android 5 以下的裝置會保留未壓縮音訊，因為 AAC 對它得不償失。關閉後會完全依你的設定傳輸，但連線無法負荷時畫面可能是空白。</string>
+    <string name="narrow_band_profile_cap_summary">在 2.4 GHz 上，向手機要求 720p、30 fps，Android 5 起另要求 AAC 音訊。</string>
+    <string name="connection_issue_banner_video_link_too_slow">Wi-Fi 連線速度過慢，無法傳輸影片，因此應用程式向手機要求最高 720p、30 FPS。輕觸以自行設定較低的解析度。使用 5 GHz 網路也有幫助。</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">本機不使用您選擇的 5 GHz 頻道，改選了部分手機看不到的頻道。輕觸以將 Wi-Fi Direct 切換為所有手機都能用的 2.4 GHz。</string>
     <string name="connection_issue_banner_headunit_server_deaf">手機上的 Android Auto 主機伺服器已停止回應。請在手機的 Android Auto 開發人員設定中將其停止，然後重新啟動。</string>
     <string name="connection_issue_banner_hands_free_held">另一部裝置正在使用本機的免持連線，而 Android Auto 需要此連線。請中斷該裝置的連線，本機會再試一次。</string>

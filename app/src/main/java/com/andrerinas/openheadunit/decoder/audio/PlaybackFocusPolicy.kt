@@ -116,4 +116,16 @@ object PlaybackFocusPolicy {
     const val SELF_DEFEATING_LIMIT = 2
 
     const val SELF_DEFEATING_WINDOW_MS = 5_000L
+
+    const val DRAIN_POLL_MS = 50L
+    const val OPEN_INPUT_POLL_MS = 500L
+
+    /** A drain poll can release only an owner whose input closed or that lost its channel.
+     * While every leased input is open, a slow poll is only a safety net. 0 means no poll. */
+    internal fun drainPollDelayMs(leased: Map<Int, PlaybackFocusLease.Activity>,
+                                  mayDrain: (Int, Any) -> Boolean): Long = when {
+        leased.isEmpty() -> 0L
+        leased.any { (channel, activity) -> mayDrain(channel, activity.owner) } -> DRAIN_POLL_MS
+        else -> OPEN_INPUT_POLL_MS
+    }
 }

@@ -907,6 +907,16 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("keep-dummy-vpn-during-session", false)
         set(value) { prefs.edit().putBoolean("keep-dummy-vpn-during-session", value).apply() }
 
+    /** Opens a plugged-in CarPlay box instead of ignoring it. Off until a real box and iPhone pass. */
+    var carPlayBoxEnabled: Boolean
+        get() = prefs.getBoolean("carplay-box-enabled", false)
+        set(value) { prefs.edit().putBoolean("carplay-box-enabled", value).apply() }
+
+    /** Opens an iPhone itself, with no box. Off until an iPhone round passes. */
+    var carPlayNativeEnabled: Boolean
+        get() = prefs.getBoolean("carplay-native-enabled", false)
+        set(value) { prefs.edit().putBoolean("carplay-native-enabled", value).apply() }
+
     /**
      * Whether this unit leaves its own WiFi network for the WiFi Direct bring-up, as a
      * [com.andrerinas.openheadunit.connection.wifi.direct.StationStandDownMode] value. A user who
@@ -1182,17 +1192,23 @@ class Settings(private val context: Context) {
         set(value) { prefs.edit().putInt("wifi-direct-group-name-changes", value).apply() }
 
     /**
-     * Set once three wireless sessions in a row set up every channel and rendered nothing.
+     * Set once three wireless sessions in a row on one link set up every channel and rendered nothing.
      *
      * The conclusion rather than the counter, the way `playback-focus-self-defeating` is: the
      * streak itself is [com.andrerinas.openheadunit.connection.VideoStarvationPolicy]'s and lives
      * in memory. Cleared only by the user changing the resolution or the frame rate, because the
      * cap is what makes the session render and clearing it on a rendering session would earn it
-     * again every time.
+     * again every time. Read it through CommManager.linkProvedTooSlow, which applies it to the
+     * session's link.
      */
-    var videoProfileStarvationCap: Boolean
+    var videoProfileStarvationCapStored: Boolean
         get() = prefs.getBoolean("video-profile-starvation-cap", false)
         set(value) { prefs.edit().putBoolean("video-profile-starvation-cap", value).apply() }
+
+    /** The links [videoProfileStarvationCapStored] covers, encoded by VideoStarvationPolicy. Empty means every link, which is how a cap stored before links were kept reads. */
+    var videoProfileStarvationCapLinks: Set<String>
+        get() = prefs.getStringSet("video-profile-starvation-cap-links", null)?.toSet() ?: emptySet()
+        set(value) { prefs.edit().putStringSet("video-profile-starvation-cap-links", HashSet(value)).apply() }
 
     /**
      * Asks the decoder for low-latency mode, through whichever key its vendor understands.

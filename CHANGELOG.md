@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.0-alpha2 (unreleased)
+- Apple CarPlay: add platform selector (Android Auto / Apple CarPlay / Both) with strict settings filtering, CarPlay setup wizard step, fullscreen & right-hand drive / night mode / FPS / DPI options, steering-wheel & hardware key support via HID, Home screen CarPlay card, loading overlay with Cancel, styled exit dialog, clean wireless disconnect/reconnect, and AA/CarPlay mutual exclusion (#1386)
 - Video: use the TI Ducati hardware decoder's visible crop rectangle for projection aspect ratio sizing on OMAP/CQ1301 units (#1384), thanks to @Liandr
 
 ### 4.2.0-alpha1

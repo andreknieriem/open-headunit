@@ -201,6 +201,9 @@ class CarPlayWirelessManager(
         return server?.sendTouch(contacts, size.first, size.second) == true
     }
 
+    fun sendHidReport(uid: Long, report: ByteArray): Boolean =
+        server?.sendHidReport(uid, report) == true
+
     /** Ends the current active wireless CarPlay projection session without stopping the background listener. */
     fun stopSession(reason: String) {
         val wasActive: Boolean

@@ -96,6 +96,10 @@ class AirPlayServer(
         return sent
     }
 
+    /** Sends an arbitrary HID report (media, telephony, knob) on the event channel. */
+    fun sendHidReport(uid: Long, report: ByteArray): Boolean =
+        current?.send(AirPlayCommands.hidSendReport(uid, report)) == true
+
     /** Asks the phone for a key frame of the main screen, at most once a second. [reason] goes to the log. */
     fun requestKeyframe(reason: String) {
         val connection = current

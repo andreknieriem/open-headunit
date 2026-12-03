@@ -252,6 +252,9 @@ class CarPlayNativeManager(
         return session?.airplay?.sendTouch(contacts, size.first, size.second) == true
     }
 
+    fun sendHidReport(uid: Long, report: ByteArray): Boolean =
+        session?.airplay?.sendHidReport(uid, report) == true
+
     /** Puts every field a finished attempt changed back, as a new attempt needs it. The user-exit latch stays. */
     private fun resetLocked() {
         attempt++

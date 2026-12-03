@@ -1,23 +1,30 @@
 package com.andrerinas.openheadunit.connection.carplaynative
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
+import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.app.SurfaceActivity
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxViewFit
+import com.andrerinas.openheadunit.connection.carplaynative.airplay.CarPlayHidInput
+import com.andrerinas.openheadunit.contract.KeyIntent
 import com.andrerinas.openheadunit.decoder.video.DecoderStopPolicy
 import com.andrerinas.openheadunit.decoder.video.VideoSurfaceKind
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.IntentFilters
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.SystemUI
 import com.andrerinas.openheadunit.view.IProjectionView
@@ -37,6 +44,16 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
     private lateinit var container: FrameLayout
     private lateinit var projectionView: ProjectionView
     private var ownedSurface: Surface? = null
+    private var isKeyEventReceiverRegistered = false
+
+    private val keyEventReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val event = IntentCompat.getParcelableExtra(intent, KeyIntent.extraEvent, KeyEvent::class.java) ?: return
+            if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
+                dispatchCarPlayKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -148,11 +165,44 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
         if (ownedSurface === surface) ownedSurface = null
     }
 
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if ((event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) &&
+            dispatchCarPlayKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN)
+        ) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun dispatchCarPlayKey(keyCode: Int, isDown: Boolean): Boolean {
+        val btLink = App.provide(this).commManager.btMediaLinkForKeys()
+        val report = CarPlayHidInput.reportForKey(keyCode, isDown, settings.mediaKeyRouting, btLink) ?: return false
+        return if (usingWireless) {
+            wirelessManager?.sendHidReport(report.uid, report.bytes) == true
+        } else {
+            wiredManager?.sendHidReport(report.uid, report.bytes) == true
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         if (::container.isInitialized) {
             SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
         }
+        if (!isKeyEventReceiverRegistered) {
+            ContextCompat.registerReceiver(this, keyEventReceiver, IntentFilters.keyEvent, ContextCompat.RECEIVER_EXPORTED)
+            isKeyEventReceiverRegistered = true
+        }
+        App.provide(this).carKeysManager.onSessionStarted(this)
+    }
+
+    override fun onPause() {
+        if (isKeyEventReceiverRegistered) {
+            runCatching { unregisterReceiver(keyEventReceiver) }
+            isKeyEventReceiverRegistered = false
+        }
+        App.provide(this).carKeysManager.onSessionEnded()
+        super.onPause()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

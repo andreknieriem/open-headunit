@@ -42,8 +42,8 @@ object SettingsFilterPolicy {
         // Automation
         "autoConnectSettings", "raiseProjectionDuringCall", "showOverLockScreen",
         "nightOverlayWhileLocked", "lockedGestures", "aaExitAction", "allowExternalConfiguration",
-        // Input
-        "keymap", "enableRotary", "mediaKeyRouting", "mediaKeyRoutingScopeHint", "volumeKeysToPhone",
+        // Input (mediaKeyRouting is shared with CarPlay HID)
+        "keymap", "enableRotary", "volumeKeysToPhone",
         // Theming
         "loadingScreen", "hideClock", "hidePhoneSignal", "hideBatteryLevel", "hideExitButton",
     )

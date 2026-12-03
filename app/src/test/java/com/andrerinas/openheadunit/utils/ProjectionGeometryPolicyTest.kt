@@ -16,6 +16,16 @@ class ProjectionGeometryPolicyTest {
     private val contain = Settings.VideoFitMode.CONTAIN
     private val cover = Settings.VideoFitMode.COVER
 
+    @Test
+    fun `portrait FILL changes active rows for the tab and restores fullscreen at the same wire PAR`() {
+        fun margins(w: Int, h: Int, par: Int) = ProjectionGeometryPolicy.handoffFillMargins(w, h, 720, 1280, par)
+        assertEquals(VideoFallbackPolicy.Margins(0, 494), margins(792, 864, 10000))
+        assertEquals(VideoFallbackPolicy.Margins(0, 0), margins(1080, 1920, 10000))
+        // A stream negotiated in the tab instead must narrow its active columns on fullscreen.
+        assertEquals(VideoFallbackPolicy.Margins(0, 0), margins(792, 864, 16296))
+        assertEquals(VideoFallbackPolicy.Margins(278, 0), margins(1080, 1920, 16296))
+    }
+
     private fun scaleY(
         mode: Settings.VideoFitMode,
         panelW: Int,

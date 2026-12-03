@@ -56,6 +56,18 @@ object ProjectionGeometryPolicy {
         return ((adjustedHeight(videoH, scaleFactor) - panelH) / scaleFactor).roundToInt().coerceAtLeast(0)
     }
 
+    /** Largest active rectangle whose pixels, at the PAR already sent to the phone, fit this window. */
+    fun handoffFillMargins(panelW: Int, panelH: Int, videoW: Int, videoH: Int, parE4: Int): VideoFallbackPolicy.Margins {
+        require(panelW > 0 && panelH > 0 && videoW > 0 && videoH > 0 && parE4 > 0)
+        val encodedAspect = panelW.toDouble() * SQUARE_PIXELS_E4 / (panelH.toDouble() * parE4)
+        // Per-side UiConfig insets are integral. Round each side once so the active rectangle
+        // remains centred and an even-sized stream keeps even dimensions.
+        fun totalMargin(frame: Int, active: Double): Int =
+            2 * ((frame - active) / 2).roundToInt().coerceIn(0, (frame - 1) / 2)
+        return VideoFallbackPolicy.Margins(totalMargin(videoW, videoH * encodedAspect),
+            totalMargin(videoH, videoW / encodedAspect))
+    }
+
     /** The largest uniform scale that fits the canvas entirely inside the panel: the letterbox. */
     fun containScaleFactor(panelW: Int, panelH: Int, videoW: Int, videoH: Int): Float {
         return minOf(

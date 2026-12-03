@@ -27,6 +27,7 @@ import com.andrerinas.openheadunit.view.ProjectionViewScaler
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -203,13 +204,14 @@ class SystemUIInsetsTest {
         width: Int = 1000,
         height: Int = 600,
         resolution: Settings.Resolution = Settings.Resolution._1280x720,
+        initialForcedScale: Boolean = true,
     ): Settings {
         val activity = controller.get()
         val settings = Settings(activity).apply {
             screenOrientation = Settings.ScreenOrientation.LANDSCAPE
             fullscreenMode = Settings.FullscreenMode.IMMERSIVE
             viewMode = Settings.ViewMode.SURFACE
-            forcedScale = true
+            forcedScale = initialForcedScale
             videoFitMode = Settings.VideoFitMode.FILL
             resolutionId = resolution.id
             dpiPixelDensity = 160
@@ -817,7 +819,13 @@ class SystemUIInsetsTest {
     fun `new transport retires the previous phones fallback without explicit cleanup`() {
         prepareProjection(2400, 1080, Settings.Resolution._1920x1080)
         val oldResponse = announce()
-        assertTrue(HeadUnitScreenConfig.adoptFallback())
+        val fallback = oldResponse.servicesList.single { it.id == Channel.ID_VID }.mediaSinkService.getVideoConfigs(1)
+        assertTrue(HeadUnitScreenConfig.selectAnnouncedVideo(1, fallback))
+        val wire = checkNotNull(HeadUnitScreenConfig.announcedVideoGeometry())
+        assertEquals(1280 to 720, wire.width to wire.height)
+        assertEquals(fallback.marginWidth to fallback.marginHeight, wire.widthMargin to wire.heightMargin)
+        assertEquals(fallback.pixelAspectRatioE4, wire.pixelAspectRatioE4)
+        assertEquals(fallback.density, wire.densityDecision.announced)
         assertEquals(1280, HeadUnitScreenConfig.getNegotiatedWidth())
         assertEquals(720, HeadUnitScreenConfig.getNegotiatedHeight())
         assertEquals(primary(oldResponse), primary(announce(newSession = false)))
@@ -860,6 +868,112 @@ class SystemUIInsetsTest {
     }
 
     @Test
+    fun `handoff selects UiConfig margins for the measured window and active fallback until original aspect returns`() {
+        prepareProjection(2400, 1080, Settings.Resolution._1920x1080, initialForcedScale = false)
+        val offer = announce()
+        val primaryFormat = primary(offer)
+        assertEquals(12500, primaryFormat.pixelAspectRatioE4)
+        assertFalse(HeadUnitScreenConfig.usesHandoffFill())
+        HeadUnitScreenConfig.markMeasuredEmbeddedWindow()
+        assertTrue(HeadUnitScreenConfig.usesHandoffFill())
+        assertNull(HeadUnitScreenConfig.pendingMarginUpdate())
+
+        fun expectUpdate(width: Int, height: Int) {
+            val update = checkNotNull(HeadUnitScreenConfig.pendingMarginUpdate())
+            assertEquals(width to height, update.width to update.height)
+            HeadUnitScreenConfig.recordMarginUpdate(update)
+            HeadUnitScreenConfig.acknowledgeMarginUpdate(update.transport)
+            assertNull(HeadUnitScreenConfig.pendingMarginUpdate())
+        }
+        completeFrame(1200, 900)
+        expectUpdate(768, 0)
+        assertEquals(primaryFormat, primary(announce(newSession = false)))
+        assertTrue(HeadUnitScreenConfig.adoptFallback())
+        expectUpdate(512, 0)
+        assertTrue(HeadUnitScreenConfig.selectAnnouncedVideo(0, primaryFormat))
+        expectUpdate(768, 0)
+        // Same initial aspect at a different window size preserves the original offer.
+        completeFrame(1200, 540)
+        expectUpdate(primaryFormat.marginWidth, primaryFormat.marginHeight)
+    }
+
+    @Test
+    @Config(sdk = [23])
+    fun `forced plain SurfaceView keeps its layout across a handoff while GLES still fits the session`() {
+        val settings = prepareProjection(2400, 1080, Settings.Resolution._1920x1080)
+        fun checkRoundTrip(plainSurface: Boolean, usesHandoff: Boolean) {
+            announce()
+            val config = HeadUnitScreenConfig
+            assertNull(config.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = plainSurface))
+            val initial = config.announcedVideoGeometry()
+            assertTrue(initial != null)
+            val expected = if (usesHandoff) initial else null
+            assertEquals(expected, config.handoffVideoGeometry(embedded = true, measured = true, plainSurfaceView = plainSurface))
+            assertEquals(expected, config.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = plainSurface))
+        }
+
+        assertTrue(HeadUnitScreenConfig.forcedScale)
+        checkRoundTrip(plainSurface = true, usesHandoff = false)
+        // A GLES view does not implement the plain SurfaceView's fixed-buffer layout.
+        checkRoundTrip(plainSurface = false, usesHandoff = true)
+        settings.viewMode = Settings.ViewMode.GLES
+        checkRoundTrip(plainSurface = false, usesHandoff = true)
+        assertFalse(HeadUnitScreenConfig.forcedScale)
+        settings.viewMode = Settings.ViewMode.SURFACE
+        settings.forcedScale = false
+        checkRoundTrip(plainSurface = true, usesHandoff = true)
+    }
+
+    @Test
+    fun `handoff renderer waits for its own reply and drains the latest window once`() {
+        prepareProjection(2400, 1080, Settings.Resolution._1920x1080, initialForcedScale = false)
+        announce()
+        HeadUnitScreenConfig.markMeasuredEmbeddedWindow()
+        fun displayed() = checkNotNull(HeadUnitScreenConfig.handoffVideoGeometry(true, true, plainSurfaceView = true))
+        val initial = displayed()
+        completeFrame(1200, 900)
+        val first = checkNotNull(HeadUnitScreenConfig.pendingMarginUpdate())
+        assertFalse(HeadUnitScreenConfig.enqueueMarginUpdate(first) { false })
+        assertEquals(first, HeadUnitScreenConfig.pendingMarginUpdate())
+        assertTrue(HeadUnitScreenConfig.enqueueMarginUpdate(first) { true })
+        assertEquals(initial, displayed())
+        completeFrame(1200, 540)
+        assertNull(HeadUnitScreenConfig.pendingMarginUpdate())
+        assertFalse(HeadUnitScreenConfig.acknowledgeMarginUpdate(Any()))
+        assertEquals(initial, displayed())
+        assertTrue(HeadUnitScreenConfig.acknowledgeMarginUpdate(first.transport))
+        assertEquals(first.width, displayed().widthMargin)
+        val latest = checkNotNull(HeadUnitScreenConfig.pendingMarginUpdate())
+        assertEquals(initial.widthMargin to initial.heightMargin, latest.width to latest.height)
+        assertTrue(HeadUnitScreenConfig.enqueueMarginUpdate(latest) { true })
+        assertTrue(HeadUnitScreenConfig.acknowledgeMarginUpdate(latest.transport))
+        assertEquals(initial, displayed())
+        assertFalse(HeadUnitScreenConfig.acknowledgeMarginUpdate(latest.transport))
+        assertNull(HeadUnitScreenConfig.pendingMarginUpdate())
+    }
+
+    @Test
+    fun `old video format and differing echoed margins cannot crop the fallback`() {
+        prepareProjection(2400, 1080, Settings.Resolution._1920x1080, initialForcedScale = false)
+        announce()
+        HeadUnitScreenConfig.markMeasuredEmbeddedWindow()
+        completeFrame(1200, 900)
+        val primaryUpdate = checkNotNull(HeadUnitScreenConfig.pendingMarginUpdate())
+        assertTrue(HeadUnitScreenConfig.enqueueMarginUpdate(primaryUpdate) { true })
+        assertTrue(HeadUnitScreenConfig.adoptFallback())
+        val fallback = HeadUnitScreenConfig.handoffVideoGeometry(true, true, plainSurfaceView = true)
+        assertTrue(HeadUnitScreenConfig.acknowledgeMarginUpdate(primaryUpdate.transport))
+        assertEquals(fallback, HeadUnitScreenConfig.handoffVideoGeometry(true, true, plainSurfaceView = true))
+        val update = checkNotNull(HeadUnitScreenConfig.pendingMarginUpdate())
+        assertTrue(update.width > 0)
+        assertTrue(HeadUnitScreenConfig.enqueueMarginUpdate(update) { true })
+        val different = com.andrerinas.openheadunit.aap.protocol.proto.Media.Insets.newBuilder().setLeft(0).build()
+        assertTrue(HeadUnitScreenConfig.acknowledgeMarginUpdate(update.transport, different))
+        assertEquals(fallback, HeadUnitScreenConfig.handoffVideoGeometry(true, true, plainSurfaceView = true))
+        assertNull(HeadUnitScreenConfig.pendingMarginUpdate())
+    }
+
+    @Test
     fun `retired activity layout cannot overwrite the new projection window`() {
         val other = Robolectric.buildActivity(Activity::class.java).setup()
         try {
@@ -869,8 +983,15 @@ class SystemUIInsetsTest {
             applyProjection(Settings.FullscreenMode.NONE)
             dispatch(insets(cutout = Insets.NONE))
             completeFrame()
+            val standalone = primary(announce())
+            assertEquals(10653, standalone.pixelAspectRatioE4)
+            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = true))
 
             SystemUI.apply(other.get().window, otherRoot, Settings.FullscreenMode.NONE)
+            assertFalse(SystemUI.hasMeasuredProjection(root))
+            assertFalse(SystemUI.hasMeasuredProjection(otherRoot))
+            HeadUnitScreenConfig.handoffVideoGeometry(embedded = true, measured = false, plainSurfaceView = true)
+            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = true))
             ViewCompat.dispatchApplyWindowInsets(otherRoot, insets(cutout = Insets.NONE))
             other.get().findViewById<View>(android.R.id.content).layout(0, 0, 900, 600)
             otherRoot.measure(
@@ -881,8 +1002,25 @@ class SystemUIInsetsTest {
             otherRoot.viewTreeObserver.dispatchOnPreDraw()
             assertEquals(900, HeadUnitScreenConfig.getUsableWidth())
             assertEquals(528, HeadUnitScreenConfig.getUsableHeight())
+            assertTrue(SystemUI.hasMeasuredProjection(otherRoot))
+            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = true, measured = true, plainSurfaceView = true))
+            assertFalse(HeadUnitScreenConfig.usesHandoffFill()) // This SurfaceView uses the forced scaling setting.
+            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = true))
+
+            val update = checkNotNull(HeadUnitScreenConfig.pendingMarginUpdate())
+            assertEquals(380 to 192, update.width to update.height)
+            assertEquals(0, HeadUnitScreenConfig.announcedVideoGeometry()!!.widthMargin)
+            HeadUnitScreenConfig.recordMarginUpdate(update)
+            val onWire = checkNotNull(HeadUnitScreenConfig.announcedVideoGeometry())
+            assertEquals(380 to 192, onWire.widthMargin to onWire.heightMargin)
+            assertEquals(standalone.pixelAspectRatioE4, onWire.pixelAspectRatioE4)
+            assertNull(HeadUnitScreenConfig.pendingMarginUpdate())
+
             val fromNewWindow = announce()
+            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = true))
             assertWire(fromNewWindow, marginW = 380, marginH = 192, par = 10000)
+            HeadUnitScreenConfig.recordMarginUpdate(update.copy(width = 111))
+            assertEquals(380, HeadUnitScreenConfig.announcedVideoGeometry()!!.widthMargin)
 
             // The outgoing Activity still has its watcher until destruction.
             dispatch(insets(cutout = Insets.NONE))

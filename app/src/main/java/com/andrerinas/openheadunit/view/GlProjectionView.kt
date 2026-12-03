@@ -111,7 +111,7 @@ class GlProjectionView(context: Context) : GLSurfaceView(context), IProjectionVi
     }
 
     override fun setVideoScale(scaleX: Float, scaleY: Float) {
-        renderer.setScale(scaleX, scaleY)
+        queueEvent { renderer.setScale(scaleX, scaleY) }
     }
 
     fun setDesaturation(value: Float) {
@@ -172,8 +172,11 @@ class GlProjectionView(context: Context) : GLSurfaceView(context), IProjectionVi
         }
 
         fun setScale(x: Float, y: Float) {
+            if (mScaleX == x && mScaleY == y) return
             mScaleX = x
             mScaleY = y
+            // A static map can keep the same decoded frame across a window resize.
+            requestRender()
         }
 
         private val vertexShaderCode = """

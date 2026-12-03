@@ -1568,14 +1568,14 @@ class CommManager(
             mutableListOf(Triple(0, 0, 0))))
     }
 
-    fun sendUpdateUiConfigRequest(left: Int, top: Int, right: Int, bottom: Int) {
-        val owner = _transport ?: return
-        if (_connectionState.value != ConnectionState.TransportStarted) return
-        val display = owner.galContract?.display ?: return
+    internal fun sendUpdateUiConfigRequest(update: HeadUnitScreenConfig.MarginUpdate): Boolean {
+        val owner = _transport ?: return false
+        if (owner !== update.transport || _connectionState.value != ConnectionState.TransportStarted) return false
+        val display = owner.galContract?.display ?: return false
         val request = com.andrerinas.openheadunit.aap.protocol.messages.UpdateUiConfigRequest(
-            display.margins(left, top, right, bottom))
-        AppLog.i("[UI_DEBUG_FIX] TX UpdateUiConfigRequest: L=$left T=$top R=$right B=$bottom")
-        owner.send(request)
+            display.margins(update.left, update.top, update.right, update.bottom))
+        if (!owner.sendUiConfigRequest(request, update)) return false
+        AppLog.i("[UI_DEBUG_FIX] TX UpdateUiConfigRequest: L=${update.left} T=${update.top} R=${update.right} B=${update.bottom}")
         // The trailing gain-only notification does *not* bring a keyframe forward, whatever this
         // comment used to claim. Dropped-frame-keyframe round 4 fired sixteen of these config
         // requests on a live stream: the phone acknowledged every one and its keyframe cadence never
@@ -1584,6 +1584,7 @@ class CommManager(
         if (!projectionVideoFocusSuppressed) {
             owner.send(com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent(gain = true, unsolicited = true))
         }
+        return true
     }
 
     private fun setProjectionVideoFocusSuppressed(suppressed: Boolean) {

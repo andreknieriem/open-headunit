@@ -153,6 +153,19 @@
 
         </activity>
 
+        <activity
+            android:name=".aap.EmbeddedProjectionActivity"
+            android:allowEmbedded="true"
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:hardwareAccelerated="true"
+            android:launchMode="standard"
+            android:permission="android.permission.MANAGE_ACTIVITY_STACKS"
+            android:resizeableActivity="true"
+            android:taskAffinity="${applicationId}.embedded"
+            android:theme="@style/AppTheme" />
+
         <!--
             excludeFromRecents/noHistory/taskAffinity: this is a translucent trampoline the system
             launches on every USB attach once it is the default handler. Without them it lands in
@@ -302,7 +315,9 @@
         <service
             android:name=".aap.EmbeddedProjectionHostService"
             android:exported="true"
-            android:permission="android.permission.MANAGE_ACTIVITY_STACKS" />
+            android:permission="android.permission.MANAGE_ACTIVITY_STACKS">
+            <meta-data android:name="com.andrerinas.openheadunit.EMBEDDED_WINDOW_HANDOFF" android:value="true" />
+        </service>
         <service android:name=".location.GpsLocationService" />
         <service
             android:name=".main.FloatingButtonService"

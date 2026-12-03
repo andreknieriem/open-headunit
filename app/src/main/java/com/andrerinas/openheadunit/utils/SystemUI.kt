@@ -209,6 +209,9 @@ object SystemUI {
         observers[root]?.get()?.measureSurface(view, measure)
     }
 
+    internal fun hasMeasuredProjection(root: View): Boolean =
+        observers[root]?.get()?.hasMeasuredProjection() == true
+
     private data class FitPolicy(
         val mode: Settings.FullscreenMode,
         val automatic: Boolean,
@@ -296,7 +299,8 @@ object SystemUI {
             mode, mode == Settings.FullscreenMode.NONE && !enforcesEdgeToEdge(window),
             Insets.of(settings.insetLeft, settings.insetTop, settings.insetRight, settings.insetBottom),
             root.resources.configuration.orientation,
-            HeadUnitScreenConfig.computeSettingsHash(settings, root.resources.configuration.orientation),
+            HeadUnitScreenConfig.computeSettingsHash(
+                settings, root.resources.configuration.orientation, DisplayTargets.displayIdOf(root.context)),
         )
 
         fun configure(mode: Settings.FullscreenMode, notesCanvas: Boolean, callback: (() -> Unit)?) {
@@ -418,11 +422,13 @@ object SystemUI {
 
         private fun padding(): Insets = Insets.of(root.paddingLeft, root.paddingTop, root.paddingRight, root.paddingBottom)
 
-        private fun canMeasureSurface(): Boolean = notesCanvas && activeObserver?.get() === this &&
+        fun hasMeasuredProjection(): Boolean = notesCanvas && activeObserver?.get() === this &&
+            HeadUnitScreenConfig.isWindowMeasurementCurrent(owner)
+
+        private fun canMeasureSurface(): Boolean = hasMeasuredProjection() &&
             !root.isLayoutRequested && applied?.ime == false &&
             delivered == applied?.let { Layout(root.width, root.height, it) } &&
-            applied?.policy == policy() && applied?.padding == padding() &&
-            HeadUnitScreenConfig.isWindowMeasurementCurrent(owner)
+            applied?.policy == policy() && applied?.padding == padding()
 
         fun measureSurface(view: View, measure: () -> Unit) {
             if (!notesCanvas || activeObserver?.get() !== this || applied?.ime == true ||

@@ -20,11 +20,26 @@ them.
 
 A system launcher with `android.permission.MANAGE_ACTIVITY_STACKS` can bind explicitly to
 `com.andrerinas.openheadunit.aap.EmbeddedProjectionHostService` in the installed app package
-using `BIND_AUTO_CREATE`. Bind when the projection pane becomes visible and wait for
-`onServiceConnected` before initiating the connection. Keep the binding while the pane is
-waiting for a phone or reconnecting, and unbind when the pane is hidden. There are no Binder
-methods to call. The binding tells Open Headunit that the launcher will supply the projection
-window. Opening Open Headunit directly or explicitly raising the projection still works.
+with `BIND_AUTO_CREATE`. Bind when the pane becomes visible, wait for `onServiceConnected`
+before initiating a connection, and stay bound while waiting for a phone or reconnecting.
+Unbind when the pane is hidden. A plain bind (no intent action) tells Open Headunit that the
+launcher will supply the projection window. It requires no Binder calls and remains available
+on versions that support only this form of binding.
+
+To take over an existing standalone window, check the service metadata with
+`PackageManager.GET_META_DATA`. Use the plain bind if
+`com.andrerinas.openheadunit.EMBEDDED_WINDOW_HANDOFF` is absent or false. If it is true and
+`com.andrerinas.openheadunit.aap.EmbeddedProjectionActivity` is available, the launcher can
+request a handoff.
+
+1. Bind to the same explicit service with the action
+   `com.andrerinas.openheadunit.ACTION_CLAIM_EMBEDDED_WINDOW`.
+2. In `onServiceConnected`, wrap the returned binder in a `Messenger`. Send a `Message`
+   with `what = 1` and set `replyTo` to the launcher's reply `Messenger`.
+3. Wait for a reply with `what = 1`. An `arg1` of `0` means there was no standalone window
+   on the primary display to close. An `arg1` of `1` means the standalone windows present
+   at the time of the request have been destroyed. After either reply, the launcher can start
+   `EmbeddedProjectionActivity` explicitly on its hosted display when ready for projection.
 
 ## Sending a command
 

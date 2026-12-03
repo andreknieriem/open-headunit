@@ -179,8 +179,11 @@ private class ObserverFixture(
     private fun emitSessionState(state: Int, reason: Int = 0) {}
     private fun quiesceWirelessForWiredSession() {}
     private fun cancelProjectionRaiseDeadline() {}
-    private fun armProjectionRaiseDeadline(value: Any) {}
-    private fun launchAapProjectionActivity() = Unit
+    private fun armProjectionRaiseDeadline(raiseAttempted: Boolean) {}
+    private fun launchAapProjectionActivity(automatic: Boolean): Boolean {
+        check(automatic) { "Handshake completion must use automatic projection routing" }
+        return true
+    }
     private fun sendBroadcast(intent: Intent) {}
     private var isDestroying = false
     // PRODUCTION XYAUTO

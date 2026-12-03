@@ -238,8 +238,11 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     private fun quiesceWirelessForWiredSession() {}
     private fun wifiLockHeldForMs(): Long? = null
     private fun cancelProjectionRaiseDeadline() {}
-    private fun armProjectionRaiseDeadline(value: Any) {}
-    private fun launchAapProjectionActivity() = Unit
+    private fun armProjectionRaiseDeadline(raiseAttempted: Boolean) {}
+    private fun launchAapProjectionActivity(automatic: Boolean): Boolean {
+        check(automatic) { "Handshake completion must use automatic projection routing" }
+        return true
+    }
     private fun sendBroadcast(intent: Intent) {}
     // XYAUTO
     private fun maybeAutoResumePlaybackOnReconnect() {}

@@ -127,6 +127,9 @@ Open Headunit supports three ways to run CarPlay:
 - CarPlay testing, stabilization & Wireless CarPlay UI integration
 
 ## Changelog
+### 4.2.0-alpha2 (unreleased)
+- Video: use the TI Ducati hardware decoder's visible crop rectangle for projection aspect ratio sizing on OMAP/CQ1301 units (#1384), thanks to @Liandr
+
 ### 4.2.0-alpha1
 - Apple CarPlay (experimental, verified on real hardware): supports USB CarPlay dongles, Native Wired USB CarPlay (userspace IPv6/TCP/UDP over USB CDC-NCM, no VPN required), and Native Wireless CarPlay (Bluetooth iAP2 + 5 GHz Wi-Fi Direct + mDNS + AirPlay; native modes require a user-supplied MFi identity) (#1374), thanks to @o-jcardenass for the initial implementation and TCP/unplug hardening
 - Performance & Video: cut CPU work during projection sessions and at start-up on slow head units, and narrow the 2.4 GHz video cap to the wireless links that need it (#1332), thanks to @o-jcardenass

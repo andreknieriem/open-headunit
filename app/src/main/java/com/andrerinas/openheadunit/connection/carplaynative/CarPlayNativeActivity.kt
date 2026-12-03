@@ -69,6 +69,14 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
         container = findViewById(R.id.carplay_box_container)
         projectionView = findViewById(R.id.carplay_box_view)
         loadingOverlay = findViewById(R.id.carplay_loading_overlay)
+        findViewById<android.view.View>(R.id.carplay_loading_cancel)?.setOnClickListener {
+            if (usingWireless) {
+                wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
+            } else {
+                wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
+            }
+            finish()
+        }
         projectionView.appliesProjectionScale = false
         SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
         container.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->

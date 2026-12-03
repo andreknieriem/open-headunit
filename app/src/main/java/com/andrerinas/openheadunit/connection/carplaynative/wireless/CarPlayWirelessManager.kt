@@ -224,8 +224,10 @@ class CarPlayWirelessManager(
             mdns?.resetDiscovery()
         }
         if (reason == CarPlayNativeManager.USER_EXIT) {
-            // Rebind AirPlayServer by cycling the connection cleanly on user exit.
-            bluetooth?.dropActiveLink()
+            // Fully disconnect on user exit: close AirPlay, Bluetooth iAP2, mDNS, and the P2P AP
+            // so the iPhone does not auto-reconnect 2 seconds later and can rejoin normal Wi-Fi.
+            // Tapping "Start Wireless CarPlay" on the Home screen calls start() again cleanly.
+            close()
         }
     }
 

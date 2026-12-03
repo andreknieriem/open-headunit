@@ -94,12 +94,7 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (usingWireless) {
-                    wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
-                } else {
-                    wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
-                }
-                finish()
+                showExitDialog()
             }
         })
         container.setOnTouchListener { _, event -> onTouch(event) }
@@ -136,6 +131,33 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
                 }
             }
         }
+    }
+
+    private fun showExitDialog() {
+        val options = arrayOf(
+            getString(R.string.exit_dialog_stop),
+            getString(R.string.exit_dialog_background),
+        )
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.DarkAlertDialog)
+            .setTitle(R.string.exit_dialog_title)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> {
+                        if (usingWireless) {
+                            wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
+                        } else {
+                            wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
+                        }
+                        finish()
+                    }
+                    1 -> {
+                        // Leave the session running and return to the app home screen.
+                        finish()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun hideLoadingOverlay() {

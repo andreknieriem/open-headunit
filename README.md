@@ -127,7 +127,7 @@ Open Headunit supports three ways to run CarPlay:
 - CarPlay testing, stabilization & Wireless CarPlay UI integration
 
 ## Changelog
-### 4.2.0-alpha1 (unreleased)
+### 4.2.0-alpha1
 - First CarPlay Support (experimental, untested — testers wanted!). Thanks to @o-jcardenass for the initial implementation.
 - Test APK: [Download `app-github-debug-apk`](https://github.com/andreknieriem/open-headunit/suites/126749655993/artifacts/15597747156) (`sha256:8babcb358cbbe5adae4d3ade67cf5567606ba724217babbe2cb08a43282f28b1`, requires GitHub login)
 

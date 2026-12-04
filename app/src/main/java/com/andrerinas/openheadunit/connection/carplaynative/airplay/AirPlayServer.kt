@@ -283,15 +283,25 @@ class AirPlayServer(
                     Rtsp.Response(headers = listOf("Content-Type" to RtspRoutes.CONTENT_OCTET), body = body)
                 }
             }
-            Route.Info -> Rtsp.Response(headers = listOf("Content-Type" to RtspRoutes.CONTENT_PLIST), body = InfoPlist.encode(info))
+            Route.Info -> {
+                AppLog.i("CarPlayNative: /info sent (audio=${!info.disableAudioOutput}, rate=${info.entertainmentSampleRate}, wirelessMedia=${info.wirelessMediaAudio})")
+                Rtsp.Response(headers = listOf("Content-Type" to RtspRoutes.CONTENT_PLIST), body = InfoPlist.encode(info))
+            }
             Route.Setup -> setup(request)
-            Route.Record -> Rtsp.Response()
+            Route.Record -> Rtsp.Response(headers = listOf("Audio-Latency" to "0"))
             Route.Teardown -> teardown(request)
             Route.Command -> {
                 (decode(request.body) as? PlistValue.Dict)?.get("type")?.asText?.let { AppLog.d("CarPlayNative: phone command $it") }
                 Rtsp.Response()
             }
-            Route.Feedback, Route.Options, Route.Other -> Rtsp.Response()
+            Route.Feedback -> Rtsp.Response(
+                headers = listOf("Content-Type" to RtspRoutes.CONTENT_PLIST),
+                body = BinaryPlist.encode(PlistValue.Dict(emptyList())),
+            )
+            Route.Options -> Rtsp.Response(
+                headers = listOf("Public" to "SETUP, RECORD, TEARDOWN, FLUSH, OPTIONS, GET_PARAMETER, SET_PARAMETER, POST, GET"),
+            )
+            Route.Other -> Rtsp.Response()
         }
 
         private fun decode(body: ByteArray): PlistValue? = try { BinaryPlist.decode(body) } catch (_: PlistException) { null }
@@ -404,8 +414,14 @@ class AirPlayServer(
             val entries = ArrayList<PlistValue>()
             for (stream in streams) {
                 when (stream) {
-                    is SetupNegotiation.Stream.Screen -> screenEntry(stream, shared)?.let(entries::add)
-                    is SetupNegotiation.Stream.Audio -> audioEntry(stream, shared)?.let(entries::add)
+                    is SetupNegotiation.Stream.Screen -> {
+                        AppLog.i("CarPlayNative: SETUP stream screen (connId=${stream.connectionId != null})")
+                        screenEntry(stream, shared)?.let(entries::add)
+                    }
+                    is SetupNegotiation.Stream.Audio -> {
+                        AppLog.i("CarPlayNative: SETUP stream audio type=${stream.type} audioType=${stream.audioType} formatBits=0x${stream.formatBits.toString(16)} connId=${stream.connectionId != null}")
+                        audioEntry(stream, shared)?.let(entries::add)
+                    }
                     is SetupNegotiation.Stream.Unsupported -> AppLog.i("CarPlayNative: stream type ${stream.type} is not served")
                 }
             }

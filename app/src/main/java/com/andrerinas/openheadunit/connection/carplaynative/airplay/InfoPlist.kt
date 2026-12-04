@@ -51,6 +51,8 @@ object InfoPlist {
         val offerMainHighMedia: Boolean,
         /** Stage 2 plays PCM only, so production passes false. */
         val offerOpus: Boolean,
+        /** Wireless CarPlay advertises type 102 `media` in AAC-LC (44.1 & 48 kHz) with a matching latency entry. */
+        val wirelessMediaAudio: Boolean = false,
     )
 
     const val MAIN_UUID = "b7e6c5a0-1111-4000-8000-000000000001"
@@ -76,6 +78,7 @@ object InfoPlist {
     private const val AUDIO_FORMAT_3 = 1L shl 20
     private const val AUDIO_UNENCRYPTED = 1L shl 22
     private const val AUDIO_AES_MFI = 1L shl 26
+    private const val LEGACY_PAIRING = 1L shl 27
     private const val RAOP = 1L shl 30
     private const val CARPLAY = 1L shl 32
     private const val CARPLAY_CONTROL = 1L shl 37
@@ -84,6 +87,7 @@ object InfoPlist {
 
     const val FEATURES = SCREEN or SCREEN_ROTATE or AUDIO or AUDIO_FORMAT_1 or AUDIO_FORMAT_3 or
         AUDIO_UNENCRYPTED or AUDIO_AES_MFI or RAOP or CARPLAY or CARPLAY_CONTROL or COREUTILS_PAIRING
+    const val WIRELESS_FEATURES = (FEATURES and AUDIO_UNENCRYPTED.inv()) or LEGACY_PAIRING
     const val AUDIO_FEATURES = AUDIO or AUDIO_REDUNDANT or AUDIO_FORMAT_1 or AUDIO_FORMAT_3 or
         AUDIO_UNENCRYPTED or AUDIO_AES_MFI or BUFFERED_AUDIO
 
@@ -92,7 +96,8 @@ object InfoPlist {
     fun build(config: Config): PlistValue.Dict {
         val displays = mutableListOf(display(config.main, STREAM_TYPE_MAIN_SCREEN, MAIN_UUID, config.appearanceSetting))
         config.cluster?.let { displays += display(it, STREAM_TYPE_ALT_SCREEN, ALT_UUID, config.appearanceSetting) }
-        val features = if (config.disableAudioOutput) FEATURES and AUDIO_FEATURES.inv() else FEATURES
+        val baseFeatures = if (config.wirelessMediaAudio) WIRELESS_FEATURES else FEATURES
+        val features = if (config.disableAudioOutput) baseFeatures and AUDIO_FEATURES.inv() else baseFeatures
 
         val info = mutableListOf<Pair<String, PlistValue>>(
             "sourceVersion" to text(config.sourceVersion),
@@ -105,13 +110,22 @@ object InfoPlist {
             "name" to text(config.deviceName),
             "nightMode" to PlistValue.Bool(config.main.mapNight),
             "rightHandDrive" to PlistValue.Bool(config.rightHandDrive),
-            "keepAliveLowPower" to PlistValue.Bool(true),
+            "keepAliveLowPower" to PlistValue.Bool(!config.wirelessMediaAudio),
             "keepAliveSendStatsAsBody" to PlistValue.Bool(false),
-            "modes" to modes(),
+            "modes" to modes(config.wirelessMediaAudio),
         )
+        if (config.wirelessMediaAudio) {
+            info += "protocolVersion" to text("1.0")
+            info += "limitedUI" to PlistValue.Bool(false)
+        }
         if (!config.disableAudioOutput) {
-            info += "audioLatencies" to audioLatencies()
-            info += "audioFormats" to audioFormats(config.entertainmentSampleRate, config.offerMainHighMedia, config.offerOpus)
+            info += "audioLatencies" to audioLatencies(config.wirelessMediaAudio)
+            info += "audioFormats" to audioFormats(
+                config.entertainmentSampleRate,
+                config.offerMainHighMedia,
+                config.offerOpus,
+                config.wirelessMediaAudio,
+            )
         }
         info += "extendedFeatures" to PlistValue.Items(listOf(text("vocoderInfo"), text("enhancedRequestCarUI")))
         info += "displays" to PlistValue.Items(displays)
@@ -158,18 +172,49 @@ object InfoPlist {
         "unborrowConstraint" to int(CONSTRAINT_ANYTIME),
     )
 
-    private fun modes() = dict(
-        "resources" to PlistValue.Items(listOf(resource(RESOURCE_SCREEN), resource(RESOURCE_AUDIO))),
-        "appStates" to PlistValue.Items(
-            listOf(
-                dict("appStateID" to int(2), "state" to PlistValue.Bool(false)),
-                dict("appStateID" to int(1), "speechMode" to num(-1)),
-                dict("appStateID" to int(3), "state" to PlistValue.Bool(false)),
+    private fun modes(wirelessMediaAudio: Boolean): PlistValue.Dict {
+        if (wirelessMediaAudio) {
+            return dict(
+                "resources" to PlistValue.Items(
+                    listOf(
+                        dict("resourceID" to int(RESOURCE_SCREEN), "transferType" to int(2)),
+                        dict("resourceID" to int(RESOURCE_AUDIO), "transferType" to int(2)),
+                    ),
+                ),
+            )
+        }
+        return dict(
+            "resources" to PlistValue.Items(listOf(resource(RESOURCE_SCREEN), resource(RESOURCE_AUDIO))),
+            "appStates" to PlistValue.Items(
+                listOf(
+                    dict("appStateID" to int(2), "state" to PlistValue.Bool(false)),
+                    dict("appStateID" to int(1), "speechMode" to num(-1)),
+                    dict("appStateID" to int(3), "state" to PlistValue.Bool(false)),
+                ),
             ),
-        ),
-    )
+        )
+    }
 
-    private fun audioLatencies(): PlistValue {
+    private fun audioLatencies(wirelessMediaAudio: Boolean): PlistValue {
+        if (wirelessMediaAudio) {
+            fun wirelessEntry(kind: Long, audioType: String, inputUs: Long?, outputUs: Long): PlistValue {
+                val fields = mutableListOf<Pair<String, PlistValue>>(
+                    "type" to int(kind),
+                    "audioType" to text(audioType),
+                )
+                if (inputUs != null) fields += "inputLatencyMicros" to int(inputUs)
+                fields += "outputLatencyMicros" to int(outputUs)
+                return PlistValue.Dict(fields)
+            }
+            return PlistValue.Items(
+                listOf(
+                    wirelessEntry(102, "media", null, 80_000L),
+                    wirelessEntry(100, "telephony", 60_000L, 35_000L),
+                    wirelessEntry(100, "speechRecognition", 60_000L, 35_000L),
+                    wirelessEntry(100, "default", 60_000L, 35_000L),
+                ),
+            )
+        }
         fun entry(kind: Long, audioType: String?): PlistValue {
             val fields = mutableListOf<Pair<String, PlistValue>>(
                 "type" to int(kind), "inputLatencyMicros" to int(0), "outputLatencyMicros" to int(0),
@@ -186,13 +231,30 @@ object InfoPlist {
         )
     }
 
-    private fun audioFormats(entertainmentRate: Int, offerMainHighMedia: Boolean, offerOpus: Boolean): PlistValue {
+    private fun audioFormats(
+        entertainmentRate: Int,
+        offerMainHighMedia: Boolean,
+        offerOpus: Boolean,
+        wirelessMediaAudio: Boolean,
+    ): PlistValue {
         fun entry(kind: Long, audioType: String, output: Long, input: Long?): PlistValue {
             val fields = mutableListOf<Pair<String, PlistValue>>(
                 "type" to int(kind), "audioType" to text(audioType), "audioOutputFormats" to int(output),
             )
             if (input != null) fields += "audioInputFormats" to int(input)
             return PlistValue.Dict(fields)
+        }
+        if (wirelessMediaAudio) {
+            return PlistValue.Items(
+                listOf(
+                    entry(102, "media", 0xC0_0000L, null),
+                    entry(100, "telephony", 0x0C00_0054L, 0x0C00_0054L),
+                    entry(100, "speechRecognition", 0x0C00_0054L, 0x0C00_0054L),
+                    entry(100, "default", 0x1_0C00_0000L, 0x0C00_0000L),
+                    entry(100, "alert", 0x1_0000_0000L, null),
+                    entry(101, "default", 0x1_0000_0000L, null),
+                ),
+            )
         }
         val is48 = entertainmentRate == 48000
         val pcmVoice = 0x3fcL

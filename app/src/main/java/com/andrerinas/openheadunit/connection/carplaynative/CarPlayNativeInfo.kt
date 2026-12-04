@@ -49,6 +49,7 @@ data class CarPlayNativeOptions(
 /** The /info input of a session. Stage 2 plays media in LPCM only, so it offers no HEVC, no cluster, no AAC on 102 and no Opus. */
 object CarPlayNativeInfo {
     const val SOURCE_VERSION = "950.7.1"
+    const val WIRELESS_SOURCE_VERSION = "320.17"
     private const val ENTERTAINMENT_SAMPLE_RATE = 48_000
 
     fun config(
@@ -58,6 +59,7 @@ object CarPlayNativeInfo {
         displayHeight: Int,
         densityDpi: Int,
         options: CarPlayNativeOptions = CarPlayNativeOptions(),
+        wireless: Boolean = false,
     ): InfoPlist.Config {
         val (width, height) = CarPlayBoxMessages.openSize(displayWidth, displayHeight)
         val effectiveDpi = if (options.overrideDpi > 0) options.overrideDpi else densityDpi.coerceAtLeast(1)
@@ -66,7 +68,7 @@ object CarPlayNativeInfo {
             deviceName = product.name,
             deviceId = deviceId,
             btMac = deviceId,
-            sourceVersion = SOURCE_VERSION,
+            sourceVersion = if (wireless) WIRELESS_SOURCE_VERSION else SOURCE_VERSION,
             model = product.modelIdentifier,
             manufacturer = product.manufacturer,
             hevc = false,
@@ -85,8 +87,9 @@ object CarPlayNativeInfo {
             oemLabel = product.name,
             rightHandDrive = options.rightHandDrive,
             appearanceSetting = 1,
-            offerMainHighMedia = false,
+            offerMainHighMedia = wireless,
             offerOpus = false,
+            wirelessMediaAudio = wireless,
         )
     }
 }

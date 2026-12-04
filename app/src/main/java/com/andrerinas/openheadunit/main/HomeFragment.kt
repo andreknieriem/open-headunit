@@ -1960,10 +1960,13 @@ class HomeFragment : Fragment() {
 
     private fun exitApp() {
         val appSettings = App.provide(requireContext()).settings
-        val keepServiceAlive = appSettings.autoStartOnBoot ||
-            appSettings.autoStartOnScreenOn ||
-            (appSettings.effectiveAutoStartOnUsb && appSettings.reopenOnReconnection)
-        if (keepServiceAlive) {
+        val exitAction = ExitActionPolicy.homeExit(
+            appSettings.exitStopsEverything,
+            appSettings.autoStartOnBoot,
+            appSettings.autoStartOnScreenOn,
+            appSettings.effectiveAutoStartOnUsb && appSettings.reopenOnReconnection,
+        )
+        if (exitAction == ExitActionPolicy.Action.DISCONNECT) {
             val disconnectIntent = Intent(requireContext(), AapService::class.java).apply {
                 action = AapService.ACTION_DISCONNECT
             }

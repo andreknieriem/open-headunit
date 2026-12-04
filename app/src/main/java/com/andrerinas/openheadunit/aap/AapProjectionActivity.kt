@@ -108,6 +108,7 @@ import com.andrerinas.openheadunit.main.RenameNotice
 import com.andrerinas.openheadunit.main.Aa174Notice
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.andrerinas.openheadunit.main.AutoStartOfferPolicy
+import com.andrerinas.openheadunit.main.ExitActionPolicy
 import com.andrerinas.openheadunit.main.MainActivity
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ExternalBtTransportPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaHandshakeManager
@@ -345,6 +346,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     private var lastSurfaceSetMs = 0L
     private val relaunchRecovery = com.andrerinas.openheadunit.decoder.video.SurfaceRecoveryState()
+
+    /** The dialog Stop: ends the service when Exit stops everything is on, else the session. */
+    private fun requestProjectionStop() {
+        val action = if (ExitActionPolicy.dialogStop(settings.exitStopsEverything) == ExitActionPolicy.Action.STOP_SERVICE)
+            AapService.ACTION_STOP_SERVICE else AapService.ACTION_DISCONNECT
+        ContextCompat.startForegroundService(this, Intent(this, AapService::class.java).apply { this.action = action })
+    }
 
     /** The service revokes the retained WPP lease before publishing Disconnected. */
     private fun requestProjectionExit() {
@@ -2260,7 +2268,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                 val selected = options[which]
                 when (selected.titleResId) {
                     R.string.exit_dialog_stop -> {
-                        requestProjectionExit()
+                        requestProjectionStop()
                         finish()
                     }
                     R.string.exit_dialog_end_stay_armed -> {

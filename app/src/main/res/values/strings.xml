@@ -370,6 +370,16 @@
     <string name="theme_signal_detected_format">This head unit publishes its theme in %1$s (%2$s). Follow it?</string>
     <string name="theme_signal_use_detected">Use this signal</string>
     <string name="theme_signal_help">Some head units keep their light/dark theme in their own system setting and never change the Android night mode. The app then follows that setting, and the system bar colors per theme change with it.</string>
+    <string name="theme_signal_detect">Detect from theme switch</string>
+    <string name="theme_signal_detect_state_question">Which theme is the head unit showing right now?</string>
+    <string name="theme_signal_detect_switch">Switch the theme on the head unit, wait a few seconds, then press Done.</string>
+    <string name="theme_signal_detect_done">Done</string>
+    <string name="theme_signal_detect_none">No setting changed. Try again.</string>
+    <string name="theme_signal_detect_pick">Which setting changed with the theme?</string>
+    <string name="theme_signal_detect_saved">Profile saved</string>
+    <string name="theme_signal_browse">Browse settings</string>
+    <string name="theme_signal_browse_filter">Filter</string>
+    <string name="theme_signal_browse_picked">Key chosen. Set the values for the dark and light theme.</string>
     <string name="night_mode_start">Night Mode Start Time</string>
     <string name="night_mode_end">Night Mode End Time</string>
     <string name="night_mode_time_help">Dark mode is on from the start time to the end time each day. The range can pass midnight, for example 22:00 to 06:00. The times use this unit\'s clock.</string>

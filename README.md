@@ -128,7 +128,7 @@ Open Headunit supports three ways to run CarPlay:
 
 ## Changelog
 ### 4.2.0-alpha2 (unreleased)
-- App theme: add "System theme signal" that follows a head unit's own light/dark setting when it never changes the Android night mode, with a ready-made BAIC BJ30 / BJ30E profile (`key_c52x_skin`), a custom key/values profile, and an offer to use it when the key is found; system bar colors per theme follow it, including on the projection screen
+- App theme: add "System theme signal" that follows a head unit's own light/dark setting when it never changes the Android night mode, with a ready-made BAIC BJ30 / BJ30E profile (`key_c52x_skin`), a custom key/values profile that can be detected by switching the unit's theme or picked from a list of its settings, and an offer to use it when the key is found; system bar colors per theme follow it, including on the projection screen
 - Apple CarPlay: add platform selector (Android Auto / Apple CarPlay / Both) with strict settings filtering, CarPlay setup wizard step, fullscreen & right-hand drive / night mode / FPS / DPI options, steering-wheel & hardware key support via HID, Home screen CarPlay card, loading overlay with Cancel, styled exit dialog, clean wireless disconnect/reconnect, and AA/CarPlay mutual exclusion (#1386)
 - Video: use the TI Ducati hardware decoder's visible crop rectangle for projection aspect ratio sizing on OMAP/CQ1301 units (#1384), thanks to @Liandr
 

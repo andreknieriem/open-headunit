@@ -25,6 +25,7 @@ import com.andrerinas.openheadunit.main.settings.SettingItem
 import com.andrerinas.openheadunit.main.settings.SettingsAdapter
 import com.andrerinas.openheadunit.utils.AppThemeManager
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.utils.ThemeSignalDetector
 import com.andrerinas.openheadunit.utils.ThemeSignalProfile
 import com.andrerinas.openheadunit.utils.ToastUtils
 import android.hardware.Sensor
@@ -534,6 +535,122 @@ class DarkModeFragment : Fragment(), SensorEventListener {
             .show()
     }
 
+    private fun namespaceLabel(ns: ThemeSignalProfile.Namespace) = when (ns) {
+        ThemeSignalProfile.Namespace.SYSTEM -> "System"
+        ThemeSignalProfile.Namespace.GLOBAL -> "Global"
+        ThemeSignalProfile.Namespace.SECURE -> "Secure"
+    }
+
+    /** Step 1: ask which theme the unit shows now and take the first snapshot of its settings. */
+    private fun startThemeSignalDetect() {
+        val ctx = requireContext()
+        MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
+            .setTitle(R.string.theme_signal_detect)
+            .setMessage(R.string.theme_signal_detect_state_question)
+            .setPositiveButton(R.string.theme_signal_state_dark) { _, _ ->
+                detectThemeSignalStep2(true, ThemeSignalDetector.snapshot(ctx.contentResolver))
+            }
+            .setNegativeButton(R.string.theme_signal_state_light) { _, _ ->
+                detectThemeSignalStep2(false, ThemeSignalDetector.snapshot(ctx.contentResolver))
+            }
+            .setNeutralButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** Step 2: after the user switched the theme, snapshot again and offer what changed. */
+    private fun detectThemeSignalStep2(
+        wasDark: Boolean,
+        before: Map<ThemeSignalDetector.Entry, Int>
+    ) {
+        val ctx = requireContext()
+        MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
+            .setTitle(R.string.theme_signal_detect)
+            .setMessage(R.string.theme_signal_detect_switch)
+            .setCancelable(false)
+            .setPositiveButton(R.string.theme_signal_detect_done) { _, _ ->
+                val changes = ThemeSignalDetector.diff(before, ThemeSignalDetector.snapshot(ctx.contentResolver))
+                when (changes.size) {
+                    0 -> ToastUtils.showToast(ctx, getString(R.string.theme_signal_detect_none), Toast.LENGTH_LONG, force = true)
+                    1 -> applyDetectedThemeSignal(changes[0], wasDark)
+                    else -> {
+                        val labels = changes.map {
+                            "${it.entry.key} (${namespaceLabel(it.entry.namespace)}): ${it.before} → ${it.after}"
+                        }.toTypedArray()
+                        MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
+                            .setTitle(R.string.theme_signal_detect_pick)
+                            .setItems(labels) { _, which -> applyDetectedThemeSignal(changes[which], wasDark) }
+                            .setNegativeButton(R.string.cancel, null)
+                            .show()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun applyDetectedThemeSignal(change: ThemeSignalDetector.Change, wasDark: Boolean) {
+        settings.themeSignalProfileId = ThemeSignalProfile.CUSTOM_ID
+        settings.themeSignalCustomKey = change.entry.key
+        settings.themeSignalCustomNamespace = change.entry.namespace
+        // `before` is what the unit held while showing the theme the user named, `after` the other.
+        settings.themeSignalCustomDark = if (wasDark) change.before else change.after
+        settings.themeSignalCustomLight = if (wasDark) change.after else change.before
+        ToastUtils.showToast(context, getString(R.string.theme_signal_detect_saved), Toast.LENGTH_SHORT, force = true)
+        onThemeSignalProfileChanged()
+    }
+
+    /** Every integer setting of the unit with a filter, as a fallback to the detection. */
+    private fun showThemeSignalBrowser() {
+        val ctx = requireContext()
+        val all = ThemeSignalDetector.snapshot(ctx.contentResolver).entries
+            .sortedBy { it.key.key.lowercase() }
+        val density = ctx.resources.displayMetrics.density
+        val filter = android.widget.EditText(ctx).apply {
+            setHint(R.string.theme_signal_browse_filter)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            setSingleLine()
+        }
+        val list = android.widget.ListView(ctx)
+        val shown = ArrayList<Map.Entry<ThemeSignalDetector.Entry, Int>>()
+        val adapter = android.widget.ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1)
+        list.adapter = adapter
+        fun refill(query: String) {
+            val q = query.trim().lowercase()
+            shown.clear()
+            all.filterTo(shown) { q.isEmpty() || it.key.key.lowercase().contains(q) }
+            adapter.clear()
+            shown.forEach { adapter.add("${it.key.key} (${namespaceLabel(it.key.namespace)}) = ${it.value}") }
+        }
+        refill("")
+        filter.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
+            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) { refill(s?.toString().orEmpty()) }
+        })
+        val container = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val padding = (16 * density).toInt()
+            setPadding(padding, padding / 2, padding, 0)
+            addView(filter)
+            addView(list, android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT, (320 * density).toInt()))
+        }
+        val dialog = MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
+            .setTitle(R.string.theme_signal_browse)
+            .setView(container)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        list.setOnItemClickListener { _, _, position, _ ->
+            val picked = shown.getOrNull(position) ?: return@setOnItemClickListener
+            settings.themeSignalCustomKey = picked.key.key
+            settings.themeSignalCustomNamespace = picked.key.namespace
+            dialog.dismiss()
+            ToastUtils.showToast(context, getString(R.string.theme_signal_browse_picked), Toast.LENGTH_LONG, force = true)
+            onThemeSignalProfileChanged()
+        }
+        dialog.show()
+    }
+
     private fun addThemeSignalOptions(items: MutableList<SettingItem>) {
         val presets = ThemeSignalProfile.presets
         val ids = presets.map { it.id } + ThemeSignalProfile.CUSTOM_ID
@@ -607,6 +724,16 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                         onThemeSignalProfileChanged()
                     }
                 }
+            ))
+            items.add(SettingItem.ActionButton(
+                stableId = "themeSignalDetect",
+                textResId = R.string.theme_signal_detect,
+                onClick = { startThemeSignalDetect() }
+            ))
+            items.add(SettingItem.ActionButton(
+                stableId = "themeSignalBrowse",
+                textResId = R.string.theme_signal_browse,
+                onClick = { showThemeSignalBrowser() }
             ))
         }
 

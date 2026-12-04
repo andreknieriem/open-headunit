@@ -131,6 +131,16 @@
     <string name="theme_signal_detected_format">Ця магнітола зберігає тему в %1$s (%2$s). Слідувати їй?</string>
     <string name="theme_signal_use_detected">Використати цей сигнал</string>
     <string name="theme_signal_help">Деякі магнітоли зберігають світлу/темну тему у власному системному налаштуванні й не змінюють нічний режим Android. Застосунок слідує цьому налаштуванню, а кольори системних панелей для кожної теми змінюються разом із ним.</string>
+    <string name="theme_signal_detect">Визначити за зміною теми</string>
+    <string name="theme_signal_detect_state_question">Яка тема зараз увімкнена на магнітолі?</string>
+    <string name="theme_signal_detect_switch">Перемкніть тему на магнітолі, зачекайте кілька секунд і натисніть «Готово».</string>
+    <string name="theme_signal_detect_done">Готово</string>
+    <string name="theme_signal_detect_none">Жодне налаштування не змінилося. Спробуйте ще раз.</string>
+    <string name="theme_signal_detect_pick">Яке налаштування змінилося разом із темою?</string>
+    <string name="theme_signal_detect_saved">Профіль збережено</string>
+    <string name="theme_signal_browse">Список налаштувань</string>
+    <string name="theme_signal_browse_filter">Фільтр</string>
+    <string name="theme_signal_browse_picked">Ключ вибрано. Вкажіть значення для темної та світлої теми.</string>
     <string name="night_mode_start">Час початку нічного режиму</string>
     <string name="night_mode_end">Час закінчення нічного режиму</string>
     <string name="night_mode_time_help">Темний режим увімкнено щодня від часу початку до часу завершення. Діапазон може переходити через північ, наприклад з 22:00 до 06:00. Час береться з годинника цього пристрою.</string>

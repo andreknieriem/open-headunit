@@ -131,6 +131,16 @@
     <string name="theme_signal_detected_format">Эта магнитола хранит тему в %1$s (%2$s). Следовать ей?</string>
     <string name="theme_signal_use_detected">Использовать этот сигнал</string>
     <string name="theme_signal_help">Некоторые магнитолы хранят светлую/тёмную тему в собственной системной настройке и не меняют ночной режим Android. Приложение следует этой настройке, а цвета системных панелей для каждой темы меняются вместе с ней.</string>
+    <string name="theme_signal_detect">Определить по смене темы</string>
+    <string name="theme_signal_detect_state_question">Какая тема сейчас включена на магнитоле?</string>
+    <string name="theme_signal_detect_switch">Переключите тему на магнитоле, подождите несколько секунд и нажмите «Готово».</string>
+    <string name="theme_signal_detect_done">Готово</string>
+    <string name="theme_signal_detect_none">Ни одна настройка не изменилась. Попробуйте ещё раз.</string>
+    <string name="theme_signal_detect_pick">Какая настройка изменилась вместе с темой?</string>
+    <string name="theme_signal_detect_saved">Профиль сохранён</string>
+    <string name="theme_signal_browse">Список настроек</string>
+    <string name="theme_signal_browse_filter">Фильтр</string>
+    <string name="theme_signal_browse_picked">Ключ выбран. Укажите значения для тёмной и светлой темы.</string>
     <string name="night_mode_start">Время начала ночного режима</string>
     <string name="night_mode_end">Время окончания ночного режима</string>
     <string name="night_mode_time_help">Тёмный режим включён каждый день с времени начала до времени окончания. Диапазон может переходить через полночь, например с 22:00 до 06:00. Время берётся с часов этого устройства.</string>

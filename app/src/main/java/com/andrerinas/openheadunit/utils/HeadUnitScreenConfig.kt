@@ -6,6 +6,7 @@ import android.util.DisplayMetrics
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.aap.NarrowBandProfilePolicy
 import com.andrerinas.openheadunit.aap.protocol.proto.Control
+import com.andrerinas.openheadunit.aap.protocol.proto.Media
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiBandCapability
 import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import java.lang.ref.WeakReference
@@ -49,13 +50,21 @@ object HeadUnitScreenConfig {
      * The phone chose the fallback: size and margins change together, then the view is laid out
      * again. The margins on the wire become the fallback's, so no drift is reported.
      */
-    fun adoptFallback(): Boolean {
+    fun adoptFallback(format: Control.Service.MediaSinkService.VideoConfiguration? = null, owner: Any? = null): Boolean {
         val adopted = synchronized(this) {
+            if (owner != null && announcementOwner?.get() !== owner) return false
             val offered = offeredFallback ?: return false
             if (adoptedFallback != null) return false
             announcedWidthMargin = offered.widthMargin
             announcedHeightMargin = offered.heightMargin
             adoptedFallback = offered
+            val size = VideoFallbackPolicy.sizeOf(offered.type)
+            wireVideoGeometry = announcedGeometry?.let { primary ->
+                primary.copy(resolution = offered.type, width = size.first, height = size.second,
+                    widthMargin = offered.widthMargin, heightMargin = offered.heightMargin,
+                    densityDecision = format?.let { primary.densityDecision.copy(announced = it.density) } ?: primary.densityDecision)
+            }
+            selectInitialMargins()
             updateActiveFit()
             offered
         }
@@ -65,15 +74,18 @@ object HeadUnitScreenConfig {
     }
 
     /** A later Start can return to primary; restore its margins and touch mapping together. */
-    internal fun selectAnnouncedVideo(index: Int, format: Control.Service.MediaSinkService.VideoConfiguration): Boolean {
-        if (index == VideoFallbackPolicy.FALLBACK_INDEX) return adoptFallback()
+    internal fun selectAnnouncedVideo(index: Int, format: Control.Service.MediaSinkService.VideoConfiguration, owner: Any? = null): Boolean {
+        if (index == VideoFallbackPolicy.FALLBACK_INDEX) return adoptFallback(format, owner)
         if (index != 0) return false
         val changed = synchronized(this) {
+            if (owner != null && announcementOwner?.get() !== owner) return@synchronized false
             if (adoptedFallback == null) return@synchronized false
             adoptedFallback = null
             negotiatedResolutionType = format.codecResolution
             announcedWidthMargin = format.marginWidth
             announcedHeightMargin = format.marginHeight
+            wireVideoGeometry = announcedGeometry
+            selectInitialMargins()
             updateActiveFit()
             true
         }
@@ -118,6 +130,7 @@ object HeadUnitScreenConfig {
 
     private data class WindowGeometry(
         val canvas: ProjectionCanvasPolicy.Measurement,
+        val drawable: ProjectionCanvasPolicy.Rect,
         val left: Int, val top: Int, val right: Int, val bottom: Int,
     )
 
@@ -145,11 +158,123 @@ object HeadUnitScreenConfig {
         val heightMargin: Int,
         val pixelAspectRatioE4: Int,
         val densityDecision: AnnouncedDensityPolicy.Decision,
+        // The input service has one coordinate range, even when video switches to its fallback.
+        val touchWidth: Int = width,
+        val touchHeight: Int = height,
     )
 
     private var announcedGeometry: AnnouncedGeometry? = null
     private var announcementOwner: WeakReference<Any>? = null
     private var geometryRevision = 0L
+
+    // The primary offer remains available for a repeated service discovery. Rendering and touch
+    // use the actual selected format, including any margins subsequently sent to the phone.
+    private var wireVideoGeometry: AnnouncedGeometry? = null
+    private var shownInEmbeddedWindow = false
+    private var confirmedVideoGeometry: AnnouncedGeometry? = null
+    private var selectedFormatRevision = 0L
+    private var unansweredMarginRequests = 0L
+    private var lastMarginFormatRevision = 0L
+
+    // A Start selects the margins in that discovery offer. Replies already on the same transport
+    // must still drain in order, even when they refer to the previously selected video format.
+    private fun selectInitialMargins() {
+        selectedFormatRevision++
+        confirmedVideoGeometry = wireVideoGeometry
+    }
+
+    @Synchronized
+    internal fun markMeasuredEmbeddedWindow() {
+        if (wireVideoGeometry != null && windowOwner != null && !windowMeasurementPending) shownInEmbeddedWindow = true
+    }
+
+    @Synchronized
+    internal fun usesHandoffFill(): Boolean =
+        wireVideoGeometry != null && shownInEmbeddedWindow && videoFitMode == Settings.VideoFitMode.FILL
+
+    // Repeated discovery must return its original offer. Only a live UiConfig request uses
+    // the selected format and the measured host window; the scaled video child can have
+    // a different size and can trigger another layout itself.
+    private fun desiredUiMargins(): VideoFallbackPolicy.Margins {
+        val wire = wireVideoGeometry
+        if (!usesHandoffFill() || wire == null || wire.pixelAspectRatioE4 <= 0)
+            return VideoFallbackPolicy.Margins(getWidthMargin(), getHeightMargin())
+        val panel = windowGeometry?.drawable
+        if (panel == null || windowOwner == null || windowMeasurementPending)
+            return VideoFallbackPolicy.Margins(wire.widthMargin, wire.heightMargin)
+        val primary = announcedGeometry
+        if (primary != null && announcedCanvasW > 0 && announcedCanvasH > 0 &&
+            panel.width.toLong() * announcedCanvasH == panel.height.toLong() * announcedCanvasW) {
+            val fallback = adoptedFallback
+            return if (fallback == null) VideoFallbackPolicy.Margins(primary.widthMargin, primary.heightMargin)
+                else VideoFallbackPolicy.Margins(fallback.widthMargin, fallback.heightMargin)
+        }
+        return ProjectionGeometryPolicy.handoffFillMargins(panel.width, panel.height, wire.width, wire.height, wire.pixelAspectRatioE4)
+    }
+
+    @Synchronized
+    internal fun announcedVideoGeometry(): AnnouncedGeometry? = wireVideoGeometry
+
+    /** A stream shown in the launcher keeps its negotiated pixel shape when it returns to fullscreen. */
+    @Synchronized
+    internal fun handoffVideoGeometry(embedded: Boolean, measured: Boolean): AnnouncedGeometry? {
+        val geometry = wireVideoGeometry ?: return null
+        if (embedded && measured) shownInEmbeddedWindow = true
+        if (!embedded && !shownInEmbeddedWindow) return null
+        return if (usesHandoffFill()) confirmedVideoGeometry else geometry
+    }
+
+    internal data class MarginUpdate(val transport: Any, val width: Int, val height: Int, val formatRevision: Long) {
+        val left get() = ProjectionMargins.left(width)
+        val right get() = ProjectionMargins.right(width)
+        val top get() = ProjectionMargins.top(height)
+        val bottom get() = ProjectionMargins.bottom(height)
+    }
+
+    @Synchronized
+    internal fun pendingMarginUpdate(): MarginUpdate? {
+        val transport = announcementOwner?.get() ?: return null
+        // The reply carries no request ID. For a live FILL handoff, wait for the in-flight
+        // change, then recalculate once from the window that is actually visible.
+        if (unansweredMarginRequests > 0 && usesHandoffFill()) return null
+        val (width, height) = desiredUiMargins()
+        return if (MarginAnnouncementPolicy.shouldReannounce(announcedWidthMargin, announcedHeightMargin, width, height))
+            MarginUpdate(transport, width, height, selectedFormatRevision) else null
+    }
+
+    @Synchronized
+    internal fun recordMarginUpdate(update: MarginUpdate) {
+        if (announcementOwner?.get() !== update.transport || selectedFormatRevision != update.formatRevision) return
+        recordAnnouncedMargins(update.width, update.height)
+        unansweredMarginRequests++
+        lastMarginFormatRevision = update.formatRevision
+    }
+
+    // Called with the transport's lifecycle lock held. enqueue only posts to its writer. Keep
+    // posting and bookkeeping atomic with respect to a reply arriving on the reader thread.
+    @Synchronized
+    internal fun enqueueMarginUpdate(update: MarginUpdate, enqueue: () -> Boolean): Boolean {
+        if (announcementOwner?.get() !== update.transport || pendingMarginUpdate() != update || !enqueue()) return false
+        recordMarginUpdate(update)
+        return true
+    }
+
+    @Synchronized
+    internal fun acknowledgeMarginUpdate(owner: Any, echoed: Media.Insets? = null): Boolean {
+        if (announcementOwner?.get() !== owner || unansweredMarginRequests == 0L) return false
+        unansweredMarginRequests--
+        // Ordinary non-handoff resizes can already have several requests in flight. All earlier
+        // replies precede the snapshot kept for the last request; none can confirm that snapshot.
+        if (unansweredMarginRequests != 0L) return false
+        val wire = wireVideoGeometry ?: return false
+        val matches = echoed == null || (echoed.left == ProjectionMargins.left(wire.widthMargin) &&
+            echoed.right == ProjectionMargins.right(wire.widthMargin) && echoed.top == ProjectionMargins.top(wire.heightMargin) &&
+            echoed.bottom == ProjectionMargins.bottom(wire.heightMargin))
+        if (lastMarginFormatRevision == selectedFormatRevision && matches) {
+            confirmedVideoGeometry = wire
+        }
+        return usesHandoffFill()
+    }
 
     // Writers commit the entire geometry before calling out. In particular a scale callback must
     // never re-enter init between publishing the window, its padding and its settings signature.
@@ -184,6 +309,7 @@ object HeadUnitScreenConfig {
     fun recordAnnouncedMargins(widthMargin: Int, heightMargin: Int) {
         announcedWidthMargin = widthMargin
         announcedHeightMargin = heightMargin
+        wireVideoGeometry = wireVideoGeometry?.copy(widthMargin = widthMargin, heightMargin = heightMargin)
     }
 
     // The canvas the announced pixel shape was derived from. Only service discovery carries a pixel
@@ -213,12 +339,14 @@ object HeadUnitScreenConfig {
 
     /** True when the live margins are already on the wire, so sending them again would only repeat it. */
     @Synchronized
-    fun marginsMatchAnnounced(): Boolean =
-        announcedWidthMargin != MarginAnnouncementPolicy.NOT_ANNOUNCED &&
+    fun marginsMatchAnnounced(): Boolean {
+        val (width, height) = desiredUiMargins()
+        return announcedWidthMargin != MarginAnnouncementPolicy.NOT_ANNOUNCED &&
             announcedHeightMargin != MarginAnnouncementPolicy.NOT_ANNOUNCED &&
             !MarginAnnouncementPolicy.shouldReannounce(
-                announcedWidthMargin, announcedHeightMargin, getWidthMargin(), getHeightMargin()
+                announcedWidthMargin, announcedHeightMargin, width, height
             )
+    }
 
     @Synchronized
     fun clearAnnouncedMargins() {
@@ -247,7 +375,8 @@ object HeadUnitScreenConfig {
         val requestedNormalisation = ScreenOrientationPolicy.normalisation(
             screenOrientation, isConfigLandscape, isConfigPortrait, configIsOurWindow, remembered
         )
-        val currentHash = computeSettingsHash(settings, requestedNormalisation)
+        val displayId = DisplayTargets.displayIdOf(context)
+        val currentHash = computeSettingsHash(settings, requestedNormalisation, displayId)
         val measured = windowGeometry
 
         // While a window is being refitted, the last complete frame remains the usable geometry.
@@ -352,7 +481,7 @@ object HeadUnitScreenConfig {
         currentSettings = settings
         geometrySettings = capturedSettings
         appContext = context.applicationContext
-        measuredDisplayId = DisplayTargets.displayIdOf(context)
+        measuredDisplayId = displayId
         density = displayMetrics.density
         videoFitMode = settings.videoFitMode
         systemInsetLeft = left
@@ -371,7 +500,6 @@ object HeadUnitScreenConfig {
         // Remote EOF may reconnect without an Activity teardown. Announcement lifetime belongs
         // to the transport, not to a process-wide unlock callback or a particular screen instance.
         unlockResolution()
-        clearAnnouncedMargins()
         initGeometry(context, metrics, settings)
         // Even unchanged local geometry must select a fresh primary after a previous fallback
         // or session lock; init's unchanged-frame fast path deliberately does not recalculate.
@@ -393,6 +521,8 @@ object HeadUnitScreenConfig {
             offeredFallback = Fallback(type, margins.width, margins.height)
         }
         announcedGeometry = geometry
+        wireVideoGeometry = geometry
+        selectInitialMargins()
         announcementOwner = WeakReference(owner)
         lockResolution()
         geometry
@@ -440,6 +570,7 @@ object HeadUnitScreenConfig {
 
     @Synchronized
     internal fun beginWindowMeasurement(owner: Any, mode: Settings.FullscreenMode) {
+        if (windowOwner !== owner) surfaceCanvas = null
         windowOwner = owner
         windowMode = mode
         windowMeasurementPending = true
@@ -477,7 +608,7 @@ object HeadUnitScreenConfig {
             configOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE,
             configOrientation == android.content.res.Configuration.ORIENTATION_PORTRAIT,
         )
-        if (settingsHash != computeSettingsHash(settings, orientation)) return@updateGeometry
+        if (settingsHash != computeSettingsHash(settings, orientation, DisplayTargets.displayIdOf(context))) return@updateGeometry
         // Subtract in the measured axes, then normalise the complete drawable rectangle.
         val rawCanvas = ProjectionCanvasPolicy.canvas(contentW, contentH, left + right, top + bottom)
         val canvas = ScreenOrientationPolicy.normalise(rawCanvas.width, rawCanvas.height, orientation)
@@ -485,7 +616,7 @@ object HeadUnitScreenConfig {
         val measurement = ProjectionCanvasPolicy.Measurement(canvas.width, canvas.height, settingsHash)
         if (ProjectionCanvasPolicy.windowChanged(windowGeometry?.canvas, measurement)) surfaceCanvas = null
         windowGeometry = WindowGeometry(
-            measurement,
+            measurement, rawCanvas,
             if (swapped) top else left, if (swapped) left else top,
             if (swapped) bottom else right, if (swapped) right else bottom,
         )
@@ -693,10 +824,11 @@ object HeadUnitScreenConfig {
 
     private fun notifyMarginsDiverged() {
         val listener = synchronized(this) {
-            if (notifyingMarginDivergence || !MarginAnnouncementPolicy.shouldReannounce(
-                    announcedWidthMargin, announcedHeightMargin, getWidthMargin(), getHeightMargin())) return
+            if (notifyingMarginDivergence) return
+            val (width, height) = desiredUiMargins()
+            if (!MarginAnnouncementPolicy.shouldReannounce(announcedWidthMargin, announcedHeightMargin, width, height)) return
             AppLog.i("[UI_DEBUG] CarScreen: margins drifted from the announced " +
-                "${announcedWidthMargin}x${announcedHeightMargin} to ${getWidthMargin()}x${getHeightMargin()}")
+                "${announcedWidthMargin}x${announcedHeightMargin} to ${width}x${height}")
             val callback = onMarginsDiverged ?: return
             notifyingMarginDivergence = true
             callback
@@ -896,17 +1028,18 @@ object HeadUnitScreenConfig {
     @Synchronized
     fun computeSettingsHash(settings: Settings): Int = computeSettingsHash(settings, normalisation)
 
-    internal fun computeSettingsHash(settings: Settings, configOrientation: Int): Int = computeSettingsHash(
+    internal fun computeSettingsHash(settings: Settings, configOrientation: Int, displayId: Int): Int = computeSettingsHash(
         settings, ScreenOrientationPolicy.normalisation(
             settings.screenOrientation,
             configOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE,
             configOrientation == android.content.res.Configuration.ORIENTATION_PORTRAIT,
-        ),
+        ), displayId,
     )
 
     private fun computeSettingsHash(
         settings: Settings,
         normalisation: ScreenOrientationPolicy.Normalisation,
+        displayId: Int = measuredDisplayId,
     ): Int = ScreenSettingsHash.of(
         resolutionId = settings.resolutionId,
         dpiPixelDensity = settings.dpiPixelDensity,
@@ -924,7 +1057,7 @@ object HeadUnitScreenConfig {
         // axis moves the panel reading mid-connect, which discarded a good window measurement and
         // then fell back to that same reading; rotation is what has to invalidate, and this is it.
         normalisation = normalisation,
-        displayId = measuredDisplayId,
+        displayId = displayId,
     )
 
     @Synchronized
@@ -940,7 +1073,12 @@ object HeadUnitScreenConfig {
     @Synchronized
     fun unlockResolution(keepFallback: Boolean = false) {
         if (!keepFallback) {
+            clearAnnouncedMargins()
             announcedGeometry = null
+            wireVideoGeometry = null
+            confirmedVideoGeometry = null
+            unansweredMarginRequests = 0
+            shownInEmbeddedWindow = false
             announcementOwner = null
             adoptedFallback = null
             offeredFallback = null

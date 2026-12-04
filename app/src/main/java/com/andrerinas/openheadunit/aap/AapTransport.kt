@@ -45,6 +45,7 @@ import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import com.andrerinas.openheadunit.main.BackgroundNotification
 import com.andrerinas.openheadunit.ssl.SingleKeyKeyManager
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.HeadUnitScreenConfig
 import com.andrerinas.openheadunit.utils.BluetoothLinkMonitor
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.aap.protocol.proto.Control
@@ -1070,8 +1071,8 @@ class AapTransport(
             if (!closing && mediaSessions.current(channel)?.generation == session.generation) {
                 try {
                     if (channel == Channel.ID_VID) {
-                        com.andrerinas.openheadunit.utils.HeadUnitScreenConfig.selectAnnouncedVideo(
-                            session.configurationIndex, format)
+                        HeadUnitScreenConfig.selectAnnouncedVideo(
+                            session.configurationIndex, format, this)
                     }
                     lane.video.beginSession(session)
                     if (!lane.video.selectFormat(dimensions.first, dimensions.second, fps, session.configurationIndex)) quit()
@@ -1655,6 +1656,22 @@ class AapTransport(
     internal fun sendSensorResponse(message: AapMessage): Boolean =
         !closing && tlsWriter.isReady && aapRead != null && enqueueMessage(message)
 
+    internal fun sendUiConfigRequest(message: AapMessage, update: HeadUnitScreenConfig.MarginUpdate): Boolean = synchronized(lifecycleLock) {
+        !closing && presentationSession.isActive && videoSetupQueued &&
+            tlsWriter.isReady && aapRead != null &&
+            HeadUnitScreenConfig.enqueueMarginUpdate(update) { enqueueMessage(message) }
+    }
+
+    internal fun acknowledgeUiConfigReply(echoed: Media.Insets?) {
+        val redraw = synchronized(lifecycleLock) {
+            !closing && presentationSession.isActive && HeadUnitScreenConfig.acknowledgeMarginUpdate(this, echoed)
+        }
+        if (redraw) {
+            AppLog.i("RX: Update UI Config reply received for the active FILL handoff")
+            onUpdateUiConfigReplyReceived?.invoke()
+        }
+    }
+
     /** True means queued. On the writer, null skips a stale message; only a completed TLS write is sent. */
     private inline fun sendIfCurrent(
         crossinline messageIfCurrent: () -> AapMessage?,
@@ -1740,7 +1757,7 @@ class AapTransport(
     }
 
     internal fun gainVideoFocus() {
-        context.sendBroadcast(ProjectionActivityRequest())
+        context.sendBroadcast(ProjectionActivityRequest().putExtra(ProjectionRequestPolicy.EXTRA_VIDEO_SETUP, true))
     }
 
     internal fun captureMediaAck(channel: Int): Int? = mediaSessions.ackSession(channel)

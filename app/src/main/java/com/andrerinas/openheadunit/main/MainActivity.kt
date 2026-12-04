@@ -1233,20 +1233,12 @@ class MainActivity : BaseActivity() {
             // while it does, and the Self Mode launch, which only an activity can start because
             // HomeFragment owns the VPN consent and the projection needs a foreground window.
             val commManager = App.provide(this).commManager
-            val settings = App.provide(this).settings
             // The service refuses this arrival while the pill's X holds, and a pill with nothing
             // behind it would otherwise sit there for the watchdog's full deadline.
             if (!commManager.isConnected && AapService.instance?.wirelessCancelledByUser() != true) {
                 beginAutoConnect(LAUNCH_SOURCE_BLUETOOTH, ConnectionUiMode.PILL)
             }
-            val launchesSelfMode = BtAutoStartRearmPolicy.launchesSelfMode(
-                selfSelected = settings.showsSelf(),
-                wirelessSelected = settings.showsWifi(),
-                mode = settings.wifiConnectionMode,
-                sessionUp = commManager.isConnected,
-                nativeAttemptInFlight = AapService.instance?.nativeAttemptInFlight()
-            )
-            if (launchesSelfMode) {
+            if (bluetoothStartsSelfMode(this)) {
                 AppLog.i("MainActivity: Bluetooth auto-start: forcing a Self Mode launch")
                 forceSelfModeLaunch()
             } else {
@@ -1694,6 +1686,18 @@ class MainActivity : BaseActivity() {
     }
 
     companion object {
+        internal fun bluetoothStartsSelfMode(context: Context): Boolean {
+            val component = App.provide(context)
+            val settings = component.settings
+            return BtAutoStartRearmPolicy.launchesSelfMode(
+                selfSelected = settings.showsSelf(),
+                wirelessSelected = settings.showsWifi(),
+                mode = settings.wifiConnectionMode,
+                sessionUp = component.commManager.isConnected,
+                nativeAttemptInFlight = AapService.instance?.nativeAttemptInFlight()
+            )
+        }
+
         private const val permissionRequestCode = 97
         @Volatile var hasRequestedPermissionsThisSession: Boolean = false
         const val EXTRA_LAUNCH_SOURCE = "launch_source"

@@ -7,6 +7,8 @@ import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.IntentFilter
 import android.view.KeyEvent
 import com.andrerinas.openheadunit.aap.AapProjectionActivity
+import com.andrerinas.openheadunit.aap.EmbeddedProjectionHostService
+import com.andrerinas.openheadunit.aap.ProjectionRequestPolicy
 import com.andrerinas.openheadunit.aap.protocol.messages.LocationUpdateEvent
 import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.contract.KeyIntent
@@ -66,8 +68,14 @@ class AapBroadcastReceiver : BroadcastReceiver() {
                     it.keyCode, it.action == KeyEvent.ACTION_DOWN, it.downTime, "media-key-intent"
                 )
             }
-        } else if (intent.action == ProjectionActivityRequest.action){
-            if (component.commManager.connectionState.value is CommManager.ConnectionState.TransportStarted) {
+        } else if (intent.action == ProjectionActivityRequest.action) {
+            if (ProjectionRequestPolicy.shouldLaunch(
+                    transportStarted = component.commManager.connectionState.value is CommManager.ConnectionState.TransportStarted,
+                    fromVideoSetup = intent.getBooleanExtra(ProjectionRequestPolicy.EXTRA_VIDEO_SETUP, false),
+                    projectionResumed = AapProjectionActivity.isForeground,
+                    hostBound = EmbeddedProjectionHostService.isBound
+                )
+            ) {
                 val aapIntent = Intent(context, AapProjectionActivity::class.java)
                 aapIntent.putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
                 aapIntent.flags = FLAG_ACTIVITY_NEW_TASK

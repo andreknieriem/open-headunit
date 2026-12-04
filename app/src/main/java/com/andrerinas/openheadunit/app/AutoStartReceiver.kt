@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.andrerinas.openheadunit.aap.AapService
+import com.andrerinas.openheadunit.aap.EmbeddedProjectionHostService
 import com.andrerinas.openheadunit.main.MainActivity
 import com.andrerinas.openheadunit.main.SettingsActivity
 import com.andrerinas.openheadunit.utils.AppLog
@@ -67,6 +68,9 @@ class AutoStartReceiver : BroadcastReceiver() {
                 }
 
                 if (uiHeld) return
+                // Starting wireless is the service's job. Self Mode can still need the
+                // activity to present the system's VPN consent dialog.
+                if (EmbeddedProjectionHostService.isBound && !MainActivity.bluetoothStartsSelfMode(context)) return
 
                 // Also attempt to start the UI (might be blocked on Android 10+ without special permission)
                 val launchIntent = Intent(context, MainActivity::class.java).apply {

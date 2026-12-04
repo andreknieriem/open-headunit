@@ -20,6 +20,7 @@ import com.andrerinas.openheadunit.decoder.video.VideoDecoderBackendPolicy
 import com.andrerinas.openheadunit.location.LocationHolder
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.utils.AppLog
+import com.google.protobuf.InvalidProtocolBufferException
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.Utils
 
@@ -99,8 +100,13 @@ internal class AapControlMedia(
                 return micRequest(micRequest)
             }
             Media.MsgType.MEDIA_MESSAGE_UPDATE_UI_CONFIG_REPLY_VALUE -> {
-                AppLog.i("RX: Update UI Config Reply received. Acknowledging UI Config change.")
-                aapTransport.onUpdateUiConfigReplyReceived?.invoke()
+                if (message.channel != Channel.ID_VID || message.size - message.dataOffset !in 0..16 * 1024) return 0
+                try {
+                    val reply = message.parse(Media.UpdateUiConfigReply.newBuilder()).build()
+                    aapTransport.acknowledgeUiConfigReply(reply.uiConfig.takeIf { it.hasMargins() }?.margins)
+                } catch (e: InvalidProtocolBufferException) {
+                    AppLog.w("Ignoring malformed Update UI Config reply: ${e.message}")
+                }
                 return 0
             }
             Media.MsgType.MEDIA_MESSAGE_ACK_VALUE -> {

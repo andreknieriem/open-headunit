@@ -41,6 +41,14 @@ object SurfaceViewFitPolicy {
     fun reportedSurfaceSize(fixedWidth: Int, fixedHeight: Int, viewWidth: Int, viewHeight: Int): Pair<Int, Int> =
         if (fixedWidth > 0 && fixedHeight > 0) Pair(fixedWidth, fixedHeight) else Pair(viewWidth, viewHeight)
 
+    /** Some holders report the scaled child's layout while its buffer is pinned to the content size. */
+    internal fun reportsScaledLayoutSize(
+        fixedWidth: Int, fixedHeight: Int, layoutWidth: Int, layoutHeight: Int,
+        surfaceWidth: Int, surfaceHeight: Int,
+    ): Boolean = fixedWidth > 0 && fixedHeight > 0 && layoutWidth > 0 && layoutHeight > 0 &&
+        (layoutWidth != fixedWidth || layoutHeight != fixedHeight) &&
+        surfaceWidth == layoutWidth && surfaceHeight == layoutHeight
+
     fun refitsOnParentLayout(
         holdsLayoutFit: Boolean,
         lastContentWidth: Int, lastContentHeight: Int,

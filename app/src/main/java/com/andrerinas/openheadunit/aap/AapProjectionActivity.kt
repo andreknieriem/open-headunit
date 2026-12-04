@@ -97,6 +97,7 @@ import android.content.IntentFilter
 import com.andrerinas.openheadunit.view.DimmerLayerPolicy
 import com.andrerinas.openheadunit.view.ProjectionDimmerView
 import com.andrerinas.openheadunit.view.ProjectionViewScaler
+import com.andrerinas.openheadunit.view.EmbeddedProjectionFit
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.view.ViewGroup
@@ -113,11 +114,12 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ExternalBtTran
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaHandshakeManager
 import java.io.File
 
-class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, VideoDimensionsListener {
+open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, VideoDimensionsListener {
 
     private enum class OverlayState { STARTING, RECONNECTING, USB_IDLE, HIDDEN }
 
     private lateinit var projectionView: IProjectionView
+    private val isForegroundWindow: Boolean get() = foregroundWindow.get() === this
     private val videoDecoder: VideoDecoder by lazy { App.provide(this).videoDecoder }
     private val settings: Settings by lazy { Settings(this) }
     private val keyBindingSnapshot = KeyBindingSnapshot { settings.keyBindings }
@@ -195,6 +197,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private val remoteTouch = RemoteTouchPolicy()
     // Set by dispatchTouchEvent, sent by the next sendTouchEvent, which always gets a point in the overlay's frame.
     private var remoteGiveUpPending = false
+    private var touchStartedOutsideProjection = false
     // The overlay's offset in the window, so the tracker reads the same frame as mayStartAt.
     private val overlayOrigin = IntArray(2)
     private val gestureHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -451,7 +454,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     // The unit forgets the ask at every call end, so it repeats while the projection is in front.
     private val fytCallScreenRunnable = object : Runnable {
         override fun run() {
-            if (!FytCallScreen.suppress(this@AapProjectionActivity, settings.raiseProjectionDuringCall, isForeground)) return
+            if (!FytCallScreen.suppress(this@AapProjectionActivity, settings.raiseProjectionDuringCall, isForegroundWindow)) return
             watchdogHandler.postDelayed(this, FytCallScreenPolicy.REPEAT_MS)
         }
     }
@@ -578,7 +581,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private fun onDeviceVideoSuppressionChanged(paused: Boolean) {
         if (paused) settleFocusCycle()
         AppLog.i("AapProjectionActivity: device projection pause changed to $paused")
-        if (!paused && isForeground && isSurfaceSet &&
+        if (!paused && isForegroundWindow && isSurfaceSet &&
             commManager.connectionState.value is CommManager.ConnectionState.TransportStarted
         ) {
             sendProjectionVideoFocus(gain = true, unsolicited = true)
@@ -1187,6 +1190,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
 
         videoDecoder.dimensionsListener = this
+        // The window can join a transport that has already passed HandshakeComplete.
+        HeadUnitScreenConfig.onMarginsDiverged = ::onMarginsDiverged
+        HeadUnitScreenConfig.onFallbackAdopted = ::onVideoGeometryChanged
         lifecycleScope.launch {
             commManager.deviceVideoControl.suppressed.collect { paused ->
                 onDeviceVideoSuppressionChanged(paused)
@@ -1289,8 +1295,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
                             // Lock the resolution so that orientation changes don't cause re-negotiation
                             HeadUnitScreenConfig.lockResolution()
-                            HeadUnitScreenConfig.onMarginsDiverged = ::onMarginsDiverged
-                            HeadUnitScreenConfig.onFallbackAdopted = ::onFallbackAdopted
                             applyOrientationSettings()
 
                             // Handshake done. If the surface is already ready (e.g. reconnect
@@ -1303,6 +1307,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                         }
                         is CommManager.ConnectionState.TransportStarted -> {
                             watchdogHandler.removeCallbacks(exitRunnable)
+                            reannounceMargins()
                         }
                         // The reconnect is answering. Each of these refreshes the grace.
                         is CommManager.ConnectionState.Connecting -> noteReconnectProgress("connecting")
@@ -1426,14 +1431,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             }
         }
 
-        commManager.onUpdateUiConfigReplyReceived = {
-            AppLog.i("[UI_DEBUG_FIX] UpdateUiConfig reply received. AA acknowledged new margins.")
-        }
+        commManager.onUpdateUiConfigReplyReceived = ::onVideoGeometryChanged
     }
 
     override fun onPause() {
         clearTwoFingerTracking()
-        isForeground = false
+        if (foregroundWindow.get() === this) foregroundWindow.clear()
         stopIdleRelock()
         AppLog.i("AapProjectionActivity: onPause")
         super.onPause()
@@ -1507,7 +1510,14 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     override fun onResume() {
         super.onResume()
-        isForeground = true
+        if (videoDecoder.dimensionsListener !== this && !isFinishing) {
+            // A standalone and an embedded window may outlive one another. A new Activity on
+            // this same task/display reattaches every view listener, sink and surface to the
+            // live decoder, even if Android retained the old TextureView while it was covered.
+            recreate()
+            return
+        }
+        foregroundWindow = java.lang.ref.WeakReference(this)
         userLeftDeliberately = false
         // Again here: the setting may have changed in the settings screen.
         applyShowOverLockScreen()
@@ -1674,7 +1684,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         relockHandler.removeCallbacks(relockRunnable)
         lastRelockArmMs = SystemClock.elapsedRealtime()
         val seconds = IdleRelockPolicy.normalize(settings.relockIdleSeconds)
-        if (!IdleRelockPolicy.shouldRun(settings.showOverLockScreen, seconds, LockedInputPolicy.engaged, isForeground)) return
+        if (!IdleRelockPolicy.shouldRun(settings.showOverLockScreen, seconds, LockedInputPolicy.engaged, isForegroundWindow)) return
         relockHandler.postDelayed(relockRunnable, seconds * 1000L)
     }
 
@@ -1693,7 +1703,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
      */
     private fun lockIdleUnit() {
         val seconds = IdleRelockPolicy.normalize(settings.relockIdleSeconds)
-        if (!IdleRelockPolicy.shouldRun(settings.showOverLockScreen, seconds, LockedInputPolicy.engaged, isForeground)) return
+        if (!IdleRelockPolicy.shouldRun(settings.showOverLockScreen, seconds, LockedInputPolicy.engaged, isForegroundWindow)) return
         relockWakeOwed = true
         if (!ScreenPower.turnOff(this)) {
             relockWakeOwed = false
@@ -2166,12 +2176,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
         }
 
-        SystemUI.apply(window, container, mode) {
-            if (::projectionView.isInitialized) {
-                val dimensions = videoDecoder.videoSize
-                ProjectionViewScaler.updateScale(projectionView as View, dimensions.width, dimensions.height)
-            }
-        }
+        SystemUI.apply(window, container, mode, notesCanvas = videoDecoder.dimensionsListener === this,
+            onInsetsChanged = ::onProjectionWindowLayout)
 
         // Workaround for API < 19 (Jelly Bean) where Sticky Immersive Mode doesn't exist.
         // If bars appear (e.g. on touch), hide them again after a delay.
@@ -2181,15 +2187,20 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                     // Bars are visible. Hide them again.
                     android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                         val effectiveMode = activityFullscreenOverride ?: settings.fullscreenMode
-                        SystemUI.apply(window, container, effectiveMode) {
-                            if (::projectionView.isInitialized) {
-                                val dimensions = videoDecoder.videoSize
-                                ProjectionViewScaler.updateScale(projectionView as View, dimensions.width, dimensions.height)
-                            }
-                        }
+                        SystemUI.apply(window, container, effectiveMode, notesCanvas = videoDecoder.dimensionsListener === this,
+                            onInsetsChanged = ::onProjectionWindowLayout)
                     }, 2000)
                 }
             }
+        }
+    }
+
+    private fun onProjectionWindowLayout() {
+        if (videoDecoder.dimensionsListener !== this) return
+        reannounceMargins()
+        if (::projectionView.isInitialized) {
+            val dimensions = videoDecoder.videoSize
+            ProjectionViewScaler.updateScale(projectionView as View, dimensions.width, dimensions.height)
         }
     }
 
@@ -2480,10 +2491,10 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             nowMs = nowMs,
             episode = observed,
             callActive = callActive,
-            isForeground = isForeground,
+            isForeground = isForegroundWindow,
             pipActive = App.isPiPActive,
         )
-        val reason = SelfModeCallRaisePolicy.describe(action, observed, callActive, isForeground)
+        val reason = SelfModeCallRaisePolicy.describe(action, observed, callActive, isForegroundWindow)
 
         val next = when (action) {
             SelfModeCallRaisePolicy.Action.DONE -> {
@@ -2531,7 +2542,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         audioModeWatcher = AudioModeWatcher.start(this) { mode ->
             val callish = CallState.isCallActive(mode, MicRecorder.holdsCommunicationMode) ||
                 CallState.isCallStarting(mode)
-            if (!isForeground && callish) maybeOpenCallRaiseEpisode(fromModeChange = true)
+            if (!isForegroundWindow && callish) maybeOpenCallRaiseEpisode(fromModeChange = true)
         }
     }
 
@@ -2829,16 +2840,18 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
 
         val measuredView = projectionView as View
-        SystemUI.measureProjectionSurface(findViewById(R.id.container), measuredView) {
-            val dimensionsCurrent = if (measuredView is ProjectionView) {
-                val frame = measuredView.holder.surfaceFrame
-                frame.width() == width && frame.height() == height
-            } else {
-                measuredView.width == width && measuredView.height == height
-            }
-            if (projectionView === measuredView && ownedSurface === surface &&
-                videoDecoder.isCurrentSurface(surface) && dimensionsCurrent) {
-                updateSurfaceGeometry(width, height)
+        if (measuredView !is ProjectionView || !measuredView.reportsScaledLayoutSize(width, height)) {
+            SystemUI.measureProjectionSurface(findViewById(R.id.container), measuredView) {
+                val dimensionsCurrent = if (measuredView is ProjectionView) {
+                    val frame = measuredView.holder.surfaceFrame
+                    frame.width() == width && frame.height() == height
+                } else {
+                    measuredView.width == width && measuredView.height == height
+                }
+                if (projectionView === measuredView && ownedSurface === surface &&
+                    videoDecoder.isCurrentSurface(surface) && dimensionsCurrent) {
+                    updateSurfaceGeometry(width, height)
+                }
             }
         }
 
@@ -2944,6 +2957,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             // Main-thread serialization covers the two mutations, not a decoder lock. Validate
             // the original notification here, never acquire replacement ownership for old work.
             if (projectionView !== target || !dimensions.isCurrent()) return@runOnUiThread
+            // An early window layout may have run before the video's Setup response was queued.
+            reannounceMargins()
             target.setVideoSize(dimensions.width, dimensions.height)
             ProjectionViewScaler.updateScale(target as View, dimensions.width, dimensions.height)
         }
@@ -2955,19 +2970,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
      * A surface change reaches here twice, through recalculate and then directly; one send.
      */
     private fun reannounceMargins(): Boolean {
-        if (commManager.connectionState.value !is CommManager.ConnectionState.TransportStarted) {
-            return false
-        }
-        if (HeadUnitScreenConfig.marginsMatchAnnounced()) return true
-        commManager.sendUpdateUiConfigRequest(
-            HeadUnitScreenConfig.getLeftMargin(),
-            HeadUnitScreenConfig.getTopMargin(),
-            HeadUnitScreenConfig.getRightMargin(),
-            HeadUnitScreenConfig.getBottomMargin()
-        )
-        HeadUnitScreenConfig.recordAnnouncedMargins(
-            HeadUnitScreenConfig.getWidthMargin(), HeadUnitScreenConfig.getHeightMargin()
-        )
+        if (videoDecoder.dimensionsListener !== this) return false
+        val root = findViewById<View>(R.id.container) ?: return false
+        if (!SystemUI.hasMeasuredProjection(root)) return false
+        if (this is EmbeddedProjectionActivity) HeadUnitScreenConfig.markMeasuredEmbeddedWindow()
+        val update = HeadUnitScreenConfig.pendingMarginUpdate() ?: return true
+        if (!commManager.sendUpdateUiConfigRequest(update)) return false
         AppLog.i("[UI_DEBUG_FIX] AA is already running, send corrected via sendUpdateUiConfigRequest")
         return true
     }
@@ -2977,27 +2985,21 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
      * settling also means the scale was computed against the old reading. Re-announce and redraw.
      */
     private fun onMarginsDiverged(): Boolean {
-        val reannounced = reannounceMargins()
-        runOnUiThread {
-            val view = projectionView as? View ?: return@runOnUiThread
-            val dimensions = videoDecoder.videoSize
-            ProjectionViewScaler.updateScale(view, dimensions.width, dimensions.height)
-        }
-        return reannounced
+        runOnUiThread(::onProjectionWindowLayout)
+        return true
     }
 
     /** Called from the receive thread; the layout belongs to the UI thread. */
-    private fun onFallbackAdopted() {
+    private fun onVideoGeometryChanged() {
         runOnUiThread {
-            val view = projectionView as? View ?: return@runOnUiThread
-            val dimensions = videoDecoder.videoSize
-            ProjectionViewScaler.updateScale(view, dimensions.width, dimensions.height)
+            if (videoDecoder.dimensionsListener !== this || !::projectionView.isInitialized) return@runOnUiThread
+            onProjectionWindowLayout()
         }
     }
 
     private class RemoteGeometry(
         val videoW: Int, val videoH: Int, val viewW: Float, val viewH: Float,
-        val marginW: Float, val marginH: Float
+        val marginW: Float, val marginH: Float, val embeddedFit: EmbeddedProjectionFit?
     )
 
     private fun remoteGeometry(): RemoteGeometry? {
@@ -3025,25 +3027,27 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         return RemoteGeometry(
             videoW, videoH, viewW, viewH,
-            HeadUnitScreenConfig.getWidthMargin().toFloat(), HeadUnitScreenConfig.getHeightMargin().toFloat()
+            HeadUnitScreenConfig.getWidthMargin().toFloat(), HeadUnitScreenConfig.getHeightMargin().toFloat(),
+            view.getTag(R.id.embedded_projection_fit) as? EmbeddedProjectionFit,
         )
     }
 
     private fun pointersOf(event: MotionEvent): List<RemoteTouchPolicy.Pointer> =
         List(event.pointerCount) { RemoteTouchPolicy.Pointer(event.getPointerId(it), event.getX(it), event.getY(it)) }
 
-    private fun mapRemote(g: RemoteGeometry, x: Float, y: Float) = TouchCoordinateMapper.map(
-        rawX = x,
-        rawY = y,
-        inputSurfaceWidth = g.viewW,
-        inputSurfaceHeight = g.viewH,
-        negotiatedWidth = g.videoW,
-        negotiatedHeight = g.videoH,
-        marginWidth = g.marginW,
-        marginHeight = g.marginH,
-        fitMode = settings.videoFitMode,
-        hudMirroring = settings.hudMirroring
-    )
+    private fun mapRemote(g: RemoteGeometry, x: Float, y: Float) =
+        g.embeddedFit?.touchAt(x, y, settings.hudMirroring) ?: TouchCoordinateMapper.map(
+            rawX = x,
+            rawY = y,
+            inputSurfaceWidth = g.viewW,
+            inputSurfaceHeight = g.viewH,
+            negotiatedWidth = g.videoW,
+            negotiatedHeight = g.videoH,
+            marginWidth = g.marginW,
+            marginHeight = g.marginH,
+            fitMode = settings.videoFitMode,
+            hudMirroring = settings.hudMirroring
+        )
 
     private fun sendRemote(sends: List<RemoteTouchPolicy.Send>, g: RemoteGeometry, ts: Long) {
         for (send in sends) {
@@ -3067,6 +3071,10 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             else -> return
         }
         val g = remoteGeometry() ?: return
+        if (local == RemoteTouchPolicy.Local.DOWN) {
+            touchStartedOutsideProjection = g.embeddedFit?.contains(event.x, event.y) == false
+        }
+        if (touchStartedOutsideProjection) return
         val ts = SystemClock.elapsedRealtime()
 
         // The only instrument that says whether a tap reached the pixel it looked like it hit.
@@ -3223,9 +3231,11 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         dismissAuxDisplay()
         autoStartOfferTimer?.cancel()
         autoStartOfferTimer = null
-        HeadUnitScreenConfig.onMarginsDiverged = null
-        HeadUnitScreenConfig.onFallbackAdopted = null
-        HeadUnitScreenConfig.clearAnnouncedMargins()
+        if (videoDecoder.dimensionsListener === this) {
+            HeadUnitScreenConfig.onMarginsDiverged = null
+            HeadUnitScreenConfig.onFallbackAdopted = null
+            commManager.onUpdateUiConfigReplyReceived = null
+        }
         closeCallRaiseEpisode("the projection is going away")
         unregisterAudioModeListener()
         if (isFinishReceiverRegistered) {
@@ -3282,7 +3292,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         /** Set by a caller that opens this screen just before it starts a session. */
         const val EXTRA_EXPECT_SESSION = "expect_session"
         const val EXTRA_TURN_SCREEN_ON = "turn_screen_on"
-        @Volatile var isForeground = false
+        @Volatile private var foregroundWindow = java.lang.ref.WeakReference<AapProjectionActivity>(null)
+        val isForeground: Boolean get() = foregroundWindow.get() != null
 
         /**
          * Optional one-shot override for the loading-screen status text. Set by

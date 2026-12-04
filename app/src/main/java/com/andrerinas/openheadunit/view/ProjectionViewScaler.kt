@@ -6,9 +6,13 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.view.Gravity
 import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.aap.AapProjectionActivity
+import com.andrerinas.openheadunit.aap.EmbeddedProjectionActivity
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.HeadUnitScreenConfig
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.utils.SystemUI
 
 object ProjectionViewScaler {
 
@@ -20,23 +24,42 @@ object ProjectionViewScaler {
         val settings = App.provide(view.context).settings
         HeadUnitScreenConfig.init(view.context, view.resources.displayMetrics, settings)
 
-        val usableW = HeadUnitScreenConfig.getUsableWidth()
-        val usableH = HeadUnitScreenConfig.getUsableHeight()
-
         val mirrorFactor = if (settings.hudMirroring) -1.0f else 1.0f
 
-        val finalScaleX = HeadUnitScreenConfig.getScaleX() * mirrorFactor
-        val finalScaleY = HeadUnitScreenConfig.getScaleY()
+        val parent = view.parent as? View
+        val contentWidth = parent?.let { it.width - it.paddingLeft - it.paddingRight } ?: 0
+        val contentHeight = parent?.let { it.height - it.paddingTop - it.paddingBottom } ?: 0
+        val activity = view.context as? AapProjectionActivity
+        val previousFit = view.getTag(R.id.embedded_projection_fit)
+        val embedded = if (activity != null && contentWidth > 0 && contentHeight > 0) {
+            val inTab = activity is EmbeddedProjectionActivity
+            val measuredTab = inTab && activity.findViewById<View>(R.id.container)?.let(SystemUI::hasMeasuredProjection) == true
+            HeadUnitScreenConfig.handoffVideoGeometry(inTab, measuredTab)?.let { wire ->
+                EmbeddedProjectionFit.calculate(
+                    contentWidth, contentHeight, videoWidth, videoHeight, wire.width, wire.height,
+                    wire.widthMargin, wire.heightMargin, wire.pixelAspectRatioE4,
+                    settings.videoFitMode == Settings.VideoFitMode.COVER, wire.touchWidth, wire.touchHeight,
+                ).also { fit ->
+                    if (fit != null && fit != previousFit) {
+                        AppLog.i("Embedded projection fit: window=${contentWidth}x${contentHeight}, frame=${videoWidth}x${videoHeight}, " +
+                            "wire=${wire.width}x${wire.height}, margins=${wire.widthMargin}x${wire.heightMargin}, " +
+                            "PAR=${wire.pixelAspectRatioE4}, fit=${settings.videoFitMode}, area=${fit.width}x${fit.height}")
+                    }
+                }
+            }
+        } else null
+        if (previousFit != embedded) view.setTag(R.id.embedded_projection_fit, embedded)
+
+        val finalScaleX = (embedded?.scaleX ?: HeadUnitScreenConfig.getScaleX()) * mirrorFactor
+        val finalScaleY = embedded?.scaleY ?: HeadUnitScreenConfig.getScaleY()
 
         val lp = view.layoutParams
         var paramsChanged = false
 
-        val parent = view.parent as? View
         val fit = SurfaceViewFitPolicy.decide(
             Build.VERSION.SDK_INT, view is ProjectionView,
             parent?.paddingLeft ?: 0, parent?.paddingTop ?: 0,
-            if (parent == null) 0 else parent.width - parent.paddingLeft - parent.paddingRight,
-            if (parent == null) 0 else parent.height - parent.paddingTop - parent.paddingBottom,
+            contentWidth, contentHeight,
             finalScaleX, finalScaleY,
         )
         if (fit is SurfaceViewFitPolicy.Fit.Layout && view is ProjectionView) {
@@ -61,20 +84,20 @@ object ProjectionViewScaler {
         }
         (view as? ProjectionView)?.setBufferSize(0, 0)
 
-        if (lp.width != ViewGroup.LayoutParams.MATCH_PARENT || 
+        if (lp.width != ViewGroup.LayoutParams.MATCH_PARENT ||
             lp.height != ViewGroup.LayoutParams.MATCH_PARENT) {
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT
             lp.height = ViewGroup.LayoutParams.MATCH_PARENT
             paramsChanged = true
         }
-        
+
         if (lp is FrameLayout.LayoutParams) {
             if (lp.gravity != Gravity.NO_GRAVITY) {
                 lp.gravity = Gravity.NO_GRAVITY
                 paramsChanged = true
             }
         }
-        
+
         if (paramsChanged) {
             view.layoutParams = lp
         }

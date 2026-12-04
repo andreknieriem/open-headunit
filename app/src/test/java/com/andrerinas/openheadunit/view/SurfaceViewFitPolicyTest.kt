@@ -58,6 +58,19 @@ class SurfaceViewFitPolicyTest {
         assertEquals(Pair(1921, 1081), SurfaceViewFitPolicy.reportedSurfaceSize(1280, 0, 1921, 1081))
     }
 
+    @Test fun onlyTheScaledChildReportIsExcludedFromCanvasMeasurement() {
+        val fill = decide(sdkInt = 23, contentWidth = 792, contentHeight = 994, scaleX = 1f, scaleY = 1.25f)
+            as SurfaceViewFitPolicy.Fit.Layout
+        fun reportsChild(w: Int, h: Int) = SurfaceViewFitPolicy.reportsScaledLayoutSize(
+            fill.bufferWidth, fill.bufferHeight, fill.width, fill.height, w, h,
+        )
+        assertTrue(reportsChild(792, 1243))
+        assertFalse(reportsChild(792, 994))
+        assertFalse(reportsChild(792, 1080))
+        assertFalse(SurfaceViewFitPolicy.reportsScaledLayoutSize(0, 0, 792, 1243, 792, 1243))
+        assertFalse(SurfaceViewFitPolicy.reportsScaledLayoutSize(792, 994, 792, 994, 792, 994))
+    }
+
     @Test fun refitRules() {
         assertTrue(SurfaceViewFitPolicy.refitsOnParentLayout(true, 1280, 800, 800, 1280))
         assertTrue(SurfaceViewFitPolicy.refitsOnParentLayout(true, 1280, 800, 1180, 760))

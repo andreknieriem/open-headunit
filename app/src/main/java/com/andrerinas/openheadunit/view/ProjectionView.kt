@@ -64,6 +64,13 @@ class ProjectionView @JvmOverloads constructor(
     val reportedSurfaceHeight: Int
         get() = SurfaceViewFitPolicy.reportedSurfaceSize(fixedBufferWidth, fixedBufferHeight, width, height).second
 
+    internal fun reportsScaledLayoutSize(width: Int, height: Int): Boolean {
+        val layout = layoutParams ?: return false
+        return SurfaceViewFitPolicy.reportsScaledLayoutSize(
+            fixedBufferWidth, fixedBufferHeight, layout.width, layout.height, width, height,
+        )
+    }
+
     init {
         videoDecoder = App.provide(context).videoDecoder
         holder.addCallback(this)

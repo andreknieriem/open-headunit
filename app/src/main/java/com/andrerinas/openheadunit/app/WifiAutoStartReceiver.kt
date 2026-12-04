@@ -14,6 +14,7 @@ import android.app.PendingIntent
 import androidx.core.app.NotificationCompat
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapService
+import com.andrerinas.openheadunit.aap.EmbeddedProjectionHostService
 import com.andrerinas.openheadunit.main.MainActivity
 import com.andrerinas.openheadunit.main.SettingsActivity
 import com.andrerinas.openheadunit.utils.AppLog
@@ -85,6 +86,7 @@ class WifiAutoStartReceiver : BroadcastReceiver() {
                 }
 
                 // The app is already open there, and raising the home screen would close settings.
+                if (EmbeddedProjectionHostService.isBound) return
                 if (SettingsActivity.isVisible) {
                     AppLog.i("WifiAutoStartReceiver: the settings screen is on show, so the home screen is not raised.")
                     return

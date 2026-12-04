@@ -90,13 +90,25 @@ object ProjectionGeometryPolicy {
         )
     }
 
-    // These two size the view on the legacy forcedScale SurfaceView path, which lays the whole
-    // buffer out rather than scaling it, so they measure the buffer and not the margin-reduced canvas.
-    fun coverWidth(panelW: Int, panelH: Int, videoW: Int, videoH: Int): Int =
-        (videoW * coverScaleFactor(panelW, panelH, videoW, videoH)).roundToInt()
-
-    fun coverHeight(panelW: Int, panelH: Int, videoW: Int, videoH: Int): Int =
-        (videoH * coverScaleFactor(panelW, panelH, videoW, videoH)).roundToInt()
+    /**
+     * The scale factor at which the negotiated buffer is projected when computing margins.
+     * In COVER mode the buffer is scaled up to cover the panel ([coverScaleFactor]) even on small
+     * panels where [fit] leaves `scaleFactor` at 1.0, so the announced margin must reflect the rows
+     * or columns that COVER actually crops rather than assuming 1:1 pixels.
+     */
+    fun marginScaleFactor(
+        mode: Settings.VideoFitMode,
+        panelW: Int,
+        panelH: Int,
+        videoW: Int,
+        videoH: Int,
+    ): Float {
+        if (videoW <= 0 || videoH <= 0) return 1.0f
+        if (mode == Settings.VideoFitMode.COVER) {
+            return coverScaleFactor(panelW, panelH, videoW, videoH)
+        }
+        return fit(panelW, panelH, videoW, videoH).scaleFactor
+    }
 
     /**
      * The visible canvas: the negotiated buffer minus the margin the phone was told to keep clear.
@@ -121,7 +133,6 @@ object ProjectionGeometryPolicy {
      */
     fun scaleX(
         mode: Settings.VideoFitMode,
-        forcedScale: Boolean,
         panelW: Int,
         panelH: Int,
         videoW: Int,
@@ -129,7 +140,6 @@ object ProjectionGeometryPolicy {
         marginW: Int,
         marginH: Int
     ): Float {
-        if (forcedScale) return 1.0f
         val uiW = uiWidth(videoW, marginW)
         val uiH = uiHeight(videoH, marginH)
         if (mode == Settings.VideoFitMode.FILL) return divideOrOne(videoW.toFloat(), uiW.toFloat())
@@ -138,7 +148,6 @@ object ProjectionGeometryPolicy {
 
     fun scaleY(
         mode: Settings.VideoFitMode,
-        forcedScale: Boolean,
         panelW: Int,
         panelH: Int,
         videoW: Int,
@@ -146,7 +155,6 @@ object ProjectionGeometryPolicy {
         marginW: Int,
         marginH: Int
     ): Float {
-        if (forcedScale) return 1.0f
         val uiW = uiWidth(videoW, marginW)
         val uiH = uiHeight(videoH, marginH)
         if (mode == Settings.VideoFitMode.FILL) return divideOrOne(videoH.toFloat(), uiH.toFloat())

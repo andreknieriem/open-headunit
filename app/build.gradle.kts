@@ -96,8 +96,8 @@ android {
         applicationId = "com.andrerinas.headunitrevived"
         minSdk = 16
         targetSdk = 36
-        versionCode = 128
-        versionName = "4.2.0-alpha1"
+        versionCode = 129
+        versionName = "4.2.0-beta1"
         setProperty("archivesBaseName", "${applicationId}_${versionName}")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
@@ -338,6 +338,9 @@ kotlin {
 }
 
 // Two test JVMs cut the local suite from about 2.5 to 1.7 minutes; both orders pass.
+// Robolectric loads multiple Android SDKs plus the merged resource table across 6,800+ tests,
+// which exceeds Gradle's default 512 MB worker heap.
 tasks.withType<Test>().configureEach {
     maxParallelForks = 2
+    maxHeapSize = "1536m"
 }

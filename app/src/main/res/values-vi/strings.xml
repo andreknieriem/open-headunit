@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Trễ do giao thông: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Chế độ tối (Android Auto)</string>
+    <string name="night_mode_carplay">Chế độ tối (CarPlay)</string>
     <string name="night_mode_help">Chọn lúc Android Auto hiện giao diện tối. Ứng dụng báo cho điện thoại là ngày hay đêm, và điện thoại đổi các màn hình của nó. Tự động theo lúc mặt trời mọc và lặn. Tín hiệu đèn xe đọc tín hiệu ILL+ trên các thiết bị có báo. Các chế độ khác hoạt động như trong cài đặt của ứng dụng ở trên.</string>
     <string name="night_mode_threshold">Ngưỡng chế độ tối</string>
     <string name="enter_threshold_value">Nhập giá trị ngưỡng</string>
@@ -1239,6 +1240,7 @@
     <string name="static_bssid_enter_value">Nhập BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Đặt BSSID của điểm truy cập theo cách thủ công. Chỉ cần khi không có nguồn nào trên thiết bị này cho biết BSSID; nhật ký nêu tên từng nguồn đã hỏi.</string>
     <string name="media_key_routing">Gửi phím đa phương tiện tới Android Auto</string>
+    <string name="media_key_routing_carplay">Gửi phím đa phương tiện tới CarPlay</string>
     <string name="media_key_routing_always">Luôn luôn</string>
     <string name="media_key_routing_auto">Tự động</string>
     <string name="media_key_routing_never">Không bao giờ</string>
@@ -1429,6 +1431,9 @@
     <string name="locked_gestures">Cử chỉ khi đang khóa</string>
     <string name="locked_gestures_summary">Hai ngón: vuốt trái hoặc phải để đổi bài, chạm để phát hoặc tạm dừng.</string>
     <string name="locked_gestures_help">Khi thiết bị này đang khóa, vuốt hai ngón sang phải để chuyển bài tiếp theo, sang trái để về bài trước, hoặc chạm bằng hai ngón để phát hoặc tạm dừng; một thông báo ngắn cho biết phím đã gửi. Cử chỉ chỉ đến điện thoại dưới dạng phím đa phương tiện, chỉ điều khiển việc phát; thao tác chạm không bao giờ đến Android Auto. Chạm một ngón chỉ hiện thông báo “Đã khóa”.</string>
+    <string name="relock_idle">Khóa lại khi không hoạt động</string>
+    <string name="relock_idle_summary">Khóa thiết bị này sau một thời gian không sử dụng. Chế độ xem khi khóa vẫn hiển thị.</string>
+    <string name="relock_idle_help">Thiết bị đã mở khóa sẽ vẫn mở chừng nào màn hình còn bật, và màn hình chiếu giữ cho màn hình luôn bật. Khi đặt thời gian ở đây, thiết bị tự khóa sau khi màn hình chiếu không được chạm và không có phím nào được nhấn trong khoảng thời gian đó. Màn hình tối đi trong giây lát, rồi hiển thị lại chế độ xem khi khóa. Tính năng này cần quyền tắt màn hình và chỉ tính khi màn hình chiếu đang ở phía trước.</string>
     <string name="audio_stream_settings">Luồng âm thanh</string>
     <string name="audio_stream_settings_description">Chọn luồng hệ thống mà mỗi kênh Android Auto sẽ phát trên đó.</string>
     <string name="audio_stream_settings_info">Android Auto gửi âm thanh qua ba kênh: Đa phương tiện, Chỉ dẫn và Âm thanh hệ thống. Mỗi kênh được chuyển tới đầu máy qua một luồng hệ thống. Luồng bạn chọn quyết định kênh đó theo phím âm lượng nào và, trên nhiều đầu máy, có bật tiếng bộ khuếch đại cho kênh đó hay không. Hãy dùng nút loa để nghe âm thanh thử trên luồng trước khi lưu.</string>
@@ -1597,6 +1602,7 @@
     <string name="logs_copied_to_clipboard">Đã sao chép nhật ký vào khay nhớ tạm. Nếu nhật ký lớn hơn khoảng 250 KB, chỉ phần đầu và phần cuối được sao chép để không vượt giới hạn khay nhớ tạm của Android. Nhật ký đầy đủ được lưu tại:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Không thể sao chép nhật ký vào khay nhớ tạm</string>
     <string name="connecting_driver">Đang khởi động Android Auto với %s</string>
+    <string name="connecting_driver_carplay">Đang khởi động CarPlay với %s</string>
     <string name="connecting_driver_disconnected">%s đã ngắt kết nối, đang đánh thức...</string>
     <string name="driver_device_disconnected">Đã ngắt kết nối, sẽ được đánh thức</string>
     <string name="no_usb_host_support">Thiết bị này không hỗ trợ chế độ USB host nên không thể dùng Android Auto có dây. Hãy dùng kết nối không dây.</string>
@@ -2009,4 +2015,28 @@
     <string name="device_specific_lynk_co_wifi">Sửa Wi-Fi cho đầu phát này</string>
     <string name="device_specific_lynk_co_wifi_summary">Cho phép ứng dụng hoạt động với Wi-Fi tích hợp của đầu phát.</string>
     <string name="device_specific_lynk_co_wifi_help">Chỉ mới thử nghiệm trên Lynk &amp; Co 09.</string>
+    <string name="carplay_native_wireless_listening">Không dây: đang chờ</string>
+    <string name="carplay_native_wireless_connected">Không dây: đã kết nối</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Không dây: Android ẩn địa chỉ MAC Bluetooth — hãy nhập Địa chỉ Bluetooth trong Cài đặt</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">Nền tảng trình chiếu</string>
+    <string name="projection_platform_help">Chọn sử dụng Android Auto, Apple CarPlay hoặc cả hai. Cài đặt và dịch vụ nền của nền tảng không dùng sẽ bị ẩn.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Bạn sử dụng điện thoại nào?</string>
+    <string name="onb_platform_help">Chọn Android Auto, Apple CarPlay hoặc cả hai. Chúng tôi sẽ điều chỉnh các bước thiết lập và cài đặt phù hợp.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Chọn cách kết nối iPhone. USB CarPlay dongle hoạt động không cần chứng chỉ; CarPlay gốc yêu cầu danh tính MFi của riêng bạn.</string>
+    <string name="onb_carplay_hint">Mẹo: hãy bật Siri trên iPhone. Với CarPlay không dây trên Android 9+, hãy đặt Địa chỉ Bluetooth trong Cài đặt nếu Android ẩn nó.</string>
+    <string name="onb_carplay_identity_loaded">Đã nhập danh tính MFi và sẵn sàng.</string>
+    <string name="onb_carplay_identity_missing">Chưa nhập danh tính MFi (không bắt buộc với USB CarPlay dongle).</string>
+    <string name="home_title_carplay_ready">Kết nối iPhone của bạn</string>
+    <string name="home_subtitle_carplay_listening">Đang chờ iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + Wi-Fi 5 GHz</string>
+    <string name="home_action_back_to_carplay">Quay lại Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">Bắt đầu CarPlay không dây</string>
+    <string name="home_action_connect_carplay_usb">Kiểm tra kết nối USB</string>
+    <string name="carplay_connecting">Đang kết nối Apple CarPlay…</string>
+    <string name="exit_dialog_title_carplay">Thoát Apple CarPlay?</string>
 </resources>

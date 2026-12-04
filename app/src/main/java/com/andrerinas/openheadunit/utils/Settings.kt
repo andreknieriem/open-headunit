@@ -221,9 +221,9 @@ class Settings(private val context: Context) {
     }
 
     // Forced scale for older devices (SurfaceView fix)
-    var forcedScale: Boolean
-        get() = prefs.getBoolean("forced_scale", false)
-        set(value) { prefs.edit().putBoolean("forced_scale", value).apply() }
+    // `forced_scale` was removed as a live setting (the normal SurfaceView layout path handles
+    // Android < 7 cleanly without it). The old preference key is still read once above when
+    // migrating legacy `stretch_to_fill` users into `video-fit-mode`.
 
     // HUD Mode (Horizontal flip for windshield reflection)
     var hudMirroring: Boolean
@@ -357,6 +357,17 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("locked-gestures", false)
         set(value) {
             prefs.edit().putBoolean("locked-gestures", value).apply()
+        }
+
+    /**
+     * Seconds without touch after which an unlocked projection locks the unit again; 0 is off.
+     * Needs "Show over lock screen" and the screen-off device admin grant; see
+     * [com.andrerinas.openheadunit.input.IdleRelockPolicy].
+     */
+    var relockIdleSeconds: Int
+        get() = prefs.getInt("relock-idle-seconds", 0)
+        set(value) {
+            prefs.edit().putInt("relock-idle-seconds", value).apply()
         }
 
     var nightMode: NightMode
@@ -1526,10 +1537,47 @@ class Settings(private val context: Context) {
     /** Whether WiFi/wireless settings should be shown (empty selection shows everything). */
     fun showsWifi(): Boolean = connectionModes.isEmpty() || ConnectionMode.WIFI in connectionModes
     /** The external-GPS choice only applies when a phone is connected; false only for Self-only. */
-    fun showsExternalGps(): Boolean = showsUsb() || showsWifi()
+    fun showsExternalGps(): Boolean = showsAndroidAuto() && (showsUsb() || showsWifi())
 
-    /** Whether Self Mode settings should be shown (empty selection shows everything). */
-    fun showsSelf(): Boolean = connectionModes.isEmpty() || ConnectionMode.SELF in connectionModes
+    /** Whether Self Mode settings should be shown (Android Auto only). */
+    fun showsSelf(): Boolean = showsAndroidAuto() && (connectionModes.isEmpty() || ConnectionMode.SELF in connectionModes)
+
+    /**
+     * Which projection platform(s) the user uses. Drives which settings, wizard steps, and
+     * background listeners are active. Migrated once: existing users with CarPlay already enabled
+     * default to [ProjectionPlatform.BOTH], everyone else to [ProjectionPlatform.ANDROID_AUTO].
+     */
+    enum class ProjectionPlatform(val key: String) {
+        ANDROID_AUTO("android_auto"),
+        CARPLAY("carplay"),
+        BOTH("both");
+
+        val includesAndroidAuto: Boolean get() = this != CARPLAY
+        val includesCarPlay: Boolean get() = this != ANDROID_AUTO
+
+        companion object {
+            fun fromKey(key: String?): ProjectionPlatform? = values().firstOrNull { it.key == key }
+        }
+    }
+
+    var projectionPlatform: ProjectionPlatform
+        get() {
+            val stored = ProjectionPlatform.fromKey(prefs.getString("projection-platform", null))
+            if (stored != null) return stored
+            val migrated = if (carPlayNativeEnabled || carPlayBoxEnabled) {
+                ProjectionPlatform.BOTH
+            } else {
+                ProjectionPlatform.ANDROID_AUTO
+            }
+            projectionPlatform = migrated
+            return migrated
+        }
+        set(value) {
+            prefs.edit().putString("projection-platform", value.key).apply()
+        }
+
+    fun showsAndroidAuto(): Boolean = projectionPlatform.includesAndroidAuto
+    fun showsCarPlay(): Boolean = projectionPlatform.includesCarPlay
 
     var autoConnectLastSession: Boolean
         get() = prefs.getBoolean("auto-connect-last-session", false)

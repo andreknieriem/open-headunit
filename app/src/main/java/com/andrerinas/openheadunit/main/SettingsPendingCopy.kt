@@ -102,7 +102,6 @@ class SettingsPendingCopy {
     var floatingButtonYPercent: Int? = null
     var aaExitAction: Settings.ExitAction? = null
     var videoFitMode: Settings.VideoFitMode? = null
-    var forcedScale: Boolean? = null
     var hudMirroring: Boolean? = null
     var killOnDisconnect: Boolean? = null
     var autoKillOemApps: Boolean? = null
@@ -110,6 +109,7 @@ class SettingsPendingCopy {
     var showOverLockScreen: Boolean? = null
     var nightOverlayWhileLocked: Boolean? = null
     var lockedGestures: Boolean? = null
+    var relockIdleSeconds: Int? = null
     var insetLeft: Int? = null
     var insetTop: Int? = null
     var insetRight: Int? = null
@@ -208,7 +208,6 @@ class SettingsPendingCopy {
         floatingButtonYPercent = settings.floatingButtonYPercent
         aaExitAction = settings.rawAaExitAction
         videoFitMode = settings.videoFitMode
-        forcedScale = settings.forcedScale
         hudMirroring = settings.hudMirroring
         killOnDisconnect = settings.rawKillOnDisconnect
         autoKillOemApps = settings.autoKillOemApps
@@ -216,6 +215,7 @@ class SettingsPendingCopy {
         showOverLockScreen = settings.showOverLockScreen
         nightOverlayWhileLocked = settings.nightOverlayWhileLocked
         lockedGestures = settings.lockedGestures
+        relockIdleSeconds = settings.relockIdleSeconds
         insetLeft = settings.insetLeft
         insetTop = settings.insetTop
         insetRight = settings.insetRight
@@ -320,7 +320,6 @@ class SettingsPendingCopy {
         floatingButtonYPercent != settings.floatingButtonYPercent ||
         aaExitAction != settings.rawAaExitAction ||
         videoFitMode != settings.videoFitMode ||
-        forcedScale != settings.forcedScale ||
         hudMirroring != settings.hudMirroring ||
         killOnDisconnect != settings.rawKillOnDisconnect ||
         autoKillOemApps != settings.autoKillOemApps ||
@@ -328,6 +327,7 @@ class SettingsPendingCopy {
         showOverLockScreen != settings.showOverLockScreen ||
         nightOverlayWhileLocked != settings.nightOverlayWhileLocked ||
         lockedGestures != settings.lockedGestures ||
+        relockIdleSeconds != settings.relockIdleSeconds ||
         insetLeft != settings.insetLeft ||
         insetTop != settings.insetTop ||
         insetRight != settings.insetRight ||

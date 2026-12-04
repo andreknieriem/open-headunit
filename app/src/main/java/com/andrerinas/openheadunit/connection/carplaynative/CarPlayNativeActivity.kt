@@ -1,24 +1,32 @@
 package com.andrerinas.openheadunit.connection.carplaynative
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
+import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.app.SurfaceActivity
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxViewFit
+import com.andrerinas.openheadunit.connection.carplaynative.airplay.CarPlayHidInput
+import com.andrerinas.openheadunit.contract.KeyIntent
 import com.andrerinas.openheadunit.decoder.video.DecoderStopPolicy
 import com.andrerinas.openheadunit.decoder.video.VideoSurfaceKind
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.IntentFilters
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.utils.SystemUI
 import com.andrerinas.openheadunit.view.IProjectionView
 import com.andrerinas.openheadunit.view.ProjectionView
 import kotlinx.coroutines.launch
@@ -35,7 +43,18 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
     private val touch = CarPlayNativeTouch()
     private lateinit var container: FrameLayout
     private lateinit var projectionView: ProjectionView
+    private var loadingOverlay: android.view.View? = null
     private var ownedSurface: Surface? = null
+    private var isKeyEventReceiverRegistered = false
+
+    private val keyEventReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val event = IntentCompat.getParcelableExtra(intent, KeyIntent.extraEvent, KeyEvent::class.java) ?: return
+            if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
+                dispatchCarPlayKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,7 +68,23 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
         setContentView(R.layout.activity_carplay_box)
         container = findViewById(R.id.carplay_box_container)
         projectionView = findViewById(R.id.carplay_box_view)
+        loadingOverlay = findViewById(R.id.carplay_loading_overlay)
+        findViewById<android.view.View>(R.id.carplay_loading_cancel)?.setOnClickListener {
+            if (usingWireless) {
+                wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
+            } else {
+                wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
+            }
+            finish()
+        }
         projectionView.appliesProjectionScale = false
+        SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
+        container.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                val size = if (usingWireless) wirelessManager?.videoSize?.value else wiredManager?.videoSize?.value
+                if (size != null) fitView(size.first, size.second)
+            }
+        }
 
         val wired = wiredManager
         val wireless = wirelessManager
@@ -62,15 +97,12 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
             finish()
             return
         }
+        val initialSize = if (usingWireless) wireless?.videoSize?.value else wired?.videoSize?.value
+        loadingOverlay?.visibility = if (initialSize == null) android.view.View.VISIBLE else android.view.View.GONE
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (usingWireless) {
-                    wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
-                } else {
-                    wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
-                }
-                finish()
+                showExitDialog()
             }
         })
         container.setOnTouchListener { _, event -> onTouch(event) }
@@ -84,7 +116,12 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
                 wireless.ends.collect { if (CarPlayNativeScreenPolicy.finishOnEnds(startEnds, it)) finish() }
             }
             lifecycleScope.launch {
-                wireless.videoSize.collect { size -> if (size != null) fitView(size.first, size.second) }
+                wireless.videoSize.collect { size ->
+                    if (size != null) {
+                        fitView(size.first, size.second)
+                        hideLoadingOverlay()
+                    }
+                }
             }
         } else if (wired != null) {
             lifecycleScope.launch {
@@ -94,9 +131,93 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
                 wired.ends.collect { if (CarPlayNativeScreenPolicy.finishOnEnds(startEnds, it)) finish() }
             }
             lifecycleScope.launch {
-                wired.videoSize.collect { size -> if (size != null) fitView(size.first, size.second) }
+                wired.videoSize.collect { size ->
+                    if (size != null) {
+                        fitView(size.first, size.second)
+                        hideLoadingOverlay()
+                    }
+                }
             }
         }
+    }
+
+    private data class ExitOption(val titleResId: Int, val iconResId: Int, val iconColor: Int)
+
+    private fun showExitDialog() {
+        val exitScale = settings.uiScaleExitDialogPercent / 100f
+        val dialogContext = if (exitScale != 1f && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN_MR1) {
+            androidx.appcompat.view.ContextThemeWrapper(this, theme).apply {
+                val configuration = android.content.res.Configuration(this@CarPlayNativeActivity.resources.configuration)
+                configuration.densityDpi = (this@CarPlayNativeActivity.resources.displayMetrics.densityDpi * exitScale).toInt()
+                applyOverrideConfiguration(configuration)
+            }
+        } else {
+            this
+        }
+        val builder = com.google.android.material.dialog.MaterialAlertDialogBuilder(dialogContext, R.style.DarkAlertDialog)
+        val dialogInflater = android.view.LayoutInflater.from(builder.context)
+        val options = buildList {
+            add(ExitOption(R.string.exit_dialog_stop, R.drawable.ic_stop, android.graphics.Color.RED))
+            if (usingWireless && settings.showsWifi()) {
+                add(ExitOption(R.string.switch_driver, R.drawable.ic_phone, android.graphics.Color.LTGRAY))
+            }
+            add(ExitOption(R.string.exit_dialog_background, R.drawable.ic_home, android.graphics.Color.LTGRAY))
+        }
+        val adapter = object : android.widget.BaseAdapter() {
+            override fun getCount(): Int = options.size
+            override fun getItem(position: Int): Any = options[position]
+            override fun getItemId(position: Int): Long = position.toLong()
+            override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
+                val view = convertView ?: dialogInflater.inflate(R.layout.dialog_exit_item, parent, false)
+                val option = options[position]
+                view.findViewById<android.widget.TextView>(R.id.text).setText(option.titleResId)
+                view.findViewById<android.widget.ImageView>(R.id.icon).apply {
+                    setImageResource(option.iconResId)
+                    setColorFilter(option.iconColor)
+                }
+                return view
+            }
+        }
+        builder
+            .setTitle(R.string.exit_dialog_title_carplay)
+            .setAdapter(adapter) { _, which ->
+                when (options[which].titleResId) {
+                    R.string.exit_dialog_stop -> {
+                        if (usingWireless) {
+                            wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
+                        } else {
+                            wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
+                        }
+                        finish()
+                    }
+                    R.string.switch_driver -> {
+                        val switchIntent = Intent(this, AapService::class.java).apply {
+                            action = AapService.ACTION_NATIVE_AA_SWITCH_DEVICE
+                        }
+                        androidx.core.content.ContextCompat.startForegroundService(this, switchIntent)
+                        finish()
+                    }
+                    R.string.exit_dialog_background -> {
+                        // Leave the session running and return to the app home screen.
+                        finish()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun hideLoadingOverlay() {
+        val overlay = loadingOverlay ?: return
+        if (overlay.visibility != android.view.View.VISIBLE) return
+        overlay.animate()
+            .alpha(0f)
+            .setDuration(200L)
+            .withEndAction {
+                overlay.visibility = android.view.View.GONE
+                overlay.alpha = 1f
+            }
+            .start()
     }
 
     private fun fitView(videoW: Int, videoH: Int) {
@@ -138,6 +259,53 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
     override fun onSurfaceDestroyed(surface: Surface) {
         videoDecoder.detachSurfaceIfCurrent(surface, DecoderStopPolicy.REASON_SURFACE_DESTROYED)
         if (ownedSurface === surface) ownedSurface = null
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if ((event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) &&
+            dispatchCarPlayKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN)
+        ) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun dispatchCarPlayKey(keyCode: Int, isDown: Boolean): Boolean {
+        val btLink = App.provide(this).commManager.btMediaLinkForKeys()
+        val report = CarPlayHidInput.reportForKey(keyCode, isDown, settings.mediaKeyRouting, btLink) ?: return false
+        return if (usingWireless) {
+            wirelessManager?.sendHidReport(report.uid, report.bytes) == true
+        } else {
+            wiredManager?.sendHidReport(report.uid, report.bytes) == true
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::container.isInitialized) {
+            SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
+        }
+        if (!isKeyEventReceiverRegistered) {
+            ContextCompat.registerReceiver(this, keyEventReceiver, IntentFilters.keyEvent, ContextCompat.RECEIVER_EXPORTED)
+            isKeyEventReceiverRegistered = true
+        }
+        App.provide(this).carKeysManager.onSessionStarted(this)
+    }
+
+    override fun onPause() {
+        if (isKeyEventReceiverRegistered) {
+            runCatching { unregisterReceiver(keyEventReceiver) }
+            isKeyEventReceiverRegistered = false
+        }
+        App.provide(this).carKeysManager.onSessionEnded()
+        super.onPause()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && ::container.isInitialized) {
+            SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
+        }
     }
 
     override fun onDestroy() {

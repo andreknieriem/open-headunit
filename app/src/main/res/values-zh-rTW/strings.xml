@@ -90,6 +90,7 @@
     <string name="night_overlay_traffic_delay">交通延誤：+%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">深色模式（Android Auto）</string>
+    <string name="night_mode_carplay">深色模式（CarPlay）</string>
     <string name="night_mode_help">選擇 Android Auto 何時顯示深色外觀。應用程式告訴手機是白天還是夜晚，手機隨之切換其畫面。「自動」會跟隨日出日落。「車輛大燈訊號」在會回報的裝置上讀取 ILL+ 訊號。其他模式的運作方式與上方的應用程式設定相同。</string>
     <string name="night_mode_threshold">夜間模式門檻</string>
     <string name="enter_threshold_value">輸入門檻值</string>
@@ -1235,6 +1236,7 @@
     <string name="static_bssid_enter_value">輸入 BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">手動設定存取點的 BSSID。只有在此裝置上沒有任何來源回報 BSSID 時才需要；記錄會列出所有被查詢的來源。</string>
     <string name="media_key_routing">將媒體按鍵傳送至 Android Auto</string>
+    <string name="media_key_routing_carplay">將媒體按鍵傳送至 CarPlay</string>
     <string name="media_key_routing_always">一律</string>
     <string name="media_key_routing_auto">自動</string>
     <string name="media_key_routing_never">永不</string>
@@ -1425,6 +1427,9 @@
     <string name="locked_gestures">鎖定時的手勢</string>
     <string name="locked_gestures_summary">雙指：左右滑動切換曲目，輕觸播放或暫停。</string>
     <string name="locked_gestures_help">此裝置鎖定期間，雙指向右滑動切到下一首，向左滑動切到上一首，雙指輕觸可播放或暫停；會有簡短提示顯示傳送的按鍵。手勢只會以媒體鍵的形式傳到手機，只能控制播放；觸控永遠不會傳到 Android Auto。單指觸控只會顯示「已鎖定」提示。</string>
+    <string name="relock_idle">閒置時重新鎖定</string>
+    <string name="relock_idle_summary">一段時間未使用後鎖定此裝置。鎖定檢視維持顯示。</string>
+    <string name="relock_idle_help">已解鎖的裝置在螢幕亮著時會一直保持開啟，而投影畫面會讓螢幕保持恆亮。在這裡設定時間後，投影畫面在這段時間內沒有被觸控、也沒有按鍵操作時，裝置會自行鎖定。螢幕會短暫變暗，然後重新顯示鎖定檢視。此功能需要關閉螢幕的權限，而且只在投影畫面位於前景時計時。</string>
     <string name="audio_stream_settings">音訊串流</string>
     <string name="audio_stream_settings_description">選擇每個 Android Auto 頻道要在哪個系統串流上播放。</string>
     <string name="audio_stream_settings_info">Android Auto 以三個頻道傳送音訊：媒體、語音導引和系統音效。每個頻道都會以某個系統串流交給車機，您選擇的串流會決定它跟隨哪個音量鍵，在許多車機上，也決定擴大機是否會為它解除靜音。儲存前，請用喇叭按鈕在該串流上播放測試音。</string>
@@ -1593,6 +1598,7 @@
     <string name="logs_copied_to_clipboard">記錄已複製到剪貼簿。如果記錄大於約 250 KB，為了不超過 Android 剪貼簿的限制，只會複製開頭和結尾。完整記錄已儲存於：\n%s</string>
     <string name="logs_copy_to_clipboard_failed">複製記錄至剪貼簿失敗</string>
     <string name="connecting_driver">正在透過 %s 啟動 Android Auto</string>
+    <string name="connecting_driver_carplay">正在透過 %s 啟動 CarPlay</string>
     <string name="connecting_driver_disconnected">%s 連線中斷，正在喚醒...</string>
     <string name="driver_device_disconnected">連線中斷，即將喚醒</string>
     <string name="no_usb_host_support">此主機不支援 USB 主機模式，因此無法使用有線 Android Auto。請改用無線連線。</string>
@@ -2005,4 +2011,28 @@
     <string name="device_specific_lynk_co_wifi">修復此車機的 Wi-Fi</string>
     <string name="device_specific_lynk_co_wifi_summary">允許此應用程式使用車機內建的 Wi-Fi。</string>
     <string name="device_specific_lynk_co_wifi_help">僅在 Lynk &amp; Co 09 上測試過。</string>
+    <string name="carplay_native_wireless_listening">無線：等待連線</string>
+    <string name="carplay_native_wireless_connected">無線：已連線</string>
+    <string name="carplay_native_wireless_bt_mac_hint">無線：Android 隱藏了藍牙 MAC — 請在設定中填寫藍牙位址</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">投影平台</string>
+    <string name="projection_platform_help">選擇使用 Android Auto、Apple CarPlay 或兩者皆用。未使用平台的設定與背景服務將會隱藏。</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">您使用哪種手機？</string>
+    <string name="onb_platform_help">選擇 Android Auto、Apple CarPlay 或兩者皆用，設定精靈與選項將自動調整。</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">選擇連接 iPhone 的方式。USB CarPlay 轉接器免憑證；原生 CarPlay 需要匯入您自己的 MFi 身分檔案。</string>
+    <string name="onb_carplay_hint">提示：請確認 iPhone 已開啟 Siri。Android 9 以上使用無線 CarPlay 時，若系統隱藏藍牙 MAC，請在設定中手動填寫。</string>
+    <string name="onb_carplay_identity_loaded">已匯入 MFi 身分檔案並準備就緒。</string>
+    <string name="onb_carplay_identity_missing">尚未匯入 MFi 身分檔案（使用 USB CarPlay 轉接器時可略過）。</string>
+    <string name="home_title_carplay_ready">連接您的 iPhone</string>
+    <string name="home_subtitle_carplay_listening">正在等待 iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">藍牙 + 5 GHz Wi-Fi</string>
+    <string name="home_action_back_to_carplay">返回 Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">啟動無線 CarPlay</string>
+    <string name="home_action_connect_carplay_usb">檢查 USB 連線</string>
+    <string name="carplay_connecting">正在連接 Apple CarPlay…</string>
+    <string name="exit_dialog_title_carplay">結束 Apple CarPlay？</string>
 </resources>

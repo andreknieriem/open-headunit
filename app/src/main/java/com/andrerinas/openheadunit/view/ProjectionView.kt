@@ -64,6 +64,13 @@ class ProjectionView @JvmOverloads constructor(
     val reportedSurfaceHeight: Int
         get() = SurfaceViewFitPolicy.reportedSurfaceSize(fixedBufferWidth, fixedBufferHeight, width, height).second
 
+    internal fun reportsScaledLayoutSize(width: Int, height: Int): Boolean {
+        val layout = layoutParams ?: return false
+        return SurfaceViewFitPolicy.reportsScaledLayoutSize(
+            fixedBufferWidth, fixedBufferHeight, layout.width, layout.height, width, height,
+        )
+    }
+
     init {
         videoDecoder = App.provide(context).videoDecoder
         holder.addCallback(this)
@@ -142,22 +149,7 @@ class ProjectionView @JvmOverloads constructor(
         videoWidth = width
         videoHeight = height
 
-        if (appliesProjectionScale && HeadUnitScreenConfig.forcedScale) {
-            val settings = App.provide(context).settings
-            if (settings.videoFitMode == Settings.VideoFitMode.FILL) {
-                AppLog.i("FORCED SCALE: Setting fixed size to ${width}x$height")
-                holder.setFixedSize(width, height)
-                fixedBufferWidth = 0
-                fixedBufferHeight = 0
-            } else {
-                // CONTAIN/COVER: the LayoutParams size set by ProjectionViewScaler (getAdjustedWidth/
-                // Height or getCoverWidth/Height) IS the deliberate final pixel size - adopt it as
-                // the buffer size directly rather than stretching from native.
-                holder.setSizeFromLayout()
-                fixedBufferWidth = 0
-                fixedBufferHeight = 0
-            }
-        } else if (fixedBufferWidth == 0) {
+        if (fixedBufferWidth == 0) {
             holder.setSizeFromLayout()
         }
 

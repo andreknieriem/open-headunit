@@ -18,14 +18,13 @@ class ScreenSettingsHashTest {
         screenOrientation: Int = 0,
         fullscreenMode: Int = 0,
         videoFitMode: Int = 0,
-        forcedScale: Boolean = false,
         normalisation: ScreenOrientationPolicy.Normalisation = ScreenOrientationPolicy.Normalisation.LANDSCAPE,
         dpiAutoLayout: String = "",
         displayId: Int = DisplayTargetPolicy.DEFAULT_DISPLAY_ID,
     ) = ScreenSettingsHash.of(
         resolutionId, dpiPixelDensity, pixelAspectRatioE4,
         insetLeft, insetTop, insetRight, insetBottom,
-        viewMode, screenOrientation, fullscreenMode, videoFitMode, forcedScale, normalisation,
+        viewMode, screenOrientation, fullscreenMode, videoFitMode, normalisation,
         dpiAutoLayout, displayId,
     )
 
@@ -55,7 +54,6 @@ class ScreenSettingsHashTest {
         assertNotEquals(base, hash(viewMode = 1))
         assertNotEquals(base, hash(screenOrientation = 1))
         assertNotEquals(base, hash(videoFitMode = 1))
-        assertNotEquals(base, hash(forcedScale = true))
     }
 
     // Under AUTO and SYSTEM a rotation does not move the orientation setting, so this term is what

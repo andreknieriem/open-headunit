@@ -132,6 +132,7 @@ class CarPlayNativeManager(
     private val tickMs: Long = 250L,
     /** Which hosts may open the AirPlay connection: the iPhone side of the NCM link. The tests open it to the loopback. */
     private val peerGate: (peer: InetAddress, local: InetAddress) -> Boolean = PeerGate::isNcmPeer,
+    private val options: () -> CarPlayNativeOptions = { CarPlayNativeOptions() },
 ) {
     // Guards the reducer state and every per-attempt field below. Never held while a session closes or a step runs.
     private val reducerLock = Any()
@@ -250,6 +251,9 @@ class CarPlayNativeManager(
         val size = videoSizeFlow.value ?: return false
         return session?.airplay?.sendTouch(contacts, size.first, size.second) == true
     }
+
+    fun sendHidReport(uid: Long, report: ByteArray): Boolean =
+        session?.airplay?.sendHidReport(uid, report) == true
 
     /** Puts every field a finished attempt changed back, as a new attempt needs it. The user-exit latch stays. */
     private fun resetLocked() {
@@ -468,7 +472,7 @@ class CarPlayNativeManager(
             val address = activeNet.localAddress
             val (width, height) = displaySize()
             val server = AirPlayServer(
-                address, CarPlayNativeInfo.config(product, macText, width, height, densityDpi()), identity, storage.pairings(),
+                address, CarPlayNativeInfo.config(product, macText, width, height, densityDpi(), options()), identity, storage.pairings(),
                 signer, video, audio, AirPlayEvents(this), clock, { peer -> peerGate(peer, address) },
                 sockets = activeNet.sockets,
             )

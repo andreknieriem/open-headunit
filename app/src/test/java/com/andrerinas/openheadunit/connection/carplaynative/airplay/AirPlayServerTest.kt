@@ -166,8 +166,20 @@ class AirPlayServerTest {
 
     @Test fun anUnservedStreamTypeStaysOutOfTheAnswer() {
         val s = session()
-        val answer = s.phone.setupStreams(s.phone.stream(130, 1), s.phone.stream(111, 2), s.phone.stream(102, 3))
+        val answer = s.phone.setupStreams(s.phone.stream(130, 1), s.phone.stream(111, 2))
         assertTrue(answer.isEmpty())
+    }
+
+    @Test fun aacAudioOnStream102IsPassedThroughUnswappedOnTheMediaChannel() {
+        val s = session()
+        val answer = s.phone.setupStreams(s.phone.stream(102, 13, "media", 0x40_0000))
+        assertEquals(1, answer.size)
+        val payload = byteArrayOf(0x21, 0x00, 0x03, 0x40, 0x68, 0x1c)
+        s.phone.sendAudio(answer.single()["dataPort"]!!.asLong!!.toInt(), 13, payload)
+        assertTrue(awaitTrue { audio.written.size == 1 })
+        assertEquals(Channel.ID_AUD, audio.written.single().first)
+        assertArrayEquals(payload, audio.written.single().second)
+        assertEquals(CarPlayBoxAudioFormat.Format(44_100, 2, isAac = true), audio.configured.single().second)
     }
 
     @Test fun pcmAudioIsSwappedToLittleEndianOnTheMediaChannelWhateverItsAudioType() {

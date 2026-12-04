@@ -299,6 +299,7 @@
     <string name="night_overlay_traffic_delay">Keterlambatan lalu lintas: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/j</string>
     <string name="night_mode">Mode Gelap (Android Auto)</string>
+    <string name="night_mode_carplay">Mode Gelap (CarPlay)</string>
     <string name="night_mode_help">Memilih kapan Android Auto menampilkan tampilan gelap. Aplikasi memberi tahu ponsel siang atau malam, lalu ponsel mengubah layarnya. Auto mengikuti matahari terbit dan terbenam. Car Headlight Signal membaca sinyal ILL+ pada unit yang melaporkannya. Mode lain bekerja seperti pada setelan aplikasi di atas.</string>
     <string name="night_mode_threshold">Ambang Batas Mode Malam</string>
     <string name="enter_threshold_value">Masukkan Nilai Ambang Batas</string>
@@ -809,6 +810,7 @@
     <string name="static_audio_focus_description">Memberi tahu ponsel bahwa fokus audio selalu dipegang. Ini mencegah suara putus di head unit generik yang melaporkan fokus dengan salah. Ini juga menurunkan volume musik lewat perangkat lunak saat petunjuk suara navigasi. Biarkan nonaktif kecuali suara putus.</string>
     <string name="static_audio_focus_summary">Memberi tahu ponsel bahwa fokus audio selalu dipegang, untuk mencegah suara putus.</string>
     <string name="media_key_routing">Kirim Tombol Media Ke Android Auto</string>
+    <string name="media_key_routing_carplay">Kirim Tombol Media Ke CarPlay</string>
     <string name="media_key_routing_always">Selalu</string>
     <string name="media_key_routing_auto">Otomatis</string>
     <string name="media_key_routing_never">Tidak Pernah</string>
@@ -1266,6 +1268,9 @@
     <string name="locked_gestures">Gestur saat terkunci</string>
     <string name="locked_gestures_summary">Dua jari: geser ke kiri atau kanan untuk ganti trek, ketuk untuk putar atau jeda.</string>
     <string name="locked_gestures_help">Selama unit ini terkunci, geser dua jari ke kanan untuk trek berikutnya, ke kiri untuk trek sebelumnya, atau ketuk dengan dua jari untuk memutar atau menjeda; pesan singkat menyebutkan tombol yang dikirim. Gestur hanya sampai ke ponsel sebagai tombol media, yang hanya mengontrol pemutaran; sentuhan tidak pernah sampai ke Android Auto. Sentuhan satu jari hanya menampilkan pesan “Terkunci”.</string>
+    <string name="relock_idle">Kunci lagi saat tidak aktif</string>
+    <string name="relock_idle_summary">Mengunci unit ini setelah beberapa waktu tidak digunakan. Tampilan terkunci tetap di layar.</string>
+    <string name="relock_idle_help">Unit yang tidak terkunci tetap terbuka selama layarnya menyala, dan proyeksi menjaga layar tetap menyala. Jika waktu diatur di sini, unit mengunci dirinya sendiri setelah proyeksi tidak disentuh dan tidak ada tombol yang ditekan selama waktu tersebut. Layar menjadi gelap sesaat, lalu menampilkan tampilan terkunci lagi. Ini memerlukan izin untuk mematikan layar dan hanya dihitung saat proyeksi berada di depan.</string>
     <string name="kill_on_disconnect_warning_title">Peringatan</string>
     <string name="kill_on_disconnect_warning">Setelan sambungan ulang berikut bertentangan dengan penutupan aplikasi saat koneksi terputus:\n\n%1$s\n\nSetelan koneksi awal Anda (hubungkan otomatis, mulai otomatis) tetap berfungsi saat head unit menyala. Namun, setelah koneksi pertama terputus, aplikasi langsung ditutup dan tidak mencoba menghubungkan kembali.\n\nCatatan: Beberapa head unit aftermarket tidak pernah mati sepenuhnya. Perangkat itu masuk ke mode hibernasi, seperti ponsel yang layarnya terkunci tetapi tidak pernah benar-benar mati. Jika opsi ini aktif, aplikasi ditutup setelah koneksi pertama terputus dan mungkin tidak terbuka lagi secara otomatis saat mesin dinyalakan berikutnya.\n\nNonaktifkan setelan sambungan ulang di atas?</string>
     <string name="kill_on_disconnect_disable_and_enable">Nonaktifkan dan aktifkan</string>
@@ -1698,6 +1703,7 @@
     <string name="driver_selection_auto_in">Menghubungkan otomatis ke %2$s dalam %1$d dtk...</string>
     <string name="driver_selection_dialog_title">Pilih Ponsel Pengemudi</string>
     <string name="connecting_driver">Memulai Android Auto dengan %s</string>
+    <string name="connecting_driver_carplay">Memulai CarPlay dengan %s</string>
     <string name="connecting_driver_disconnected">%s tidak terhubung, sedang diaktifkan...</string>
     <string name="driver_none">Tidak ada</string>
     <string name="show_all_devices">Tampilkan semua perangkat Bluetooth</string>
@@ -2054,4 +2060,28 @@
     <string name="device_specific_lynk_co_wifi">Perbaiki Wi-Fi untuk head unit ini</string>
     <string name="device_specific_lynk_co_wifi_summary">Memungkinkan aplikasi ini bekerja dengan Wi-Fi internal head unit.</string>
     <string name="device_specific_lynk_co_wifi_help">Hanya diuji pada Lynk &amp; Co 09.</string>
+    <string name="carplay_native_wireless_listening">Nirkabel: menunggu</string>
+    <string name="carplay_native_wireless_connected">Nirkabel: terhubung</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Nirkabel: MAC Bluetooth disembunyikan Android — atur Alamat Bluetooth di Pengaturan</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">Platform proyeksi</string>
+    <string name="projection_platform_help">Pilih apakah Anda menggunakan Android Auto, Apple CarPlay, atau keduanya. Pengaturan platform yang tidak digunakan akan disembunyikan.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Ponsel apa yang Anda gunakan?</string>
+    <string name="onb_platform_help">Pilih Android Auto, Apple CarPlay, atau keduanya. Langkah penyiapan dan pengaturan akan disesuaikan.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Pilih cara menghubungkan iPhone Anda. Dongle USB CarPlay bekerja tanpa sertifikat; CarPlay asli memerlukan identitas MFi Anda sendiri.</string>
+    <string name="onb_carplay_hint">Tips: pastikan Siri aktif di iPhone Anda. Untuk CarPlay nirkabel di Android 9+, atur Alamat Bluetooth di Pengaturan jika disembunyikan Android.</string>
+    <string name="onb_carplay_identity_loaded">Identitas MFi telah diimpor dan siap.</string>
+    <string name="onb_carplay_identity_missing">Belum ada identitas MFi yang diimpor (opsional untuk dongle USB CarPlay).</string>
+    <string name="home_title_carplay_ready">Hubungkan iPhone Anda</string>
+    <string name="home_subtitle_carplay_listening">Menunggu iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + Wi-Fi 5 GHz</string>
+    <string name="home_action_back_to_carplay">Kembali ke Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">Mulai CarPlay Nirkabel</string>
+    <string name="home_action_connect_carplay_usb">Periksa koneksi USB</string>
+    <string name="carplay_connecting">Menghubungkan ke Apple CarPlay…</string>
+    <string name="exit_dialog_title_carplay">Keluar dari Apple CarPlay?</string>
 </resources>

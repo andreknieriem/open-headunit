@@ -77,10 +77,12 @@ class AudioDecoderBoxSink(
         audioDecoder.stop(channel, s)
         audioDecoder.start(
             channel, AudioConfigs.stream(channel, settings), format.sampleRate, 16, format.channels,
+            isAac = format.isAac,
             audioLatencyMultiplier = settings.audioLatencyMultiplier,
             audioQueueCapacity = settings.audioQueueCapacity,
             attachHwDspEqualizer = settings.attachHwDspEqualizer,
             preferAAudio = settings.useAAudioOutput,
+            isAdts = false,
             session = s,
         )
     }

@@ -47,6 +47,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.CredentialFiel
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.LocalHotspotPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaWakeDamagePolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtProbe
+import com.andrerinas.openheadunit.input.IdleRelockPolicy
 import com.andrerinas.openheadunit.input.MediaKeyRoutingPolicy
 import com.andrerinas.openheadunit.location.SpeedVolumePolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.ObservedP2pCredentials
@@ -72,11 +73,14 @@ import com.andrerinas.openheadunit.main.settings.DisplaysChoices
 import com.andrerinas.openheadunit.main.settings.SettingItem
 import com.andrerinas.openheadunit.main.settings.showNumericInputDialog
 import com.andrerinas.openheadunit.main.settings.SettingsAdapter
+import com.andrerinas.openheadunit.main.settings.confirmRemoveScreenOffGrant
+import com.andrerinas.openheadunit.main.settings.requestScreenOffGrant
 import com.andrerinas.openheadunit.main.settings.SettingsCategory
 import com.andrerinas.openheadunit.main.settings.SettingsFilterPolicy
 import com.andrerinas.openheadunit.main.settings.SettingsHeaderController
 import com.andrerinas.openheadunit.main.settings.SettingsLayoutPolicy
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.utils.AppPermissions
 import com.andrerinas.openheadunit.utils.AppThemeManager
 import com.andrerinas.openheadunit.utils.Settings
@@ -147,7 +151,9 @@ class SettingsFragment : Fragment() {
     // Wireless items here only appear in Basic when the user connects wirelessly (see filterSettings).
     private val basicSettingIds = setOf(
         // General
-        "autoOptimize", "connectionMode", "appLanguage", "listenForUsbDevices", "usbWirelessDongle",
+        "autoOptimize", "projectionPlatform", "connectionMode", "appLanguage", "listenForUsbDevices", "usbWirelessDongle",
+        // Apple CarPlay
+        "carPlayBoxEnabled", "carPlayNativeEnabled", "carPlayNativeStatus", "carPlayIdentityImport", "carPlayBluetoothAddress",
         // Wireless (shown in Basic only when WiFi is among the selected connection modes).
         // The hotspot entries come along with the transport choice: they only render once Hotspot
         // is picked, and on a device that will not let an app read its hotspot configuration the
@@ -293,7 +299,6 @@ class SettingsFragment : Fragment() {
     private var pendingFloatingButtonYPercent by pending::floatingButtonYPercent
     private var pendingAaExitAction by pending::aaExitAction
     private var pendingVideoFitMode by pending::videoFitMode
-    private var pendingForcedScale by pending::forcedScale
     private var pendingHudMirroring by pending::hudMirroring
 
     private var pendingKillOnDisconnect by pending::killOnDisconnect
@@ -302,6 +307,7 @@ class SettingsFragment : Fragment() {
     private var pendingShowOverLockScreen by pending::showOverLockScreen
     private var pendingNightOverlayWhileLocked by pending::nightOverlayWhileLocked
     private var pendingLockedGestures by pending::lockedGestures
+    private var pendingRelockIdleSeconds by pending::relockIdleSeconds
 
     // Custom Insets
     private var pendingInsetLeft by pending::insetLeft
@@ -741,7 +747,6 @@ class SettingsFragment : Fragment() {
         pendingAaExitAction?.let { if (it != settings.rawAaExitAction) settings.rawAaExitAction = it }
         FloatingButtonManager.update(requireContext())
         pendingVideoFitMode?.let { if (it != settings.videoFitMode) settings.videoFitMode = it }
-        pendingForcedScale?.let { if (it != settings.forcedScale) settings.forcedScale = it }
         pendingHudMirroring?.let { if (it != settings.hudMirroring) settings.hudMirroring = it }
 
         pendingKillOnDisconnect?.let { if (it != settings.rawKillOnDisconnect) settings.rawKillOnDisconnect = it }
@@ -756,6 +761,7 @@ class SettingsFragment : Fragment() {
             }
         }
         pendingLockedGestures?.let { if (it != settings.lockedGestures) settings.lockedGestures = it }
+        pendingRelockIdleSeconds?.let { if (it != settings.relockIdleSeconds) settings.relockIdleSeconds = it }
         pendingAutoEnableHotspot?.let { if (it != settings.autoEnableHotspot) settings.autoEnableHotspot = it }
         // Read by every discovery sweep and by the home, so neither needs a restart. Written even
         // when unchanged: a unit that never chose reads its choice off "Auto-Enable Hotspot", and
@@ -967,6 +973,16 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        // Projection platform: Android Auto, Apple CarPlay, or both.
+        items.add(SettingItem.SettingEntry(
+            stableId = "projectionPlatform",
+            nameResId = R.string.projection_platform,
+            helpResId = R.string.projection_platform_help,
+            value = projectionPlatformLabel(),
+            searchKeywords = "platform android auto apple carplay iphone mode",
+            onClick = { showProjectionPlatformDialog() }
+        ))
+
         // Connection mode (Feature B): drives which options appear in the Basic tab.
         items.add(SettingItem.SettingEntry(
             stableId = "connectionMode",
@@ -1131,6 +1147,91 @@ class SettingsFragment : Fragment() {
                 pendingShowToastMessages = isChecked
                 checkChanges()
                 updateSettingsList()
+            }
+        ))
+
+        // --- Apple CarPlay ---
+        items.add(SettingItem.CategoryHeader("carPlay", R.string.category_carplay))
+
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "carPlayBoxEnabled",
+            nameResId = R.string.carplay_box_title,
+            descriptionResId = R.string.carplay_box_description,
+            isChecked = pendingCarPlayBoxEnabled ?: false,
+            searchKeywords = "carplay apple iphone box carlinkit dongle",
+            onCheckedChanged = { isChecked ->
+                pendingCarPlayBoxEnabled = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+
+        items.add(SettingItem.SubHeader("carPlayNative", R.string.carplay_native_header))
+        val nativeUnavailable = carPlayNativeUnavailable()
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "carPlayNativeEnabled",
+            nameResId = R.string.carplay_native_title,
+            descriptionResId = R.string.carplay_native_description,
+            descriptionOverride = nativeUnavailable?.let { getString(carPlayNativeUnavailableRes(it)) },
+            // A stored true this unit cannot run shows as off and acts as off, but the row stays live so the user can clear it.
+            isChecked = CarPlayNativeAvailability.effectiveEnabled(pendingCarPlayNativeEnabled ?: false, nativeUnavailable),
+            isEnabled = nativeUnavailable == null || pendingCarPlayNativeEnabled == true,
+            searchKeywords = "carplay apple iphone native usb wireless",
+            onCheckedChanged = { isChecked ->
+                if (!isChecked || nativeUnavailable != null) {
+                    pendingCarPlayNativeEnabled = false
+                    checkChanges()
+                    updateSettingsList()
+                } else {
+                    enableCarPlayNative()
+                }
+            }
+        ))
+        items.add(SettingItem.SettingEntry(
+            stableId = "carPlayNativeStatus",
+            nameResId = R.string.carplay_native_status,
+            value = carPlayNativeStatusText(),
+            searchKeywords = "carplay apple iphone mfi chip signer certificate native wireless",
+            onClick = { _ -> checkCarPlayNative() }
+        ))
+        items.add(SettingItem.SettingEntry(
+            stableId = "carPlayIdentityImport",
+            nameResId = R.string.carplay_native_import,
+            // Below API 21 no folder keeps the key out of backup, so nothing is imported there.
+            value = getString(
+                if (CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)) R.string.carplay_native_import_hint else R.string.carplay_native_unavailable_api,
+            ),
+            isEnabled = CarPlayIdentityFile.storable(Build.VERSION.SDK_INT),
+            searchKeywords = "carplay apple certificate key pem import identity",
+            onClick = { _ -> if (CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)) launchCarPlayIdentityPicker() }
+        ))
+        items.add(SettingItem.SettingEntry(
+            stableId = "carPlayBluetoothAddress",
+            nameResId = R.string.bluetooth_address_s,
+            descriptionResId = R.string.bluetooth_address_summary,
+            helpResId = R.string.bluetooth_address_help,
+            value = btAddressValue,
+            searchKeywords = "carplay wireless bluetooth mac address",
+            onClick = { _ ->
+                DialogUtils.showTextInputDialogWithMessage(
+                    requireContext(),
+                    R.string.enter_bluetooth_mac,
+                    R.string.bluetooth_address_message,
+                    btAddress,
+                    null,
+                    { newVal, _ ->
+                        val trimmed = newVal.trim()
+                        when {
+                            trimmed.isEmpty() -> pendingBluetoothAddress = ""
+                            SoftApBssidPolicy.isUsable(trimmed) -> pendingBluetoothAddress = trimmed
+                            else -> ToastUtils.showToast(
+                                requireContext(), R.string.invalid_bluetooth_address, Toast.LENGTH_LONG, force = true
+                            )
+                        }
+                        checkChanges()
+                        updateSettingsList()
+                    }
+                )
             }
         ))
 
@@ -1791,22 +1892,6 @@ class SettingsFragment : Fragment() {
             }
         ))
 
-        if (pendingViewMode == Settings.ViewMode.SURFACE) {
-            items.add(SettingItem.ToggleSettingEntry(
-                stableId = "forcedScale",
-                nameResId = R.string.forced_scale,
-                descriptionResId = R.string.forced_scale_summary,
-                helpResId = R.string.forced_scale_description,
-                isChecked = pendingForcedScale ?: settings.forcedScale,
-                onCheckedChanged = { isChecked ->
-                    pendingForcedScale = isChecked
-                    requiresRestart = true
-                    checkChanges()
-                    updateSettingsList()
-                }
-            ))
-        }
-
         items.add(SettingItem.ToggleSettingEntry(
             stableId = "hudMirroring",
             nameResId = R.string.hud_mirroring,
@@ -2344,6 +2429,47 @@ class SettingsFragment : Fragment() {
                     updateSettingsList()
                 }
             ))
+
+            // An unlocked unit stays open while the projection keeps the screen on; this locks it again.
+            val relockChoices = IdleRelockPolicy.CHOICES_SECONDS
+            val relockSeconds = IdleRelockPolicy.normalize(pendingRelockIdleSeconds ?: settings.relockIdleSeconds)
+            val relockLabels = relockChoices.map { relockIdleLabel(it) }.toTypedArray()
+            items.add(SettingItem.SettingEntry(
+                stableId = "relockIdle",
+                nameResId = R.string.relock_idle,
+                descriptionResId = R.string.relock_idle_summary,
+                helpResId = R.string.relock_idle_help,
+                value = relockIdleLabel(relockSeconds),
+                onClick = { _ ->
+                    MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+                        .setTitle(R.string.relock_idle)
+                        .setSingleChoiceItems(relockLabels, relockChoices.indexOf(relockSeconds)) { dialog, which ->
+                            pendingRelockIdleSeconds = relockChoices[which]
+                            checkChanges()
+                            dialog.dismiss()
+                            updateSettingsList()
+                        }
+                        .show()
+                }
+            ))
+
+            // Locking needs the same device admin grant as "Turn the screen off too".
+            if (relockSeconds > 0) {
+                val granted = ScreenPower.hasLockGrant(requireContext())
+                items.add(SettingItem.SettingEntry(
+                    stableId = "relockScreenGrant",
+                    nameResId = R.string.external_power_grant_label,
+                    value = getString(if (granted) R.string.external_power_grant_allowed else R.string.external_power_grant_missing),
+                    onClick = { _ ->
+                        if (granted) confirmRemoveScreenOffGrant(this@SettingsFragment, "SettingsFragment") { updateSettingsList() }
+                        else requestScreenOffGrant(requireContext(), "SettingsFragment")
+                    }
+                ))
+                items.add(SettingItem.InfoBanner(
+                    stableId = "relockScreenGrantHint",
+                    textResId = R.string.external_power_grant_uninstall_hint
+                ))
+            }
         }
 
         if (!isCarLauncherActive) {
@@ -2447,7 +2573,7 @@ class SettingsFragment : Fragment() {
         val currentMediaKeyMode = pendingMediaKeyRouting ?: MediaKeyRoutingPolicy.Mode.ALWAYS
         items.add(SettingItem.SegmentedButtonSettingEntry(
             stableId = "mediaKeyRouting",
-            nameResId = R.string.media_key_routing,
+            nameResId = if (settings.showsAndroidAuto()) R.string.media_key_routing else R.string.media_key_routing_carplay,
             helpResId = R.string.media_key_routing_help,
             options = listOf(
                 getString(R.string.media_key_routing_always),
@@ -2787,59 +2913,6 @@ class SettingsFragment : Fragment() {
                 }
             ))
         }
-
-        items.add(SettingItem.ToggleSettingEntry(
-            stableId = "carPlayBoxEnabled",
-            nameResId = R.string.carplay_box_title,
-            descriptionResId = R.string.carplay_box_description,
-            isChecked = pendingCarPlayBoxEnabled ?: false,
-            searchKeywords = "carplay apple iphone box carlinkit dongle",
-            onCheckedChanged = { isChecked ->
-                pendingCarPlayBoxEnabled = isChecked
-                checkChanges()
-                updateSettingsList()
-            }
-        ))
-
-        items.add(SettingItem.SubHeader("carPlayNative", R.string.carplay_native_header))
-        val nativeUnavailable = carPlayNativeUnavailable()
-        items.add(SettingItem.ToggleSettingEntry(
-            stableId = "carPlayNativeEnabled",
-            nameResId = R.string.carplay_native_title,
-            descriptionResId = R.string.carplay_native_description,
-            descriptionOverride = nativeUnavailable?.let { getString(carPlayNativeUnavailableRes(it)) },
-            // A stored true this unit cannot run shows as off and acts as off, but the row stays live so the user can clear it.
-            isChecked = CarPlayNativeAvailability.effectiveEnabled(pendingCarPlayNativeEnabled ?: false, nativeUnavailable),
-            isEnabled = nativeUnavailable == null || pendingCarPlayNativeEnabled == true,
-            searchKeywords = "carplay apple iphone native usb vpn tunnel",
-            onCheckedChanged = { isChecked ->
-                if (!isChecked || nativeUnavailable != null) {
-                    pendingCarPlayNativeEnabled = false
-                    checkChanges()
-                    updateSettingsList()
-                } else {
-                    enableCarPlayNative()
-                }
-            }
-        ))
-        items.add(SettingItem.SettingEntry(
-            stableId = "carPlayNativeStatus",
-            nameResId = R.string.carplay_native_status,
-            value = carPlayNativeStatusText(),
-            searchKeywords = "carplay apple iphone mfi chip signer certificate native",
-            onClick = { _ -> checkCarPlayNative() }
-        ))
-        items.add(SettingItem.SettingEntry(
-            stableId = "carPlayIdentityImport",
-            nameResId = R.string.carplay_native_import,
-            // Below API 21 no folder keeps the key out of backup, so nothing is imported there.
-            value = getString(
-                if (CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)) R.string.carplay_native_import_hint else R.string.carplay_native_unavailable_api,
-            ),
-            isEnabled = CarPlayIdentityFile.storable(Build.VERSION.SDK_INT),
-            searchKeywords = "carplay apple certificate key pem import identity",
-            onClick = { _ -> if (CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)) launchCarPlayIdentityPicker() }
-        ))
 
         items.add(SettingItem.SettingEntry(
             stableId = "oemAppManagement",
@@ -3402,8 +3475,58 @@ class SettingsFragment : Fragment() {
             showsUsb = settings.showsUsb(),
             showsWifi = settings.showsWifi(),
             basicIds = basicSettingIds,
-            text = { getString(it) }
+            text = { getString(it) },
+            showsAndroidAuto = settings.showsAndroidAuto(),
+            showsCarPlay = settings.showsCarPlay(),
         )
+
+    private fun projectionPlatformLabel(): String = when (settings.projectionPlatform) {
+        Settings.ProjectionPlatform.ANDROID_AUTO -> getString(R.string.projection_platform_android_auto)
+        Settings.ProjectionPlatform.CARPLAY -> getString(R.string.projection_platform_carplay)
+        Settings.ProjectionPlatform.BOTH -> getString(R.string.projection_platform_both)
+    }
+
+    private fun showProjectionPlatformDialog() {
+        val platforms = listOf(
+            Settings.ProjectionPlatform.ANDROID_AUTO,
+            Settings.ProjectionPlatform.CARPLAY,
+            Settings.ProjectionPlatform.BOTH,
+        )
+        val labels = arrayOf(
+            getString(R.string.projection_platform_android_auto),
+            getString(R.string.projection_platform_carplay),
+            getString(R.string.projection_platform_both),
+        )
+        val currentIdx = platforms.indexOf(settings.projectionPlatform).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+            .setTitle(R.string.projection_platform)
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+                val picked = platforms[which]
+                if (picked != settings.projectionPlatform) {
+                    settings.projectionPlatform = picked
+                    if (!picked.includesAndroidAuto) {
+                        val cleaned = settings.connectionModes - Settings.ConnectionMode.SELF
+                        if (cleaned != settings.connectionModes) settings.connectionModes = cleaned
+                        AapService.applyWirelessSettings(requireContext(), startWireless = false)
+                    } else if (settings.showsWifi() && settings.wifiConnectionMode != WifiLauncherMode.MANUAL) {
+                        AapService.applyWirelessSettings(requireContext(), startWireless = true)
+                    }
+                    if (!picked.includesCarPlay) {
+                        AapService.instance?.carPlayWirelessManagerIfMade?.close()
+                    } else if (settings.showsWifi() && CarPlayNativeWiring.enabled(requireContext())) {
+                        AapService.instance?.let { svc ->
+                            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                                svc.carPlayWirelessManager?.start()
+                            }
+                        }
+                    }
+                }
+                dialog.dismiss()
+                updateSettingsList()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
 
     // Resolutions this wide or more (1440p, 4K) are flagged as high-bandwidth.
     private val HIGH_BANDWIDTH_WIDTH = 2560
@@ -3419,8 +3542,8 @@ class SettingsFragment : Fragment() {
         val parts = mutableListOf<String>()
         if (Settings.ConnectionMode.USB in modes) parts.add(getString(R.string.connection_kind_usb))
         if (Settings.ConnectionMode.WIFI in modes) parts.add(getString(R.string.connection_kind_wifi))
-        if (Settings.ConnectionMode.SELF in modes) parts.add(getString(R.string.self_mode))
-        return parts.joinToString(", ")
+        if (settings.showsAndroidAuto() && Settings.ConnectionMode.SELF in modes) parts.add(getString(R.string.self_mode))
+        return if (parts.isEmpty()) getString(R.string.connection_kind_all) else parts.joinToString(", ")
     }
 
     private fun showResolutionDialog() {
@@ -3532,18 +3655,20 @@ class SettingsFragment : Fragment() {
     }
 
     private fun showConnectionModeDialog() {
-        val order = listOf(
-            Settings.ConnectionMode.USB,
-            Settings.ConnectionMode.WIFI,
-            Settings.ConnectionMode.SELF
-        )
-        val labels = arrayOf(
-            getString(R.string.connection_kind_usb),
-            getString(R.string.connection_kind_wifi),
-            getString(R.string.self_mode)
-        )
+        val order = buildList {
+            add(Settings.ConnectionMode.USB)
+            add(Settings.ConnectionMode.WIFI)
+            if (settings.showsAndroidAuto()) add(Settings.ConnectionMode.SELF)
+        }
+        val labels = order.map { mode ->
+            when (mode) {
+                Settings.ConnectionMode.USB -> getString(R.string.connection_kind_usb)
+                Settings.ConnectionMode.WIFI -> getString(R.string.connection_kind_wifi)
+                Settings.ConnectionMode.SELF -> getString(R.string.self_mode)
+            }
+        }.toTypedArray()
         val current = settings.connectionModes
-        // An empty set means "All", which the label says out loud: the three of them start checked
+        // An empty set means "All", which the label says out loud: the options start checked
         // so the dialog does not read as "none chosen".
         val all = current.isEmpty()
         val checked = BooleanArray(order.size) { all || order[it] in current }
@@ -3555,15 +3680,28 @@ class SettingsFragment : Fragment() {
                 touched = true
             }
             .setPositiveButton(android.R.string.ok) { dialog, _ ->
-                // Left alone, "All" stays "All" instead of becoming three explicit modes.
+                // Left alone, "All" stays "All" instead of becoming explicit modes.
                 if (!(all && !touched)) {
                     // This dialog saves immediately, so the toolbar's later Save snapshot
                     // cannot detect the change. Apply wireless routing when it changes here.
                     val before = wirelessRearmConfig()
                     settings.connectionModes = order.filterIndexed { i, _ -> checked[i] }.toSet()
                     if (WirelessRearmPolicy.requiresRearm(before, wirelessRearmConfig())) {
-                        AapService.applyWirelessSettings(requireContext(),
-                            startWireless = settings.wifiConnectionMode != WifiLauncherMode.MANUAL && settings.showsWifi())
+                        AapService.applyWirelessSettings(
+                            requireContext(),
+                            startWireless = settings.showsAndroidAuto() &&
+                                settings.wifiConnectionMode != WifiLauncherMode.MANUAL &&
+                                settings.showsWifi(),
+                        )
+                    }
+                    if (!settings.showsWifi()) {
+                        AapService.instance?.carPlayWirelessManagerIfMade?.close()
+                    } else if (settings.showsCarPlay() && CarPlayNativeWiring.enabled(requireContext())) {
+                        AapService.instance?.let { svc ->
+                            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                                svc.carPlayWirelessManager?.start()
+                            }
+                        }
                     }
                 }
                 dialog.dismiss()
@@ -3829,7 +3967,15 @@ class SettingsFragment : Fragment() {
             is MfiChipLocationPolicy.Verdict.Candidate -> getString(R.string.carplay_native_chip_candidate, verdict.path)
             is MfiChipLocationPolicy.Verdict.None -> getString(R.string.carplay_native_chip_none, verdict.reason)
         }
-        return "$signer. $chip"
+        val wireless = com.andrerinas.openheadunit.aap.AapService.instance?.carPlayWirelessManagerIfMade
+        val wirelessStatus = when {
+            wireless == null -> null
+            wireless.isLive -> getString(R.string.carplay_native_wireless_connected)
+            wireless.isListening && !wireless.hasRealBluetoothMac -> getString(R.string.carplay_native_wireless_bt_mac_hint)
+            wireless.isListening -> getString(R.string.carplay_native_wireless_listening)
+            else -> null
+        }
+        return listOfNotNull(signer, chip, wirelessStatus).joinToString(". ")
     }
 
     private fun launchCarPlayIdentityPicker() {
@@ -4294,6 +4440,13 @@ class SettingsFragment : Fragment() {
             requireContext(),
             nativeHost = (pendingWifiConnectionMode ?: settings.wifiConnectionMode) == WifiLauncherMode.NATIVE,
             hotspot = (pendingNativeApTransport ?: settings.nativeApStrategy) == NativeStrategy.HOTSPOT)
+
+    /** The label of one "Lock again when idle" choice: Disabled, seconds below a minute, minutes above. */
+    private fun relockIdleLabel(seconds: Int): String = when {
+        seconds <= 0 -> getString(R.string.disabled)
+        seconds < 60 -> getString(R.string.external_power_delay_value, seconds)
+        else -> getString(R.string.night_overlay_duration_minutes, seconds / 60)
+    }
 
     override fun onResume() {
         super.onResume()
@@ -5762,7 +5915,7 @@ class SettingsFragment : Fragment() {
 }
 
 /** One picker for every API level: `OpenDocument` needs API 19 and `minSdk` is 16. It returns one or more files. */
-private class OpenAnyFiles : androidx.activity.result.contract.ActivityResultContract<String, List<Uri>>() {
+internal class OpenAnyFiles : androidx.activity.result.contract.ActivityResultContract<String, List<Uri>>() {
     override fun createIntent(context: Context, input: String): Intent {
         val action = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_GET_CONTENT
         return Intent(action).addCategory(Intent.CATEGORY_OPENABLE).setType(input).apply {

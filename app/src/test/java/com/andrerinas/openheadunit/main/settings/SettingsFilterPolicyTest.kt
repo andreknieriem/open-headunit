@@ -524,6 +524,122 @@ class SettingsFilterPolicyTest {
         assertEquals(listOf("input", "useLibusb"), routeFilter(query = "libusb"))
     }
 
+    private fun entry(id: String, nameResId: Int = LANGUAGE, value: String = "") =
+        SettingItem.SettingEntry(id, nameResId, value = value, onClick = {})
+
+    @Test
+    fun `Android Auto only hides the Apple CarPlay category`() {
+        val items = listOf(
+            SettingItem.CategoryHeader("general", GENERAL),
+            entry("projectionPlatform", value = "Android Auto"),
+            SettingItem.CategoryHeader("carPlay", GENERAL),
+            entry("carPlayNativeEnabled", value = "Off"),
+            SettingItem.CategoryHeader("wirelessConnection", WIRELESS),
+            entry("wifiConnectionMode", WIFI_MODE, value = "Native"),
+        )
+        val ids = SettingsFilterPolicy.filter(
+            items = items,
+            query = "",
+            advanced = true,
+            showsUsb = true,
+            showsWifi = true,
+            basicIds = emptySet(),
+            text = titles::getValue,
+            showsAndroidAuto = true,
+            showsCarPlay = false,
+        ).map { it.stableId }
+        assertEquals(listOf("general", "projectionPlatform", "wirelessConnection", "wifiConnectionMode"), ids)
+    }
+
+    @Test
+    fun `CarPlay only USB hides Wireless Connection, Navigation, AA-only items, and CarPlay BT address`() {
+        val items = listOf(
+            SettingItem.CategoryHeader("general", GENERAL),
+            entry("projectionPlatform", value = "Apple CarPlay"),
+            entry("galCompatibilityMode", value = "Auto"),
+            entry("bluetoothAddress", value = "Not set"),
+            SettingItem.CategoryHeader("carPlay", GENERAL),
+            entry("carPlayNativeEnabled", value = "On"),
+            entry("carPlayBluetoothAddress", value = "Not set"),
+            SettingItem.CategoryHeader("wirelessConnection", WIRELESS),
+            entry("wifiConnectionMode", WIFI_MODE, value = "Native"),
+            SettingItem.CategoryHeader("graphic", GENERAL),
+            entry("resolution", value = "1080p"),
+            entry("dpiPixelDensity", value = "160"),
+            SettingItem.CategoryHeader("navigation", GENERAL),
+            entry("gpsNavigation", value = "On"),
+        )
+        val usbIds = SettingsFilterPolicy.filter(
+            items = items,
+            query = "",
+            advanced = true,
+            showsUsb = true,
+            showsWifi = false,
+            basicIds = emptySet(),
+            text = titles::getValue,
+            showsAndroidAuto = false,
+            showsCarPlay = true,
+        ).map { it.stableId }
+        assertEquals(
+            listOf("general", "projectionPlatform", "carPlay", "carPlayNativeEnabled", "graphic", "dpiPixelDensity"),
+            usbIds,
+        )
+
+        // When Wireless is enabled in CarPlay-only mode, carPlayBluetoothAddress appears under CarPlay,
+        // while the AA Wireless Connection category stays hidden.
+        val wirelessIds = SettingsFilterPolicy.filter(
+            items = items,
+            query = "",
+            advanced = true,
+            showsUsb = true,
+            showsWifi = true,
+            basicIds = emptySet(),
+            text = titles::getValue,
+            showsAndroidAuto = false,
+            showsCarPlay = true,
+        ).map { it.stableId }
+        assertEquals(
+            listOf(
+                "general", "projectionPlatform",
+                "carPlay", "carPlayNativeEnabled", "carPlayBluetoothAddress",
+                "graphic", "dpiPixelDensity",
+            ),
+            wirelessIds,
+        )
+    }
+
+    @Test
+    fun `Both platforms show CarPlay and AA settings without duplicating CarPlay BT address`() {
+        val items = listOf(
+            SettingItem.CategoryHeader("general", GENERAL),
+            entry("bluetoothAddress", value = "Not set"),
+            SettingItem.CategoryHeader("carPlay", GENERAL),
+            entry("carPlayNativeEnabled", value = "On"),
+            entry("carPlayBluetoothAddress", value = "Not set"),
+            SettingItem.CategoryHeader("wirelessConnection", WIRELESS),
+            entry("wifiConnectionMode", WIFI_MODE, value = "Native"),
+        )
+        val ids = SettingsFilterPolicy.filter(
+            items = items,
+            query = "",
+            advanced = true,
+            showsUsb = true,
+            showsWifi = true,
+            basicIds = emptySet(),
+            text = titles::getValue,
+            showsAndroidAuto = true,
+            showsCarPlay = true,
+        ).map { it.stableId }
+        assertEquals(
+            listOf(
+                "general", "bluetoothAddress",
+                "carPlay", "carPlayNativeEnabled",
+                "wirelessConnection", "wifiConnectionMode",
+            ),
+            ids,
+        )
+    }
+
     private companion object {
         const val GENERAL = 1
         const val LANGUAGE = 2

@@ -95,6 +95,7 @@
     <string name="night_overlay_traffic_delay">교통 지연: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">다크 모드(Android Auto)</string>
+    <string name="night_mode_carplay">다크 모드(CarPlay)</string>
     <string name="night_mode_help">Android Auto를 어두운 모습으로 표시할 시점을 선택합니다. 앱이 휴대전화에 낮인지 밤인지 알려 주면 휴대전화가 화면을 바꿉니다. 자동은 일출과 일몰을 따릅니다. 차량 전조등 신호는 ILL+ 신호를 보고하는 기기에서 해당 신호를 읽습니다. 나머지 모드는 위의 앱 설정과 같은 방식으로 동작합니다.</string>
     <string name="night_mode_threshold">다크 모드 기준값</string>
     <string name="enter_threshold_value">기준값 입력</string>
@@ -1234,6 +1235,7 @@
     <string name="enter_pixel_aspect_ratio_value">픽셀 종횡비의 10000배 값(정사각형은 10000)</string>
     <string name="cannot_open_settings">시스템 설정을 열 수 없습니다.</string>
     <string name="media_key_routing">미디어 버튼 입력을 Android Auto로 전달</string>
+    <string name="media_key_routing_carplay">미디어 버튼 입력을 CarPlay로 전달</string>
     <string name="media_key_routing_always">항상</string>
     <string name="media_key_routing_auto">자동</string>
     <string name="media_key_routing_never">사용 안 함</string>
@@ -1422,6 +1424,9 @@
     <string name="locked_gestures">잠금 중 제스처</string>
     <string name="locked_gestures_summary">두 손가락: 좌우로 스와이프하면 트랙 변경, 탭하면 재생/일시정지.</string>
     <string name="locked_gestures_help">이 기기가 잠겨 있는 동안 두 손가락으로 오른쪽으로 스와이프하면 다음 트랙, 왼쪽은 이전 트랙, 두 손가락으로 탭하면 재생 또는 일시정지합니다. 보낸 키는 짧은 알림으로 표시됩니다. 제스처는 미디어 키로만 휴대전화에 전달되며 재생 외에는 아무것도 제어하지 않습니다. 터치는 Android Auto에 절대 전달되지 않습니다. 한 손가락 터치는 “잠김” 알림만 표시합니다.</string>
+    <string name="relock_idle">사용하지 않으면 다시 잠금</string>
+    <string name="relock_idle_summary">일정 시간 사용하지 않으면 이 기기를 잠급니다. 잠금 상태 화면은 계속 표시됩니다.</string>
+    <string name="relock_idle_help">잠금 해제된 기기는 화면이 켜져 있는 동안 계속 열려 있으며, 프로젝션은 화면을 켜진 상태로 유지합니다. 여기에서 시간을 설정하면 그 시간 동안 프로젝션을 터치하지 않고 키도 누르지 않았을 때 기기가 스스로 잠깁니다. 화면이 잠시 어두워진 다음 잠금 상태 화면을 다시 표시합니다. 화면을 끄는 권한이 필요하며 프로젝션이 앞에 있을 때만 시간을 셉니다.</string>
     <string name="audio_stream_settings">오디오 스트림</string>
     <string name="audio_stream_settings_description">각 Android Auto 오디오 채널에 사용할 시스템 스트림을 선택하세요.</string>
     <string name="audio_stream_settings_info">Android Auto는 미디어, 안내 음성, 시스템 소리의 세 채널로 오디오를 보냅니다. 각 채널의 오디오는 시스템 스트림으로 헤드유닛에 전달됩니다. 선택한 스트림에 따라 볼륨 키로 조절하는 음량 항목이 달라집니다. 많은 헤드유닛에서는 앰프의 음소거가 해제되는지도 스트림에 따라 달라집니다. 저장하기 전에 스피커 버튼으로 해당 스트림의 테스트음을 들어 보세요.</string>
@@ -1590,6 +1595,7 @@
     <string name="logs_copied_to_clipboard">로그를 클립보드에 복사했습니다. 로그가 약 250KB보다 크면 Android 클립보드 제한 때문에 앞부분과 끝부분만 복사됩니다. 전체 로그 저장 위치:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">로그를 클립보드에 복사하지 못했습니다.</string>
     <string name="connecting_driver">Android Auto 시작 중: %s</string>
+    <string name="connecting_driver_carplay">CarPlay 시작 중: %s</string>
     <string name="connecting_driver_disconnected">%s 연결 끊김, 깨우는 중…</string>
     <string name="driver_device_disconnected">연결 끊김, 깨우기 예정</string>
     <string name="no_usb_host_support">이 헤드유닛은 USB 호스트 모드를 지원하지 않으므로 유선 Android Auto를 사용할 수 없습니다. 무선 연결을 사용해 주세요.</string>
@@ -2001,4 +2007,28 @@
     <string name="device_specific_lynk_co_wifi">이 헤드유닛의 Wi-Fi 수정</string>
     <string name="device_specific_lynk_co_wifi_summary">앱이 헤드유닛의 내장 Wi-Fi와 함께 작동하도록 합니다.</string>
     <string name="device_specific_lynk_co_wifi_help">Lynk &amp; Co 09에서만 테스트되었습니다.</string>
+    <string name="carplay_native_wireless_listening">무선: 대기 중</string>
+    <string name="carplay_native_wireless_connected">무선: 연결됨</string>
+    <string name="carplay_native_wireless_bt_mac_hint">무선: Android가 Bluetooth MAC을 숨김 — 설정에서 Bluetooth 주소를 입력하세요</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">프로젝션 플랫폼</string>
+    <string name="projection_platform_help">Android Auto, Apple CarPlay 또는 둘 다 사용할지 선택합니다. 사용하지 않는 플랫폼의 설정과 백그라운드 서비스가 숨겨집니다.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">어떤 스마트폰을 사용하시나요?</string>
+    <string name="onb_platform_help">Android Auto, Apple CarPlay 또는 둘 다 선택하세요. 설정 단계와 옵션을 맞춤 구성합니다.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">iPhone 연결 방식을 선택하세요. USB CarPlay 동글은 인증서 없이 작동하며, 네이티브 CarPlay는 자체 MFi 인증 정보가 필요합니다.</string>
+    <string name="onb_carplay_hint">팁: iPhone에서 Siri가 켜져 있어야 합니다. Android 9+ 무선 CarPlay에서는 설정에서 Bluetooth 주소를 입력해야 할 수 있습니다.</string>
+    <string name="onb_carplay_identity_loaded">MFi 인증 정보를 가져왔으며 준비되었습니다.</string>
+    <string name="onb_carplay_identity_missing">아직 가져온 MFi 인증 정보가 없습니다(USB CarPlay 동글은 선택 사항).</string>
+    <string name="home_title_carplay_ready">iPhone 연결</string>
+    <string name="home_subtitle_carplay_listening">iPhone 대기 중…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + 5 GHz Wi-Fi</string>
+    <string name="home_action_back_to_carplay">Apple CarPlay로 돌아가기</string>
+    <string name="home_action_start_carplay_wireless">무선 CarPlay 시작</string>
+    <string name="home_action_connect_carplay_usb">USB 연결 확인</string>
+    <string name="carplay_connecting">Apple CarPlay에 연결 중…</string>
+    <string name="exit_dialog_title_carplay">Apple CarPlay를 종료할까요?</string>
 </resources>

@@ -25,10 +25,6 @@ object HeadUnitScreenConfig {
     // How the negotiated video is fitted into the panel (FILL/CONTAIN/COVER, see Settings.VideoFitMode).
     private var videoFitMode: Settings.VideoFitMode = Settings.VideoFitMode.FILL
 
-    // Forced scale for older devices (Legacy fix)
-    var forcedScale: Boolean = false
-        private set
-
     @Volatile var negotiatedResolutionType: Control.Service.MediaSinkService.VideoConfiguration.VideoCodecResolutionType = Control.Service.MediaSinkService.VideoConfiguration.VideoCodecResolutionType._800x480
         private set
     @Volatile var isResolutionLocked: Boolean = false
@@ -194,7 +190,7 @@ object HeadUnitScreenConfig {
 
     @Synchronized
     internal fun usesHandoffFill(): Boolean =
-        wireVideoGeometry != null && shownInEmbeddedWindow && videoFitMode == Settings.VideoFitMode.FILL && !forcedScale
+        wireVideoGeometry != null && shownInEmbeddedWindow && videoFitMode == Settings.VideoFitMode.FILL
 
     // Repeated discovery must return its original offer. Only a live UiConfig request uses
     // the selected format and the measured host window; the scaled video child can have
@@ -221,12 +217,9 @@ object HeadUnitScreenConfig {
 
     /** A stream shown in the launcher keeps its negotiated pixel shape when it returns to fullscreen. */
     @Synchronized
-    internal fun handoffVideoGeometry(embedded: Boolean, measured: Boolean, plainSurfaceView: Boolean): AnnouncedGeometry? {
+    internal fun handoffVideoGeometry(embedded: Boolean, measured: Boolean): AnnouncedGeometry? {
         val geometry = wireVideoGeometry ?: return null
         if (embedded && measured) shownInEmbeddedWindow = true
-        // The user can opt into fixed buffers and explicit layout on the plain SurfaceView.
-        // GLSurfaceView uses a shader and must still fit the negotiated geometry on API 23.
-        if (plainSurfaceView && forcedScale) return null
         if (!embedded && !shownInEmbeddedWindow) return null
         return if (usesHandoffFill()) confirmedVideoGeometry else geometry
     }
@@ -491,7 +484,6 @@ object HeadUnitScreenConfig {
         measuredDisplayId = displayId
         density = displayMetrics.density
         videoFitMode = settings.videoFitMode
-        forcedScale = settings.forcedScale && settings.viewMode == Settings.ViewMode.SURFACE
         systemInsetLeft = left
         systemInsetTop = top
         systemInsetRight = right
@@ -854,16 +846,6 @@ object HeadUnitScreenConfig {
     @Synchronized
     fun getAdjustedWidth(): Int = ProjectionGeometryPolicy.adjustedWidth(getNegotiatedWidth(), scaleFactor)
 
-    // COVER target size for the legacy forcedScale/SurfaceView path, which sizes the view through
-    // LayoutParams rather than a View.scale transform.
-    @Synchronized
-    fun getCoverWidth(): Int =
-        ProjectionGeometryPolicy.coverWidth(screenWidthPx, screenHeightPx, getNegotiatedWidth(), getNegotiatedHeight())
-
-    @Synchronized
-    fun getCoverHeight(): Int =
-        ProjectionGeometryPolicy.coverHeight(screenWidthPx, screenHeightPx, getNegotiatedWidth(), getNegotiatedHeight())
-
     private fun primarySize(): Pair<Int, Int> = VideoFallbackPolicy.sizeOf(negotiatedResolutionType)
 
     /** The size the phone is sending: the fallback's once it has chosen it. */
@@ -894,14 +876,22 @@ object HeadUnitScreenConfig {
     @Synchronized
     fun getHeightMargin(): Int {
         val fallback = adoptedFallback ?: return if (marginStrategy() == MarginStrategyPolicy.Strategy.PAR) 0
-            else ProjectionGeometryPolicy.heightMargin(getNegotiatedHeight(), screenHeightPx, scaleFactor)
+            else {
+                val (w, h) = activeSize()
+                val marginScale = ProjectionGeometryPolicy.marginScaleFactor(videoFitMode, screenWidthPx, screenHeightPx, w, h)
+                ProjectionGeometryPolicy.heightMargin(h, screenHeightPx, marginScale)
+            }
         return scaledFallbackMargins(fallback).height
     }
 
     @Synchronized
     fun getWidthMargin(): Int {
         val fallback = adoptedFallback ?: return if (marginStrategy() == MarginStrategyPolicy.Strategy.PAR) 0
-            else ProjectionGeometryPolicy.widthMargin(getNegotiatedWidth(), screenWidthPx, scaleFactor)
+            else {
+                val (w, h) = activeSize()
+                val marginScale = ProjectionGeometryPolicy.marginScaleFactor(videoFitMode, screenWidthPx, screenHeightPx, w, h)
+                ProjectionGeometryPolicy.widthMargin(w, screenWidthPx, marginScale)
+            }
         return scaledFallbackMargins(fallback).width
     }
 
@@ -911,7 +901,7 @@ object HeadUnitScreenConfig {
         val (pw, ph) = primarySize()
         val strategy = MarginStrategyPolicy.select(videoFitMode, screenWidthPx, screenHeightPx, pw, ph)
         if (strategy == MarginStrategyPolicy.Strategy.PAR) return VideoFallbackPolicy.Margins(0, 0)
-        val primaryScale = ProjectionGeometryPolicy.fit(screenWidthPx, screenHeightPx, pw, ph).scaleFactor
+        val primaryScale = ProjectionGeometryPolicy.marginScaleFactor(videoFitMode, screenWidthPx, screenHeightPx, pw, ph)
         return VideoFallbackPolicy.scaledMargins(
             pw, ph,
             ProjectionGeometryPolicy.widthMargin(pw, screenWidthPx, primaryScale),
@@ -922,14 +912,14 @@ object HeadUnitScreenConfig {
 
     @Synchronized
     fun getScaleX(): Float = ProjectionGeometryPolicy.scaleX(
-        videoFitMode, forcedScale,
+        videoFitMode,
         screenWidthPx, screenHeightPx, getNegotiatedWidth(), getNegotiatedHeight(),
         getWidthMargin(), getHeightMargin()
     )
 
     @Synchronized
     fun getScaleY(): Float = ProjectionGeometryPolicy.scaleY(
-        videoFitMode, forcedScale,
+        videoFitMode,
         screenWidthPx, screenHeightPx, getNegotiatedWidth(), getNegotiatedHeight(),
         getWidthMargin(), getHeightMargin()
     )
@@ -1008,6 +998,19 @@ object HeadUnitScreenConfig {
             return@updateGeometry false
         }
 
+        // Below API 24, ProjectionViewScaler sizes SurfaceView by layout (SurfaceViewFitPolicy.Fit.Layout).
+        // Feeding that layout-scaled surface back into the usable canvas would erase the margins mid-session.
+        val layoutScaledW = Math.round(screenWidthPx * kotlin.math.abs(getScaleX()))
+        val layoutScaledH = Math.round(screenHeightPx * kotlin.math.abs(getScaleY()))
+        val matchesLayoutScaledView =
+            (layoutScaledW != screenWidthPx || layoutScaledH != screenHeightPx) &&
+                kotlin.math.abs(finalSurfaceW - layoutScaledW) <= SURFACE_MISMATCH_TOLERANCE &&
+                kotlin.math.abs(finalSurfaceH - layoutScaledH) <= SURFACE_MISMATCH_TOLERANCE
+        if (matchesLayoutScaledView) {
+            AppLog.i("[UI_DEBUG_FIX] Surface mismatch detected but matches layout-scaled $videoFitMode view. Usable: ${screenWidthPx}x${screenHeightPx}, Actual surface: ${finalSurfaceW}x${finalSurfaceH}. Ignoring.")
+            return@updateGeometry false
+        }
+
         AppLog.i("[UI_DEBUG_FIX] Surface mismatch detected! Usable: ${screenWidthPx}x${screenHeightPx}, Actual surface: ${finalSurfaceW}x${finalSurfaceH} (diff: ${diffW}x${diffH})")
 
         // The surface outranks other readings until the settings or owning window geometry change.
@@ -1049,7 +1052,6 @@ object HeadUnitScreenConfig {
         screenOrientation = settings.screenOrientation.ordinal,
         fullscreenMode = settings.fullscreenMode.value,
         videoFitMode = settings.videoFitMode.value,
-        forcedScale = settings.forcedScale,
         dpiAutoLayout = settings.dpiAutoLayout,
         // The effective orientation, not the panel. A ROM that counts a decoration on the wrong
         // axis moves the panel reading mid-connect, which discarded a good window measurement and

@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Atraso no trânsito: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Modo escuro (Android Auto)</string>
+    <string name="night_mode_carplay">Modo escuro (CarPlay)</string>
     <string name="night_mode_help">Escolhe quando o Android Auto mostra o visual escuro. O app informa ao smartphone se é dia ou noite, e o smartphone muda as telas dele. Auto segue o nascer e o pôr do sol. Sinal dos faróis do carro lê o sinal ILL+ nas unidades que o informam. Os outros modos funcionam como na configuração do app acima.</string>
     <string name="night_mode_threshold">Limite do modo noturno</string>
     <string name="enter_threshold_value">Inserir valor do limite</string>
@@ -1239,6 +1240,7 @@
     <string name="static_bssid_enter_value">Insira o BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Defina o BSSID do ponto de acesso manualmente. Só é necessário quando nenhuma fonte deste dispositivo informa um; o registro lista cada fonte consultada.</string>
     <string name="media_key_routing">Enviar botões de mídia ao Android Auto</string>
+    <string name="media_key_routing_carplay">Enviar botões de mídia ao CarPlay</string>
     <string name="media_key_routing_always">Sempre</string>
     <string name="media_key_routing_auto">Automático</string>
     <string name="media_key_routing_never">Nunca</string>
@@ -1429,6 +1431,9 @@
     <string name="locked_gestures">Gestos com bloqueio</string>
     <string name="locked_gestures_summary">Dois dedos: deslize para a esquerda ou direita para trocar a faixa, toque para tocar/pausar.</string>
     <string name="locked_gestures_help">Enquanto esta unidade estiver bloqueada, deslize dois dedos para a direita para a próxima faixa, para a esquerda para a anterior, ou toque com dois dedos para tocar ou pausar; um aviso curto mostra a tecla enviada. Os gestos chegam ao celular apenas como teclas de mídia, que controlam somente a reprodução; os toques nunca chegam ao Android Auto. Um toque com um dedo só mostra o aviso “Bloqueado”.</string>
+    <string name="relock_idle">Bloquear novamente por inatividade</string>
+    <string name="relock_idle_summary">Bloqueia esta unidade após um tempo sem uso. A visualização bloqueada continua na tela.</string>
+    <string name="relock_idle_help">Uma unidade desbloqueada permanece aberta enquanto a tela estiver ligada, e a projeção mantém a tela ligada. Com um tempo definido aqui, a unidade se bloqueia sozinha quando a projeção fica esse tempo sem ser tocada e sem nenhuma tecla pressionada. A tela escurece por um momento e depois mostra de novo a visualização bloqueada. Isso exige a permissão para desligar a tela e só conta enquanto a projeção está em primeiro plano.</string>
     <string name="audio_stream_settings">Fluxos de áudio</string>
     <string name="audio_stream_settings_description">Escolha o fluxo do sistema em que cada canal do Android Auto toca.</string>
     <string name="audio_stream_settings_info">O Android Auto envia áudio em três canais: Mídia, Orientação e Sons do sistema. Cada um chega à central multimídia por um fluxo do sistema, e o fluxo escolhido define a tecla de volume que ele segue e, em muitas centrais, se o amplificador é ativado para ele. Use o botão do alto-falante para ouvir um tom de teste no fluxo antes de salvar.</string>
@@ -1597,6 +1602,7 @@
     <string name="logs_copied_to_clipboard">Logs copiados para a área de transferência. Se o log tinha mais de ~250 KB, apenas o início e o fim foram copiados para respeitar o limite de área de transferência do Android. O log completo foi salvo em:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Falha ao copiar logs para a área de transferência</string>
     <string name="connecting_driver">Iniciando Android Auto com %s</string>
+    <string name="connecting_driver_carplay">Iniciando CarPlay com %s</string>
     <string name="connecting_driver_disconnected">%s está desconectado, ativando...</string>
     <string name="driver_device_disconnected">Desconectado, será ativado</string>
     <string name="no_usb_host_support">Esta central multimídia não é compatível com o modo host USB, então o Android Auto com fio não está disponível. Use uma conexão sem fio.</string>
@@ -2007,4 +2013,28 @@
     <string name="device_specific_lynk_co_wifi">Corrigir Wi-Fi para esta central</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que o app use o Wi-Fi interno da central multimídia.</string>
     <string name="device_specific_lynk_co_wifi_help">Testado apenas no Lynk &amp; Co 09.</string>
+    <string name="carplay_native_wireless_listening">Sem fio: aguardando</string>
+    <string name="carplay_native_wireless_connected">Sem fio: conectado</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Sem fio: MAC Bluetooth oculto pelo Android — defina o Endereço Bluetooth nas Configurações</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">Plataforma de projeção</string>
+    <string name="projection_platform_help">Escolha se você usa Android Auto, Apple CarPlay ou ambos. As configurações e serviços em segundo plano da plataforma não usada serão ocultados.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Quais celulares você usa?</string>
+    <string name="onb_platform_help">Escolha Android Auto, Apple CarPlay ou ambos. Adaptaremos as etapas de configuração e os ajustes.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Escolha como conectar seu iPhone. Adaptadores USB CarPlay funcionam sem certificado; o CarPlay nativo requer sua própria identidade MFi.</string>
+    <string name="onb_carplay_hint">Dica: verifique se a Siri está ativada no iPhone. Para CarPlay sem fio no Android 9+, informe o Endereço Bluetooth nas Configurações.</string>
+    <string name="onb_carplay_identity_loaded">Identidade MFi importada e pronta.</string>
+    <string name="onb_carplay_identity_missing">Nenhuma identidade MFi importada ainda (opcional para adaptadores USB CarPlay).</string>
+    <string name="home_title_carplay_ready">Conecte seu iPhone</string>
+    <string name="home_subtitle_carplay_listening">Aguardando iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + Wi-Fi 5 GHz</string>
+    <string name="home_action_back_to_carplay">Voltar ao Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">Iniciar CarPlay sem fio</string>
+    <string name="home_action_connect_carplay_usb">Verificar conexão USB</string>
+    <string name="carplay_connecting">Conectando ao Apple CarPlay…</string>
+    <string name="exit_dialog_title_carplay">Sair do Apple CarPlay?</string>
 </resources>

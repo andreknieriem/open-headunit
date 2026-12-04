@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Forgalmi késés: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Sötét mód (Android Auto)</string>
+    <string name="night_mode_carplay">Sötét mód (CarPlay)</string>
     <string name="night_mode_help">Megadja, mikor mutatja az Android Auto a sötét megjelenését. Az alkalmazás közli a telefonnal, hogy nappal vagy éjszaka van, és a telefon vált a képernyőin. Az „Auto” a napkeltét és napnyugtát követi. Az „Autó fényszóró jelzés” az ILL+ jelet olvassa azokon az egységeken, amelyek jelentik. A többi mód úgy működik, mint a fenti alkalmazásbeállításnál.</string>
     <string name="night_mode_threshold">Éjszakai mód küszöbértéke</string>
     <string name="enter_threshold_value">Add meg a küszöbértéket</string>
@@ -1233,6 +1234,7 @@
     <string name="static_bssid_enter_value">Adja meg a BSSID-t (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Az elérési pont BSSID-jének kézi megadása. Csak akkor szükséges, ha az eszközön egyetlen forrás sem ad meg ilyet; a napló felsorolja az összes megkérdezett forrást.</string>
     <string name="media_key_routing">Médiagombok küldése az Android Autónak</string>
+    <string name="media_key_routing_carplay">Send Media Buttons To CarPlay</string>
     <string name="media_key_routing_always">Mindig</string>
     <string name="media_key_routing_auto">Automatikus</string>
     <string name="media_key_routing_never">Soha</string>
@@ -1425,6 +1427,9 @@
     <string name="locked_gestures">Kézmozdulatok zárolt állapotban</string>
     <string name="locked_gestures_summary">Két ujj: balra vagy jobbra húzva számot vált, koppintva lejátszik vagy szüneteltet.</string>
     <string name="locked_gestures_help">Amíg ez az egység zárolva van, húzza két ujját jobbra a következő számhoz, balra az előzőhöz, vagy koppintson két ujjal a lejátszáshoz vagy szüneteltetéshez; egy rövid üzenet megnevezi az elküldött gombot. A kézmozdulatok csak médiagombként jutnak el a telefonig, amelyek csak a lejátszást vezérlik; az érintések soha nem jutnak el az Android Autóig. Egy ujjas érintés csak a „Zárolva” üzenetet mutatja.</string>
+    <string name="relock_idle">Újrazárolás tétlenség esetén</string>
+    <string name="relock_idle_summary">Használat nélkül eltelt idő után zárolja az egységet. A zárolt nézet a képernyőn marad.</string>
+    <string name="relock_idle_help">A feloldott egység addig marad nyitva, amíg a képernyő be van kapcsolva, a kivetítés pedig bekapcsolva tartja a képernyőt. Ha itt időt állít be, az egység magától zárol, amint a kivetítést ennyi ideig nem érintették meg, és gombot sem nyomtak meg. A képernyő egy pillanatra elsötétül, majd újra a zárolt nézetet mutatja. Ehhez szükség van a képernyő kikapcsolásának engedélyére, és csak akkor számít, amikor a kivetítés van előtérben.</string>
     <string name="audio_stream_settings">Hangfolyamok</string>
     <string name="audio_stream_settings_description">Válassza ki, melyik rendszerfolyamon szóljon az egyes Android Auto-csatornák hangja.</string>
     <string name="audio_stream_settings_info">Az Android Auto három csatornán küldi a hangot: Média, Útmutatás és Rendszerhangok. Mindegyik egy rendszerfolyamon jut el a fejegységhez, és a választott folyam dönti el, melyik hangerőgombra reagál, illetve sok fejegységnél azt is, hogy az erősítő egyáltalán bekapcsol-e hozzá. A hangszóró gombbal mentés előtt meghallgathat egy tesztjelet az adott folyamon.</string>
@@ -1592,6 +1597,7 @@
     <string name="logs_copied_to_clipboard">A naplók a vágólapra másolva. Ha a napló nagyobb volt ~250 KB-nál, az Android vágólapkorlátja miatt csak az eleje és a vége lett átmásolva. A teljes napló itt található:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Nem sikerült a naplókat a vágólapra másolni</string>
     <string name="connecting_driver">Android Auto indítása ezzel: %s</string>
+    <string name="connecting_driver_carplay">CarPlay indítása ezzel: %s</string>
     <string name="connecting_driver_disconnected">%s nincs csatlakozva, felébresztés...</string>
     <string name="driver_device_disconnected">Nincs csatlakozva, felébresztés következik</string>
     <string name="no_usb_host_support">Ez a fejegység nem támogatja az USB-gazdagép módot, ezért a vezetékes Android Auto nem érhető el. Használjon vezeték nélküli kapcsolatot.</string>
@@ -2003,4 +2009,28 @@
     <string name="device_specific_lynk_co_wifi">Wi-Fi javítása ehhez a fejegységhez</string>
     <string name="device_specific_lynk_co_wifi_summary">Lehetővé teszi, hogy az alkalmazás a fejegység belső Wi-Fi-jét használja.</string>
     <string name="device_specific_lynk_co_wifi_help">Csak Lynk &amp; Co 09 modellen tesztelve.</string>
+    <string name="carplay_native_wireless_listening">Vezeték nélküli: figyelés</string>
+    <string name="carplay_native_wireless_connected">Vezeték nélküli: csatlakoztatva</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Vezeték nélküli: az Android elrejti a Bluetooth MAC-et — add meg a Bluetooth-címet a Beállításokban</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">Vetítési platform</string>
+    <string name="projection_platform_help">Válaszd ki, hogy Android Auto-t, Apple CarPlay-t vagy mindkettőt használsz. A nem használt platform beállításai elrejtésre kerülnek.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Milyen telefonokat használsz?</string>
+    <string name="onb_platform_help">Válassz Android Auto-t, Apple CarPlay-t vagy mindkettőt. A varázsló és a beállítások ehhez igazodnak.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Válaszd ki az iPhone csatlakoztatási módját. Az USB CarPlay adapterek tanúsítvány nélkül működnek; a natív CarPlay saját MFi-azonosítót igényel.</string>
+    <string name="onb_carplay_hint">Tipp: a Siri legyen bekapcsolva az iPhone-on. Vezeték nélküli CarPlay-hez Android 9+ esetén add meg a Bluetooth-címet a Beállításokban.</string>
+    <string name="onb_carplay_identity_loaded">MFi-azonosító importálva és kész.</string>
+    <string name="onb_carplay_identity_missing">Még nincs importált MFi-azonosító (USB CarPlay adapterhez nem kötelező).</string>
+    <string name="home_title_carplay_ready">Csatlakoztasd az iPhone-t</string>
+    <string name="home_subtitle_carplay_listening">Várakozás iPhone-ra…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + 5 GHz Wi-Fi</string>
+    <string name="home_action_back_to_carplay">Vissza az Apple CarPlay-hez</string>
+    <string name="home_action_start_carplay_wireless">Vezeték nélküli CarPlay indítása</string>
+    <string name="home_action_connect_carplay_usb">USB-kapcsolat ellenőrzése</string>
+    <string name="carplay_connecting">Csatlakozás az Apple CarPlay-hez…</string>
+    <string name="exit_dialog_title_carplay">Kilépés az Apple CarPlay-ből?</string>
 </resources>

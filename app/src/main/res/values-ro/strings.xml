@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Întârziere trafic: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Mod întunecat (Android Auto)</string>
+    <string name="night_mode_carplay">Mod întunecat (CarPlay)</string>
     <string name="night_mode_help">Alege când arată Android Auto aspectul întunecat. Aplicația spune telefonului zi sau noapte, iar telefonul își schimbă ecranele. Auto urmează răsăritul și apusul. Semnal faruri auto citește semnalul ILL+ pe unitățile care îl raportează. Celelalte moduri funcționează ca în setarea aplicației de mai sus.</string>
     <string name="night_mode_threshold">Prag mod de noapte</string>
     <string name="enter_threshold_value">Introdu valoarea pragului</string>
@@ -1235,6 +1236,7 @@
     <string name="static_bssid_enter_value">Introdu BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Setează manual BSSID-ul punctului de acces. Necesar doar când nicio sursă de pe acest dispozitiv nu raportează unul; jurnalul indică fiecare sursă interogată.</string>
     <string name="media_key_routing">Trimite butoanele media către Android Auto</string>
+    <string name="media_key_routing_carplay">Trimite butoanele media către CarPlay</string>
     <string name="media_key_routing_always">Întotdeauna</string>
     <string name="media_key_routing_auto">Automat</string>
     <string name="media_key_routing_never">Niciodată</string>
@@ -1425,6 +1427,9 @@
     <string name="locked_gestures">Gesturi când este blocat</string>
     <string name="locked_gestures_summary">Două degete: glisați la stânga sau la dreapta pentru altă piesă, atingeți pentru redare/pauză.</string>
     <string name="locked_gestures_help">Cât timp această unitate este blocată, glisați cu două degete spre dreapta pentru piesa următoare, spre stânga pentru cea anterioară sau atingeți cu două degete pentru redare sau pauză; un mesaj scurt numește tasta trimisă. Gesturile ajung la telefon doar ca taste media, care controlează numai redarea; atingerile nu ajung niciodată la Android Auto. O atingere cu un deget afișează doar mesajul „Blocat”.</string>
+    <string name="relock_idle">Blochează din nou la inactivitate</string>
+    <string name="relock_idle_summary">Blochează unitatea după un timp fără utilizare. Vizualizarea blocată rămâne pe ecran.</string>
+    <string name="relock_idle_help">O unitate deblocată rămâne deschisă cât timp ecranul este aprins, iar proiecția ține ecranul aprins. Cu un timp setat aici, unitatea se blochează singură după ce proiecția nu a fost atinsă și nicio tastă nu a fost apăsată atât timp. Ecranul se întunecă pentru o clipă, apoi afișează din nou vizualizarea blocată. Este necesară permisiunea de a stinge ecranul și contează doar cât timp proiecția este în prim-plan.</string>
     <string name="audio_stream_settings">Fluxuri audio</string>
     <string name="audio_stream_settings_description">Alege fluxul de sistem pe care se redă fiecare canal Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto trimite sunetul pe trei canale: Media, Ghidare și Sunete de sistem. Fiecare ajunge la unitatea auto pe un flux de sistem, iar fluxul ales stabilește ce tastă de volum urmează și, pe multe unități, dacă amplificatorul se activează pentru el. Folosește butonul difuzorului pentru a auzi un ton de test pe flux înainte de salvare.</string>
@@ -1593,6 +1598,7 @@
     <string name="logs_copied_to_clipboard">Jurnalele au fost copiate în clipboard. Dacă jurnalul a depășit ~250 KB, s-au copiat doar începutul și sfârșitul, pentru a respecta limita clipboardului Android. Jurnalul complet este salvat în:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Nu s-au putut copia jurnalele în clipboard</string>
     <string name="connecting_driver">Se pornește Android Auto cu %s</string>
+    <string name="connecting_driver_carplay">Se pornește CarPlay cu %s</string>
     <string name="connecting_driver_disconnected">%s este deconectat, se reactivează...</string>
     <string name="driver_device_disconnected">Deconectat, va fi reactivat</string>
     <string name="no_usb_host_support">Această unitate nu acceptă modul gazdă USB, deci Android Auto prin cablu nu este disponibil. Folosește o conexiune wireless.</string>
@@ -2005,4 +2011,28 @@
     <string name="device_specific_lynk_co_wifi">Repară Wi-Fi pentru această unitate</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite aplicației să folosească Wi-Fi-ul intern al unității.</string>
     <string name="device_specific_lynk_co_wifi_help">Testat doar pe Lynk &amp; Co 09.</string>
+    <string name="carplay_native_wireless_listening">Wireless: în așteptare</string>
+    <string name="carplay_native_wireless_connected">Wireless: conectat</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Wireless: adresa MAC Bluetooth este ascunsă de Android — setează Adresa Bluetooth în Setări</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">Platformă de proiecție</string>
+    <string name="projection_platform_help">Alege dacă folosești Android Auto, Apple CarPlay sau ambele. Setările și serviciile platformei nefolosite vor fi ascunse.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Ce telefoane folosești?</string>
+    <string name="onb_platform_help">Alege Android Auto, Apple CarPlay sau ambele. Vom adapta pașii de configurare și setările.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Alege cum vrei să conectezi iPhone-ul. Adaptoarele USB CarPlay funcționează fără certificat; CarPlay nativ necesită propria identitate MFi.</string>
+    <string name="onb_carplay_hint">Sfat: asigură-te că Siri este activat pe iPhone. Pentru CarPlay wireless pe Android 9+, setează Adresa Bluetooth în Setări.</string>
+    <string name="onb_carplay_identity_loaded">Identitatea MFi este importată și gata.</string>
+    <string name="onb_carplay_identity_missing">Nicio identitate MFi importată încă (opțional pentru adaptoare USB CarPlay).</string>
+    <string name="home_title_carplay_ready">Conectează iPhone-ul</string>
+    <string name="home_subtitle_carplay_listening">Se așteaptă iPhone-ul…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + Wi-Fi 5 GHz</string>
+    <string name="home_action_back_to_carplay">Înapoi la Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">Pornește CarPlay wireless</string>
+    <string name="home_action_connect_carplay_usb">Verifică conexiunea USB</string>
+    <string name="carplay_connecting">Se conectează la Apple CarPlay…</string>
+    <string name="exit_dialog_title_carplay">Ieși din Apple CarPlay?</string>
 </resources>

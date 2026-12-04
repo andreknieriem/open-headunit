@@ -300,6 +300,7 @@
     <string name="night_overlay_traffic_delay">Atraso de trânsito: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Modo escuro (Android Auto)</string>
+    <string name="night_mode_carplay">Modo escuro (CarPlay)</string>
     <string name="night_mode_help">Escolhe quando o Android Auto mostra o aspeto escuro. A aplicação diz ao telemóvel se é dia ou noite, e o telemóvel muda os seus ecrãs. Auto segue o nascer e o pôr do sol. Car Headlight Signal lê o sinal ILL+ nas unidades que o indicam. Os outros modos funcionam como na definição da aplicação acima.</string>
     <string name="night_mode_threshold">Limite do modo noturno</string>
     <string name="enter_threshold_value">Introduzir valor limite</string>
@@ -810,6 +811,7 @@
     <string name="static_audio_focus_description">Informa o telemóvel de que o foco de áudio está sempre retido. Isto evita quebras de som em unidades genéricas que comunicam mal o foco. Também baixa o volume da música por software durante as indicações de voz da navegação. Deixe desativado, a menos que o som falhe.</string>
     <string name="static_audio_focus_summary">Informa o telemóvel de que o foco de áudio está sempre retido, para evitar perdas de áudio.</string>
     <string name="media_key_routing">Enviar botões multimédia para o Android Auto</string>
+    <string name="media_key_routing_carplay">Enviar botões multimédia para o CarPlay</string>
     <string name="media_key_routing_always">Sempre</string>
     <string name="media_key_routing_auto">Automático</string>
     <string name="media_key_routing_never">Nunca</string>
@@ -1266,6 +1268,9 @@
     <string name="locked_gestures">Gestos com bloqueio</string>
     <string name="locked_gestures_summary">Dois dedos: deslize para a esquerda ou direita para mudar de faixa, toque para reproduzir/pausar.</string>
     <string name="locked_gestures_help">Enquanto esta unidade estiver bloqueada, deslize dois dedos para a direita para a faixa seguinte, para a esquerda para a anterior, ou toque com dois dedos para reproduzir ou pausar; um aviso curto mostra a tecla enviada. Os gestos chegam ao telemóvel apenas como teclas multimédia, que controlam somente a reprodução; os toques nunca chegam ao Android Auto. Um toque com um dedo só mostra o aviso “Bloqueado”.</string>
+    <string name="relock_idle">Bloquear novamente por inatividade</string>
+    <string name="relock_idle_summary">Bloqueia esta unidade após um tempo sem utilização. A vista bloqueada continua no ecrã.</string>
+    <string name="relock_idle_help">Uma unidade desbloqueada permanece aberta enquanto o ecrã estiver ligado, e a projeção mantém o ecrã ligado. Com um tempo definido aqui, a unidade bloqueia-se sozinha quando a projeção fica esse tempo sem ser tocada e sem nenhuma tecla premida. O ecrã escurece por um momento e depois volta a mostrar a vista bloqueada. Isto requer a permissão para desligar o ecrã e só conta enquanto a projeção está em primeiro plano.</string>
     <string name="kill_on_disconnect_warning_title">Aviso</string>
     <string name="kill_on_disconnect_warning">As seguintes definições de religação entram em conflito com o fecho da aplicação ao desligar:\n\n%1$s\n\nAs definições de ligação inicial (ligação automática, arranque automático) continuam a funcionar quando a unidade liga. No entanto, após a primeira desligação, a aplicação fecha de imediato em vez de tentar religar.\n\nNota: algumas unidades não originais nunca desligam por completo, entram em hibernação, como um telemóvel que bloqueia o ecrã mas nunca se desliga. Com esta opção ativada, a aplicação fecha após a primeira desligação e pode não reabrir automaticamente na próxima ignição.\n\nQuer desativar as definições de religação indicadas acima?</string>
     <string name="kill_on_disconnect_disable_and_enable">Desativar e ativar</string>
@@ -1698,6 +1703,7 @@
     <string name="driver_selection_auto_in">A ligar automaticamente a %2$s em %1$d s...</string>
     <string name="driver_selection_dialog_title">Escolher telemóvel do condutor</string>
     <string name="connecting_driver">A iniciar o Android Auto com %s</string>
+    <string name="connecting_driver_carplay">A iniciar o CarPlay com %s</string>
     <string name="connecting_driver_disconnected">%s está desligado. A ativá-lo...</string>
     <string name="driver_none">Nenhum</string>
     <string name="show_all_devices">Mostrar todos os dispositivos Bluetooth</string>
@@ -2055,4 +2061,28 @@
     <string name="device_specific_lynk_co_wifi">Corrigir Wi-Fi para esta unidade</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que a aplicação utilize o Wi-Fi interno da unidade.</string>
     <string name="device_specific_lynk_co_wifi_help">Testado apenas no Lynk &amp; Co 09.</string>
+    <string name="carplay_native_wireless_listening">Sem fios: à escuta</string>
+    <string name="carplay_native_wireless_connected">Sem fios: ligado</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Sem fios: MAC Bluetooth ocultado pelo Android — defina o Endereço Bluetooth nas Definições</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">Plataforma de projeção</string>
+    <string name="projection_platform_help">Escolha se utiliza Android Auto, Apple CarPlay ou ambos. As definições e serviços da plataforma não utilizada serão ocultados.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Que telemóveis utiliza?</string>
+    <string name="onb_platform_help">Escolha Android Auto, Apple CarPlay ou ambos. Adaptaremos o assistente e as definições em conformidade.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Escolha como ligar o iPhone. Os adaptadores USB CarPlay funcionam sem certificado; o CarPlay nativo requer a sua própria identidade MFi.</string>
+    <string name="onb_carplay_hint">Dica: certifique-se de que a Siri está ativa no iPhone. Para CarPlay sem fios no Android 9+, defina o Endereço Bluetooth nas Definições.</string>
+    <string name="onb_carplay_identity_loaded">Identidade MFi importada e pronta.</string>
+    <string name="onb_carplay_identity_missing">Ainda não foi importada nenhuma identidade MFi (opcional para adaptadores USB CarPlay).</string>
+    <string name="home_title_carplay_ready">Ligue o seu iPhone</string>
+    <string name="home_subtitle_carplay_listening">A aguardar pelo iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + Wi-Fi 5 GHz</string>
+    <string name="home_action_back_to_carplay">Voltar ao Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">Iniciar CarPlay sem fios</string>
+    <string name="home_action_connect_carplay_usb">Verificar ligação USB</string>
+    <string name="carplay_connecting">A ligar ao Apple CarPlay…</string>
+    <string name="exit_dialog_title_carplay">Sair do Apple CarPlay?</string>
 </resources>

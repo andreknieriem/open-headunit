@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Zdržení: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Tmavý režim (Android Auto)</string>
+    <string name="night_mode_carplay">Tmavý režim (CarPlay)</string>
     <string name="night_mode_help">Určuje, kdy Android Auto zobrazuje tmavý vzhled. Aplikace telefonu sdělí den nebo noc a telefon změní své obrazovky. „Auto“ se řídí východem a západem slunce. „Signál světlometů auta“ čte signál ILL+ u jednotek, které ho hlásí. Ostatní režimy fungují jako v nastavení aplikace výše.</string>
     <string name="night_mode_threshold">Práh nočního režimu</string>
     <string name="enter_threshold_value">Zadejte hodnotu prahu</string>
@@ -1239,6 +1240,7 @@
     <string name="static_bssid_enter_value">Zadejte BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Nastavte BSSID přístupového bodu ručně. Potřeba jen tam, kde jej žádný zdroj v tomto zařízení neuvádí; protokol vypíše každý dotázaný zdroj.</string>
     <string name="media_key_routing">Odesílat mediální tlačítka do Android Auto</string>
+    <string name="media_key_routing_carplay">Odesílat mediální tlačítka do CarPlay</string>
     <string name="media_key_routing_always">Vždy</string>
     <string name="media_key_routing_auto">Automaticky</string>
     <string name="media_key_routing_never">Nikdy</string>
@@ -1429,6 +1431,9 @@
     <string name="locked_gestures">Gesta při zamčení</string>
     <string name="locked_gestures_summary">Dva prsty: přejetím doleva či doprava změníte skladbu, klepnutím přehrajete/pozastavíte.</string>
     <string name="locked_gestures_help">Dokud je tato jednotka zamčená, přejeďte dvěma prsty doprava pro další skladbu, doleva pro předchozí, nebo klepněte dvěma prsty pro přehrání či pozastavení; krátké oznámení ukáže odeslané tlačítko. Gesta se do telefonu dostanou jen jako mediální tlačítka, která ovládají pouze přehrávání; dotyky se do Android Auto nikdy nedostanou. Dotyk jedním prstem jen zobrazí oznámení „Zamčeno“.</string>
+    <string name="relock_idle">Znovu zamknout při nečinnosti</string>
+    <string name="relock_idle_summary">Zamkne tuto jednotku po době bez použití. Zamčené zobrazení zůstane na obrazovce.</string>
+    <string name="relock_idle_help">Odemčená jednotka zůstává otevřená, dokud svítí obrazovka, a projekce nechává obrazovku zapnutou. Je-li zde nastaven čas, jednotka se sama zamkne, jakmile se projekce po tuto dobu nikdo nedotkl a nestiskl žádnou klávesu. Obrazovka na okamžik ztmavne a pak znovu ukáže zamčené zobrazení. Je k tomu potřeba oprávnění vypínat obrazovku a počítá se to jen tehdy, když je projekce v popředí.</string>
     <string name="audio_stream_settings">Zvukové streamy</string>
     <string name="audio_stream_settings_description">Vyberte systémový stream, na kterém hraje každý kanál Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto posílá zvuk třemi kanály: Média, Navigace a Systémové zvuky. Každý se do autorádia dostane určitým systémovým streamem a zvolený stream určuje, kterým tlačítkem hlasitosti se řídí a u řady autorádií i to, zda se pro něj vůbec zapne zesilovač. Tlačítkem reproduktoru si před uložením přehrajte na streamu zkušební tón.</string>
@@ -1596,6 +1601,7 @@
     <string name="logs_copied_to_clipboard">Protokoly byly zkopírovány do schránky. Pokud byl protokol větší než ~250 KB, zkopíroval se jen začátek a konec kvůli limitu schránky Androidu. Celý protokol je uložen v:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Kopírování protokolů do schránky se nezdařilo</string>
     <string name="connecting_driver">Spouštění Android Auto s %s</string>
+    <string name="connecting_driver_carplay">Spouštění CarPlay s %s</string>
     <string name="connecting_driver_disconnected">Zařízení %s je odpojeno, probouzí se…</string>
     <string name="driver_device_disconnected">Odpojeno, bude probuzeno</string>
     <string name="no_usb_host_support">Tato jednotka nepodporuje režim hostitele USB, proto kabelové Android Auto není k dispozici. Použijte bezdrátové připojení.</string>
@@ -2007,4 +2013,28 @@
     <string name="device_specific_lynk_co_wifi">Opravit Wi-Fi pro tuto jednotku</string>
     <string name="device_specific_lynk_co_wifi_summary">Umožní aplikaci pracovat s interní Wi-Fi této jednotky.</string>
     <string name="device_specific_lynk_co_wifi_help">Testováno pouze na Lynk &amp; Co 09.</string>
+    <string name="carplay_native_wireless_listening">Bezdrátově: naslouchá</string>
+    <string name="carplay_native_wireless_connected">Bezdrátově: připojeno</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Bezdrátově: Android skrývá Bluetooth MAC — zadejte adresu Bluetooth v nastavení</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">Platforma projekce</string>
+    <string name="projection_platform_help">Vyberte, zda používáte Android Auto, Apple CarPlay nebo obojí. Nastavení a služby nepoužívané platformy budou skryty.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Jaké telefony používáte?</string>
+    <string name="onb_platform_help">Vyberte Android Auto, Apple CarPlay nebo obojí. Průvodce a nastavení se podle toho přizpůsobí.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Vyberte, jak chcete připojit iPhone. USB CarPlay adaptéry fungují bez certifikátu; nativní CarPlay vyžaduje vlastní MFi identitu.</string>
+    <string name="onb_carplay_hint">Tip: Ujistěte se, že je na iPhonu zapnutá Siri. Pro bezdrátové CarPlay na Androidu 9+ zadejte Bluetooth adresu v nastavení.</string>
+    <string name="onb_carplay_identity_loaded">MFi identita byla importována a je připravena.</string>
+    <string name="onb_carplay_identity_missing">Zatím není importována žádná MFi identita (volitelné pro USB CarPlay adaptéry).</string>
+    <string name="home_title_carplay_ready">Připojte iPhone</string>
+    <string name="home_subtitle_carplay_listening">Čekání na iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + 5 GHz Wi-Fi</string>
+    <string name="home_action_back_to_carplay">Zpět do Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">Spustit bezdrátové CarPlay</string>
+    <string name="home_action_connect_carplay_usb">Zkontrolovat USB připojení</string>
+    <string name="carplay_connecting">Připojování k Apple CarPlay…</string>
+    <string name="exit_dialog_title_carplay">Ukončit Apple CarPlay?</string>
 </resources>

@@ -6,6 +6,7 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -204,15 +205,14 @@ class SystemUIInsetsTest {
         width: Int = 1000,
         height: Int = 600,
         resolution: Settings.Resolution = Settings.Resolution._1280x720,
-        initialForcedScale: Boolean = true,
+        fitMode: Settings.VideoFitMode = Settings.VideoFitMode.FILL,
     ): Settings {
         val activity = controller.get()
         val settings = Settings(activity).apply {
             screenOrientation = Settings.ScreenOrientation.LANDSCAPE
             fullscreenMode = Settings.FullscreenMode.IMMERSIVE
             viewMode = Settings.ViewMode.SURFACE
-            forcedScale = initialForcedScale
-            videoFitMode = Settings.VideoFitMode.FILL
+            videoFitMode = fitMode
             resolutionId = resolution.id
             dpiPixelDensity = 160
             pixelAspectRatioE4 = 10000
@@ -243,7 +243,8 @@ class SystemUIInsetsTest {
         completeFrame(width, height)
         HeadUnitScreenConfig.init(activity, activity.resources.displayMetrics, settings)
         applyProjection(Settings.FullscreenMode.IMMERSIVE)
-        dispatch(insets(cutout = Insets.NONE))
+        // A visible bottom bar without matching stable insets is reported as an IME on API 23.
+        dispatch(insets(status = Insets.NONE, navigation = Insets.NONE, cutout = Insets.NONE))
         completeFrame(width, height)
         HeadUnitScreenConfig.updateSurfaceDimensions(width, height)
         return settings
@@ -328,8 +329,8 @@ class SystemUIInsetsTest {
 
     private fun assertProjection(left: Int, top: Int, right: Int, bottom: Int) {
         assertGeometry(left, top, right, bottom)
-        assertEquals(child.width, child.layoutParams.width)
-        assertEquals(child.height, child.layoutParams.height)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.width)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.height)
         assertEquals(child.width, HeadUnitScreenConfig.getUsableWidth())
         assertEquals(child.height, HeadUnitScreenConfig.getUsableHeight())
         val point = TouchCoordinateMapper.map(
@@ -391,8 +392,8 @@ class SystemUIInsetsTest {
         HeadUnitScreenConfig.updateSurfaceDimensions(960, 500)
         dispatch(insets(cutout = Insets.NONE))
         completeFrame()
-        assertEquals(960, child.layoutParams.width)
-        assertEquals(500, child.layoutParams.height)
+        assertEquals(960, HeadUnitScreenConfig.getUsableWidth())
+        assertEquals(500, HeadUnitScreenConfig.getUsableHeight())
 
         dispatch(insets(navigation = Insets.of(0, 0, 42, 0), cutout = Insets.NONE))
         assertProjection(0, 24, 42, 0)
@@ -500,8 +501,9 @@ class SystemUIInsetsTest {
             content.layout(0, 0, 1000, 600)
             completeFrame()
             scaleProjection()
-            assertEquals(1000, child.layoutParams.width)
-            assertEquals(528, child.layoutParams.height)
+            assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.width)
+            assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.height)
+            assertEquals(1000, HeadUnitScreenConfig.getUsableWidth())
             assertEquals(528, HeadUnitScreenConfig.getUsableHeight())
         } finally {
             other.pause().stop().destroy()
@@ -530,8 +532,8 @@ class SystemUIInsetsTest {
             assertEquals(500, HeadUnitScreenConfig.getUsableHeight())
             dispatch(insets(cutout = Insets.NONE))
             completeFrame()
-            assertEquals(960, child.layoutParams.width)
-            assertEquals(500, child.layoutParams.height)
+            assertEquals(960, HeadUnitScreenConfig.getUsableWidth())
+            assertEquals(500, HeadUnitScreenConfig.getUsableHeight())
         } finally {
             other.pause().stop().destroy()
         }
@@ -593,8 +595,8 @@ class SystemUIInsetsTest {
             dispatch(insets(cutout = Insets.NONE))
             assertWire(announce(), marginW = 0, marginH = 0, par = 10800)
             completeFrame()
-            assertEquals(960, child.width)
-            assertEquals(500, child.height)
+            assertEquals(960, HeadUnitScreenConfig.getUsableWidth())
+            assertEquals(500, HeadUnitScreenConfig.getUsableHeight())
             assertWire(announce(), marginW = 0, marginH = 0, par = 10800)
         }
     }
@@ -729,24 +731,23 @@ class SystemUIInsetsTest {
         completeFrame()
         assertEquals(960, HeadUnitScreenConfig.getUsableWidth())
         assertEquals(500, HeadUnitScreenConfig.getUsableHeight())
-        assertEquals(960, child.width)
-        assertEquals(500, child.height)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.width)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.height)
         assertWire(announce(), marginW = 0, marginH = 0, par = 10800)
     }
 
     @Test
     fun `queued surface from the old fitted view is discarded after the scaler lays out the new frame`() {
         prepareProjection()
-        applyProjection(Settings.FullscreenMode.NONE)
-        dispatch(insets(cutout = Insets.NONE))
         layoutRoot(1000, 600)
         assertEquals(600, child.height)
+        applyProjection(Settings.FullscreenMode.NONE)
+        dispatch(insets(cutout = Insets.NONE))
         SystemUI.measureProjectionSurface(root, child) {
             HeadUnitScreenConfig.updateSurfaceDimensions(1000, 600)
         }
 
-        // The root's first completed pass publishes 528 usable rows. Its scaler callback then
-        // requests the second layout, where the captured 600-row view no longer exists.
+        // Completing the pass lays out the padded 528-row view, so the captured 600-row sample is discarded.
         completeFrame()
         assertProjection(0, 24, 0, 48)
         assertEquals(528, child.height)
@@ -869,7 +870,7 @@ class SystemUIInsetsTest {
 
     @Test
     fun `handoff selects UiConfig margins for the measured window and active fallback until original aspect returns`() {
-        prepareProjection(2400, 1080, Settings.Resolution._1920x1080, initialForcedScale = false)
+        prepareProjection(2400, 1080, Settings.Resolution._1920x1080)
         val offer = announce()
         val primaryFormat = primary(offer)
         assertEquals(12500, primaryFormat.pixelAspectRatioE4)
@@ -899,37 +900,25 @@ class SystemUIInsetsTest {
 
     @Test
     @Config(sdk = [23])
-    fun `forced plain SurfaceView keeps its layout across a handoff while GLES still fits the session`() {
+    fun `SurfaceView and GLES keep negotiated geometry on return from a measured embedded window`() {
         val settings = prepareProjection(2400, 1080, Settings.Resolution._1920x1080)
-        fun checkRoundTrip(plainSurface: Boolean, usesHandoff: Boolean) {
+        val config = HeadUnitScreenConfig
+        for (mode in listOf(Settings.ViewMode.SURFACE, Settings.ViewMode.GLES)) {
+            settings.viewMode = mode
             announce()
-            val config = HeadUnitScreenConfig
-            assertNull(config.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = plainSurface))
-            val initial = config.announcedVideoGeometry()
-            assertTrue(initial != null)
-            val expected = if (usesHandoff) initial else null
-            assertEquals(expected, config.handoffVideoGeometry(embedded = true, measured = true, plainSurfaceView = plainSurface))
-            assertEquals(expected, config.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = plainSurface))
+            val initial = checkNotNull(config.announcedVideoGeometry())
+            assertNull(config.handoffVideoGeometry(embedded = false, measured = true))
+            assertEquals(initial, config.handoffVideoGeometry(embedded = true, measured = true))
+            assertEquals(initial, config.handoffVideoGeometry(embedded = false, measured = true))
         }
-
-        assertTrue(HeadUnitScreenConfig.forcedScale)
-        checkRoundTrip(plainSurface = true, usesHandoff = false)
-        // A GLES view does not implement the plain SurfaceView's fixed-buffer layout.
-        checkRoundTrip(plainSurface = false, usesHandoff = true)
-        settings.viewMode = Settings.ViewMode.GLES
-        checkRoundTrip(plainSurface = false, usesHandoff = true)
-        assertFalse(HeadUnitScreenConfig.forcedScale)
-        settings.viewMode = Settings.ViewMode.SURFACE
-        settings.forcedScale = false
-        checkRoundTrip(plainSurface = true, usesHandoff = true)
     }
 
     @Test
     fun `handoff renderer waits for its own reply and drains the latest window once`() {
-        prepareProjection(2400, 1080, Settings.Resolution._1920x1080, initialForcedScale = false)
+        prepareProjection(2400, 1080, Settings.Resolution._1920x1080)
         announce()
         HeadUnitScreenConfig.markMeasuredEmbeddedWindow()
-        fun displayed() = checkNotNull(HeadUnitScreenConfig.handoffVideoGeometry(true, true, plainSurfaceView = true))
+        fun displayed() = checkNotNull(HeadUnitScreenConfig.handoffVideoGeometry(true, true))
         val initial = displayed()
         completeFrame(1200, 900)
         val first = checkNotNull(HeadUnitScreenConfig.pendingMarginUpdate())
@@ -954,22 +943,22 @@ class SystemUIInsetsTest {
 
     @Test
     fun `old video format and differing echoed margins cannot crop the fallback`() {
-        prepareProjection(2400, 1080, Settings.Resolution._1920x1080, initialForcedScale = false)
+        prepareProjection(2400, 1080, Settings.Resolution._1920x1080)
         announce()
         HeadUnitScreenConfig.markMeasuredEmbeddedWindow()
         completeFrame(1200, 900)
         val primaryUpdate = checkNotNull(HeadUnitScreenConfig.pendingMarginUpdate())
         assertTrue(HeadUnitScreenConfig.enqueueMarginUpdate(primaryUpdate) { true })
         assertTrue(HeadUnitScreenConfig.adoptFallback())
-        val fallback = HeadUnitScreenConfig.handoffVideoGeometry(true, true, plainSurfaceView = true)
+        val fallback = checkNotNull(HeadUnitScreenConfig.handoffVideoGeometry(true, true))
         assertTrue(HeadUnitScreenConfig.acknowledgeMarginUpdate(primaryUpdate.transport))
-        assertEquals(fallback, HeadUnitScreenConfig.handoffVideoGeometry(true, true, plainSurfaceView = true))
+        assertEquals(fallback, HeadUnitScreenConfig.handoffVideoGeometry(true, true))
         val update = checkNotNull(HeadUnitScreenConfig.pendingMarginUpdate())
         assertTrue(update.width > 0)
         assertTrue(HeadUnitScreenConfig.enqueueMarginUpdate(update) { true })
         val different = com.andrerinas.openheadunit.aap.protocol.proto.Media.Insets.newBuilder().setLeft(0).build()
         assertTrue(HeadUnitScreenConfig.acknowledgeMarginUpdate(update.transport, different))
-        assertEquals(fallback, HeadUnitScreenConfig.handoffVideoGeometry(true, true, plainSurfaceView = true))
+        assertEquals(fallback, HeadUnitScreenConfig.handoffVideoGeometry(true, true))
         assertNull(HeadUnitScreenConfig.pendingMarginUpdate())
     }
 
@@ -985,13 +974,14 @@ class SystemUIInsetsTest {
             completeFrame()
             val standalone = primary(announce())
             assertEquals(10653, standalone.pixelAspectRatioE4)
-            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = true))
+            val initial = checkNotNull(HeadUnitScreenConfig.announcedVideoGeometry())
+            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true))
 
             SystemUI.apply(other.get().window, otherRoot, Settings.FullscreenMode.NONE)
             assertFalse(SystemUI.hasMeasuredProjection(root))
             assertFalse(SystemUI.hasMeasuredProjection(otherRoot))
-            HeadUnitScreenConfig.handoffVideoGeometry(embedded = true, measured = false, plainSurfaceView = true)
-            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = true))
+            HeadUnitScreenConfig.handoffVideoGeometry(embedded = true, measured = false)
+            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true))
             ViewCompat.dispatchApplyWindowInsets(otherRoot, insets(cutout = Insets.NONE))
             other.get().findViewById<View>(android.R.id.content).layout(0, 0, 900, 600)
             otherRoot.measure(
@@ -1003,21 +993,24 @@ class SystemUIInsetsTest {
             assertEquals(900, HeadUnitScreenConfig.getUsableWidth())
             assertEquals(528, HeadUnitScreenConfig.getUsableHeight())
             assertTrue(SystemUI.hasMeasuredProjection(otherRoot))
-            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = true, measured = true, plainSurfaceView = true))
-            assertFalse(HeadUnitScreenConfig.usesHandoffFill()) // This SurfaceView uses the forced scaling setting.
-            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = true))
+            assertEquals(initial, HeadUnitScreenConfig.handoffVideoGeometry(embedded = true, measured = true))
+            assertTrue(HeadUnitScreenConfig.usesHandoffFill())
+            assertEquals(initial, HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true))
 
             val update = checkNotNull(HeadUnitScreenConfig.pendingMarginUpdate())
-            assertEquals(380 to 192, update.width to update.height)
+            // A 900x528 pane fits 1152 of the 1280 encoded columns at the original 1.0653 PAR.
+            assertEquals(128 to 0, update.width to update.height)
             assertEquals(0, HeadUnitScreenConfig.announcedVideoGeometry()!!.widthMargin)
             HeadUnitScreenConfig.recordMarginUpdate(update)
             val onWire = checkNotNull(HeadUnitScreenConfig.announcedVideoGeometry())
-            assertEquals(380 to 192, onWire.widthMargin to onWire.heightMargin)
+            assertEquals(128 to 0, onWire.widthMargin to onWire.heightMargin)
             assertEquals(standalone.pixelAspectRatioE4, onWire.pixelAspectRatioE4)
+            assertTrue(HeadUnitScreenConfig.acknowledgeMarginUpdate(update.transport))
+            assertEquals(onWire, HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true))
             assertNull(HeadUnitScreenConfig.pendingMarginUpdate())
 
             val fromNewWindow = announce()
-            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true, plainSurfaceView = true))
+            assertNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true))
             assertWire(fromNewWindow, marginW = 380, marginH = 192, par = 10000)
             HeadUnitScreenConfig.recordMarginUpdate(update.copy(width = 111))
             assertEquals(380, HeadUnitScreenConfig.announcedVideoGeometry()!!.widthMargin)
@@ -1031,5 +1024,30 @@ class SystemUIInsetsTest {
         } finally {
             other.pause().stop().destroy()
         }
+    }
+
+    @Test
+    @Config(sdk = [23, 35])
+    fun `COVER enlarged surface at 720p on 1920x640 usable is ignored and keeps 0x293 margins`() {
+        prepareProjection(1920, 640, Settings.Resolution._1280x720, Settings.VideoFitMode.COVER)
+        assertTrue(SystemUI.hasMeasuredProjection(root))
+        assertEquals(1920, HeadUnitScreenConfig.getUsableWidth())
+        assertEquals(640, HeadUnitScreenConfig.getUsableHeight())
+        assertEquals(0, HeadUnitScreenConfig.getWidthMargin())
+        assertEquals(293, HeadUnitScreenConfig.getHeightMargin())
+        announce()
+        val embedded = checkNotNull(HeadUnitScreenConfig.handoffVideoGeometry(embedded = true, measured = true))
+        assertEquals(0 to 293, embedded.widthMargin to embedded.heightMargin)
+        assertFalse(HeadUnitScreenConfig.usesHandoffFill())
+
+        // Below API 24, ProjectionViewScaler resizes SurfaceView by layout to ~1920x1080 in COVER mode.
+        // That surface callback must not overwrite the 1920x640 usable canvas or zero the margins.
+        assertFalse(HeadUnitScreenConfig.updateSurfaceDimensions(1920, 1080))
+        assertEquals(1920, HeadUnitScreenConfig.getUsableWidth())
+        assertEquals(640, HeadUnitScreenConfig.getUsableHeight())
+        assertEquals(0, HeadUnitScreenConfig.getWidthMargin())
+        assertEquals(293, HeadUnitScreenConfig.getHeightMargin())
+        assertNull(HeadUnitScreenConfig.pendingMarginUpdate())
+        assertEquals(embedded, HeadUnitScreenConfig.handoffVideoGeometry(embedded = false, measured = true))
     }
 }

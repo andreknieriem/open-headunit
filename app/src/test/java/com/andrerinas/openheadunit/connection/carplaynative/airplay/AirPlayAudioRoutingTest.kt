@@ -33,9 +33,10 @@ class AirPlayAudioRoutingTest {
     }
 
     @Test
-    fun typeOneZeroOneGoesToTheNavigationChannelAndOtherTypesAreNotPlayed() {
+    fun typeOneZeroOneGoesToNavTypeOneZeroTwoToMediaAndOtherTypesAreNotPlayed() {
         assertEquals(Channel.ID_AU1, AirPlayAudioRouting.channelFor(101))
-        for (type in listOf(102, 110, 111, 130, 0)) assertNull("type $type", AirPlayAudioRouting.channelFor(type))
+        assertEquals(Channel.ID_AUD, AirPlayAudioRouting.channelFor(102))
+        for (type in listOf(110, 111, 130, 0)) assertNull("type $type", AirPlayAudioRouting.channelFor(type))
     }
 
     @Test
@@ -80,12 +81,16 @@ class AirPlayAudioRoutingTest {
         val aac48 = AirPlayAudioRouting.formatFor(0x80_0000)
         assertEquals(Codec.AAC_LC to 44_100, aac44.codec to aac44.sampleRate)
         assertEquals(Codec.AAC_LC to 48_000, aac48.codec to aac48.sampleRate)
+        assertEquals(44_100, aac44.sinkFormat!!.sampleRate)
+        assertEquals(2, aac44.sinkFormat!!.channels)
+        assertEquals(true, aac44.sinkFormat!!.isAac)
+        assertEquals(48_000, aac48.sinkFormat!!.sampleRate)
+        assertEquals(true, aac48.sinkFormat!!.isAac)
         for (bits in listOf(0x1000_0000L, 0x2000_0000L, 0x4000_0000L)) {
             val opus = AirPlayAudioRouting.formatFor(bits)
             assertEquals(Codec.OPUS, opus.codec)
             assertNull(opus.sinkFormat)
         }
-        assertNull(aac44.sinkFormat)
         val unknown = AirPlayAudioRouting.formatFor(0x1)
         assertEquals(Triple(Codec.LPCM, 44_100, 2), Triple(unknown.codec, unknown.sampleRate, unknown.channels))
     }

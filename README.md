@@ -127,9 +127,19 @@ Open Headunit supports three ways to run CarPlay:
 - CarPlay testing, stabilization & Wireless CarPlay UI integration
 
 ## Changelog
-### 4.2.0-alpha1 (unreleased)
-- First CarPlay Support (experimental, untested — testers wanted!). Thanks to @o-jcardenass for the initial implementation.
-- Test APK: [Download `app-github-debug-apk`](https://github.com/andreknieriem/open-headunit/suites/126749655993/artifacts/15597747156) (`sha256:8babcb358cbbe5adae4d3ade67cf5567606ba724217babbe2cb08a43282f28b1`, requires GitHub login)
+### 4.2.0-beta1
+- Apple CarPlay: enable Wireless CarPlay media audio via stream type 102 (AAC-LC 44.1/48 kHz) with wireless `/info` capabilities, RTSP `RECORD`/`/feedback` responses, and `AudioDecoder` AAC passthrough so audio routes to the head unit instead of the iPhone speaker (#1391)
+- Video: remove the legacy Forced Scale toggle and SurfaceView bypass path (superseded by Video Fit Mode), while keeping one-time migration of existing `forced_scale` preferences (#1390)
+- Locked unit: add "Lock again when idle" timeout (15 s to 5 min) under Settings → Automation when "Show over lock screen" is enabled, and fix the device-admin grant row so a single Remove updates it immediately (#1375), thanks to @DukeShank
+- Apple CarPlay: extend wireless driver selection to iPhones with Android Auto / CarPlay labels, add "Switch driver" to the CarPlay exit dialog, prevent the Wi-Fi Direct stand-down loop when Wireless CarPlay connects alongside Native AA, and polish CarPlay-specific UI labels across all 26 locales (#1389)
+- Video: use cover scale for COVER margins and ignore scaled SurfaceView dimensions so 720p on ultrawide displays (e.g. 1920x720) maps touches and margins accurately (#1382, fixes #1378)
+- Apple CarPlay: add platform selector (Android Auto / Apple CarPlay / Both) with strict settings filtering, CarPlay setup wizard step, fullscreen & right-hand drive / night mode / FPS / DPI options, steering-wheel & hardware key support via HID, Home screen CarPlay card, loading overlay with Cancel, styled exit dialog, clean wireless disconnect/reconnect, and AA/CarPlay mutual exclusion (#1386)
+- Video: use the TI Ducati hardware decoder's visible crop rectangle for projection aspect ratio sizing on OMAP/CQ1301 units (#1384), thanks to @Liandr
+- Apple CarPlay (experimental, verified on real hardware): supports USB CarPlay dongles, Native Wired USB CarPlay (userspace IPv6/TCP/UDP over USB CDC-NCM, no VPN required), and Native Wireless CarPlay (Bluetooth iAP2 + 5 GHz Wi-Fi Direct + mDNS + AirPlay; native modes require a user-supplied MFi identity) (#1374), thanks to @o-jcardenass for the initial implementation and TCP/unplug hardening
+- Performance & Video: cut CPU work during projection sessions and at start-up on slow head units, and narrow the 2.4 GHz video cap to the wireless links that need it (#1332), thanks to @o-jcardenass
+- Topway / Audio & Media Keys: only ask `com.ts.MainUI` to switch audio to Android when Audio Sink is enabled (preventing unwanted AUX/radio switching on OEM Bluetooth setups like BMW iDrive and Mercedes NTG5.2), and preserve media key passthrough when Media Key Routing is set to Never or Auto with an active Bluetooth link (#1381, fixes #1379, #1380)
+- Home: simplify USB wireless dongle wording on the primary card so "Connect wirelessly" is shown once instead of repeating wireless labels (#1383)
+- Build: enable R8 optimization (`proguard-android-optimize.txt`) for release builds
 
 ### 4.1.0
 - USB: probe an idle USB link with a GAL control ping before showing "Connection lost" during paused full-screen media (#1372), thanks to @emotionbug
@@ -782,4 +792,6 @@ A new car or a $600+ headunit is NOT required to enjoy the integration and distr
 
 This headunit app can turn a Android 4.1+ tablet supporting USB Host mode into a basic Android Auto compatible headunit.
 
-Android, Google Play, Google Maps, Google Play Music and Android Auto are trademarks of Google Inc.
+Android, Google Play, Google Maps, Google Play Music and Android Auto are trademarks of Google LLC.
+
+Apple, iPhone, Siri, AirPlay and CarPlay are trademarks of Apple Inc., registered in the U.S. and other countries. Open Headunit is an independent project and is not affiliated with or endorsed by Google LLC or Apple Inc.

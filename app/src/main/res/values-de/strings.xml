@@ -93,6 +93,7 @@
     <string name="night_overlay_traffic_delay">Verkehrsverzögerung: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Dunkelmodus (Android Auto)</string>
+    <string name="night_mode_carplay">Dunkelmodus (CarPlay)</string>
     <string name="night_mode_help">Legt fest, wann Android Auto sein dunkles Design zeigt. Die App meldet dem Smartphone Tag oder Nacht, und das Smartphone wechselt seine Bildschirme. „Auto“ folgt Sonnenauf- und -untergang. „Autoscheinwerfer-Signal“ liest das ILL+-Signal bei Geräten, die es melden. Die anderen Modi funktionieren wie in der App-Einstellung oben.</string>
     <string name="night_mode_threshold">Schwellenwert für Nachtmodus</string>
     <string name="enter_threshold_value">Schwellenwert eingeben</string>
@@ -937,6 +938,30 @@
     <string name="carplay_native_signer_none">Signatur: keine</string>
     <string name="carplay_native_chip_candidate">MFi-Pfad gefunden (%1$s), Chip unbekannt</string>
     <string name="carplay_native_chip_none">Kein MFi-Pfad (%1$s)</string>
+    <string name="carplay_native_wireless_listening">Kabellos: empfangsbereit</string>
+    <string name="carplay_native_wireless_connected">Kabellos: verbunden</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Kabellos: Bluetooth-MAC von Android versteckt — Bluetooth-Adresse unter Kabellose Verbindung eintragen</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">Projektions-Plattform</string>
+    <string name="projection_platform_help">Wähle, ob du Android Auto, Apple CarPlay oder beides nutzt. Einstellungen und Hintergrund-Dienste für die ungenutzte Plattform werden ausgeblendet.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Welche Smartphones nutzt du?</string>
+    <string name="onb_platform_help">Wähle Android Auto, Apple CarPlay oder beides. Der Assistent und die Einstellungen passen sich automatisch an.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Wähle, wie dein iPhone verbunden wird. USB-CarPlay-Dongles funktionieren ohne Zertifikat; Natives CarPlay benötigt eine eigene MFi-Identität.</string>
+    <string name="onb_carplay_hint">Tipp: Siri muss auf dem iPhone aktiviert sein. Für kabelloses CarPlay ab Android 9 ggf. die Bluetooth-Adresse in den Einstellungen eintragen.</string>
+    <string name="onb_carplay_identity_loaded">MFi-Identität importiert und bereit.</string>
+    <string name="onb_carplay_identity_missing">Noch keine MFi-Identität importiert (für USB-CarPlay-Dongles optional).</string>
+    <string name="home_title_carplay_ready">iPhone verbinden</string>
+    <string name="home_subtitle_carplay_listening">Warte auf iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + 5 GHz WLAN</string>
+    <string name="home_action_back_to_carplay">Zurück zu Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">Kabelloses CarPlay starten</string>
+    <string name="home_action_connect_carplay_usb">USB-Verbindung prüfen</string>
+    <string name="carplay_connecting">Apple CarPlay wird verbunden…</string>
+    <string name="exit_dialog_title_carplay">Apple CarPlay beenden?</string>
     <string name="carplay_native_import">Zertifikat und Schlüssel importieren</string>
     <string name="carplay_native_import_hint">Wähle eine PEM-Datei mit deinem eigenen Zertifikat und Schlüssel oder wähle die Zertifikatsdatei und die Schlüsseldatei zusammen aus.</string>
     <string name="carplay_native_import_ok">Zertifikat und Schlüssel importiert</string>
@@ -1229,6 +1254,7 @@
     <string name="hide_exit_button_help">Bittet Android Auto, den Zurück-zum-Auto-Pfeil ganz oben in der Leiste nicht anzuzeigen (GAL 5.0+). Gilt ab der nächsten Verbindung.</string>
     <string name="might_broken_on_newer_aa_versions">Diese Funktion funktioniert mit neueren Versionen von Android Auto möglicherweise nicht</string>
 <string name="media_key_routing">Medientasten an Android Auto senden</string>
+<string name="media_key_routing_carplay">Medientasten an CarPlay senden</string>
     <string name="media_key_routing_always">Immer</string>
     <string name="media_key_routing_auto">Automatisch</string>
     <string name="media_key_routing_never">Nie</string>
@@ -1431,6 +1457,9 @@
     <string name="locked_gestures">Gesten im gesperrten Zustand</string>
     <string name="locked_gestures_summary">Zwei Finger: nach links oder rechts wischen wechselt den Titel, Tippen spielt/pausiert.</string>
     <string name="locked_gestures_help">Solange dieses Gerät gesperrt ist: mit zwei Fingern nach rechts wischen für den nächsten Titel, nach links für den vorherigen, oder mit zwei Fingern tippen für Wiedergabe oder Pause; ein kurzer Hinweis nennt die gesendete Taste. Die Gesten erreichen das Smartphone nur als Medientasten, die allein die Wiedergabe steuern; Berührungen erreichen Android Auto nie. Eine Berührung mit einem Finger zeigt nur den Hinweis „Gesperrt“.</string>
+    <string name="relock_idle">Bei Inaktivität wieder sperren</string>
+    <string name="relock_idle_summary">Sperrt dieses Gerät nach einer Zeit ohne Nutzung. Die gesperrte Ansicht bleibt sichtbar.</string>
+    <string name="relock_idle_help">Ein entsperrtes Gerät bleibt offen, solange der Bildschirm an ist, und die Projektion hält den Bildschirm an. Ist hier eine Zeit eingestellt, sperrt sich das Gerät selbst, sobald die Projektion so lange nicht berührt und keine Taste gedrückt wurde. Der Bildschirm wird kurz dunkel und zeigt dann wieder die gesperrte Ansicht. Dafür ist die Berechtigung zum Ausschalten des Bildschirms nötig, und es zählt nur, solange die Projektion im Vordergrund ist.</string>
     <string name="audio_stream_settings">Audio-Streams</string>
     <string name="audio_stream_settings_description">Lege fest, über welchen Systemstream jeder Android-Auto-Kanal wiedergegeben wird.</string>
     <string name="audio_stream_settings_info">Android Auto sendet Audio über drei Kanäle: Medien, Ansagen und Systemtöne. Jeder Kanal erreicht die Headunit über einen Systemstream. Der gewählte Stream bestimmt, welcher Lautstärketaste der Kanal folgt und bei vielen Headunits, ob der Verstärker dafür überhaupt eingeschaltet wird. Mit der Lautsprechertaste kannst du vor dem Speichern einen Testton auf dem Stream abspielen.</string>
@@ -1629,6 +1658,7 @@
 
     <!-- Driver & USB Host -->
     <string name="connecting_driver">Android Auto wird mit %s gestartet</string>
+    <string name="connecting_driver_carplay">CarPlay wird mit %s gestartet</string>
     <string name="connecting_driver_disconnected">%s ist nicht verbunden und wird geweckt…</string>
     <string name="driver_device_disconnected">Nicht verbunden, wird geweckt</string>
     <string name="no_usb_host_support">Dieses Gerät unterstützt keinen USB-Host-Modus, daher ist kabelgebundenes Android Auto hier nicht verfügbar. Nutze stattdessen eine kabellose Verbindung.</string>

@@ -20,12 +20,12 @@ object SurfaceViewFitPolicy {
     }
 
     fun decide(
-        sdkInt: Int, isSurfaceView: Boolean, forcedScale: Boolean,
+        sdkInt: Int, isSurfaceView: Boolean,
         paddingLeft: Int, paddingTop: Int, contentWidth: Int, contentHeight: Int,
         scaleX: Float, scaleY: Float,
     ): Fit {
         val scalesOk = scaleX.isFinite() && scaleY.isFinite() && scaleX != 0f && scaleY != 0f
-        if (sdkInt >= 24 || !isSurfaceView || forcedScale || !scalesOk ||
+        if (sdkInt >= 24 || !isSurfaceView || !scalesOk ||
             contentWidth <= 0 || contentHeight <= 0
         ) return Fit.ViewScale
         val width = (contentWidth * abs(scaleX)).roundToInt()
@@ -40,6 +40,14 @@ object SurfaceViewFitPolicy {
 
     fun reportedSurfaceSize(fixedWidth: Int, fixedHeight: Int, viewWidth: Int, viewHeight: Int): Pair<Int, Int> =
         if (fixedWidth > 0 && fixedHeight > 0) Pair(fixedWidth, fixedHeight) else Pair(viewWidth, viewHeight)
+
+    /** Some holders report the scaled child's layout while its buffer is pinned to the content size. */
+    internal fun reportsScaledLayoutSize(
+        fixedWidth: Int, fixedHeight: Int, layoutWidth: Int, layoutHeight: Int,
+        surfaceWidth: Int, surfaceHeight: Int,
+    ): Boolean = fixedWidth > 0 && fixedHeight > 0 && layoutWidth > 0 && layoutHeight > 0 &&
+        (layoutWidth != fixedWidth || layoutHeight != fixedHeight) &&
+        surfaceWidth == layoutWidth && surfaceHeight == layoutHeight
 
     fun refitsOnParentLayout(
         holdsLayoutFit: Boolean,

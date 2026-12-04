@@ -90,6 +90,7 @@
     <string name="night_overlay_traffic_delay">Verkeersvertraging: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/u</string>
     <string name="night_mode">Donkere modus (Android Auto)</string>
+    <string name="night_mode_carplay">Donkere modus (CarPlay)</string>
     <string name="night_mode_help">Bepaalt wanneer Android Auto zijn donkere uiterlijk toont. De app geeft de telefoon door of het dag of nacht is, en de telefoon past zijn schermen aan. Auto volgt zonsopgang en zonsondergang. Koplampsignaal auto leest het ILL+-signaal op units die dat doorgeven. De andere modi werken zoals bij de app-instelling hierboven.</string>
     <string name="night_mode_threshold">Drempelwaarde nachtmodus</string>
     <string name="enter_threshold_value">Voer drempelwaarde in</string>
@@ -1237,6 +1238,7 @@
     <string name="static_bssid_enter_value">BSSID invoeren (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Stel de BSSID van het toegangspunt handmatig in. Alleen nodig als niets op dit apparaat er een doorgeeft; het logboek noemt elke bron die is gevraagd.</string>
     <string name="media_key_routing">Mediatoetsen naar Android Auto sturen</string>
+    <string name="media_key_routing_carplay">Mediatoetsen naar CarPlay sturen</string>
     <string name="media_key_routing_always">Altijd</string>
     <string name="media_key_routing_auto">Automatisch</string>
     <string name="media_key_routing_never">Nooit</string>
@@ -1429,6 +1431,9 @@
     <string name="locked_gestures">Gebaren bij vergrendeling</string>
     <string name="locked_gestures_summary">Twee vingers: veeg naar links of rechts voor een ander nummer, tik voor afspelen/pauze.</string>
     <string name="locked_gestures_help">Zolang dit apparaat vergrendeld is, veeg je met twee vingers naar rechts voor het volgende nummer, naar links voor het vorige, of tik je met twee vingers om af te spelen of te pauzeren; een korte melding noemt de verzonden toets. De gebaren bereiken de telefoon alleen als mediatoetsen, die alleen het afspelen bedienen; aanrakingen bereiken Android Auto nooit. Een aanraking met één vinger toont alleen de melding ‘Vergrendeld’.</string>
+    <string name="relock_idle">Opnieuw vergrendelen bij inactiviteit</string>
+    <string name="relock_idle_summary">Vergrendelt dit apparaat na een tijd zonder gebruik. De vergrendelde weergave blijft in beeld.</string>
+    <string name="relock_idle_help">Een ontgrendeld apparaat blijft open zolang het scherm aan is, en de projectie houdt het scherm aan. Met een hier ingestelde tijd vergrendelt het apparaat zichzelf zodra de projectie zo lang niet is aangeraakt en er geen toets is ingedrukt. Het scherm wordt even donker en toont daarna weer de vergrendelde weergave. Hiervoor is de toestemming nodig om het scherm uit te schakelen, en het telt alleen terwijl de projectie op de voorgrond staat.</string>
     <string name="audio_stream_settings">Audiostreams</string>
     <string name="audio_stream_settings_description">Kies via welke systeemstream elk Android Auto-kanaal wordt afgespeeld.</string>
     <string name="audio_stream_settings_info">Android Auto verstuurt audio via drie kanalen: Media, Navigatiestem en Systeemgeluiden. Elk kanaal bereikt de headunit via een systeemstream. De gekozen stream bepaalt welke volumetoets erbij hoort en, op veel headunits, of de versterker er wel voor wordt aangezet. Gebruik de luidsprekerknop om vóór het opslaan een testtoon op de stream te horen.</string>
@@ -1597,6 +1602,7 @@
     <string name="logs_copied_to_clipboard">Logs gekopieerd naar het klembord. Was de log groter dan ~250 KB, dan zijn alleen het begin en het einde gekopieerd om binnen de klembordlimiet van Android te blijven. De volledige log staat in:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Kopiëren van logs naar klembord mislukt</string>
     <string name="connecting_driver">Android Auto starten met %s</string>
+    <string name="connecting_driver_carplay">CarPlay starten met %s</string>
     <string name="connecting_driver_disconnected">%s is niet verbonden, wordt gewekt...</string>
     <string name="driver_device_disconnected">Verbinding verbroken, wordt gewekt</string>
     <string name="no_usb_host_support">Deze headunit ondersteunt de USB-hostmodus niet, dus bekabeld Android Auto is niet beschikbaar. Gebruik een draadloze verbinding.</string>
@@ -2007,4 +2013,28 @@
     <string name="device_specific_lynk_co_wifi">Wi-Fi voor deze headunit herstellen</string>
     <string name="device_specific_lynk_co_wifi_summary">Laat deze app werken met de interne Wi-Fi van de headunit.</string>
     <string name="device_specific_lynk_co_wifi_help">Alleen getest op Lynk &amp; Co 09.</string>
+    <string name="carplay_native_wireless_listening">Draadloos: wachtend</string>
+    <string name="carplay_native_wireless_connected">Draadloos: verbonden</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Draadloos: Bluetooth-MAC verborgen door Android — stel het Bluetooth-adres in bij Instellingen</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">Projectieplatform</string>
+    <string name="projection_platform_help">Kies of je Android Auto, Apple CarPlay of beide gebruikt. Instellingen en achtergrondservices voor het ongebruikte platform worden verborgen.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Welke telefoons gebruik je?</string>
+    <string name="onb_platform_help">Kies Android Auto, Apple CarPlay of beide. We passen de installatiestappen en instellingen hierop aan.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Kies hoe je je iPhone wilt verbinden. USB CarPlay-dongles werken zonder certificaat; native CarPlay vereist een eigen MFi-identiteit.</string>
+    <string name="onb_carplay_hint">Tip: zorg dat Siri is ingeschakeld op je iPhone. Voor draadloze CarPlay op Android 9+ stel je het Bluetooth-adres in als Android dit verbergt.</string>
+    <string name="onb_carplay_identity_loaded">MFi-identiteit geïmporteerd en gereed.</string>
+    <string name="onb_carplay_identity_missing">Nog geen MFi-identiteit geïmporteerd (optioneel voor USB CarPlay-dongles).</string>
+    <string name="home_title_carplay_ready">Verbind je iPhone</string>
+    <string name="home_subtitle_carplay_listening">Wachten op iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + 5 GHz Wi-Fi</string>
+    <string name="home_action_back_to_carplay">Terug naar Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">Draadloze CarPlay starten</string>
+    <string name="home_action_connect_carplay_usb">USB-verbinding controleren</string>
+    <string name="carplay_connecting">Verbinden met Apple CarPlay…</string>
+    <string name="exit_dialog_title_carplay">Apple CarPlay afsluiten?</string>
 </resources>

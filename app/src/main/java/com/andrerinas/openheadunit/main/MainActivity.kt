@@ -585,10 +585,15 @@ class MainActivity : BaseActivity() {
         val title = stage?.let {
             StatusPillPolicy.title(it, autoConnectInProgress, hasCustomText = autoConnectStatusText != null)
         } ?: StatusPillPolicy.Title.STARTING
+        val startingFallback = if (App.provide(this).settings.showsAndroidAuto()) {
+            R.string.android_auto_starting
+        } else {
+            R.string.carplay_connecting
+        }
         findViewById<TextView>(R.id.auto_connect_pill_text)?.text = when (title) {
             StatusPillPolicy.Title.CUSTOM -> autoConnectStatusText
             StatusPillPolicy.Title.STEP -> stage?.let { getString(it.label) }
-            StatusPillPolicy.Title.STARTING -> getString(R.string.android_auto_starting)
+            StatusPillPolicy.Title.STARTING -> getString(startingFallback)
         }
         findViewById<View>(R.id.auto_connect_pill_spinner)?.visibility =
             if (title == StatusPillPolicy.Title.STEP) View.GONE else View.VISIBLE
@@ -851,7 +856,12 @@ class MainActivity : BaseActivity() {
         // Falls back to the default "Android Auto is starting…" when no override
         // is set. Both the default and custom-media text overlays share the same
         // string so the wording stays consistent regardless of media presence.
-        val statusText = autoConnectStatusText ?: getString(R.string.android_auto_starting)
+        val defaultStartingRes = if (App.provide(this).settings.showsAndroidAuto()) {
+            R.string.android_auto_starting
+        } else {
+            R.string.carplay_connecting
+        }
+        val statusText = autoConnectStatusText ?: getString(defaultStartingRes)
         findViewById<android.widget.TextView>(R.id.auto_connect_loading_default_text)?.text = statusText
         findViewById<android.widget.TextView>(R.id.auto_connect_loading_custom_text)?.text = statusText
 

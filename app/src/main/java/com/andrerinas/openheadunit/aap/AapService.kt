@@ -205,6 +205,10 @@ class AapService : Service() {
      */
     private val stationScanMonitor = StationScanMonitor()
     private val usbLauncherManager = UsbLauncherManager(this)
+
+    fun checkAlreadyConnectedUsb() {
+        usbLauncherManager.checkAlreadyConnected(force = true)
+    }
     private val carPlayBoxLazy = lazy {
         val app = App.provide(this)
         CarPlayBoxManager(
@@ -1436,16 +1440,25 @@ class AapService : Service() {
         // and wireless arms as it always did.
         usbLauncherManager.checkAlreadyConnected()
 
+        val appSettings = App.provide(this).settings
         if (applyBootLoopGuard()) {
             AppLog.w("AapService: Wireless bring-up paused by the boot-loop guard. USB and the rest of the app are unaffected.")
-        } else {
+        } else if (appSettings.showsAndroidAuto()) {
             initWifiModeWithOptionalWait()
+        } else {
+            AppLog.i("AapService: Android Auto disabled by projection platform; skipping AA wireless bring-up")
         }
         scheduleBootLoopStrikeClear()
         registerNetworkMonitor()
         FloatingButtonManager.update(this)
-        if (CarPlayNativeWiring.enabled(this)) {
-            serviceScope.launch(Dispatchers.IO) { carPlayWirelessManager?.start() }
+        if (appSettings.showsCarPlay() && appSettings.showsWifi() && CarPlayNativeWiring.enabled(this)) {
+            val manualOnly = appSettings.showsAndroidAuto() &&
+                appSettings.wifiConnectionMode == WifiLauncherMode.NATIVE &&
+                appSettings.nativeDriverSelectionMode == com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.Mode.ALWAYS
+            serviceScope.launch(Dispatchers.IO) {
+                if (manualOnly) carPlayWirelessManager?.setPromptHold(true)
+                carPlayWirelessManager?.start()
+            }
         }
     }
 
@@ -2562,6 +2575,13 @@ class AapService : Service() {
 
         override fun standDownWireless(by: ConnectionArbiter.Claim): Boolean {
             if (!wifiLauncherManager.activeIsStarted) return false
+            // Wireless CarPlay shares the Wi-Fi Direct group hosted by WifiLauncherNative.
+            // Stopping the launcher removes p2p0 and immediately kills the AirPlay link, which
+            // then triggers giveBack(wireless=true) in an infinite loop. Just stop AA pokes.
+            if (by.what.startsWith("wireless ")) {
+                (wifiLauncherManager.active as? WifiLauncherNative)?.handshakeManager?.cancelPoke()
+                return false
+            }
             // stop() clears the status pill, so on Main it runs before the claimer reports its stage.
             if (Looper.myLooper() == Looper.getMainLooper()) wifiLauncherManager.stop()
             else serviceScope.launch { wifiLauncherManager.stop() }
@@ -4116,6 +4136,10 @@ class AapService : Service() {
                         val launcher = wifiLauncherManager.active
 
                         if (launcher is WifiLauncherNative) {
+                            carPlayWirelessManagerIfMade?.setPromptHold(false)
+                            carPlayWirelessManagerIfMade?.deferBackground(
+                                com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.CHOSEN_EXCLUSIVE_MS
+                            )
                             launcher.handshakeManager?.selectDriver(
                                 mac,
                                 intent?.getBooleanExtra(EXTRA_EXPLICIT_PICK, false) ?: false,
@@ -4197,6 +4221,10 @@ class AapService : Service() {
                 // the session reopens the Android Auto listeners it comes straight back through.
                 (wifiLauncherManager.active as? WifiLauncherNative)
                     ?.handshakeManager?.beginDriverSwitch(settings.lastConnectedNativeMac)
+                carPlayWirelessManagerIfMade?.let { cp ->
+                    cp.setPromptHold(true)
+                    if (cp.isLive) cp.stopSession("device switch")
+                }
                 serviceScope.launch {
                     if (commManager.isConnected) {
                         // Not a user exit: that answer makes SessionEndGroupPolicy STOP the
@@ -4241,6 +4269,14 @@ class AapService : Service() {
                 if (launcher is WifiLauncherNative) {
                     launcher.handshakeManager?.cancelPoke()
                 }
+                if (intent?.getBooleanExtra(EXTRA_DEFER_CARPLAY, true) != false) {
+                    carPlayWirelessManagerIfMade?.let { cp ->
+                        cp.setPromptHold(false)
+                        cp.deferBackground(
+                            com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.CANCEL_REFUSAL_MS
+                        )
+                    }
+                }
             }
             ACTION_NATIVE_AA_PROMPT_SHOWN -> {
                 AppLog.i("AapService: ACTION_NATIVE_AA_PROMPT_SHOWN received")
@@ -4248,6 +4284,7 @@ class AapService : Service() {
                 if (launcher is WifiLauncherNative) {
                     launcher.handshakeManager?.onSelectionPromptShown()
                 }
+                carPlayWirelessManagerIfMade?.setPromptHold(true)
             }
             ACTION_NATIVE_AA_PROMPT_DISMISSED -> {
                 // The mirror of the line above, and the only signal that covers a dialog dismissed
@@ -4257,6 +4294,7 @@ class AapService : Service() {
                 if (launcher is WifiLauncherNative) {
                     launcher.handshakeManager?.onSelectionPromptDismissed()
                 }
+                carPlayWirelessManagerIfMade?.setPromptHold(false)
             }
             ACTION_BT_AUTO_START          -> {
                 // A Native mode stopped by a user exit stays dead unless something re-arms it, but
@@ -4756,6 +4794,7 @@ class AapService : Service() {
         const val ACTION_NATIVE_AA_SWITCH_DEVICE   = "com.andrerinas.openheadunit.ACTION_NATIVE_AA_SWITCH_DEVICE"
         const val ACTION_END_SESSION_STAY_ARMED    = "com.andrerinas.openheadunit.ACTION_END_SESSION_STAY_ARMED"
         const val ACTION_NATIVE_AA_CANCEL_POKE      = "com.andrerinas.openheadunit.ACTION_NATIVE_AA_CANCEL_POKE"
+        const val EXTRA_DEFER_CARPLAY               = "defer_carplay"
         const val ACTION_NATIVE_AA_PROMPT_SHOWN     = "com.andrerinas.openheadunit.ACTION_NATIVE_AA_PROMPT_SHOWN"
         const val ACTION_NATIVE_AA_PROMPT_DISMISSED = "com.andrerinas.openheadunit.ACTION_NATIVE_AA_PROMPT_DISMISSED"
         const val ACTION_NEARBY_CONNECT             = "com.andrerinas.openheadunit.ACTION_NEARBY_CONNECT"

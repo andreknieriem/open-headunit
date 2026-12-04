@@ -92,6 +92,7 @@
     <string name="night_overlay_traffic_delay">Trafik gecikmesi: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/s</string>
     <string name="night_mode">Koyu Mod (Android Auto)</string>
+    <string name="night_mode_carplay">Koyu Mod (CarPlay)</string>
     <string name="night_mode_help">Android Auto\'nun koyu görünümü ne zaman göstereceğini seçer. Uygulama telefona gündüz veya gece bilgisini verir ve telefon ekranlarını değiştirir. Otomatik, gün doğumu ve batımını izler. Araç farı sinyali, bildiren ünitelerde ILL+ sinyalini okur. Diğer modlar yukarıdaki uygulama ayarındaki gibi çalışır.</string>
     <string name="night_mode_threshold">Gece Modu Eşiği</string>
     <string name="enter_threshold_value">Eşik Değerini Girin</string>
@@ -1232,6 +1233,7 @@
     <string name="static_bssid_enter_value">BSSID girin (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Erişim noktasının BSSID\'sini elle ayarlayın. Yalnızca bu cihazdaki hiçbir kaynak BSSID bildirmediğinde gerekir; günlük, sorulan her kaynağı listeler.</string>
     <string name="media_key_routing">Medya tuşlarını Android Auto\'ya gönder</string>
+    <string name="media_key_routing_carplay">Medya tuşlarını CarPlay\'ya gönder</string>
     <string name="media_key_routing_always">Her zaman</string>
     <string name="media_key_routing_auto">Otomatik</string>
     <string name="media_key_routing_never">Hiçbir zaman</string>
@@ -1422,6 +1424,9 @@
     <string name="locked_gestures">Kilitliyken hareketler</string>
     <string name="locked_gestures_summary">İki parmak: parça değiştirmek için sola veya sağa kaydırın, oynat/duraklat için dokunun.</string>
     <string name="locked_gestures_help">Bu cihaz kilitliyken, sonraki parça için iki parmakla sağa, önceki parça için sola kaydırın veya oynatmak ya da duraklatmak için iki parmakla dokunun; kısa bir bildirim gönderilen tuşu gösterir. Hareketler telefona yalnızca medya tuşları olarak ulaşır ve bunlar yalnızca oynatmayı kontrol eder; dokunmalar Android Auto\'ya asla ulaşmaz. Tek parmakla dokunmak yalnızca “Kilitli” bildirimini gösterir.</string>
+    <string name="relock_idle">Boştayken yeniden kilitle</string>
+    <string name="relock_idle_summary">Kullanılmadan geçen sürenin ardından cihazı kilitler. Kilitli görünüm ekranda kalır.</string>
+    <string name="relock_idle_help">Kilidi açılmış bir cihaz, ekranı açık olduğu sürece açık kalır ve yansıtma ekranı açık tutar. Burada bir süre ayarlanırsa, bu süre boyunca yansıtmaya dokunulmadığında ve hiçbir tuşa basılmadığında cihaz kendini kilitler. Ekran kısa bir süre kararır, ardından kilitli görünümü yeniden gösterir. Bunun için ekranı kapatma izni gerekir ve süre yalnızca yansıtma öndeyken sayılır.</string>
     <string name="audio_stream_settings">Ses akışları</string>
     <string name="audio_stream_settings_description">Her Android Auto kanalının hangi sistem akışında çalacağını seçin.</string>
     <string name="audio_stream_settings_info">Android Auto sesi üç kanaldan gönderir: Medya, Yönlendirme ve Sistem sesleri. Her biri ana üniteye bir sistem akışı üzerinden iletilir. Seçtiğiniz akış, hangi ses tuşunu izleyeceğini ve birçok ana ünitede amplifikatörün onun için hiç açılıp açılmayacağını belirler. Kaydetmeden önce akışta test tonu dinlemek için hoparlör düğmesini kullanın.</string>
@@ -1590,6 +1595,7 @@
     <string name="logs_copied_to_clipboard">Günlükler panoya kopyalandı. Günlük yaklaşık 250 KB\'tan büyükse Android pano sınırını aşmamak için yalnızca başı ve sonu kopyalandı; tam günlük şuraya kaydedildi:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Günlükler panoya kopyalanamadı</string>
     <string name="connecting_driver">%s ile Android Auto başlatılıyor</string>
+    <string name="connecting_driver_carplay">%s ile CarPlay başlatılıyor</string>
     <string name="connecting_driver_disconnected">%s bağlantısı kesildi, uyandırılıyor...</string>
     <string name="driver_device_disconnected">Bağlantı kesildi, uyandırılacak</string>
     <string name="no_usb_host_support">Bu ana ünite USB ana bilgisayar modunu desteklemiyor, bu nedenle kablolu Android Auto kullanılamaz. Lütfen kablosuz bağlantı kullanın.</string>
@@ -2002,4 +2008,28 @@
     <string name="device_specific_lynk_co_wifi">Bu ana ünite için Wi-Fi\'ı düzelt</string>
     <string name="device_specific_lynk_co_wifi_summary">Bu uygulamanın ana ünitenin dahili Wi-Fi\'ı ile çalışmasını sağlar.</string>
     <string name="device_specific_lynk_co_wifi_help">Yalnızca Lynk &amp; Co 09 üzerinde test edildi.</string>
+    <string name="carplay_native_wireless_listening">Kablosuz: dinleniyor</string>
+    <string name="carplay_native_wireless_connected">Kablosuz: bağlı</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Kablosuz: Bluetooth MAC Android tarafından gizleniyor — Ayarlar\'da Bluetooth Adresini girin</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">Yansıtma platformu</string>
+    <string name="projection_platform_help">Android Auto, Apple CarPlay veya her ikisini de kullanıp kullanmadığınızı seçin. Kullanılmayan platformun ayarları gizlenir.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Hangi telefonları kullanıyorsunuz?</string>
+    <string name="onb_platform_help">Android Auto, Apple CarPlay veya her ikisini seçin. Kurulum adımları ve ayarlar buna göre uyarlanacaktır.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">iPhone\'unuzu nasıl bağlayacağınızı seçin. USB CarPlay dongle\'ları sertifikasız çalışır; yerel CarPlay kendi MFi kimliğinizi gerektirir.</string>
+    <string name="onb_carplay_hint">İpucu: iPhone\'da Siri\'nin açık olduğundan emin olun. Android 9+ üzerinde kablosuz CarPlay için Bluetooth Adresini Ayarlar\'da girin.</string>
+    <string name="onb_carplay_identity_loaded">MFi kimliği içe aktarıldı ve hazır.</string>
+    <string name="onb_carplay_identity_missing">Henüz MFi kimliği içe aktarılmadı (USB CarPlay dongle\'ları için isteğe bağlı).</string>
+    <string name="home_title_carplay_ready">iPhone\'unuzu bağlayın</string>
+    <string name="home_subtitle_carplay_listening">iPhone bekleniyor…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + 5 GHz Wi-Fi</string>
+    <string name="home_action_back_to_carplay">Apple CarPlay\'e dön</string>
+    <string name="home_action_start_carplay_wireless">Kablosuz CarPlay\'i başlat</string>
+    <string name="home_action_connect_carplay_usb">USB bağlantısını kontrol et</string>
+    <string name="carplay_connecting">Apple CarPlay\'e bağlanılıyor…</string>
+    <string name="exit_dialog_title_carplay">Apple CarPlay\'den çıkılsın mı?</string>
 </resources>

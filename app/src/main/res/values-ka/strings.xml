@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">საცობის დაყოვნება: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d კმ/სთ</string>
     <string name="night_mode">მუქი რეჟიმი (Android Auto)</string>
+    <string name="night_mode_carplay">მუქი რეჟიმი (CarPlay)</string>
     <string name="night_mode_help">ირჩევს, როდის აჩვენებს Android Auto ბნელ იერს. აპი ტელეფონს ატყობინებს დღეა თუ ღამე, ტელეფონი კი თავის ეკრანებს ცვლის. „ავტო“ მზის ამოსვლა-ჩასვლას მისდევს. „ავტომობილის ფარების სიგნალი“ კითხულობს ILL+ სიგნალს იმ მოწყობილობებზე, რომლებიც მას გადასცემს. დანარჩენი რეჟიმები ისე მუშაობს, როგორც ზემოთ აპის პარამეტრში.</string>
     <string name="night_mode_threshold">მუქი რეჟიმის ზღვარი</string>
     <string name="enter_threshold_value">შეიყვანეთ ზღვრული მნიშვნელობა</string>
@@ -1160,6 +1161,7 @@
     <string name="static_bssid_enter_value">შეიყვანეთ BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">მიუთითეთ წვდომის წერტილის BSSID ხელით. საჭიროა მხოლოდ მაშინ, როცა ამ მოწყობილობაზე არცერთი წყარო მას არ აბრუნებს; ჟურნალში ჩამოთვლილია ყველა გამოკითხული წყარო.</string>
     <string name="media_key_routing">მედია ღილაკების გაგზავნა Android Auto-ში</string>
+    <string name="media_key_routing_carplay">მედია ღილაკების გაგზავნა CarPlay-ში</string>
     <string name="media_key_routing_always">ყოველთვის</string>
     <string name="media_key_routing_auto">ავტომატურად</string>
     <string name="media_key_routing_never">არასოდეს</string>
@@ -1410,6 +1412,9 @@
     <string name="locked_gestures">ჟესტები ჩაკეტვისას</string>
     <string name="locked_gestures_summary">ორი თითი: გადაფურცლეთ მარცხნივ ან მარჯვნივ ტრეკის შესაცვლელად, შეეხეთ დაკვრა/პაუზისთვის.</string>
     <string name="locked_gestures_help">სანამ ეს მოწყობილობა ჩაკეტილია, ორი თითით მარჯვნივ გადაფურცვლა ჩართავს შემდეგ ტრეკს, მარცხნივ — წინას, ხოლო ორი თითით შეხება დაკრავს ან დააპაუზებს; მოკლე შეტყობინება აჩვენებს გაგზავნილ ღილაკს. ჟესტები ტელეფონამდე მხოლოდ მედიაღილაკების სახით აღწევს, რომლებიც მხოლოდ დაკვრას მართავს; შეხებები Android Auto-მდე არასოდეს აღწევს. ერთი თითით შეხება მხოლოდ „ჩაკეტილია“ შეტყობინებას აჩვენებს.</string>
+    <string name="relock_idle">ხელახლა ჩაკეტვა უმოქმედობისას</string>
+    <string name="relock_idle_summary">ჩაკეტავს მოწყობილობას გამოუყენებლად გასული დროის შემდეგ. ჩაკეტილი ხედი ეკრანზე რჩება.</string>
+    <string name="relock_idle_help">განბლოკილი მოწყობილობა ღია რჩება, სანამ ეკრანი ჩართულია, ხოლო პროექცია ეკრანს ჩართულს ტოვებს. თუ აქ დრო მითითებულია, მოწყობილობა თავად ჩაიკეტება, როცა ამ დროის განმავლობაში პროექციას არავინ შეხებია და არც ღილაკი დაუჭერია. ეკრანი წამით ბნელდება, შემდეგ კი ისევ ჩაკეტილ ხედს აჩვენებს. ამისთვის საჭიროა ეკრანის გამორთვის ნებართვა და დრო მხოლოდ მაშინ ითვლება, როცა პროექცია წინა პლანზეა.</string>
     <string name="audio_stream_settings">აუდიონაკადები</string>
     <string name="audio_stream_settings_description">აირჩიეთ სისტემური ნაკადი, რომელზეც უკრავს Android Auto-ს თითოეული არხი.</string>
     <string name="audio_stream_settings_info">Android Auto ხმას სამ არხზე აგზავნის: მედია, სავიგაციო მითითებები და სისტემური ხმები. თითოეული სისტემური ნაკადით აღწევს მაგნიტოლამდე და არჩეული ნაკადი განსაზღვრავს, ხმის რომელ ღილაკს დაემორჩილება და, ბევრ მაგნიტოლაზე, ჩაირთვება თუ არა მისთვის გამაძლიერებელი. დინამიკის ღილაკით შენახვამდე მოისმინეთ სატესტო სიგნალი ამ ნაკადზე.</string>
@@ -1578,6 +1583,7 @@
     <string name="logs_copied_to_clipboard">ჟურნალი დაკოპირდა ბუფერში. თუ ის ~250 KB-ზე დიდი იყო, Android-ის ბუფერის ლიმიტის გამო დაკოპირდა მხოლოდ დასაწყისი და დასასრული. სრული ჟურნალი შენახულია აქ:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">ჟურნალის ბუფერში კოპირება ვერ მოხერხდა</string>
     <string name="connecting_driver">Android Auto-ს გაშვება %s-ით</string>
+    <string name="connecting_driver_carplay">CarPlay-ს გაშვება %s-ით</string>
     <string name="connecting_driver_disconnected">%s გათიშულია, ხდება გამოღვიძება...</string>
     <string name="driver_device_disconnected">გათიშულია, გაიღვიძებს</string>
     <string name="no_usb_host_support">ამ მოწყობილობას USB ჰოსტის რეჟიმი არ აქვს, ამიტომ სადენიანი Android Auto მიუწვდომელია. გამოიყენეთ უსადენო კავშირი.</string>
@@ -1988,4 +1994,28 @@
     <string name="device_specific_lynk_co_wifi">Wi-Fi-ს გასწორება ამ მოწყობილობისთვის</string>
     <string name="device_specific_lynk_co_wifi_summary">აპლიკაციას საშუალებას აძლევს გამოიყენოს მოწყობილობის შიდა Wi-Fi.</string>
     <string name="device_specific_lynk_co_wifi_help">შემოწმებულია მხოლოდ Lynk &amp; Co 09-ზე.</string>
+    <string name="carplay_native_wireless_listening">უსადენო: მოლოდინში</string>
+    <string name="carplay_native_wireless_connected">უსადენო: დაკავშირებულია</string>
+    <string name="carplay_native_wireless_bt_mac_hint">უსადენო: Android მალავს Bluetooth MAC-ს — მიუთითეთ Bluetooth მისამართი პარამეტრებში</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">პროექციის პლატფორმა</string>
+    <string name="projection_platform_help">აირჩიეთ Android Auto, Apple CarPlay ან ორივე. გამოუყენებელი პლატფორმის პარამეტრები დაიმალება.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">რომელ ტელეფონებს იყენებთ?</string>
+    <string name="onb_platform_help">აირჩიეთ Android Auto, Apple CarPlay ან ორივე. პარამეტრები და ნაბიჯები შესაბამისად მოერგება.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">აირჩიეთ iPhone-ის დაკავშირების გზა. USB CarPlay ადაპტერები სერტიფიკატის გარეშე მუშაობს; ნატიური CarPlay ითხოვს საკუთარ MFi იდენტობას.</string>
+    <string name="onb_carplay_hint">რჩევა: ჩართეთ Siri iPhone-ზე. უსადენო CarPlay-სთვის Android 9+-ზე მიუთითეთ Bluetooth მისამართი პარამეტრებში.</string>
+    <string name="onb_carplay_identity_loaded">MFi იდენტობა იმპორტირებულია და მზადაა.</string>
+    <string name="onb_carplay_identity_missing">MFi იდენტობა ჯერ არ არის იმპორტირებული (არასავალდებულოა USB CarPlay ადაპტერისთვის).</string>
+    <string name="home_title_carplay_ready">დააკავშირეთ iPhone</string>
+    <string name="home_subtitle_carplay_listening">iPhone-ის მოლოდინში…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + 5 GHz Wi-Fi</string>
+    <string name="home_action_back_to_carplay">Apple CarPlay-ზე დაბრუნება</string>
+    <string name="home_action_start_carplay_wireless">უსადენო CarPlay-ის დაწყება</string>
+    <string name="home_action_connect_carplay_usb">USB კავშირის შემოწმება</string>
+    <string name="carplay_connecting">Apple CarPlay-თან დაკავშირება…</string>
+    <string name="exit_dialog_title_carplay">გამოვიდეთ Apple CarPlay-დან?</string>
 </resources>

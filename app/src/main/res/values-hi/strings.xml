@@ -299,6 +299,7 @@
     <string name="night_overlay_traffic_delay">ट्रैफिक देरी: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d किमी/घं</string>
     <string name="night_mode">डार्क मोड (Android Auto)</string>
+    <string name="night_mode_carplay">डार्क मोड (CarPlay)</string>
     <string name="night_mode_help">तय करता है कि Android Auto अपना गहरा रूप कब दिखाए। ऐप फ़ोन को दिन या रात बताता है, और फ़ोन अपनी स्क्रीन बदलता है। «Auto» सूर्योदय और सूर्यास्त के अनुसार चलता है। «Car Headlight Signal» उन यूनिट पर ILL+ सिग्नल पढ़ता है जो इसे बताती हैं। बाकी मोड ऊपर की ऐप सेटिंग की तरह काम करते हैं।</string>
     <string name="night_mode_threshold">नाइट मोड थ्रेशोल्ड</string>
     <string name="enter_threshold_value">थ्रेशोल्ड मान दर्ज करें</string>
@@ -808,6 +809,7 @@
     <string name="static_audio_focus_description">फ़ोन को बताता है कि ऑडियो फ़ोकस हमेशा बना रहता है। इससे उन सामान्य यूनिट पर आवाज़ कटना रुकता है जो फ़ोकस गलत बताती हैं। यह नेविगेशन की बोलकर दी गई सूचनाओं के दौरान सॉफ़्टवेयर से म्यूज़िक की आवाज़ भी घटाता है। आवाज़ न कटे, तो इसे बंद रखें।</string>
     <string name="static_audio_focus_summary">फ़ोन को बताता है कि ऑडियो फ़ोकस हमेशा बना रहता है, ताकि आवाज़ न कटे।</string>
     <string name="media_key_routing">मीडिया बटन Android Auto को भेजें</string>
+    <string name="media_key_routing_carplay">मीडिया बटन CarPlay को भेजें</string>
     <string name="media_key_routing_always">हमेशा</string>
     <string name="media_key_routing_auto">स्वचालित</string>
     <string name="media_key_routing_never">कभी नहीं</string>
@@ -1265,6 +1267,9 @@
     <string name="locked_gestures">लॉक रहने पर जेस्चर</string>
     <string name="locked_gestures_summary">दो उंगलियाँ: ट्रैक बदलने के लिए बाएँ या दाएँ स्वाइप करें, चलाने/रोकने के लिए टैप करें।</string>
     <string name="locked_gestures_help">जब यह यूनिट लॉक हो, अगले ट्रैक के लिए दो उंगलियों से दाएँ स्वाइप करें, पिछले के लिए बाएँ, या चलाने या रोकने के लिए दो उंगलियों से टैप करें; एक छोटा संदेश भेजी गई कुंजी का नाम दिखाता है। जेस्चर फ़ोन तक केवल मीडिया कुंजियों के रूप में पहुँचते हैं, जो सिर्फ़ प्लेबैक नियंत्रित करती हैं; टच कभी Android Auto तक नहीं पहुँचते। एक उंगली से टच करने पर केवल “लॉक है” संदेश दिखता है।</string>
+    <string name="relock_idle">निष्क्रिय रहने पर फिर से लॉक करें</string>
+    <string name="relock_idle_summary">कुछ समय तक उपयोग न होने पर यूनिट लॉक करता है। लॉक व्यू स्क्रीन पर रहता है।</string>
+    <string name="relock_idle_help">अनलॉक की गई यूनिट तब तक खुली रहती है जब तक उसकी स्क्रीन चालू है, और प्रोजेक्शन स्क्रीन को चालू रखता है। यहाँ समय सेट करने पर, उतने समय तक प्रोजेक्शन को न छूने और कोई कुंजी न दबाने पर यूनिट अपने आप लॉक हो जाती है। स्क्रीन एक पल के लिए अंधेरी होती है, फिर लॉक व्यू दोबारा दिखाती है। इसके लिए स्क्रीन बंद करने की अनुमति चाहिए, और समय तभी गिना जाता है जब प्रोजेक्शन सामने हो।</string>
     <string name="kill_on_disconnect_warning_title">चेतावनी</string>
     <string name="kill_on_disconnect_warning">नीचे दी गई फिर से कनेक्ट होने की सेटिंग, डिसकनेक्ट होने पर ऐप बंद करने की सेटिंग से टकराएंगी:\n\n%1$s\n\nहेड यूनिट चालू होने पर शुरुआती कनेक्शन की आपकी सेटिंग (अपने-आप कनेक्ट होना, अपने-आप शुरू होना) अब भी काम करेंगी। लेकिन पहली बार डिसकनेक्ट होने के बाद ऐप फिर से कनेक्ट होने की कोशिश करने के बजाय तुरंत बंद हो जाएगा।\n\nध्यान दें: कुछ आफ़्टरमार्केट हेड यूनिट पूरी तरह बंद नहीं होतीं, बल्कि हाइबरनेट हो जाती हैं, जैसे फ़ोन की स्क्रीन लॉक हो जाती है पर फ़ोन बंद नहीं होता। यह विकल्प चालू होने पर ऐप पहली बार डिसकनेक्ट होने के बाद बंद हो जाएगा और अगली बार इग्निशन चालू करने पर अपने-आप दोबारा नहीं खुल सकता।\n\nक्या आप ऊपर दी गई फिर से कनेक्ट होने की सेटिंग बंद करना चाहते हैं?</string>
     <string name="kill_on_disconnect_disable_and_enable">बंद करें और चालू करें</string>
@@ -1696,6 +1701,7 @@
     <string name="driver_selection_auto_in">%1$d सेकंड में %2$s से अपने-आप कनेक्ट हो रहा है...</string>
     <string name="driver_selection_dialog_title">ड्राइवर फ़ोन चुनें</string>
     <string name="connecting_driver">%s के साथ Android Auto शुरू हो रहा है</string>
+    <string name="connecting_driver_carplay">%s के साथ CarPlay शुरू हो रहा है</string>
     <string name="connecting_driver_disconnected">%s कनेक्ट नहीं है, उसे चालू किया जा रहा है...</string>
     <string name="driver_none">कोई नहीं</string>
     <string name="show_all_devices">सभी ब्लूटूथ डिवाइस दिखाएं</string>
@@ -2053,4 +2059,28 @@
     <string name="device_specific_lynk_co_wifi">इस हेड यूनिट के लिए Wi-Fi ठीक करें</string>
     <string name="device_specific_lynk_co_wifi_summary">इस ऐप को हेड यूनिट के आंतरिक Wi-Fi के साथ काम करने देता है।</string>
     <string name="device_specific_lynk_co_wifi_help">केवल Lynk &amp; Co 09 पर परीक्षण किया गया।</string>
+    <string name="carplay_native_wireless_listening">वायरलेस: प्रतीक्षा में</string>
+    <string name="carplay_native_wireless_connected">वायरलेस: कनेक्टेड</string>
+    <string name="carplay_native_wireless_bt_mac_hint">वायरलेस: Android द्वारा Bluetooth MAC छिपाया गया — सेटिंग्स में Bluetooth पता दर्ज करें</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">प्रोजेक्शन प्लेटफ़ॉर्म</string>
+    <string name="projection_platform_help">चुनें कि आप Android Auto, Apple CarPlay या दोनों का उपयोग करते हैं। अनुपयोगी प्लेटफ़ॉर्म की सेटिंग्स छिपा दी जाएंगी।</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">आप कौन से फ़ोन उपयोग करते हैं?</string>
+    <string name="onb_platform_help">Android Auto, Apple CarPlay या दोनों चुनें। हम सेटअप और सेटिंग्स को उसी के अनुसार अनुकूलित करेंगे।</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">चुनें कि आप अपना iPhone कैसे कनेक्ट करना चाहते हैं। USB CarPlay डोंगल बिना प्रमाणपत्र के काम करते हैं; नेटिव CarPlay के लिए अपनी MFi पहचान आवश्यक है।</string>
+    <string name="onb_carplay_hint">सुझाव: सुनिश्चित करें कि आपके iPhone पर Siri चालू है। Android 9+ पर वायरलेस CarPlay के लिए सेटिंग्स में Bluetooth पता सेट करें।</string>
+    <string name="onb_carplay_identity_loaded">MFi पहचान आयातित और तैयार है।</string>
+    <string name="onb_carplay_identity_missing">अभी कोई MFi पहचान आयात नहीं की गई (USB CarPlay डोंगल के लिए वैकल्पिक)।</string>
+    <string name="home_title_carplay_ready">अपना iPhone कनेक्ट करें</string>
+    <string name="home_subtitle_carplay_listening">iPhone की प्रतीक्षा में…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + 5 GHz Wi-Fi</string>
+    <string name="home_action_back_to_carplay">Apple CarPlay पर वापस जाएं</string>
+    <string name="home_action_start_carplay_wireless">वायरलेस CarPlay शुरू करें</string>
+    <string name="home_action_connect_carplay_usb">USB कनेक्शन जांचें</string>
+    <string name="carplay_connecting">Apple CarPlay से कनेक्ट हो रहा है…</string>
+    <string name="exit_dialog_title_carplay">Apple CarPlay से बाहर निकलें?</string>
 </resources>

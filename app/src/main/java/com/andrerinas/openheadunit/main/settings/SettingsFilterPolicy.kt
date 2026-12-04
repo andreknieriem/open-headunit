@@ -11,11 +11,42 @@ object SettingsFilterPolicy {
     /** The bottom Save action stays visible while there are changes to save. */
     private const val BOTTOM_SAVE_ID = "bottomSaveButton"
 
-    /** The Wireless Connection section belongs to WiFi. */
+    /** The Wireless Connection section belongs to Android Auto WiFi. */
     private const val WIRELESS_CATEGORY_ID = "wirelessConnection"
+
+    /** The Apple CarPlay section belongs to CarPlay / Both. */
+    private const val CARPLAY_CATEGORY_ID = "carPlay"
+
+    /** The Navigation section (GPS / turn-by-turn sharing) belongs to Android Auto. */
+    private const val NAVIGATION_CATEGORY_ID = "navigation"
 
     /** Rows that only apply when the app connects over USB. */
     private val USB_ONLY_IDS = setOf("useLibusb", "listenForUsbDevices", "usbWirelessDongle")
+
+    /** Rows shown only when CarPlay-only + Wireless is active (in Both, General's bluetoothAddress is shown). */
+    private val CARPLAY_WIRELESS_ONLY_IDS = setOf("carPlayBluetoothAddress")
+
+    /** Rows that only apply to Android Auto and are hidden in CarPlay-only mode. */
+    private val ANDROID_AUTO_ONLY_IDS = setOf(
+        // General
+        "vehicleInfoSettings", "usbWirelessDongle", "useLibusb", "galCompatibilityMode", "bluetoothAddress",
+        // Graphic
+        "resolution", "displays", "customInsets", "pixelAspectRatioE4", "viewMode", "hudMirroring",
+        // Video
+        "videoCodec", "narrowBandProfileCap", "debugVideoLowLatency",
+        // Audio
+        "staticAudioFocus", "playbackFocusMode", "playbackFocusModeStaticHint", "speedVolumeMode",
+        "audioStreamSettings", "useAAudioOutput", "useAacAudio", "attachHwDspEqualizer",
+        "syncMediaSessionAaMetadata", "autoResumePlaybackOnReconnect",
+        "audioMatchingMode", "audioMatchingModeHint", "audioLatencyMultiplier", "audioQueueCapacity",
+        // Automation
+        "autoConnectSettings", "raiseProjectionDuringCall", "showOverLockScreen",
+        "nightOverlayWhileLocked", "lockedGestures", "aaExitAction", "allowExternalConfiguration",
+        // Input (mediaKeyRouting is shared with CarPlay HID)
+        "keymap", "enableRotary", "volumeKeysToPhone",
+        // Theming
+        "loadingScreen", "hideClock", "hidePhoneSignal", "hideBatteryLevel", "hideExitButton",
+    )
 
     /** The head unit specific screen, which only the Advanced tab lists, also while searching. */
     private const val DEVICE_SPECIFIC_ID = "deviceSpecificSettings"
@@ -36,7 +67,9 @@ object SettingsFilterPolicy {
         showsUsb: Boolean,
         showsWifi: Boolean,
         basicIds: Set<String>,
-        text: (Int) -> String
+        text: (Int) -> String,
+        showsAndroidAuto: Boolean = true,
+        showsCarPlay: Boolean = true,
     ): List<SettingItem> {
         val search = normalizeSearchText(query).split(SEARCH_WHITESPACE).filter { it.isNotEmpty() }
         val result = mutableListOf<SettingItem>()
@@ -62,7 +95,11 @@ object SettingsFilterPolicy {
                     matchesSearch(text(item.titleResId), search)
                 continue
             }
-            if (!shows(item, search, headerMatches || subHeaderMatches, advanced, showsUsb, showsWifi, basicIds, categoryId, text)) {
+            if (!shows(
+                    item, search, headerMatches || subHeaderMatches, advanced,
+                    showsUsb, showsWifi, showsAndroidAuto, showsCarPlay, basicIds, categoryId, text
+                )
+            ) {
                 continue
             }
             if (!standsAlone(item)) {
@@ -94,6 +131,8 @@ object SettingsFilterPolicy {
         advanced: Boolean,
         showsUsb: Boolean,
         showsWifi: Boolean,
+        showsAndroidAuto: Boolean,
+        showsCarPlay: Boolean,
         basicIds: Set<String>,
         categoryId: String?,
         text: (Int) -> String
@@ -103,7 +142,7 @@ object SettingsFilterPolicy {
         // So is the note about what the connection choice hides, in both tabs and in search.
         if (item is SettingItem.ScopeNotice) return true
 
-        if (hiddenByConnection(item, categoryId, showsUsb, showsWifi)) return false
+        if (hiddenByScope(item, categoryId, showsUsb, showsWifi, showsAndroidAuto, showsCarPlay)) return false
 
         if (item.stableId == DEVICE_SPECIFIC_ID && !advanced) return false
 
@@ -166,17 +205,27 @@ object SettingsFilterPolicy {
             (item is SettingItem.ActionButton && item.stableId == BOTTOM_SAVE_ID)
 
     /**
-     * Hides the settings the chosen connection types make irrelevant, in both tabs and while
-     * searching: WiFi hides the USB-only rows, USB hides the Wireless Connection section, and
-     * Self Mode (or no choice) hides neither.
+     * Hides the settings the chosen platform and connection types make irrelevant, in both tabs
+     * and while searching.
      */
-    private fun hiddenByConnection(
+    private fun hiddenByScope(
         item: SettingItem,
         categoryId: String?,
         showsUsb: Boolean,
-        showsWifi: Boolean
+        showsWifi: Boolean,
+        showsAndroidAuto: Boolean,
+        showsCarPlay: Boolean,
     ): Boolean {
-        if (categoryId == WIRELESS_CATEGORY_ID) return !showsWifi
+        if (categoryId == CARPLAY_CATEGORY_ID) {
+            if (!showsCarPlay) return true
+            if (item.stableId in CARPLAY_WIRELESS_ONLY_IDS) {
+                return showsAndroidAuto || !showsWifi
+            }
+            return false
+        }
+        if (categoryId == WIRELESS_CATEGORY_ID) return !showsWifi || !showsAndroidAuto
+        if (categoryId == NAVIGATION_CATEGORY_ID) return !showsAndroidAuto
+        if (!showsAndroidAuto && item.stableId in ANDROID_AUTO_ONLY_IDS) return true
         if (item.stableId in USB_ONLY_IDS) return !showsUsb
         return false
     }

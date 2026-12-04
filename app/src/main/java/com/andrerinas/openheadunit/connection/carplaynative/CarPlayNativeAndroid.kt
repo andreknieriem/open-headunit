@@ -120,6 +120,7 @@ object CarPlayNativeWiring {
             product = CarPlayNativeProduct("Open Headunit", "OpenHeadunit1,1", "Open Headunit", BuildConfig.VERSION_NAME, "1.0"),
             displaySize = { metrics.widthPixels to metrics.heightPixels },
             densityDpi = { metrics.densityDpi },
+            options = { optionsFor(context, app.settings) },
         )
     }
 
@@ -142,7 +143,14 @@ object CarPlayNativeWiring {
             displaySize = { metrics.widthPixels to metrics.heightPixels },
             densityDpi = { metrics.densityDpi },
             onRaiseScreen = onRaiseScreen,
+            options = { optionsFor(context, app.settings) },
         )
+    }
+
+    private fun optionsFor(context: Context, settings: com.andrerinas.openheadunit.utils.Settings): CarPlayNativeOptions {
+        val uiMode = context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+        val systemNight = uiMode == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        return CarPlayNativeOptions.fromSettings(settings, systemNight)
     }
 
     /** The Android Auto test the service gives the manager, for the callers that have no service at hand. */
@@ -153,7 +161,8 @@ object CarPlayNativeWiring {
 
     /** The setting as every reader takes it: off while this unit cannot run native CarPlay. Cheap enough for the main thread. */
     fun enabled(context: Context): Boolean {
-        if (!com.andrerinas.openheadunit.App.provide(context).settings.carPlayNativeEnabled) return false
+        val settings = com.andrerinas.openheadunit.App.provide(context).settings
+        if (!settings.showsCarPlay() || !settings.carPlayNativeEnabled) return false
         val sdk = android.os.Build.VERSION.SDK_INT
         // A file stat, not a parse: the session parses the identity when it starts.
         val signer = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = CarPlayIdentityFile.present(context, sdk))

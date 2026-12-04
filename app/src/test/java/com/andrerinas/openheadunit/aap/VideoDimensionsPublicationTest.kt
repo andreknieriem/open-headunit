@@ -46,7 +46,6 @@ class VideoDimensionsPublicationTest {
         private val base = RuntimeEnvironment.getApplication()
         val settings = spy(Settings(base))
         private val previousHudMirroring = settings.hudMirroring
-        private val previousForcedScale = HeadUnitScreenConfig.forcedScale
         private val app = mock<App>()
         private val component = mock<AppComponent>()
         private val context = object : ContextWrapper(base) {
@@ -90,10 +89,7 @@ class VideoDimensionsPublicationTest {
             installView(view)
         }
         fun installSurfaceView(): ProjectionView {
-            HeadUnitScreenConfig::class.java.getDeclaredField("forcedScale")
-                .apply { isAccessible = true }.setBoolean(null, true)
             doReturn(Settings.VideoFitMode.FILL).whenever(settings).videoFitMode
-            doReturn(true).whenever(settings).forcedScale
             doReturn(Settings.ViewMode.SURFACE).whenever(settings).viewMode
             val target = spy(ProjectionView(context).apply {
                 layoutParams = FrameLayout.LayoutParams(1920, 1080)
@@ -104,9 +100,10 @@ class VideoDimensionsPublicationTest {
             installView(target)
             return target
         }
-        fun own(thread: Thread) {
+        fun own(thread: Thread, codecName: String? = null) {
             set("running", true)
             set("outputThread", thread)
+            if (codecName != null) set("currentCodecName", codecName)
         }
         private fun set(name: String, value: Any?) {
             VideoDecoder::class.java.getDeclaredField(name).apply { isAccessible = true }.set(decoder, value)
@@ -168,8 +165,6 @@ class VideoDimensionsPublicationTest {
         }
         override fun close() {
             settings.hudMirroring = previousHudMirroring
-            HeadUnitScreenConfig::class.java.getDeclaredField("forcedScale")
-                .apply { isAccessible = true }.setBoolean(null, previousForcedScale)
             decoder.stop("dimensions test cleanup")
             softwareWorkers.forEach { it.join(3_000); assertFalse(it.isAlive) }
             softwareFailure.get()?.let { throw AssertionError("software dimension worker failed", it) }
@@ -266,7 +261,7 @@ class VideoDimensionsPublicationTest {
                 f.drainUi()
                 assertEquals(1920 to 1080, f.storedSize(target))
                 if (holder != null) {
-                    verify(holder).setFixedSize(1920, 1080)
+                    verify(holder, atLeastOnce()).setSizeFromLayout()
                     clearInvocations(holder)
                 }
                 resumeFps.countDown()
@@ -278,8 +273,6 @@ class VideoDimensionsPublicationTest {
                 // A new valid token must not make a stale selected fallback authoritative.
                 f.decoder.notifyVideoDimensions()
                 f.drainUi()
-                // FILL's forced-scale SurfaceView path consumes dimensions as buffer geometry,
-                // unlike TextureView's negotiated-layout scaler. Reject the actual stale call.
                 if (holder != null) verify(holder, never()).setFixedSize(800, 480)
                 assertEquals("reannouncement overwrote actual output dimensions", 1920 to 1080, f.storedSize(target))
                 assertEquals(VideoSize(1920, 1080), f.decoder.videoSize)
@@ -491,6 +484,62 @@ class VideoDimensionsPublicationTest {
             f.decoder.notifyVideoDimensions()
             f.drainUi()
             assertEquals(1920 to 1080, f.storedSize())
+        }
+    }
+
+    private fun cropFormat(width: Int, height: Int, left: Int, top: Int, right: Int, bottom: Int) =
+        MediaFormat.createVideoFormat("video/avc", width, height).apply {
+            setInteger("crop-left", left)
+            setInteger("crop-top", top)
+            setInteger("crop-right", right)
+            setInteger("crop-bottom", bottom)
+        }
+
+    @Test fun `Ducati publishes the picture inside its wide reference borders and follows actual format changes`() {
+        Fixture().use { f ->
+            f.own(Thread.currentThread(), "OMX.TI.DUCATI1.VIDEO.DECODER")
+            f.decoder.selectFormat(800, 480, 30)
+            f.publish(cropFormat(896, 576, 32, 24, 831, 503))
+            f.drainUi()
+            assertEquals(800 to 480, f.storedSize())
+            f.publish(cropFormat(896, 1376, 32, 24, 751, 1303))
+            f.drainUi()
+            assertEquals(720 to 1280, f.storedSize())
+            f.publish(1280, 720)
+            f.drainUi()
+            assertEquals(1280 to 720, f.storedSize())
+        }
+    }
+
+    @Test fun `Ducati rejects placeholder reversed negative and out of bounds crops`() {
+        Fixture().use { f ->
+            f.own(Thread.currentThread(), "OMX.TI.DUCATI1.VIDEO.DECODER")
+            f.decoder.selectFormat(800, 480, 30)
+            val formats = listOf(
+                cropFormat(896, 576, 0, 0, 0, 0),
+                cropFormat(896, 576, 0, 0, 0, 551),
+                cropFormat(896, 576, 32, 24, 16, 503),
+                cropFormat(896, 576, -1, 24, 798, 503),
+                cropFormat(896, 576, 128, 24, 927, 503),
+                MediaFormat.createVideoFormat("video/avc", 896, 576),
+            )
+            for (format in formats) {
+                f.publish(format)
+                f.drainUi()
+                assertEquals(896 to 576, f.storedSize())
+            }
+        }
+    }
+
+    @Test fun `other hardware keeps ordinary alignment bounds`() {
+        Fixture().use { f ->
+            f.own(Thread.currentThread(), "OMX.other.decoder")
+            f.publish(cropFormat(896, 576, 32, 24, 831, 503))
+            f.drainUi()
+            assertEquals(896 to 576, f.storedSize())
+            f.publish(cropFormat(1280, 736, 0, 0, 1279, 719))
+            f.drainUi()
+            assertEquals(1280 to 720, f.storedSize())
         }
     }
 

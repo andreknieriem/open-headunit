@@ -293,6 +293,7 @@
     <string name="night_overlay_traffic_delay">Retard trafic : +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Mode sombre (Android Auto)</string>
+    <string name="night_mode_carplay">Mode sombre (CarPlay)</string>
     <string name="night_mode_help">Choisit quand Android Auto affiche son apparence sombre. L\'application indique jour ou nuit au téléphone, et le téléphone change ses écrans. « Auto » suit le lever et le coucher du soleil. « Signal des phares » lit le signal ILL+ sur les appareils qui le fournissent. Les autres modes fonctionnent comme dans le réglage de l\'application ci-dessus.</string>
     <string name="night_mode_threshold">Seuil du mode nuit</string>
     <string name="enter_threshold_value">Entrer la valeur du seuil</string>
@@ -686,6 +687,7 @@
     <string name="static_audio_focus_description">Indique au téléphone que le focus audio est toujours conservé. Cela évite les coupures de son sur les autoradios génériques qui signalent mal le focus. Cela baisse aussi le volume de la musique par logiciel pendant les consignes vocales de navigation. Laissez-le désactivé sauf si le son se coupe.</string>
     <string name="static_audio_focus_summary">Indique au téléphone que le focus audio est toujours conservé, pour éviter les coupures audio.</string>
     <string name="media_key_routing">Envoyer les boutons multimédia à Android Auto</string>
+    <string name="media_key_routing_carplay">Envoyer les boutons multimédia à CarPlay</string>
     <string name="media_key_routing_always">Toujours</string>
     <string name="media_key_routing_auto">Automatique</string>
     <string name="media_key_routing_never">Jamais</string>
@@ -1481,6 +1483,9 @@
     <string name="locked_gestures">Gestes lorsque verrouillé</string>
     <string name="locked_gestures_summary">Deux doigts : balayez à gauche ou à droite pour changer de piste, touchez pour lecture/pause.</string>
     <string name="locked_gestures_help">Tant que cet appareil est verrouillé, balayez vers la droite avec deux doigts pour la piste suivante, vers la gauche pour la précédente, ou touchez avec deux doigts pour lire ou mettre en pause ; un court message indique la touche envoyée. Les gestes n\'atteignent le téléphone que sous forme de touches multimédia, qui ne contrôlent que la lecture ; les appuis n\'atteignent jamais Android Auto. Un appui à un doigt affiche seulement le message « Verrouillé ».</string>
+    <string name="relock_idle">Reverrouiller en cas d\'inactivité</string>
+    <string name="relock_idle_summary">Verrouille cet appareil après un délai sans utilisation. La vue verrouillée reste affichée.</string>
+    <string name="relock_idle_help">Un appareil déverrouillé reste ouvert tant que son écran est allumé, et la projection garde l\'écran allumé. Avec un délai défini ici, l\'appareil se verrouille de lui-même dès que la projection n\'a pas été touchée et qu\'aucune touche n\'a été pressée pendant ce délai. L\'écran s\'éteint un instant, puis affiche de nouveau la vue verrouillée. Cela nécessite l\'autorisation d\'éteindre l\'écran et ne compte que lorsque la projection est au premier plan.</string>
     <string name="audio_stream_settings">Flux audio</string>
     <string name="audio_stream_settings_description">Choisissez le flux système sur lequel joue chaque canal Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto envoie l\'audio sur trois canaux : Multimédia, Guidage et Sons système. Chacun parvient à l\'autoradio sur un flux système. Le flux choisi détermine la touche de volume utilisée et, sur de nombreux autoradios, si l\'amplificateur sort du mode muet pour ce canal. Utilisez le bouton haut-parleur pour écouter une tonalité de test sur le flux avant d\'enregistrer.</string>
@@ -1663,6 +1668,7 @@
     <string name="logs_copied_to_clipboard">Journaux copiés dans le presse-papiers. Si le journal dépassait environ 250 Ko, seuls le début et la fin ont été copiés pour respecter la limite d\'Android. Le journal complet est enregistré dans :\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Échec de la copie des journaux dans le presse-papiers</string>
     <string name="connecting_driver">Démarrage d\'Android Auto avec %s</string>
+    <string name="connecting_driver_carplay">Démarrage de CarPlay avec %s</string>
     <string name="connecting_driver_disconnected">%s est déconnecté, réveil en cours...</string>
     <string name="driver_device_disconnected">Déconnecté, sera réveillé</string>
     <string name="no_usb_host_support">Cet autoradio ne prend pas en charge le mode hôte USB. Android Auto filaire n\'est donc pas disponible. Utilisez une connexion sans fil.</string>
@@ -2048,4 +2054,28 @@
     <string name="device_specific_lynk_co_wifi">Corriger le Wi-Fi pour cet autoradio</string>
     <string name="device_specific_lynk_co_wifi_summary">Permet à l\'application d\'utiliser le Wi-Fi interne de l\'autoradio.</string>
     <string name="device_specific_lynk_co_wifi_help">Testé uniquement sur Lynk &amp; Co 09.</string>
+    <string name="carplay_native_wireless_listening">Sans fil : en écoute</string>
+    <string name="carplay_native_wireless_connected">Sans fil : connecté</string>
+    <string name="carplay_native_wireless_bt_mac_hint">Sans fil : adresse MAC Bluetooth masquée par Android — renseignez l\'adresse Bluetooth dans les paramètres</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">Plateforme de projection</string>
+    <string name="projection_platform_help">Choisissez si vous utilisez Android Auto, Apple CarPlay ou les deux. Les paramètres et services de la plateforme inutilisée sont masqués.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">Quels téléphones utilisez-vous ?</string>
+    <string name="onb_platform_help">Choisissez Android Auto, Apple CarPlay ou les deux. L\'assistant et les paramètres s\'adapteront en conséquence.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">Choisissez comment connecter votre iPhone. Les dongles USB CarPlay fonctionnent sans certificat ; CarPlay natif nécessite votre propre identité MFi.</string>
+    <string name="onb_carplay_hint">Conseil : activez Siri sur votre iPhone. Pour CarPlay sans fil sous Android 9+, indiquez l\'adresse Bluetooth dans les paramètres si Android la masque.</string>
+    <string name="onb_carplay_identity_loaded">Identité MFi importée et prête.</string>
+    <string name="onb_carplay_identity_missing">Aucune identité MFi importée (facultatif pour les dongles USB CarPlay).</string>
+    <string name="home_title_carplay_ready">Connectez votre iPhone</string>
+    <string name="home_subtitle_carplay_listening">En attente de l\'iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + Wi-Fi 5 GHz</string>
+    <string name="home_action_back_to_carplay">Retour à Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">Démarrer CarPlay sans fil</string>
+    <string name="home_action_connect_carplay_usb">Vérifier la connexion USB</string>
+    <string name="carplay_connecting">Connexion à Apple CarPlay…</string>
+    <string name="exit_dialog_title_carplay">Quitter Apple CarPlay ?</string>
 </resources>

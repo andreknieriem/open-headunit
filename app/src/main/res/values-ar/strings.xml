@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">تأخير المرور: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d كم/س</string>
     <string name="night_mode">الوضع الداكن (Android Auto)</string>
+    <string name="night_mode_carplay">الوضع الداكن (CarPlay)</string>
     <string name="night_mode_help">يحدد متى يعرض Android Auto مظهره الداكن. يخبر التطبيق الهاتف بالنهار أو الليل، ويغيّر الهاتف شاشاته. «تلقائي» يتبع الشروق والغروب. «إشارة مصابيح السيارة» تقرأ إشارة ILL+ في الوحدات التي تبلّغ عنها. تعمل الأوضاع الأخرى كما في إعداد التطبيق أعلاه.</string>
     <string name="night_mode_threshold">عتبة الوضع الليلي</string>
     <string name="enter_threshold_value">أدخل قيمة العتبة</string>
@@ -1239,6 +1240,7 @@
     <string name="static_bssid_enter_value">أدخل BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">اضبط BSSID لنقطة الوصول يدويًا. لا يلزم إلا عندما لا يبلّغ عنه أي مصدر في هذا الجهاز؛ يذكر السجل كل مصدر تم الاستعلام عنه.</string>
     <string name="media_key_routing">إرسال أزرار الوسائط إلى Android Auto</string>
+    <string name="media_key_routing_carplay">إرسال أزرار الوسائط إلى CarPlay</string>
     <string name="media_key_routing_always">دائمًا</string>
     <string name="media_key_routing_auto">تلقائي</string>
     <string name="media_key_routing_never">أبدًا</string>
@@ -1429,6 +1431,9 @@
     <string name="locked_gestures">الإيماءات أثناء القفل</string>
     <string name="locked_gestures_summary">إصبعان: اسحب يسارًا أو يمينًا لتغيير المسار، وانقر للتشغيل أو الإيقاف المؤقت.</string>
     <string name="locked_gestures_help">أثناء قفل هذا الجهاز، اسحب بإصبعين إلى اليمين للمسار التالي، وإلى اليسار للمسار السابق، أو انقر بإصبعين للتشغيل أو الإيقاف المؤقت؛ وتظهر ملاحظة قصيرة باسم الزر المُرسَل. تصل الإيماءات إلى الهاتف كأزرار وسائط فقط، وهي تتحكم في التشغيل ولا شيء غيره؛ ولا يصل اللمس أبدًا إلى Android Auto. اللمس بإصبع واحد يعرض ملاحظة «مقفل» فقط.</string>
+    <string name="relock_idle">القفل مجددًا عند عدم النشاط</string>
+    <string name="relock_idle_summary">يقفل هذا الجهاز بعد مدة بلا استخدام. يبقى عرض القفل ظاهرًا.</string>
+    <string name="relock_idle_help">يبقى الجهاز غير المقفل مفتوحًا ما دامت شاشته مضاءة، والعرض يُبقي الشاشة مضاءة. عند ضبط مدة هنا، يقفل الجهاز نفسه عندما لا يُلمس العرض ولا يُضغط أي مفتاح طوال تلك المدة. تُظلم الشاشة للحظة، ثم يظهر عرض القفل مجددًا. يتطلب ذلك إذن إطفاء الشاشة، ولا تُحتسب المدة إلا عندما يكون العرض في المقدمة.</string>
     <string name="audio_stream_settings">تدفقات الصوت</string>
     <string name="audio_stream_settings_description">اختر تدفق النظام الذي تُشغَّل عليه كل قناة من قنوات Android Auto.</string>
     <string name="audio_stream_settings_info">يرسل Android Auto الصوت عبر ثلاث قنوات: الوسائط، والإرشادات، وأصوات النظام. تصل كل قناة إلى وحدة الرأس عبر تدفق نظام، والتدفق الذي تختاره يحدد مفتاح مستوى الصوت الذي تتبعه، وفي كثير من الوحدات ما إذا كان مكبر الصوت سيعمل لها أصلًا. استخدم زر السماعة لسماع نغمة اختبار على التدفق قبل الحفظ.</string>
@@ -1597,6 +1602,7 @@
 %s</string>
     <string name="logs_copy_to_clipboard_failed">فشل نسخ السجلات إلى الحافظة</string>
     <string name="connecting_driver">بدء تشغيل Android Auto باستخدام %s</string>
+    <string name="connecting_driver_carplay">بدء تشغيل CarPlay باستخدام %s</string>
     <string name="connecting_driver_disconnected">%s غير متصل، جارٍ إيقاظه...</string>
     <string name="driver_device_disconnected">غير متصل، سيتم إيقاظه</string>
     <string name="no_usb_host_support">هذه الوحدة لا تدعم وضع USB Host، لذا فإن Android Auto السلكي غير متاح. يرجى استخدام اتصال لاسلكي.</string>
@@ -2008,4 +2014,28 @@
     <string name="device_specific_lynk_co_wifi">إصلاح Wi-Fi لهذه الوحدة الرئيسية</string>
     <string name="device_specific_lynk_co_wifi_summary">يتيح لهذا التطبيق العمل مع شبكة Wi-Fi الداخلية للوحدة.</string>
     <string name="device_specific_lynk_co_wifi_help">تم اختباره على Lynk &amp; Co 09 فقط.</string>
+    <string name="carplay_native_wireless_listening">لاسلكي: جاهز للاستقبال</string>
+    <string name="carplay_native_wireless_connected">لاسلكي: متصل</string>
+    <string name="carplay_native_wireless_bt_mac_hint">لاسلكي: عنوان Bluetooth MAC مخفي بواسطة Android — أدخل عنوان Bluetooth في الإعدادات</string>
+    <string name="category_carplay">Apple CarPlay</string>
+    <string name="projection_platform">منصة العرض</string>
+    <string name="projection_platform_help">اختر ما إذا كنت تستخدم Android Auto أو Apple CarPlay أو كليهما. سيتم إخفاء إعدادات وخدمات المنصة غير المستخدمة.</string>
+    <string name="projection_platform_android_auto">Android Auto</string>
+    <string name="projection_platform_carplay">Apple CarPlay</string>
+    <string name="projection_platform_both">Android Auto &amp; Apple CarPlay</string>
+    <string name="onb_platform_title">ما الهواتف التي تستخدمها؟</string>
+    <string name="onb_platform_help">اختر Android Auto أو Apple CarPlay أو كليهما. سنكيّف خطوات الإعداد والإعدادات تلقائياً.</string>
+    <string name="onb_carplay_title">Apple CarPlay</string>
+    <string name="onb_carplay_help">اختر طريقة توصيل iPhone. تعمل محولات USB CarPlay بدون شهادة؛ يتطلب CarPlay الأصلي هوية MFi الخاصة بك.</string>
+    <string name="onb_carplay_hint">نصيحة: تأكد من تفعيل Siri على iPhone. للاتصال اللاسلكي على Android 9+، أدخل عنوان Bluetooth في الإعدادات إذا أخفاه النظام.</string>
+    <string name="onb_carplay_identity_loaded">تم استيراد هوية MFi وهي جاهزة.</string>
+    <string name="onb_carplay_identity_missing">لم يتم استيراد هوية MFi بعد (اختياري لمحولات USB CarPlay).</string>
+    <string name="home_title_carplay_ready">وصّل جهاز iPhone</string>
+    <string name="home_subtitle_carplay_listening">في انتظار iPhone…</string>
+    <string name="home_subtitle_carplay_wireless">Bluetooth + Wi-Fi 5 GHz</string>
+    <string name="home_action_back_to_carplay">العودة إلى Apple CarPlay</string>
+    <string name="home_action_start_carplay_wireless">بدء CarPlay اللاسلكي</string>
+    <string name="home_action_connect_carplay_usb">التحقق من اتصال USB</string>
+    <string name="carplay_connecting">جارٍ الاتصال بـ Apple CarPlay…</string>
+    <string name="exit_dialog_title_carplay">إنهاء Apple CarPlay؟</string>
 </resources>

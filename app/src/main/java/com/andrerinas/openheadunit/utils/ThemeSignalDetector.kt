@@ -15,6 +15,15 @@ object ThemeSignalDetector {
 
     data class Change(val entry: Entry, val before: Int, val after: Int)
 
+    /**
+     * A detection waiting for the user to switch the theme. It lives here, not in the screen: the
+     * switch recreates the activity, and the screen has to pick the detection up again.
+     */
+    class Pending(val wasDark: Boolean, val before: Map<Entry, Int>)
+
+    @Volatile
+    var pending: Pending? = null
+
     /** Settings that change on their own or with the screen, never with the theme. */
     private val noisePrefixes = listOf(
         "screen_brightness", "time", "auto_time", "last_", "boot_count", "uptime", "elapsed",

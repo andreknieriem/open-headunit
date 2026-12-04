@@ -541,50 +541,58 @@ class DarkModeFragment : Fragment(), SensorEventListener {
         ThemeSignalProfile.Namespace.SECURE -> "Secure"
     }
 
+    private var detectDialog: androidx.appcompat.app.AlertDialog? = null
+
     /** Step 1: ask which theme the unit shows now and take the first snapshot of its settings. */
     private fun startThemeSignalDetect() {
         val ctx = requireContext()
         MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
             .setTitle(R.string.theme_signal_detect)
             .setMessage(R.string.theme_signal_detect_state_question)
-            .setPositiveButton(R.string.theme_signal_state_dark) { _, _ ->
-                detectThemeSignalStep2(true, ThemeSignalDetector.snapshot(ctx.contentResolver))
-            }
-            .setNegativeButton(R.string.theme_signal_state_light) { _, _ ->
-                detectThemeSignalStep2(false, ThemeSignalDetector.snapshot(ctx.contentResolver))
-            }
+            .setPositiveButton(R.string.theme_signal_state_dark) { _, _ -> beginThemeSignalDetect(true) }
+            .setNegativeButton(R.string.theme_signal_state_light) { _, _ -> beginThemeSignalDetect(false) }
             .setNeutralButton(R.string.cancel, null)
             .show()
     }
 
-    /** Step 2: after the user switched the theme, snapshot again and offer what changed. */
-    private fun detectThemeSignalStep2(
-        wasDark: Boolean,
-        before: Map<ThemeSignalDetector.Entry, Int>
-    ) {
+    private fun beginThemeSignalDetect(wasDark: Boolean) {
+        ThemeSignalDetector.pending = ThemeSignalDetector.Pending(
+            wasDark, ThemeSignalDetector.snapshot(requireContext().contentResolver)
+        )
+        showThemeSignalDetectStep2()
+    }
+
+    /**
+     * Step 2: after the user switched the theme, snapshot again and offer what changed. Switching
+     * the theme recreates this screen, so it is shown again from [onResume] while a detection waits.
+     */
+    private fun showThemeSignalDetectStep2() {
+        val pending = ThemeSignalDetector.pending ?: return
+        if (detectDialog?.isShowing == true) return
         val ctx = requireContext()
-        MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
+        detectDialog = MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
             .setTitle(R.string.theme_signal_detect)
             .setMessage(R.string.theme_signal_detect_switch)
             .setCancelable(false)
             .setPositiveButton(R.string.theme_signal_detect_done) { _, _ ->
-                val changes = ThemeSignalDetector.diff(before, ThemeSignalDetector.snapshot(ctx.contentResolver))
+                ThemeSignalDetector.pending = null
+                val changes = ThemeSignalDetector.diff(pending.before, ThemeSignalDetector.snapshot(ctx.contentResolver))
                 when (changes.size) {
                     0 -> ToastUtils.showToast(ctx, getString(R.string.theme_signal_detect_none), Toast.LENGTH_LONG, force = true)
-                    1 -> applyDetectedThemeSignal(changes[0], wasDark)
+                    1 -> applyDetectedThemeSignal(changes[0], pending.wasDark)
                     else -> {
                         val labels = changes.map {
                             "${it.entry.key} (${namespaceLabel(it.entry.namespace)}): ${it.before} → ${it.after}"
                         }.toTypedArray()
                         MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
                             .setTitle(R.string.theme_signal_detect_pick)
-                            .setItems(labels) { _, which -> applyDetectedThemeSignal(changes[which], wasDark) }
+                            .setItems(labels) { _, which -> applyDetectedThemeSignal(changes[which], pending.wasDark) }
                             .setNegativeButton(R.string.cancel, null)
                             .show()
                     }
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(R.string.cancel) { _, _ -> ThemeSignalDetector.pending = null }
             .show()
     }
 
@@ -1326,6 +1334,14 @@ class DarkModeFragment : Fragment(), SensorEventListener {
         )
         refreshThemeSignalObserver()
         updateSettingsList()
+        showThemeSignalDetectStep2()
+    }
+
+    override fun onDestroyView() {
+        // The detection itself stays pending; only the window goes, so it does not leak.
+        detectDialog?.dismiss()
+        detectDialog = null
+        super.onDestroyView()
     }
 
     override fun onPause() {

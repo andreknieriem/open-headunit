@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.0-alpha2 (unreleased)
+- Locked unit: add "Lock again when idle" timeout (15 s to 5 min) under Settings → Automation when "Show over lock screen" is enabled, and fix the device-admin grant row so a single Remove updates it immediately (#1375), thanks to @DukeShank
 - Apple CarPlay: extend wireless driver selection to iPhones with Android Auto / CarPlay labels, add "Switch driver" to the CarPlay exit dialog, prevent the Wi-Fi Direct stand-down loop when Wireless CarPlay connects alongside Native AA, and polish CarPlay-specific UI labels across all 26 locales (#1389)
 - Video: use cover scale for COVER margins and ignore scaled SurfaceView dimensions so 720p on ultrawide displays (e.g. 1920x720) maps touches and margins accurately (#1382, fixes #1378)
 - Apple CarPlay: add platform selector (Android Auto / Apple CarPlay / Both) with strict settings filtering, CarPlay setup wizard step, fullscreen & right-hand drive / night mode / FPS / DPI options, steering-wheel & hardware key support via HID, Home screen CarPlay card, loading overlay with Cancel, styled exit dialog, clean wireless disconnect/reconnect, and AA/CarPlay mutual exclusion (#1386)

@@ -127,14 +127,12 @@ Open Headunit supports three ways to run CarPlay:
 - CarPlay testing, stabilization & Wireless CarPlay UI integration
 
 ## Changelog
-### 4.2.0-alpha2 (unreleased)
+### 4.2.0-beta1
 - Locked unit: add "Lock again when idle" timeout (15 s to 5 min) under Settings → Automation when "Show over lock screen" is enabled, and fix the device-admin grant row so a single Remove updates it immediately (#1375), thanks to @DukeShank
 - Apple CarPlay: extend wireless driver selection to iPhones with Android Auto / CarPlay labels, add "Switch driver" to the CarPlay exit dialog, prevent the Wi-Fi Direct stand-down loop when Wireless CarPlay connects alongside Native AA, and polish CarPlay-specific UI labels across all 26 locales (#1389)
 - Video: use cover scale for COVER margins and ignore scaled SurfaceView dimensions so 720p on ultrawide displays (e.g. 1920x720) maps touches and margins accurately (#1382, fixes #1378)
 - Apple CarPlay: add platform selector (Android Auto / Apple CarPlay / Both) with strict settings filtering, CarPlay setup wizard step, fullscreen & right-hand drive / night mode / FPS / DPI options, steering-wheel & hardware key support via HID, Home screen CarPlay card, loading overlay with Cancel, styled exit dialog, clean wireless disconnect/reconnect, and AA/CarPlay mutual exclusion (#1386)
 - Video: use the TI Ducati hardware decoder's visible crop rectangle for projection aspect ratio sizing on OMAP/CQ1301 units (#1384), thanks to @Liandr
-
-### 4.2.0-alpha1
 - Apple CarPlay (experimental, verified on real hardware): supports USB CarPlay dongles, Native Wired USB CarPlay (userspace IPv6/TCP/UDP over USB CDC-NCM, no VPN required), and Native Wireless CarPlay (Bluetooth iAP2 + 5 GHz Wi-Fi Direct + mDNS + AirPlay; native modes require a user-supplied MFi identity) (#1374), thanks to @o-jcardenass for the initial implementation and TCP/unplug hardening
 - Performance & Video: cut CPU work during projection sessions and at start-up on slow head units, and narrow the 2.4 GHz video cap to the wireless links that need it (#1332), thanks to @o-jcardenass
 - Topway / Audio & Media Keys: only ask `com.ts.MainUI` to switch audio to Android when Audio Sink is enabled (preventing unwanted AUX/radio switching on OEM Bluetooth setups like BMW iDrive and Mercedes NTG5.2), and preserve media key passthrough when Media Key Routing is set to Never or Auto with an active Bluetooth link (#1381, fixes #1379, #1380)

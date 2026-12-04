@@ -23,7 +23,6 @@ object ScreenSettingsHash {
         screenOrientation: Int,
         fullscreenMode: Int,
         videoFitMode: Int,
-        forcedScale: Boolean,
         normalisation: ScreenOrientationPolicy.Normalisation,
         dpiAutoLayout: String = "",
         // Which panel the reading came from. Not the metric the note above warns about: an id names
@@ -43,7 +42,8 @@ object ScreenSettingsHash {
         hash = 31 * hash + screenOrientation
         hash = 31 * hash + fullscreenMode
         hash = 31 * hash + videoFitMode
-        hash = 31 * hash + (if (forcedScale) 1 else 0)
+        // Slot kept at 0 after removing forced_scale so existing cached canvas measurements stay valid on upgrade.
+        hash = 31 * hash
         hash = 31 * hash + normalisation.ordinal
         // Each folded only when set, so an upgrade keeps every cached measurement.
         if (dpiAutoLayout.isNotEmpty()) hash = 31 * hash + dpiAutoLayout.hashCode()

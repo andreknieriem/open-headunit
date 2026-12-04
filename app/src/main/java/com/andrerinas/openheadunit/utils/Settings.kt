@@ -221,9 +221,9 @@ class Settings(private val context: Context) {
     }
 
     // Forced scale for older devices (SurfaceView fix)
-    var forcedScale: Boolean
-        get() = prefs.getBoolean("forced_scale", false)
-        set(value) { prefs.edit().putBoolean("forced_scale", value).apply() }
+    // `forced_scale` was removed as a live setting (the normal SurfaceView layout path handles
+    // Android < 7 cleanly without it). The old preference key is still read once above when
+    // migrating legacy `stretch_to_fill` users into `video-fit-mode`.
 
     // HUD Mode (Horizontal flip for windshield reflection)
     var hudMirroring: Boolean

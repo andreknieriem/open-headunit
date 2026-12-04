@@ -24,7 +24,7 @@ class ProjectionGeometryPolicyTest {
         videoH: Int,
         marginW: Int = 0,
         marginH: Int = 0
-    ) = ProjectionGeometryPolicy.scaleY(mode, false, panelW, panelH, videoW, videoH, marginW, marginH)
+    ) = ProjectionGeometryPolicy.scaleY(mode, panelW, panelH, videoW, videoH, marginW, marginH)
 
     private fun scaleX(
         mode: Settings.VideoFitMode,
@@ -34,7 +34,7 @@ class ProjectionGeometryPolicyTest {
         videoH: Int,
         marginW: Int = 0,
         marginH: Int = 0
-    ) = ProjectionGeometryPolicy.scaleX(mode, false, panelW, panelH, videoW, videoH, marginW, marginH)
+    ) = ProjectionGeometryPolicy.scaleX(mode, panelW, panelH, videoW, videoH, marginW, marginH)
 
     /** The margins a panel/video pair actually produces, so no fixture invents its own. */
     private fun margins(panelW: Int, panelH: Int, videoW: Int, videoH: Int): Pair<Int, Int> {
@@ -144,8 +144,6 @@ class ProjectionGeometryPolicyTest {
     @Test
     fun `cover never downscales a video that already has the pixels`() {
         assertEquals(1.0f, ProjectionGeometryPolicy.coverScaleFactor(1440, 720, 1920, 1080), 0.0001f)
-        assertEquals(1920, ProjectionGeometryPolicy.coverWidth(1440, 720, 1920, 1080))
-        assertEquals(1080, ProjectionGeometryPolicy.coverHeight(1440, 720, 1920, 1080))
     }
 
     // A margin that already shapes the canvas to the panel leaves nothing to letterbox or crop, so
@@ -156,14 +154,6 @@ class ProjectionGeometryPolicyTest {
         for (mode in listOf(contain, cover)) {
             assertEquals(1.0f, scaleX(mode, 2400, 1080, 1280, 720, 0, 144), 0.0001f)
             assertEquals(1.25f, scaleY(mode, 2400, 1080, 1280, 720, 0, 144), 0.0001f)
-        }
-    }
-
-    @Test
-    fun `the legacy forcedScale path scales neither axis`() {
-        for (mode in Settings.VideoFitMode.values()) {
-            assertEquals(1.0f, ProjectionGeometryPolicy.scaleX(mode, true, 1920, 720, 1280, 720, 0, 0), 0.0001f)
-            assertEquals(1.0f, ProjectionGeometryPolicy.scaleY(mode, true, 1920, 720, 1280, 720, 0, 0), 0.0001f)
         }
     }
 

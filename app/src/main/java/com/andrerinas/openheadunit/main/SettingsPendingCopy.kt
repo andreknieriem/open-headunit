@@ -102,7 +102,6 @@ class SettingsPendingCopy {
     var floatingButtonYPercent: Int? = null
     var aaExitAction: Settings.ExitAction? = null
     var videoFitMode: Settings.VideoFitMode? = null
-    var forcedScale: Boolean? = null
     var hudMirroring: Boolean? = null
     var killOnDisconnect: Boolean? = null
     var autoKillOemApps: Boolean? = null
@@ -209,7 +208,6 @@ class SettingsPendingCopy {
         floatingButtonYPercent = settings.floatingButtonYPercent
         aaExitAction = settings.rawAaExitAction
         videoFitMode = settings.videoFitMode
-        forcedScale = settings.forcedScale
         hudMirroring = settings.hudMirroring
         killOnDisconnect = settings.rawKillOnDisconnect
         autoKillOemApps = settings.autoKillOemApps
@@ -322,7 +320,6 @@ class SettingsPendingCopy {
         floatingButtonYPercent != settings.floatingButtonYPercent ||
         aaExitAction != settings.rawAaExitAction ||
         videoFitMode != settings.videoFitMode ||
-        forcedScale != settings.forcedScale ||
         hudMirroring != settings.hudMirroring ||
         killOnDisconnect != settings.rawKillOnDisconnect ||
         autoKillOemApps != settings.autoKillOemApps ||

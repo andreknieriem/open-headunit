@@ -128,6 +128,8 @@ Open Headunit supports three ways to run CarPlay:
 
 ## Changelog
 ### 4.2.0-beta1
+- Apple CarPlay: enable Wireless CarPlay media audio via stream type 102 (AAC-LC 44.1/48 kHz) with wireless `/info` capabilities, RTSP `RECORD`/`/feedback` responses, and `AudioDecoder` AAC passthrough so audio routes to the head unit instead of the iPhone speaker (#1391)
+- Video: remove the legacy Forced Scale toggle and SurfaceView bypass path (superseded by Video Fit Mode), while keeping one-time migration of existing `forced_scale` preferences (#1390)
 - Locked unit: add "Lock again when idle" timeout (15 s to 5 min) under Settings → Automation when "Show over lock screen" is enabled, and fix the device-admin grant row so a single Remove updates it immediately (#1375), thanks to @DukeShank
 - Apple CarPlay: extend wireless driver selection to iPhones with Android Auto / CarPlay labels, add "Switch driver" to the CarPlay exit dialog, prevent the Wi-Fi Direct stand-down loop when Wireless CarPlay connects alongside Native AA, and polish CarPlay-specific UI labels across all 26 locales (#1389)
 - Video: use cover scale for COVER margins and ignore scaled SurfaceView dimensions so 720p on ultrawide displays (e.g. 1920x720) maps touches and margins accurately (#1382, fixes #1378)

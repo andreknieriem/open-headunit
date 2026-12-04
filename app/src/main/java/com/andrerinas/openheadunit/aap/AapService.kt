@@ -24,6 +24,7 @@ import android.net.NetworkRequest
 import android.os.BatteryManager
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
@@ -32,6 +33,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.content.PermissionChecker
 import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.BuildConfig
 import com.andrerinas.openheadunit.device.DeviceHackManager
 import com.andrerinas.openheadunit.device.DeviceProfiles
 import com.andrerinas.openheadunit.device.DeviceSpecificHeadUnitSettings
@@ -67,13 +69,27 @@ import com.andrerinas.openheadunit.utils.AppPermissions
 import com.andrerinas.openheadunit.utils.BluetoothAddressSeedPolicy
 import com.andrerinas.openheadunit.utils.CarLauncherManager
 import com.andrerinas.openheadunit.utils.BluetoothHelper
+import com.andrerinas.openheadunit.utils.DisplayTargets
 import com.andrerinas.openheadunit.utils.DummyVpnPolicy
 import com.andrerinas.openheadunit.utils.ToastUtils
 import com.andrerinas.openheadunit.aap.protocol.messages.NightModeEvent
 import com.andrerinas.openheadunit.aap.protocol.proto.MediaPlayback
 import com.andrerinas.openheadunit.decoder.audio.MicRecorder
+import com.andrerinas.openheadunit.contract.KeyIntent
+import com.andrerinas.openheadunit.input.KeyLearnPolicy
+import com.andrerinas.openheadunit.input.KeyLearnSilentTrack
+import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
 import com.andrerinas.openheadunit.connection.AutoConnectHoldPolicy
 import com.andrerinas.openheadunit.connection.CommManager
+import com.andrerinas.openheadunit.connection.carplaybox.AudioDecoderBoxSink
+import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxActivity
+import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxManager
+import com.andrerinas.openheadunit.connection.carplaybox.MicRecorderBoxMic
+import com.andrerinas.openheadunit.connection.carplaybox.VideoDecoderBoxSink
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeActivity
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeManager
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeScreenPolicy
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring
 import com.andrerinas.openheadunit.connection.ConnectionArbiter
 import com.andrerinas.openheadunit.connection.ConnectionPriorityPolicy
 import com.andrerinas.openheadunit.connection.ConnectionStage
@@ -93,6 +109,7 @@ import com.andrerinas.openheadunit.utils.LogExporter
 import com.andrerinas.openheadunit.utils.NightModeManager
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -188,6 +205,92 @@ class AapService : Service() {
      */
     private val stationScanMonitor = StationScanMonitor()
     private val usbLauncherManager = UsbLauncherManager(this)
+
+    fun checkAlreadyConnectedUsb() {
+        usbLauncherManager.checkAlreadyConnected(force = true)
+    }
+    private val carPlayBoxLazy = lazy {
+        val app = App.provide(this)
+        CarPlayBoxManager(
+            serviceScope,
+            VideoDecoderBoxSink(app.videoDecoder),
+            AudioDecoderBoxSink(app.audioDecoder, app.settings),
+            MicRecorderBoxMic(MicRecorder(this)),
+            aaSessionLive = {
+                commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting
+            },
+            displaySize = { resources.displayMetrics.widthPixels to resources.displayMetrics.heightPixels },
+            densityDpi = { resources.displayMetrics.densityDpi },
+        )
+    }
+
+    /** Brings the box screen up the way the AA raise does: directly, over other apps, or by notification. */
+    fun raiseCarPlayBox() = raiseCarPlayScreen(CarPlayBoxActivity.intent(this), "CarPlay box")
+
+    /** Brings the native CarPlay screen up the same way. */
+    fun raiseCarPlayNative() = raiseCarPlayScreen(CarPlayNativeActivity.intent(this), "CarPlay native")
+
+    private fun raiseCarPlayScreen(base: Intent, what: String) {
+        val intent = base.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        val strategy = ActivityLaunchPolicy.chooseLaunchStrategy(
+            Build.VERSION.SDK_INT, AppPermissions.isOverlayGranted(this), App.hasStartedActivity
+        )
+        AppLog.i("AapService: raising the $what screen by $strategy")
+        when (strategy) {
+            ActivityLaunchPolicy.LaunchStrategy.DIRECT ->
+                try { startActivity(intent) } catch (e: Exception) { AppLog.e("$what launch failed: ${e.message}") }
+            ActivityLaunchPolicy.LaunchStrategy.OVERLAY ->
+                if (!launchViaOverlayTrampoline(intent)) {
+                    try { startActivity(intent) } catch (e: Exception) { AppLog.e("$what launch failed: ${e.message}") }
+                }
+            ActivityLaunchPolicy.LaunchStrategy.NOTIFICATION -> launchProjectionViaNotification(intent)
+        }
+    }
+
+    /** The one CarPlay box session this service runs; stopped in [onDestroy]. */
+    val carPlayBoxManager: CarPlayBoxManager get() = carPlayBoxLazy.value
+
+    private val carPlayNativeLazy = lazy {
+        CarPlayNativeWiring.manager(
+            this,
+            aaSessionLive = { commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting },
+            ask = { usbLauncherManager.askUsbPermission(it, "CarPlayNative") },
+        )?.also { watchCarPlayNative(it) }
+    }
+
+    /** Raises the native screen once per session. The end counter tells a new session from the old one, as phases can merge. */
+    private fun watchCarPlayNative(native: CarPlayNativeManager) {
+        serviceScope.launch(Dispatchers.Main) {
+            var raisedAt: Int? = null
+            combine(native.phase, native.ends) { phase, ends -> phase to ends }.collect { (phase, ends) ->
+                if (CarPlayNativeScreenPolicy.raise(phase, native.isLive, ends, raisedAt)) {
+                    raisedAt = ends
+                    raiseCarPlayNative()
+                }
+            }
+        }
+    }
+
+    /** The one native CarPlay session this service runs, or null below API 21. Stopped in [onDestroy]. */
+    val carPlayNativeManager: CarPlayNativeManager? get() = carPlayNativeLazy.value
+
+    /** The manager if one was made, without making it: for a path that must not start native CarPlay. */
+    val carPlayNativeManagerIfMade: CarPlayNativeManager? get() = if (carPlayNativeLazy.isInitialized()) carPlayNativeLazy.value else null
+
+    private val carPlayWirelessLazy = lazy {
+        CarPlayNativeWiring.wirelessManager(
+            this,
+            aaSessionLive = { commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting },
+            onRaiseScreen = { serviceScope.launch(Dispatchers.Main) { raiseCarPlayNative() } },
+        )
+    }
+
+    /** The wireless CarPlay manager, or null below API 21. Stopped in [onDestroy]. */
+    val carPlayWirelessManager: com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager?
+        get() = carPlayWirelessLazy.value
+
+    val carPlayWirelessManagerIfMade: com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager?
+        get() = if (carPlayWirelessLazy.isInitialized()) carPlayWirelessLazy.value else null
     private val selfLauncherManager = SelfLauncherManager(this, wifiLauncherManager)
     private val carKeysManager by lazy { App.provide(this).carKeysManager }
 
@@ -222,6 +325,7 @@ class AapService : Service() {
     private var lastAaMediaMetadata: MediaPlayback.MediaMetaData? = null
     private var lastAaPlaybackPositionMs: Long = 0L
     private var lastAaPlaybackIsPlaying: Boolean? = null
+    private var lastAaPlaybackPaused = false
     private val reconnectPlayback = ReconnectPlaybackSnapshot()
     private var mediaSessionIsPlaying = false
     private var mediaMetadataDecodeJob: Job? = null
@@ -237,7 +341,7 @@ class AapService : Service() {
 
     private fun refreshDeviceHacks() {
         deviceHackManager?.reconcile(
-            DeviceProfiles.enabledHacks(DeviceSpecificHeadUnitSettings(this)),
+            DeviceProfiles.enabledHacks(this, DeviceSpecificHeadUnitSettings(this)),
             projectionActive = !isDestroying &&
                 commManager.connectionState.value is CommManager.ConnectionState.TransportStarted
         )
@@ -450,6 +554,40 @@ class AapService : Service() {
         )
     }
 
+    private var keyLearnWasLearning = false
+    private var keyLearnTrack: KeyLearnSilentTrack? = null
+
+    /** Reaches the media button route while the keymap screen learns, and lets go after. */
+    private fun applyKeyLearnState() {
+        val learning = carKeysManager.isLearning
+        val plan = KeyLearnSessionPolicy.decide(
+            sdkInt = Build.VERSION.SDK_INT,
+            learning = learning,
+            wasLearning = keyLearnWasLearning,
+            dialogOpen = carKeysManager.isAssignDialogOpen,
+            selfMode = commManager.isLoopbackSession || selfLauncherManager.isActive,
+            phoneConnected = commManager.isConnected,
+        )
+        keyLearnWasLearning = learning
+        if (plan.activate) safeMediaSessionCall { it.isActive = true }
+        if (plan.deactivate) {
+            AppLog.i("AapService: key learning: session inactive, no phone connected")
+            safeMediaSessionCall { it.isActive = false }
+        }
+        if (Build.VERSION.SDK_INT < 26) return
+        if (plan.silentTrack && keyLearnTrack == null) {
+            val track = KeyLearnSilentTrack()
+            if (track.start()) {
+                AppLog.d("AapService: key learning: silent track on")
+                keyLearnTrack = track
+            }
+        } else if (!plan.silentTrack && keyLearnTrack != null) {
+            AppLog.d("AapService: key learning: silent track off")
+            keyLearnTrack?.stop()
+            keyLearnTrack = null
+        }
+    }
+
     private fun shouldSyncAaMediaMetadata(): Boolean {
         return MediaSessionActivationPolicy.shouldSyncAaMetadata(
             isLoopbackSession = commManager.isLoopbackSession,
@@ -464,7 +602,7 @@ class AapService : Service() {
     fun nativeAttemptInFlight(): Boolean? =
         (wifiLauncherManager.active as? WifiLauncherNative)?.handshakeManager?.isAttemptInFlight()
 
-    fun updateMediaSessionState(isPlaying: Boolean) {
+    fun updateMediaSessionState(isPlaying: Boolean, paused: Boolean = false) {
         if (!shouldActivateMediaSession()) {
             mediaSessionIsPlaying = false
             safeMediaSessionCall {
@@ -485,15 +623,8 @@ class AapService : Service() {
                 PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS or
                 PlaybackStateCompat.ACTION_PLAY_PAUSE
 
-        var state: Int
-
-        if (isPlaying) {
-            state = PlaybackStateCompat.STATE_PLAYING
-            actions = actions or PlaybackStateCompat.ACTION_PAUSE
-        } else {
-            state = PlaybackStateCompat.STATE_STOPPED
-            actions = actions or PlaybackStateCompat.ACTION_PLAY
-        }
+        val state = MediaSessionStatePolicy.sessionState(isPlaying, paused)
+        actions = actions or if (isPlaying) PlaybackStateCompat.ACTION_PAUSE else PlaybackStateCompat.ACTION_PLAY
 
         safeMediaSessionCall {
             it.setPlaybackState(
@@ -504,7 +635,7 @@ class AapService : Service() {
             )
         }
         AppLog.d(
-            "MediaSession: State updated to ${if (isPlaying) "PLAYING" else "STOPPED"}, positionMs=$lastAaPlaybackPositionMs"
+            "MediaSession: State updated to ${if (isPlaying) "PLAYING" else if (paused) "PAUSED" else "STOPPED"}, positionMs=$lastAaPlaybackPositionMs"
         )
     }
 
@@ -565,6 +696,7 @@ class AapService : Service() {
             if (aaPresentationSession != null) clearAaPresentationMetadata()
             lastAaPlaybackPositionMs = 0L
             lastAaPlaybackIsPlaying = null
+            lastAaPlaybackPaused = false
             aaPresentationSession = session
         }
         return true
@@ -587,9 +719,12 @@ class AapService : Service() {
         val isPlayingFromStatus = resolveIsPlayingFromStatus(status)
         lastAaPlaybackIsPlaying = isPlayingFromStatus
         mediaSessionIsPlaying = isPlayingFromStatus
+        lastAaPlaybackPaused = MediaSessionStatePolicy.phonePaused(
+            if (status.hasState()) status.state else null, lastAaPlaybackPaused,
+        )
 
         if (!shouldSyncAaMediaMetadata()) return
-        updateMediaSessionState(isPlayingFromStatus)
+        updateMediaSessionState(isPlayingFromStatus, lastAaPlaybackPaused)
         lastAaMediaMetadata?.let { updateMediaNotification(it) }
     }
 
@@ -1062,7 +1197,7 @@ class AapService : Service() {
                 val projectionIntent = AapProjectionActivity.intent(this).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 }
-                startActivity(projectionIntent)
+                startActivity(projectionIntent, DisplayTargets.projectionLaunchOptions(this, App.provide(this).settings))
             } catch (e: Exception) {
                 AppLog.e("WakeDetect: failed to launch projection: ${e.message}")
             }
@@ -1263,9 +1398,9 @@ class AapService : Service() {
         // Handle immediate WiFi auto-start check (e.g. if already connected on boot/wake)
         WifiAutoStartReceiver.checkAndStart(this)
 
-        // Initialize MediaSession early and set it active immediately if allowed by policy.
-        // This ensures media button routing works even BEFORE an AA connection in remote mode,
-        // which is critical for keymap configuration and early button presses.
+        // Create the session early so it exists for the keymap and for early button presses.
+        // From API 26 the platform sends media keys to the app that played last, so an early
+        // setActive routes nothing there.
         if (mediaSession == null) {
             setupMediaSession()
         }
@@ -1274,6 +1409,9 @@ class AapService : Service() {
         if (shouldActivate) {
             updateMediaSessionState(false) // Set initial PlaybackState so system knows our actions
         }
+        carKeysManager.onLearnStateChanged = { applyKeyLearnState() }
+        selfLauncherManager.onActiveChanged = { applyKeyLearnState() }
+        applyKeyLearnState()
 
         commManager.onAaMediaMetadata = { meta, session -> onAaMediaMetadataFromPhone(meta, session) }
         commManager.onAaPlaybackStatus = { status, session -> onAaPlaybackStatusFromPhone(status, session) }
@@ -1301,14 +1439,20 @@ class AapService : Service() {
         // and wireless arms as it always did.
         usbLauncherManager.checkAlreadyConnected()
 
+        val appSettings = App.provide(this).settings
         if (applyBootLoopGuard()) {
             AppLog.w("AapService: Wireless bring-up paused by the boot-loop guard. USB and the rest of the app are unaffected.")
-        } else {
+        } else if (appSettings.showsAndroidAuto()) {
             initWifiModeWithOptionalWait()
+        } else {
+            AppLog.i("AapService: Android Auto disabled by projection platform; skipping AA wireless bring-up")
         }
         scheduleBootLoopStrikeClear()
         registerNetworkMonitor()
         FloatingButtonManager.update(this)
+        if (appSettings.showsCarPlay() && appSettings.showsWifi() && CarPlayNativeWiring.enabled(this)) {
+            serviceScope.launch(Dispatchers.IO) { carPlayWirelessManager?.start() }
+        }
     }
 
     /** Enables Android Automotive UI mode so the system uses car-optimised layouts. */
@@ -1597,7 +1741,8 @@ class AapService : Service() {
         // Link audio focus state changes to our MediaSession state
         commManager.onAudioFocusStateChanged = { isPlaying ->
             if (shouldActivateMediaSession()) {
-                updateMediaSessionState(isPlaying)
+                // The phone releases focus after a pause, so a focus loss must not turn PAUSED into STOPPED.
+                updateMediaSessionState(isPlaying, lastAaPlaybackPaused)
             }
         }
 
@@ -1642,6 +1787,9 @@ class AapService : Service() {
         }
 
         val canOverlay = AppPermissions.isOverlayGranted(this)
+        // The chosen display has to reach every route, not just the direct one, or the projection
+        // lands on the built-in panel whenever the overlay or the notification answers.
+        val displayOptions = DisplayTargets.projectionLaunchOptions(this, App.provide(this).settings)
         val strategy = ActivityLaunchPolicy.chooseLaunchStrategy(
             Build.VERSION.SDK_INT, canOverlay, App.hasStartedActivity
         )
@@ -1651,13 +1799,13 @@ class AapService : Service() {
             "foreground=${App.hasStartedActivity})")
         when (strategy) {
             ActivityLaunchPolicy.LaunchStrategy.DIRECT -> {
-                try { startActivity(intent) }
+                try { startActivity(intent, displayOptions) }
                 catch (e: Exception) { AppLog.e("Projection launch failed: ${e.message}") }
             }
             ActivityLaunchPolicy.LaunchStrategy.OVERLAY -> {
-                if (!launchViaOverlayTrampoline(intent)) {
+                if (!launchViaOverlayTrampoline(intent, displayOptions)) {
                     AppLog.w("Projection overlay trampoline failed, trying direct")
-                    try { startActivity(intent) }
+                    try { startActivity(intent, displayOptions) }
                     catch (e: Exception) { AppLog.e("Projection direct fallback failed: ${e.message}") }
                 }
             }
@@ -1666,7 +1814,7 @@ class AapService : Service() {
                     AppLog.w("AapService: no permission to draw over other apps, so the projection " +
                         "is a notification the user has to tap. Turn that permission on to have it " +
                         "come up by itself.")
-                    launchProjectionViaNotification(intent)
+                    launchProjectionViaNotification(intent, displayOptions)
                 } else AppLog.w("AapService: No overlay permission, not raising the projection")
         }
         return true
@@ -1716,10 +1864,12 @@ class AapService : Service() {
         projectionRaiseJob = null
     }
 
-    private fun launchProjectionViaNotification(launchIntent: Intent) {
+    private fun launchProjectionViaNotification(launchIntent: Intent, displayOptions: Bundle? = null) {
         val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or
             (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-        val fullScreenPi = PendingIntent.getActivity(this, PROJECTION_LAUNCH_NOTIFICATION_ID, launchIntent, piFlags)
+        val fullScreenPi = PendingIntent.getActivity(
+            this, PROJECTION_LAUNCH_NOTIFICATION_ID, launchIntent, piFlags, displayOptions
+        )
 
         val notification = NotificationCompat.Builder(this, App.bootStartChannel)
             .setSmallIcon(R.drawable.ic_stat_aa)
@@ -1754,6 +1904,26 @@ class AapService : Service() {
                     if (keyEvent != null) {
                         val actionStr = if (keyEvent.action == android.view.KeyEvent.ACTION_DOWN) "DOWN" else "UP"
                         AppLog.d("MediaButtonEvent: Received key ${keyEvent.keyCode} ($actionStr)")
+
+                        // While the keymap screen learns, the key goes to it and nowhere else.
+                        if (carKeysManager.isLearning) {
+                            if (KeyLearnPolicy.feedsLearnScreen(keyEvent.action, keyEvent.repeatCount)) {
+                                sendBroadcast(Intent(KeyIntent.action).apply {
+                                    setPackage(packageName)
+                                    putExtra(KeyLearnPolicy.EXTRA_ROUTE, "session")
+                                    putExtra(KeyIntent.extraEvent, keyEvent)
+                                })
+                            }
+                            return true
+                        }
+
+                        // Every edge and repeat stops here; a repeat DOWN would reach onSkipToNext otherwise.
+                        if (ProjectionKeyPolicy.isIgnored(settings.keyBindings, keyEvent.keyCode, "mediasession")) {
+                            if (keyEvent.action == android.view.KeyEvent.ACTION_DOWN && keyEvent.repeatCount == 0) {
+                                AppLog.d("MediaButtonEvent: Dropping ignored key ${keyEvent.keyCode}")
+                            }
+                            return true
+                        }
 
                         // Only handle ACTION_DOWN to prevent double triggers from standard Android behavior.
                         // Physical double triggers are handled by CommManager.sendKey deduplication.
@@ -1968,6 +2138,7 @@ class AapService : Service() {
             deliberate = state.isClean || state.isUserExit,
         )
         lastAaPlaybackIsPlaying = null
+        lastAaPlaybackPaused = false
         cachedAaAlbumArtBitmap = null
         mediaNotification.cancel()
         applyPlaceholderMediaMetadata()
@@ -1977,6 +2148,7 @@ class AapService : Service() {
         // the next connection. OpenHU keeps its session alive the entire service lifetime.
         safeMediaSessionCall { it.isActive = false }
         updateMediaSessionState(false)
+        applyKeyLearnState()
         if (superseded) {
             serviceScope.launch {
                 try {
@@ -3488,6 +3660,10 @@ class AapService : Service() {
 
     @SuppressLint("WrongConstant")
     override fun onDestroy() {
+        carKeysManager.onLearnStateChanged = null
+        selfLauncherManager.onActiveChanged = null
+        if (Build.VERSION.SDK_INT >= 26) keyLearnTrack?.stop()
+        keyLearnTrack = null
         closeRetainedHct()
         AppLog.i("AapService destroying... (wakeLock held=${bootWakeLock?.isHeld == true})")
         FloatingButtonManager.removeOverlay(this)
@@ -3496,6 +3672,9 @@ class AapService : Service() {
         deviceHackManager = null
         com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession.close(this)
         if (Build.VERSION.SDK_INT >= 26) WifiScanControl.end(this)
+        if (carPlayBoxLazy.isInitialized()) carPlayBoxLazy.value.stop("service ending")
+        if (carPlayNativeLazy.isInitialized()) carPlayNativeLazy.value?.stop("service ending")
+        if (carPlayWirelessLazy.isInitialized()) carPlayWirelessLazy.value?.stopAll()
         ConnectionArbiter.actions = null
         // The hold outlives this instance; the next one arms from its own onCreate.
         WirelessSleepHold.clear()
@@ -3804,6 +3983,7 @@ class AapService : Service() {
                     it.setMetadata(null)
                 }
                 updateMediaSessionState(false)
+                applyKeyLearnState()
             }
             ACTION_STOP_SELF_MODE        -> {
                 selfLauncherManager.stop(wasConnected = commManager.isConnected)
@@ -4356,7 +4536,7 @@ class AapService : Service() {
         return launchViaOverlayTrampoline(launchIntent)
     }
 
-    private fun launchViaOverlayTrampoline(launchIntent: Intent): Boolean {
+    private fun launchViaOverlayTrampoline(launchIntent: Intent, displayOptions: Bundle? = null): Boolean {
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val overlayType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -4374,7 +4554,7 @@ class AapService : Service() {
         val view = View(this)
         return try {
             wm.addView(view, params)
-            startActivity(launchIntent)
+            startActivity(launchIntent, displayOptions)
             AppLog.i("Overlay trampoline: startActivity succeeded")
             true
         } catch (e: Exception) {

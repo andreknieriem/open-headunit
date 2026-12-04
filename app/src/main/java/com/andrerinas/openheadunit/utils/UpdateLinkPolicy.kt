@@ -9,11 +9,26 @@ object UpdateLinkPolicy {
     enum class Choice { APK, RELEASE_PAGE }
 
     /** The release APK's download URL from (name, url) asset pairs, skipping the debug build. */
-    fun pickApk(assets: List<Pair<String, String>>): String? {
-        for ((name, url) in assets) {
-            if (name.endsWith(".apk") && !name.endsWith("_debug.apk") && url.isNotEmpty()) return url
-        }
-        return null
+    fun pickApk(assets: List<Pair<String, String>>): String? = apkAsset(assets)?.second
+
+    private fun apkAsset(assets: List<Pair<String, String>>): Pair<String, String>? =
+        assets.firstOrNull { (name, url) -> name.endsWith(".apk") && !name.endsWith("_debug.apk") && url.isNotEmpty() }
+
+    /** The version after the last "_" in the APK name, which the build writes from versionName. */
+    private fun apkVersionName(rel: Release): String? =
+        apkAsset(rel.assets)?.first?.removeSuffix(".apk")?.substringAfterLast('_')?.takeIf { AppVersion.parse(it) != null }
+
+    /** A release's (version, name): from its APK name, since a tag is typed by hand; else from its tag. */
+    fun versionOf(rel: Release): Pair<AppVersion, String>? {
+        val name = apkVersionName(rel) ?: rel.tag.removePrefix("v.").removePrefix("v")
+        return AppVersion.parse(name)?.let { it to name }
+    }
+
+    /** True when the tag and the APK name both carry a version and they differ: the tag holds a typo. */
+    fun tagDisagrees(rel: Release): Boolean {
+        val fromApk = apkVersionName(rel)?.let { AppVersion.parse(it) } ?: return false
+        val fromTag = AppVersion.parse(rel.tag) ?: return false
+        return fromApk != fromTag
     }
 
     /** The dialog's (positive, neutral) buttons; with no release APK the page is the only one. */
@@ -23,16 +38,16 @@ object UpdateLinkPolicy {
     /** A published release as the API lists it, with (name, url) pairs for its uploaded assets. */
     data class Release(val tag: String, val pageUrl: String, val assets: List<Pair<String, String>>)
 
-    data class Installable(val version: AppVersion, val tag: String, val pageUrl: String, val apkUrl: String)
+    data class Installable(val version: AppVersion, val versionName: String, val pageUrl: String, val apkUrl: String)
 
     /** The newest release with its APK uploaded; one still uploading is not offered until it is done. */
     fun newestInstallable(releases: List<Release>): Installable? {
         var best: Installable? = null
         for (rel in releases) {
-            val version = AppVersion.parse(rel.tag) ?: continue
             val apk = pickApk(rel.assets) ?: continue
+            val (version, name) = versionOf(rel) ?: continue
             if (best == null || version > best.version) {
-                best = Installable(version, rel.tag.removePrefix("v.").removePrefix("v"), rel.pageUrl, apk)
+                best = Installable(version, name, rel.pageUrl, apk)
             }
         }
         return best

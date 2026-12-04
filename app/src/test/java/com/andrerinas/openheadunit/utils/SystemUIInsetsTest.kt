@@ -215,7 +215,7 @@ class SystemUIInsetsTest {
             dpiPixelDensity = 160
             pixelAspectRatioE4 = 10000
             narrowBandProfileCap = false
-            videoProfileStarvationCap = false
+            videoProfileStarvationCapStored = false
             enableRotary = true
             insetLeft = 0
             insetTop = 0

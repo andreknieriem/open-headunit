@@ -19,6 +19,7 @@ import com.andrerinas.openheadunit.utils.Settings
 class SettingsPendingCopy {
     var useGps: Boolean? = null
     var showNavigationNotifications: Boolean? = null
+    var navigationUpdateSharePackages: Set<String>? = null
     var syncMediaSessionAaMetadata: Boolean? = null
     var autoResumePlaybackOnReconnect: Boolean? = null
     var resolution: Int? = null
@@ -60,6 +61,8 @@ class SettingsPendingCopy {
     var debugVideoLowLatency: Boolean? = null
     var allowExternalConfiguration: Boolean? = null
     var keepDummyVpnDuringSession: Boolean? = null
+    var carPlayBoxEnabled: Boolean? = null
+    var carPlayNativeEnabled: Boolean? = null
     var wifiConnectionMode: WifiLauncherMode? = null
     var helperConnectionStrategy: HelperStrategy? = null
     var autoEnableHotspot: Boolean? = null
@@ -106,6 +109,7 @@ class SettingsPendingCopy {
     var raiseProjectionDuringCall: Boolean? = null
     var showOverLockScreen: Boolean? = null
     var nightOverlayWhileLocked: Boolean? = null
+    var lockedGestures: Boolean? = null
     var insetLeft: Int? = null
     var insetTop: Int? = null
     var insetRight: Int? = null
@@ -116,10 +120,12 @@ class SettingsPendingCopy {
     var hideBatteryLevel: Boolean? = null
     var hidePhoneSignal: Boolean? = null
     var hideClock: Boolean? = null
+    var hideExitButton: Boolean? = null
 
     fun loadFrom(settings: Settings) {
         useGps = settings.useGpsForNavigation
         showNavigationNotifications = settings.showNavigationNotifications
+        navigationUpdateSharePackages = settings.navigationUpdateSharePackages
         syncMediaSessionAaMetadata = settings.syncMediaSessionWithAaMetadata
         autoResumePlaybackOnReconnect = settings.autoResumePlaybackOnReconnect
         resolution = settings.resolutionId
@@ -161,6 +167,8 @@ class SettingsPendingCopy {
         debugVideoLowLatency = settings.debugVideoLowLatency
         allowExternalConfiguration = settings.allowExternalConfiguration
         keepDummyVpnDuringSession = settings.keepDummyVpnDuringSession
+        carPlayBoxEnabled = settings.carPlayBoxEnabled
+        carPlayNativeEnabled = settings.carPlayNativeEnabled
         wifiConnectionMode = settings.wifiConnectionMode
         helperConnectionStrategy = settings.helperConnectionStrategy
         autoEnableHotspot = settings.autoEnableHotspot
@@ -207,6 +215,7 @@ class SettingsPendingCopy {
         raiseProjectionDuringCall = settings.raiseProjectionDuringCall
         showOverLockScreen = settings.showOverLockScreen
         nightOverlayWhileLocked = settings.nightOverlayWhileLocked
+        lockedGestures = settings.lockedGestures
         insetLeft = settings.insetLeft
         insetTop = settings.insetTop
         insetRight = settings.insetRight
@@ -217,11 +226,18 @@ class SettingsPendingCopy {
         hideBatteryLevel = settings.hideBatteryLevel
         hidePhoneSignal = settings.hidePhoneSignal
         hideClock = settings.hideClock
+        hideExitButton = settings.hideExitButton
+    }
+
+    /** Writes the native CarPlay switch only when the user changed it, so the default stays live (ADR 0001). */
+    fun saveCarPlayNativeTo(settings: Settings) {
+        carPlayNativeEnabled?.let { if (it != settings.carPlayNativeEnabled) settings.carPlayNativeEnabled = it }
     }
 
     fun differsFrom(settings: Settings): Boolean =
         useGps != settings.useGpsForNavigation ||
         showNavigationNotifications != settings.showNavigationNotifications ||
+        navigationUpdateSharePackages != settings.navigationUpdateSharePackages ||
         syncMediaSessionAaMetadata != settings.syncMediaSessionWithAaMetadata ||
         autoResumePlaybackOnReconnect != settings.autoResumePlaybackOnReconnect ||
         resolution != settings.resolutionId ||
@@ -263,6 +279,8 @@ class SettingsPendingCopy {
         debugVideoLowLatency != settings.debugVideoLowLatency ||
         allowExternalConfiguration != settings.allowExternalConfiguration ||
         keepDummyVpnDuringSession != settings.keepDummyVpnDuringSession ||
+        carPlayBoxEnabled != settings.carPlayBoxEnabled ||
+        carPlayNativeEnabled != settings.carPlayNativeEnabled ||
         wifiConnectionMode != settings.wifiConnectionMode ||
         helperConnectionStrategy != settings.helperConnectionStrategy ||
         autoEnableHotspot != settings.autoEnableHotspot ||
@@ -309,6 +327,7 @@ class SettingsPendingCopy {
         raiseProjectionDuringCall != settings.raiseProjectionDuringCall ||
         showOverLockScreen != settings.showOverLockScreen ||
         nightOverlayWhileLocked != settings.nightOverlayWhileLocked ||
+        lockedGestures != settings.lockedGestures ||
         insetLeft != settings.insetLeft ||
         insetTop != settings.insetTop ||
         insetRight != settings.insetRight ||
@@ -318,5 +337,6 @@ class SettingsPendingCopy {
         systemVolumeOffset != settings.systemVolumeOffset ||
         hideBatteryLevel != settings.hideBatteryLevel ||
         hidePhoneSignal != settings.hidePhoneSignal ||
-        hideClock != settings.hideClock
+        hideClock != settings.hideClock ||
+        hideExitButton != settings.hideExitButton
 }

@@ -52,6 +52,7 @@ import com.andrerinas.openheadunit.utils.CarLauncherManager
 import com.andrerinas.openheadunit.utils.OnboardingLauncherPolicy
 import com.andrerinas.openheadunit.utils.ConnectionIssue
 import com.andrerinas.openheadunit.utils.ConnectionIssues
+import com.andrerinas.openheadunit.utils.DisplayTargets
 import android.content.res.Configuration
 import com.andrerinas.openheadunit.utils.Settings
 import android.os.SystemClock
@@ -214,7 +215,7 @@ class MainActivity : BaseActivity() {
                 ContextCompat.getColor(this, R.color.extreme_dark_background)
             )
         }
-        applyCustomHomeBackground()
+        applyWindowBackground()
 
         val appSettings = Settings(this)
         requestedOrientation = appSettings.screenOrientation.androidOrientation
@@ -232,10 +233,6 @@ class MainActivity : BaseActivity() {
                 AppLog.i("MainActivity: the app is the home app with launcher mode not stored yet, storing car launcher mode")
             }
         }
-
-        // Start main service immediately to handle connections and wireless server
-        val serviceIntent = Intent(this, AapService::class.java)
-        ContextCompat.startForegroundService(this, serviceIntent)
 
         setFullscreen()
 
@@ -268,6 +265,12 @@ class MainActivity : BaseActivity() {
         })
 
         val launchSource = if (savedInstanceState == null) intent?.getStringExtra(EXTRA_LAUNCH_SOURCE) else null
+
+        if (ServiceStartPolicy.waitsForFirstFrame(launchSource, AapService.instance != null)) {
+            armDeferredServiceStart()
+        } else {
+            startPlainService()
+        }
 
         if (launchSource == "USB auto-start") {
             findViewById<View>(R.id.splash_overlay)?.visibility = View.GONE
@@ -1200,6 +1203,7 @@ class MainActivity : BaseActivity() {
 
         if (intentAction == "com.andrerinas.openheadunit.ACTION_EXIT") {
             AppLog.i("MainActivity: Received exit action")
+            serviceStartPending = false
             val exitIntent = Intent(this, AapService::class.java).apply {
                 this.action = AapService.ACTION_STOP_SERVICE
             }
@@ -1265,6 +1269,7 @@ class MainActivity : BaseActivity() {
                 ContextCompat.startForegroundService(this, stopIntent)
             } else if (intentData?.scheme == "headunit" && intentData.host == "exit") {
                 AppLog.i("Received full exit intent via deep link")
+                serviceStartPending = false
                 val exitIntent = Intent(this, AapService::class.java).apply {
                     action = AapService.ACTION_STOP_SERVICE
                 }
@@ -1319,7 +1324,7 @@ class MainActivity : BaseActivity() {
             imm?.hideSoftInputFromWindow(v.windowToken, 0)
         }
         setFullscreen()
-        applyCustomHomeBackground()
+        applyWindowBackground()
 
         checkSetupFlow()
 
@@ -1566,7 +1571,7 @@ class MainActivity : BaseActivity() {
             putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
             addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
-        startActivity(aapIntent)
+        startActivity(aapIntent, DisplayTargets.projectionLaunchOptions(this, Settings(this)))
     }
 
     /** Lights the panel, and asks to lift a keyguard, for a service-raised launch; onPause clears it so a later resume does not. */
@@ -1578,8 +1583,37 @@ class MainActivity : BaseActivity() {
         }
     }
 
+    private var serviceStartPending = false
+    private val deferredServiceStart = Runnable { runDeferredServiceStart() }
+
+    private fun startPlainService() {
+        ContextCompat.startForegroundService(this, Intent(this, AapService::class.java))
+    }
+
+    private fun runDeferredServiceStart() {
+        if (!serviceStartPending) return
+        serviceStartPending = false
+        if (ServiceStartPolicy.sendsDeferredStart(AapService.instance != null)) startPlainService()
+    }
+
+    /** The plain start runs at the first frame, after 3 s, on pause or on destroy, whichever is first. */
+    private fun armDeferredServiceStart() {
+        serviceStartPending = true
+        val decor = window.decorView
+        decor.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                val observer = decor.viewTreeObserver
+                if (observer.isAlive) observer.removeOnPreDrawListener(this)
+                decor.post(deferredServiceStart)
+                return true
+            }
+        })
+        decor.postDelayed(deferredServiceStart, ServiceStartPolicy.FALLBACK_MS)
+    }
+
     override fun onPause() {
         super.onPause()
+        runDeferredServiceStart()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setTurnScreenOn(false)
         if (isOrientationReceiverRegistered) {
             unregisterReceiver(orientationReceiver)
@@ -1628,6 +1662,8 @@ class MainActivity : BaseActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        window.decorView.removeCallbacks(deferredServiceStart)
+        runDeferredServiceStart()
         ActivityState.release(this, findViewById(R.id.auto_connect_loading_custom_image))
         if (isFinishReceiverRegistered) {
             unregisterReceiver(finishReceiver)
@@ -1645,15 +1681,6 @@ class MainActivity : BaseActivity() {
             HomeFragment.resetAutoStart()
             hasRequestedPermissionsThisSession = false
         }
-    }
-
-    fun applyCustomHomeBackground() {
-        findViewById<ImageView>(R.id.custom_home_background)?.let {
-            try { ActivityState.glide(this).clear(it) } catch (_: Exception) {}
-            it.setImageDrawable(null)
-            it.visibility = View.GONE
-        }
-        applyWindowBackground()
     }
 
     companion object {

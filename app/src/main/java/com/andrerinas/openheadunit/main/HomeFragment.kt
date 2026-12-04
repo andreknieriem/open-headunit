@@ -322,11 +322,6 @@ class HomeFragment : Fragment() {
 
         val appSettings = App.provide(requireContext()).settings
 
-        if (appSettings.autoStartOnScreenOn || appSettings.autoStartOnBoot) {
-            ContextCompat.startForegroundService(requireContext(),
-                Intent(requireContext(), AapService::class.java))
-        }
-
         viewLifecycleOwner.lifecycleScope.launch {
             val isAutoConnectEnabled = appSettings.autoStartSelfMode ||
                 appSettings.autoConnectLastSession ||
@@ -1895,8 +1890,62 @@ class HomeFragment : Fragment() {
         }
     }
 
+    private fun isCarPlayLive(): Boolean {
+        val svc = AapService.instance ?: return false
+        return svc.carPlayNativeManagerIfMade?.isLive == true ||
+            svc.carPlayWirelessManagerIfMade?.isLive == true
+    }
+
+    private fun openCarPlayProjection() {
+        startActivity(com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeActivity.intent(requireContext()))
+    }
+
+    private fun handleCarPlayOnlyAction(wireless: Boolean) {
+        if (isCarPlayLive()) {
+            openCarPlayProjection()
+            return
+        }
+        val ctx = requireContext()
+        if (wireless) {
+            if (!com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring.enabled(ctx)) {
+                startActivity(Intent(ctx, SettingsActivity::class.java))
+                return
+            }
+            val svc = AapService.instance
+            if (svc != null) {
+                viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                    val started = svc.carPlayWirelessManager?.start() == true
+                    withContext(Dispatchers.Main) {
+                        if (isAdded) {
+                            ToastUtils.showToast(
+                                ctx,
+                                if (started) R.string.home_subtitle_carplay_listening else R.string.carplay_native_status,
+                                Toast.LENGTH_SHORT,
+                                force = true,
+                            )
+                            renderHome()
+                        }
+                    }
+                }
+            }
+        } else {
+            AapService.instance?.checkAlreadyConnectedUsb()
+            ToastUtils.showToast(ctx, R.string.home_title_carplay_ready, Toast.LENGTH_SHORT, force = true)
+            renderHome()
+        }
+    }
+
     private fun onPrimaryActionClicked() {
+        if (isCarPlayLive()) {
+            openCarPlayProjection()
+            return
+        }
+        val appSettings = App.provide(requireContext()).settings
         val decision = decision ?: return
+        if (!appSettings.showsAndroidAuto()) {
+            handleCarPlayOnlyAction(wireless = decision.primary == HomePrimaryPolicy.Connection.WIFI)
+            return
+        }
         when (decision.status) {
             HomePrimaryPolicy.Status.ACTIVE_SESSION -> openProjection()
             // Ends the wait; the auto-connect that was counting down starts right away.
@@ -1957,6 +2006,14 @@ class HomeFragment : Fragment() {
     }
 
     private fun onUsbClicked() {
+        if (isCarPlayLive()) {
+            openCarPlayProjection()
+            return
+        }
+        if (!App.provide(requireContext()).settings.showsAndroidAuto()) {
+            handleCarPlayOnlyAction(wireless = false)
+            return
+        }
         if (showsBringUp(HomePrimaryPolicy.Connection.USB)) return
         // Already connected to Android Auto - just show projection
         if (commManager.isConnected) {
@@ -2045,6 +2102,14 @@ class HomeFragment : Fragment() {
     }
 
     private fun onWifiClicked() {
+        if (isCarPlayLive()) {
+            openCarPlayProjection()
+            return
+        }
+        if (!App.provide(requireContext()).settings.showsAndroidAuto()) {
+            handleCarPlayOnlyAction(wireless = true)
+            return
+        }
         if (showsBringUp(HomePrimaryPolicy.Connection.WIFI)) return
         // With a session up the wireless tile is the way back to it, the same as the USB one. It
         // used to do nothing, and on a page without the main button nothing else led back.

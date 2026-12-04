@@ -94,7 +94,11 @@ class CommManager {
  private fun dropOwedScans(){}
  private fun noteHandshakeOutcome(silent:Boolean){}
  private fun settleSessionClaim(formed:Boolean){}
- private fun noteSessionEnded(renderedAnyFrame:Boolean, deliberateEnd:Boolean=false){}
+ @Volatile private var sessionLink:Pair<ProjectionConnection,VideoStarvationPolicy.Link>?=null
+ val linkReads=mutableListOf<ProjectionConnection>()
+ private fun readSessionLink(conn:ProjectionConnection):VideoStarvationPolicy.Link?{linkReads.add(conn);return if(conn is SocketProjectionConnection && !conn.isLoopbackPeer) VideoStarvationPolicy.Link("radio") else null}
+ val endedLinks=mutableListOf<VideoStarvationPolicy.Link?>()
+ private fun noteSessionEnded(renderedAnyFrame:Boolean, deliberateEnd:Boolean=false, link:VideoStarvationPolicy.Link?=null){endedLinks.add(link)}
  val connectionState get()=_connectionState
  val state get()=_connectionState.value
  fun owner()=checkNotNull(_transport)
@@ -162,10 +166,14 @@ class AapTransport(
  private var connection:ProjectionConnection?=null
  private var sendThread:HandlerThread?=null
  private var pollThread:HandlerThread?=null
- private var videoThread:HandlerThread?=null
  private var sendHandler:Handler?=null
  private var pollHandler:Handler?=null
- private var videoHandler:Handler?=null
+ private val videoLane=VideoLane();@Volatile private var auxVideoLane:VideoLane?=null
+ @Volatile private var auxDecoderWired:VideoDecoder?=null
+ @Volatile private var lastAuxCycleMs=0L;@Volatile private var auxCycleStopExpected=false
+ private val auxCycleGainRunnable=Runnable{}
+ private fun requestAuxKeyframe(reason:String,minIntervalMs:Long=0L){}
+ private object SecondaryVideoFocusPolicy{const val AUX_DROP_CYCLE_MIN_INTERVAL_MS=15_000L}
  private var aapRead:AapRead?=null
  private val quitLock=Any()
  private var peerRequestedClose=false
@@ -181,9 +189,6 @@ class AapTransport(
  private val sensorSubscriptions=SensorSubscriptions()
  private val bluetoothControl=BluetoothControl()
  private val presentationController=PresentationController()
- private val videoBufferPool=ConcurrentLinkedQueue<ByteArray>()
- private val videoBacklog=java.util.concurrent.atomic.AtomicInteger()
- private val videoShedTotal=java.util.concurrent.atomic.AtomicLong()
  private var lastMessageReceivedMs=0L
  private val linkGapMonitor=Monitor();private val videoGapMonitor=Monitor();private val audioGapMonitor=Monitor()
  private val startedAudioChannels=HashSet<Int>();private var audioTimingActive=false
@@ -198,7 +203,7 @@ class AapTransport(
  private fun triggerFocusCycleRecovery(escalatable:Boolean,wireCorruption:Boolean){}
  private fun onKeyframeRepairedPicture(){}
  private fun send(message:AapMessage){}
- private fun sendEncryptedMessage(data:Any,length:Int)=0
+ private fun sendEncryptedMessage(data:Any,length:Int)=AapTlsWriter.Result.SENT
  private fun endFocusCycle(){}
  private fun handshake(conn:ProjectionConnection, usbIdentity:UsbRecoveryDevice?):Boolean {
   handshakeHook?.invoke()
@@ -213,9 +218,12 @@ class AapTransport(
  fun installReader(reader:AapRead){aapRead=reader}
  fun postPoll(task:()->Unit){check(checkNotNull(pollHandler).post(Runnable{task()}))}
  fun pollSnapshot()=checkNotNull(pollThread)
- fun liveWorkers()=listOfNotNull(sendThread,pollThread,videoThread).count{it.isAlive}
+ fun liveWorkers()=listOfNotNull(sendThread,pollThread,videoLane.thread,auxVideoLane?.thread).count{it.isAlive}
  companion object {const val MSG_POLL=1;const val KEEPALIVE_INTERVAL_MS=1_000L;@Volatile var handshakeHook:(()->Unit)?=null;var forcedFailure:HandshakeFailure?=null}
 '''
+# Double the I/O, but compile the extracted stop() against the production write outcomes.
+write_result=extract((base/'aap/AapTlsWriter.kt').read_text(), 'enum class Result')
+transport_head='object AapTlsWriter { '+write_result+' }\n'+transport_head
 callback_start=transport.index("    private val decoderErrorCallback:")
 callback_end=transport.index("    init {",callback_start)
 transport_head=transport_head.replace("// CALLBACK MEMBERS",transport[callback_start:callback_end])
@@ -228,6 +236,7 @@ transport_fixture=transport_head+'\n'.join(extract(transport,n) for n in [
 bulk=(base/'aap/AapReadMultipleMessages.kt').read_text()
 process=extract(bulk,'private fun processBulk()')
 (OUT/'AapReadRecoveryPolicy.kt').write_text((base/'aap/AapReadRecoveryPolicy.kt').read_text().replace('package com.andrerinas.openheadunit.aap', 'package lifecycle'))
+(OUT/'AapThreadNames.kt').write_text((base/'aap/AapThreadNames.kt').read_text().replace('package com.andrerinas.openheadunit.aap', 'package lifecycle'))
 support=r'''
 object AppLog {
  @Volatile var hook:((String)->Unit)?=null
@@ -248,9 +257,19 @@ class AapAudio(decoder:AudioDecoder,private val settings:Settings){
 }
 class AudioConfig{val enabled=true;val staticFocus=false;val focusMode=0}
 class DimState{ fun resetForNewSession(){} }
-class VideoDecoder{var framesRenderedThisSession=0L;fun beginSession(){framesRenderedThisSession=0L};var onDecoderError:((String)->Unit)?=null;var onKeyframeStarved:(()->Unit)?=null;var onFrameDropped:(()->Unit)?=null;var onKeyframeObserved:(()->Unit)?=null;fun stop(s:String){}}
+class VideoDecoder{var framesRenderedThisSession=0L;fun beginSession(){framesRenderedThisSession=0L};var onDecoderError:((String)->Unit)?=null;var onKeyframeStarved:(()->Unit)?=null;var onFrameDropped:(()->Unit)?=null;var onKeyframeObserved:(()->Unit)?=null
+ val stops=CopyOnWriteArrayList<String>();@Volatile var stopHook:((String)->Unit)?=null;fun stop(s:String){stopHook?.invoke(s);stops.add(s)}}
+class AppComponentDouble{@Volatile var auxVideoDecoder:VideoDecoder?=null}
+object App{val component=AppComponentDouble();fun provide(c:Context)=component}
 class AapVideo{fun release(){}}
 object ProjectionHealthRecorder{fun reset(){}}
+object SecondScreenHub{fun open(context:Context,settings:Settings,onKeyframeNeeded:()->Unit):Any?=null;fun close(){}}
+class VideoLane{
+ @Volatile var thread:HandlerThread?=null
+ fun start(){val t=HandlerThread("video",0);t.start();thread=t}
+ fun quit(){thread?.quit()}
+ fun release(){thread=null}
+}
 open class AapRead{@Volatile protected var isStopped=false;fun stop(){isStopped=true;retirePresentation()};var onRetirePresentation:(()->Unit)?=null;fun retirePresentation(){onRetirePresentation?.invoke()};companion object{var creations=0};object Factory{
  fun create(connection:ProjectionConnection,transport:AapTransport,mic:Any,audio:AapAudio,video:AapVideo,
  settings:Settings,context:Context,metadata:((Any,Any)->Unit)?,playback:((Any,Any)->Unit)?,closed:((Any)->Unit)?,session:AaPresentationSession,nightOverlayState:Any?=null):AapRead{creations++;return AapRead()}
@@ -285,6 +304,7 @@ object ConnectionIssue{const val HEADUNIT_SERVER_NOT_ANSWERING=0}
 object ConnectionIssues{fun clear(c:Context,issue:Int){}}
 object ConnectionStageTracker{fun endAttempt(){};fun clear(){};val stage=MutableStateFlow(ConnectionStage.NONE)}
 object ConnectionStage{const val NONE=0;const val USB_ATTACHED=1;const val USB_SWITCHING=2}
+object VideoStarvationPolicy{data class Link(val tag:String)}
 object TeardownGuard{fun runThenClose(teardown:()->Unit,close:()->Unit,onError:(String,Exception)->Unit){try{teardown()}catch(e:Exception){onError("teardown",e)}finally{close()}}}
 fun await(latch:CountDownLatch){check(latch.await(5,TimeUnit.SECONDS)){"probe barrier timed out"}}
 
@@ -745,6 +765,9 @@ fun terminalRouteSnapshots()=runBlocking {
   val ended=c.state as ConnectionState.Disconnected
   check(ended.hadPhysicalConnection && ended.wasLoopbackSession==loopback){"lost retiring route: $route"}
   c.cleanups()
+  val handshook=route=="transport"
+  check((c.endedLinks.lastOrNull()!=null)==(handshook && !loopback)){"wrong session link at end: $route loopback=$loopback ${c.endedLinks}"}
+  check(c.linkReads.size==(if(handshook)1 else 0)){"link read outside the handshake: $route ${c.linkReads}"}
   check(c.network()==null && !c.isLoopbackSession)
   check(ended.hadPhysicalConnection && ended.wasLoopbackSession==loopback){"cleanup changed route snapshot: $route"}
   c.close()
@@ -829,7 +852,42 @@ fun failedAttemptDoesNotInheritPhysicalSuccess()=runBlocking {
  println("PASS new failed attempts do not inherit physical success from the previous connection")
 }
 """
-extra=extra.replace('fun main(){', 'fun main(){\n usbSaveOpenFailures();failedAttemptDoesNotInheritPhysicalSuccess();rearmSnapshotIdentifiesConnectingAttempt();terminalRouteSnapshots();settingsActionCancellation()')
+extra += r"""
+fun auxDecoderStopsAtSessionEnd()=runBlocking {
+ try {
+  run {
+   val aux=VideoDecoder();App.component.auxVideoDecoder=aux
+   val c=CommManager();c.startHandshake();c.startReading();val old=c.owner()
+   var workersAtStop=-1;aux.stopHook={workersAtStop=old.liveWorkers()}
+   c.disconnect(sendByeBye=false,honorKillOnDisconnect=false);c.cleanups();c.awaitCleanup()
+   check(aux.stops==listOf("CommManager: doDisconnect (second screen)")){"aux stops: ${aux.stops}"}
+   check(c.videoDecoder.stops.contains("CommManager: doDisconnect")){"main stops: ${c.videoDecoder.stops}"}
+   check(workersAtStop==0){"aux decoder stopped with $workersAtStop live workers"}
+   c.close()
+   println("PASS the second screen decoder stops at session end, after the workers are joined")
+  }
+  run {
+   val aux=VideoDecoder();App.component.auxVideoDecoder=aux
+   val c=CommManager();c.startHandshake();c.startReading();val conn=checkNotNull(c.network())
+   c.videoDecoder.stopHook={throw IllegalStateException("injected main decoder stop failure")}
+   c.disconnect(sendByeBye=false,honorKillOnDisconnect=false);c.cleanups();c.awaitCleanup()
+   check(aux.stops.size==1){"aux stops: ${aux.stops}"}
+   check(conn.closed){"a throwing main decoder stop skipped the close"}
+   c.videoDecoder.stopHook=null;c.close()
+   println("PASS a throwing main decoder stop still stops the second screen decoder")
+  }
+  run {
+   App.component.auxVideoDecoder=null
+   val c=CommManager();c.startHandshake();c.startReading();val conn=checkNotNull(c.network())
+   c.disconnect(sendByeBye=false,honorKillOnDisconnect=false);c.cleanups();c.awaitCleanup()
+   check(c.state is ConnectionState.Disconnected && conn.closed)
+   c.close()
+   println("PASS a session with no second screen decoder disconnects as before")
+  }
+ } finally { App.component.auxVideoDecoder=null }
+}
+"""
+extra=extra.replace('fun main(){', 'fun main(){\n usbSaveOpenFailures();failedAttemptDoesNotInheritPhysicalSuccess();rearmSnapshotIdentifiesConnectingAttempt();terminalRouteSnapshots();settingsActionCancellation();auxDecoderStopsAtSessionEnd()')
 (OUT/'Probe.kt').write_text(manager+transport_fixture+support+extra)
 (OUT/'Os.kt').write_text(r'''package android.os
 import java.util.concurrent.*

@@ -89,6 +89,7 @@ object SettingsBackupManager {
         "hide-battery-level" to ValueType.BOOLEAN,
         "hide-phone-signal" to ValueType.BOOLEAN,
         "hide-clock" to ValueType.BOOLEAN,
+        "hide-exit-button" to ValueType.BOOLEAN,
         "narrow-band-profile-cap" to ValueType.BOOLEAN,
         "use-aaudio-output" to ValueType.BOOLEAN,
         "custom-self-mode-button-color" to ValueType.INT,
@@ -117,6 +118,7 @@ object SettingsBackupManager {
         "external-bt-zj-socket-transport" to ValueType.BOOLEAN,
         "device-specific-head-unit-model" to ValueType.STRING,
         "device-specific-pause-projection-on-reverse" to ValueType.BOOLEAN,
+        "device-specific-lynk-co-wifi-ipcp" to ValueType.BOOLEAN,
         "wifi-scan-enabled" to ValueType.BOOLEAN,
         "wifi-scan-fyt-auto-start" to ValueType.BOOLEAN,
         "allow-devices" to ValueType.STRING_SET,
@@ -240,6 +242,8 @@ object SettingsBackupManager {
         "auto-start-wifi-ssid" to ValueType.STRING,
         "listen-for-usb-devices" to ValueType.BOOLEAN,
         "usb-wireless-dongle" to ValueType.BOOLEAN,
+        "carplay-box-enabled" to ValueType.BOOLEAN,
+        "carplay-native-enabled" to ValueType.BOOLEAN,
         "reopen-on-reconnection" to ValueType.BOOLEAN,
         "auto-connect-priority-order" to ValueType.STRING,
         "auto-start-bt-macs" to ValueType.STRING_SET,
@@ -276,6 +280,7 @@ object SettingsBackupManager {
         "kill-on-disconnect" to ValueType.BOOLEAN,
         "show-over-lock-screen" to ValueType.BOOLEAN,
         "night-overlay-while-locked" to ValueType.BOOLEAN,
+        "locked-gestures" to ValueType.BOOLEAN,
         "auto-enable-hotspot" to ValueType.BOOLEAN,
         "use-system-hotspot" to ValueType.BOOLEAN,
         "headunit-server-network" to ValueType.INT,
@@ -326,6 +331,16 @@ object SettingsBackupManager {
         "usb-blacklist" to ValueType.STRING_SET
     )
 
+    /**
+     * Keys a reset clears but no backup carries and no import writes. Naming an app that gets the
+     * navigation updates is a data-sharing grant, so only the user makes it, on this unit: neither
+     * a backup file from elsewhere nor another app sending ACTION_SET_SETTINGS while external
+     * configuration is on may name an app, least of all itself.
+     */
+    internal val resetOnlyKeys = setOf(
+        Settings.KEY_NAVIGATION_UPDATE_SHARE_PACKAGES
+    )
+
     private val wifiScanBackupKeys = mapOf(
         "wifi-scan-enabled" to "enabled",
         "wifi-scan-fyt-auto-start" to "fyt-auto-start"
@@ -366,10 +381,12 @@ object SettingsBackupManager {
         "hide-battery-level",
         "hide-phone-signal",
         "hide-clock",
+        "hide-exit-button",
         "narrow-band-profile-cap",
         "use-aaudio-output",
         "device-specific-head-unit-model",
         "device-specific-pause-projection-on-reverse",
+        "device-specific-lynk-co-wifi-ipcp",
         "wifi-scan-enabled",
         "wifi-scan-fyt-auto-start"
     )
@@ -508,7 +525,7 @@ object SettingsBackupManager {
 
     fun resetPreferencesToDefaults(prefs: SharedPreferences): ResetResult {
         val existingPreferences = prefs.all
-        val changedKeys = backupKeys.keys
+        val changedKeys = (backupKeys.keys + resetOnlyKeys)
             .filter { key -> existingPreferences.containsKey(key) }
             .toCollection(linkedSetOf())
 

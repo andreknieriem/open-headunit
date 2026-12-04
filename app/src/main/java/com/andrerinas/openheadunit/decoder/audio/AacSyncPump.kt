@@ -4,6 +4,13 @@ package com.andrerinas.openheadunit.decoder.audio
 internal object AacSyncPump {
     const val INPUT_TIMEOUT_MS = 200L
     const val POLL_MS = 5L
+    const val ACTIVE_WAIT_MS = 10L
+    const val IDLE_WAIT_MS = 250L
+
+    /** After this long with no input accepted and no output copied, the codec holds nothing. */
+    const val QUIET_TAIL_MS = 300L
+
+    fun inputWaitMs(quietMs: Long): Long = if (quietMs >= QUIET_TAIL_MS) IDLE_WAIT_MS else ACTIVE_WAIT_MS
 
     fun awaitInput(nowMs: () -> Long, isRunning: () -> Boolean,
                    drainOutput: () -> Unit, dequeueInput: (Long) -> Int): Int {

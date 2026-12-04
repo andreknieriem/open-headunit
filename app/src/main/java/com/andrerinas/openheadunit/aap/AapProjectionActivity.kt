@@ -43,6 +43,7 @@ import com.andrerinas.openheadunit.input.InputAction
 import com.andrerinas.openheadunit.input.InputActionCodec
 import com.andrerinas.openheadunit.input.LocalAction
 import com.andrerinas.openheadunit.input.TwoFingerGestureTracker
+import com.andrerinas.openheadunit.input.KeyBindingSnapshot
 import com.andrerinas.openheadunit.main.AppLauncher
 import com.andrerinas.openheadunit.utils.ActivityState
 import kotlinx.coroutines.launch
@@ -55,10 +56,19 @@ import com.andrerinas.openheadunit.decoder.video.VideoDimensionsListener
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.AppThemeManager
 import com.andrerinas.openheadunit.utils.ScreenPower
+import com.andrerinas.openheadunit.input.KeyLearnPolicy
 import com.andrerinas.openheadunit.input.LockedInputPolicy
 import com.andrerinas.openheadunit.input.LockedViewPolicy
+import com.andrerinas.openheadunit.input.LockedGestureTracker
+import com.andrerinas.openheadunit.input.LockedGestureFeed
+import com.andrerinas.openheadunit.input.LockedTouchPolicy
 import com.andrerinas.openheadunit.utils.BluetoothHelper
 import com.andrerinas.openheadunit.utils.CarLauncherManager
+import com.andrerinas.openheadunit.utils.DisplayTargets
+import com.andrerinas.openheadunit.view.AuxDisplayPresentation
+import com.andrerinas.openheadunit.secondscreen.SecondScreenOutputPolicy
+import com.andrerinas.openheadunit.secondscreen.SecondScreenHub
+import com.andrerinas.openheadunit.decoder.video.AuxDisplayProfilePolicy
 import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreen
 import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreenPolicy
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
@@ -74,6 +84,7 @@ import com.andrerinas.openheadunit.view.ProjectionView
 import com.andrerinas.openheadunit.view.TextureProjectionView
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.ToastUtils
+import com.andrerinas.openheadunit.utils.TsMainUiAudioChannel
 import com.andrerinas.openheadunit.view.OverlayTouchView
 import com.andrerinas.openheadunit.view.PerformanceOverlay
 import com.andrerinas.openheadunit.view.NightProjectionOverlay
@@ -104,17 +115,20 @@ import java.io.File
 
 class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, VideoDimensionsListener {
 
-    private enum class OverlayState { STARTING, RECONNECTING, HIDDEN }
+    private enum class OverlayState { STARTING, RECONNECTING, USB_IDLE, HIDDEN }
 
     private lateinit var projectionView: IProjectionView
     private val videoDecoder: VideoDecoder by lazy { App.provide(this).videoDecoder }
     private val settings: Settings by lazy { Settings(this) }
-    private val cachedKeyBindings: Map<Int, InputAction> by lazy { settings.keyBindings }
+    private val keyBindingSnapshot = KeyBindingSnapshot { settings.keyBindings }
+    private val cachedKeyBindings: Map<Int, InputAction> get() = keyBindingSnapshot.current
 
     // "Show over lock screen": the open exit dialog (closed when the unit locks), the last
     // "Locked" hint, and the receiver that follows screen-off and unlock.
     private var exitDialog: androidx.appcompat.app.AlertDialog? = null
     private var lastLockedHintMs = 0L
+    /** Follows the current touch on a locked unit when "Gestures while locked" is on. */
+    private var lockedGesture: LockedGestureTracker? = null
     private var isLockStateReceiverRegistered = false
     private val lockStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -194,6 +208,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private var nightOverlay: NightProjectionOverlay? = null
     /** True while the night overlay is up because "Night overlay while locked" put it up. */
     private var lockedUnitOwnsOverlay = false
+
+    /** The "Night overlay while locked" setting, read when the lock state is, not on every touch event. */
+    private var nightOverlayWhileLockedOn = false
     private var dimmerView: ProjectionDimmerView? = null
     private val performanceOverlay by lazy {
         PerformanceOverlay(settings) { videoDecoder.lastFrameRenderedMs }
@@ -274,20 +291,24 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             val gap = SystemClock.elapsedRealtime() - lastFrame
             val linkQuiet = linkQuietMs()
             val pictureStopped = gap > ProjectionWatchdogPolicy.FRAME_GAP_MS
-            if (overlayState == OverlayState.HIDDEN &&
-                ProjectionWatchdogPolicy.shouldShowReconnecting(gap, linkQuiet)
-            ) {
+            val quiet = ProjectionWatchdogPolicy.shouldShowReconnecting(gap, linkQuiet)
+            val usb = commManager.isUsbSession
+            val watchingIdle = overlayState == OverlayState.HIDDEN || overlayState == OverlayState.USB_IDLE
+            val showLost = watchingIdle && quiet && (!usb || commManager.usbIdleProbeTimedOut())
+            if (overlayState == OverlayState.HIDDEN && showLost) {
                 AppLog.w(
                     "AapProjectionActivity: picture idle for ${gap}ms and the link has been silent " +
                         "for ${describeQuiet(linkQuiet)} - treating this as a lost connection"
                 )
-                showReconnectingOverlay()
+                showReconnectingOverlay(if (usb) OverlayState.USB_IDLE else OverlayState.RECONNECTING)
+            } else if (overlayState == OverlayState.USB_IDLE && !showLost) {
+                hideReconnectingOverlay("USB idle check cleared")
             } else if (overlayState == OverlayState.RECONNECTING && gap < 2000) {
                 hideReconnectingOverlay("frames resumed")
             } else {
                 if (!pictureStopped) {
                     lastIdleReportMs = 0L
-                } else if (overlayState == OverlayState.HIDDEN) {
+                } else if (overlayState == OverlayState.HIDDEN && !quiet) {
                     reportIdlePicture(gap, linkQuiet)
                 }
                 // Decoder producing but display possibly frozen (issue #650).
@@ -1113,7 +1134,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         override fun onReceive(context: Context, intent: Intent) {
             val event: KeyEvent? = IntentCompat.getParcelableExtra(intent, KeyIntent.extraEvent, KeyEvent::class.java)
             event?.let {
-                onKeyEvent(it.keyCode, it.action == KeyEvent.ACTION_DOWN)
+                onKeyEvent(it.keyCode, it.action == KeyEvent.ACTION_DOWN, intent.getStringExtra(KeyLearnPolicy.EXTRA_ROUTE))
             }
         }
     }
@@ -1141,6 +1162,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // ensures the window manager has correctly resolved the display's physical orientation
         // before we lock it.
         applyOrientationSettings()
+        logLandedDisplay()
 
         // In onCreate and not onStart: the whole point is to hear a call while the activity is
         // stopped behind the phone's call screen.
@@ -1426,6 +1448,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         watchdogHandler.removeCallbacks(exitRunnable)
         watchdogHandler.removeCallbacks(fytCallScreenRunnable)
         FytCallScreen.restore(this)
+        TsMainUiAudioChannel.cancel()
         if (isOrientationReceiverRegistered) {
             unregisterReceiver(orientationReceiver)
             isOrientationReceiverRegistered = false
@@ -1483,8 +1506,14 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // Again here: the setting may have changed in the settings screen.
         applyShowOverLockScreen()
         refreshLockedInput("resume")
+        keyBindingSnapshot.reload()
         closeCallRaiseEpisode("the projection is back in front")
         AppLog.i("AapProjectionActivity: onResume")
+        // Coming back from the stock car screen on a Topway unit leaves the speakers on the car.
+        // Only ask MainUI for Android audio when Audio Sink is enabled; when audio stays on OEM
+        // car Bluetooth, sending CLOSEMEDIA forces iDrive/NTG5.2 to switch away to AUX/radio.
+        TsMainUiAudioChannel.restore(this, "projection resumed", settings.enableAudioSink)
+        showAuxDisplay()
         // Show the one-time rename notice even here, on top of an active projection.
         RenameNotice.maybeShow(this, App.provide(this).settings)
         Aa174Notice.maybeShow(this, App.provide(this).settings)
@@ -1578,6 +1607,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
      * screen's dialogs and brings Android Auto's map to the front.
      */
     private fun refreshLockedInput(reason: String, screenOff: Boolean = false) {
+        LockedInputPolicy.mediaKeys = settings.lockedGestures
+        nightOverlayWhileLockedOn = settings.nightOverlayWhileLocked
         val enabled = settings.showOverLockScreen
         val deviceLocked = if (LockedInputPolicy.needsLockState(enabled, screenOff)) isDeviceLockedNow() else null
         val engage = LockedInputPolicy.shouldEngage(enabled, deviceLocked, screenOff)
@@ -1608,7 +1639,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         val visible = overlay.visibility == View.VISIBLE
         if (!visible) lockedUnitOwnsOverlay = false
         when (LockedViewPolicy.decide(LockedInputPolicy.engaged, settings.nightOverlayWhileLocked,
-            visible, lockedUnitOwnsOverlay)) {
+            visible, lockedUnitOwnsOverlay, settings.lockedOverlayChosen)) {
             LockedViewPolicy.Step.SHOW -> {
                 showNightOverlay()
                 lockedUnitOwnsOverlay = true
@@ -1623,6 +1654,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
     }
 
+    /** A swipe on the locked unit chose the night overlay or the map; the choice is kept for the next lock. */
+    private fun chooseLockedView(overlay: Boolean) {
+        settings.lockedOverlayChosen = overlay
+        syncLockedView()
+    }
+
     /** Asks the system to lift the keyguard; a secure one shows its PIN, pattern or password screen. */
     private fun requestUnlock() {
         ScreenPower.requestDismissKeyguard(this, "AapProjectionActivity (Back on a locked unit)")
@@ -1634,6 +1671,57 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         if (now - lastLockedHintMs < LOCKED_HINT_INTERVAL_MS) return
         lastLockedHintMs = now
         ToastUtils.showToast(this, getString(R.string.show_over_lock_screen_locked_toast), Toast.LENGTH_SHORT)
+    }
+
+    /**
+     * A touch on a locked unit. Nothing of it goes to the phone. With "Gestures while locked" on,
+     * two fingers can swipe or tap for the media keys; with "Night overlay while locked" on, they
+     * can swipe down or up to change the view. One finger alone gets the "Locked" note.
+     */
+    private fun onLockedTouch(ev: MotionEvent) {
+        val overlaySwipes = nightOverlayWhileLockedOn
+        if (!LockedTouchPolicy.followsGestures(LockedInputPolicy.mediaKeys, overlaySwipes)) {
+            lockedGesture = null
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN) showLockedHint()
+            return
+        }
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN ->
+                lockedGesture = LockedGestureTracker(resources.displayMetrics.density)
+            MotionEvent.ACTION_UP -> {
+                if (lockedGesture?.sawSecondFinger != true) showLockedHint()
+                lockedGesture = null
+            }
+            MotionEvent.ACTION_CANCEL -> lockedGesture = null
+            else -> {
+                // The feed reads the fingers; this screen reads coordinates only in the overlay's frame.
+                val tracker = lockedGesture ?: return
+                val gesture = LockedGestureFeed.feed(tracker, ev) ?: return
+                performLockedGesture(LockedTouchPolicy.outcome(gesture, LockedInputPolicy.mediaKeys, overlaySwipes))
+            }
+        }
+    }
+
+    /** Carries out what [LockedTouchPolicy] answered for a locked-unit gesture. */
+    private fun performLockedGesture(outcome: LockedTouchPolicy.Outcome) {
+        val keyCode = when (outcome) {
+            LockedTouchPolicy.Outcome.None -> return
+            is LockedTouchPolicy.Outcome.ShowView -> {
+                chooseLockedView(overlay = outcome.overlay)
+                return
+            }
+            is LockedTouchPolicy.Outcome.MediaKey -> outcome.keyCode
+        }
+        val label = when (keyCode) {
+            KeyEvent.KEYCODE_MEDIA_NEXT -> R.string.key_media_next
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> R.string.key_media_prev
+            else -> R.string.key_media_play_pause
+        }
+        AppLog.i("AapProjectionActivity: locked-unit gesture sends key $keyCode")
+        // Straight to the transport, past the keymap: a gesture is not a learned hardware key.
+        commManager.send(keyCode, true)
+        commManager.send(keyCode, false)
+        ToastUtils.showToast(this, label, Toast.LENGTH_SHORT)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -1662,9 +1750,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         ToastUtils.showToast(this, getString(text), Toast.LENGTH_LONG)
     }
 
-    private fun showReconnectingOverlay() {
+    private fun showReconnectingOverlay(state: OverlayState = OverlayState.RECONNECTING) {
         AppLog.i("Showing reconnecting overlay")
-        overlayState = OverlayState.RECONNECTING
+        overlayState = state
         val overlay = findViewById<View>(R.id.loading_overlay) ?: return
         if (settings.hudMirroring) {
             overlay.scaleX = -1.0f
@@ -1858,6 +1946,63 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     override fun onRetainCustomNonConfigurationInstance(): Any? {
         return true
+    }
+
+    private var auxPresentation: AuxDisplayPresentation? = null
+
+    /**
+     * Shows the auxiliary display's window. Hosted here, not in the service, because a Presentation
+     * from a service needs the overlay permission.
+     */
+    private fun showAuxDisplay() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN_MR1) return
+        if (!settings.auxDisplayEnabled) return
+        if (settings.auxOutput != SecondScreenOutputPolicy.Output.ANDROID_DISPLAY) return
+        if (auxPresentation?.isShowing == true) return
+        val display = DisplayTargets.display(this, settings.auxDisplayId) ?: run {
+            AppLog.w("AapProjectionActivity: the auxiliary display ${settings.auxDisplayId} is not attached")
+            return
+        }
+        // Read from the panel, not the announcement: this runs before the session's service discovery.
+        val panel = SecondScreenHub.androidDisplayTarget(this, settings) ?: run {
+            AppLog.w("AapProjectionActivity: display ${settings.auxDisplayId} cannot carry a second screen")
+            return
+        }
+        try {
+            // The size announced for this panel says how much margin each frame carries.
+            val (scaleX, scaleY) = AuxDisplayProfilePolicy.marginCropScale(
+                AuxDisplayProfilePolicy.profileFor(panel.widthPx, panel.heightPx, panel.densityDpi)
+            )
+            val presentation = AuxDisplayPresentation(this, display, App.provide(this).requireAuxVideoDecoder(), scaleX, scaleY) {
+                commManager.requestAuxKeyframe("the auxiliary surface was recreated")
+            }
+            presentation.show()
+            auxPresentation = presentation
+            AppLog.i("AapProjectionActivity: the auxiliary display is up on ${display.displayId}")
+        } catch (e: Exception) {
+            // Never fatal to the session: the main picture is the one the driver is using.
+            AppLog.e("AapProjectionActivity: could not open the auxiliary display: ${e.message}")
+            auxPresentation = null
+        }
+    }
+
+    private fun dismissAuxDisplay() {
+        try { auxPresentation?.dismiss() } catch (_: Exception) {}
+        auxPresentation = null
+    }
+
+    /**
+     * Logs where the projection came up against where it was aimed. A launch refused a display fails
+     * silently, and the session then keeps a geometry measured on the wrong panel.
+     */
+    private fun logLandedDisplay() {
+        val landedOn = DisplayTargets.displayIdOf(this)
+        val asked = DisplayTargets.choose(this, settings).displayId
+        if (landedOn == asked) {
+            AppLog.i("AapProjectionActivity: projecting on display $landedOn")
+        } else {
+            AppLog.w("AapProjectionActivity: asked for display $asked but came up on $landedOn")
+        }
     }
 
     private fun applyVirtualDisplayFix() {
@@ -2348,13 +2493,15 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private val commManager get() = App.provide(this).commManager
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        // A locked unit takes no touch at all: not Android Auto's, not this screen's buttons or
-        // gestures. Re-read the lock state on each new touch in case a broadcast was missed.
+        // A locked unit passes no touch on: not to Android Auto, not to this screen's buttons or
+        // its unlocked gestures. Re-read the lock state on each new touch in case a broadcast was
+        // missed.
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) refreshLockedInput("touch")
         if (LockedInputPolicy.engaged) {
-            if (ev.actionMasked == MotionEvent.ACTION_DOWN) showLockedHint()
+            onLockedTouch(ev)
             return true
         }
+        lockedGesture = null
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             consumeGestureUntilUp = false
             clearTwoFingerTracking()
@@ -2543,7 +2690,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     /** What a gesture does: the same choices a key binding has. */
     private fun performTouchGesture(action: InputAction): Boolean = when (action) {
-        InputAction.None -> false
+        InputAction.None, InputAction.Ignore -> false
         is InputAction.Local -> performLocalAction(action.kind)
         is InputAction.AaKey -> {
             commManager.sendLogicalKey(action.keyCode, true, source = "gesture")
@@ -2915,11 +3062,15 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             }
         }
 
-        // 1. Let the system handle volume keys and unmapped back keys.
+        if (ProjectionKeyPolicy.isIgnored(cachedKeyBindings, event.keyCode, "projection")) {
+            return true
+        }
+
+        // 1. Let the system handle unmapped back keys and local volume keys.
         // If Back was explicitly learned in Keymap and transport is running,
         // route it through CommManager so it can be remapped and sent to Android Auto.
-        if (commManager.connectionState.value is CommManager.ConnectionState.TransportStarted &&
-            ProjectionKeyPolicy.shouldRouteBackKeyToProjection(cachedKeyBindings, event.keyCode)) {
+        val transportStarted = commManager.connectionState.value is CommManager.ConnectionState.TransportStarted
+        if (transportStarted && ProjectionKeyPolicy.shouldRouteBackKeyToProjection(cachedKeyBindings, event.keyCode)) {
             commManager.sendKey(event.keyCode, action == KeyEvent.ACTION_DOWN, event.downTime, "projection")
             return true
         }
@@ -2935,14 +3086,26 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         // 1c. Volume keys go to the phone when the user chose that: a phone that keeps its own audio
         // does not hear this head unit's volume.
-        if (settings.volumeKeysToPhone &&
-            commManager.connectionState.value is CommManager.ConnectionState.TransportStarted &&
-            ProjectionKeyPolicy.isVolumeKey(event.keyCode)) {
+        val volumeToPhone = settings.volumeKeysToPhone
+        if (volumeToPhone && transportStarted && ProjectionKeyPolicy.isVolumeKey(event.keyCode)) {
             commManager.sendKey(event.keyCode, action == KeyEvent.ACTION_DOWN, event.downTime, "volume-to-phone")
             return true
         }
 
-        if (event.keyCode == KeyEvent.KEYCODE_BACK || ProjectionKeyPolicy.isVolumeKey(event.keyCode)) {
+        // A bound volume key goes on to CommManager like any other key.
+        // Unbound media keys that MediaKeyRoutingPolicy leaves to OEM Bluetooth/firmware must also
+        // pass through via super.dispatchKeyEvent instead of being swallowed here.
+        val btLinkForMedia = if (ProjectionKeyPolicy.isMediaKey(event.keyCode)) {
+            commManager.btMediaLinkForKeys()
+        } else {
+            null
+        }
+        if (event.keyCode == KeyEvent.KEYCODE_BACK ||
+            ProjectionKeyPolicy.isLocalKey(event.keyCode, cachedKeyBindings, volumeToPhone, "projection") ||
+            (ProjectionKeyPolicy.isVolumeKey(event.keyCode) && !transportStarted) ||
+            ProjectionKeyPolicy.mediaKeyLeftToFirmware(
+                event.keyCode, cachedKeyBindings, settings.mediaKeyRouting, btLinkForMedia
+            )) {
             return super.dispatchKeyEvent(event)
         }
 
@@ -2951,12 +3114,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         return true
     }
 
-    private fun onKeyEvent(keyCode: Int, isPress: Boolean) {
+    private fun onKeyEvent(keyCode: Int, isPress: Boolean, route: String?) {
         // Broadcasts (e.g. from CarKeyReceiver) still use this path.
         if (LockedInputPolicy.engaged) {
             AppLog.i("AapProjectionActivity: key broadcast $keyCode ignored, the unit is locked")
             return
         }
+        if (ProjectionKeyPolicy.isIgnored(cachedKeyBindings, keyCode, "key-broadcast")) return
         if (ProjectionKeyPolicy.isHomeKey(keyCode)) {
             if (isPress) {
                 AppLog.i("AapProjectionActivity: KEYCODE_HOME broadcast received -> returning to App Home")
@@ -2964,6 +3128,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             }
             return
         }
+        if (!ProjectionKeyPolicy.broadcastSendsKey(route)) return
         commManager.sendKey(keyCode, isPress, null, "key-broadcast")
     }
 
@@ -2992,6 +3157,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         isSurfaceSet = false
         super.onDestroy()
         ActivityState.release(this, findViewById(R.id.loading_custom_image))
+        dismissAuxDisplay()
         autoStartOfferTimer?.cancel()
         autoStartOfferTimer = null
         HeadUnitScreenConfig.onMarginsDiverged = null

@@ -45,7 +45,7 @@ open class AapMessage(
         get() = Channel.isAudio(this.channel)
 
     val isVideo: Boolean
-        get() = this.channel == Channel.ID_VID
+        get() = Channel.isVideo(this.channel)
 
     override fun toString(): String {
         val sb = StringBuilder()
@@ -124,7 +124,7 @@ open class AapMessage(
             return proto.serializedSize + MsgType.SIZE + HEADER_SIZE
         }
 
-        private fun flags(channel: Int, type: Int): Byte {
+        internal fun flags(channel: Int, type: Int): Byte {
             var flags: Byte = 0x0b
             if (channel != Channel.ID_CTR && MsgType.isControl(type)) {
                 // Set Control Flag (On non-control channels, indicates generic/"control type" messages

@@ -139,10 +139,11 @@ class QuickSettingsFragment : DialogFragment() {
         // --- Display Section ---
         items.add(SettingItem.CategoryHeader("graphic", R.string.category_graphic))
 
+        val nightModeLabelRes = if (settings.showsAndroidAuto()) R.string.night_mode else R.string.night_mode_carplay
         val nightModeTitles = resources.getStringArray(R.array.night_mode)
         items.add(SettingItem.SettingEntry(
             stableId = "nightMode",
-            nameResId = R.string.night_mode,
+            nameResId = nightModeLabelRes,
             helpResId = R.string.night_mode_help,
             value = nightModeTitles[settings.nightMode.value],
             onClick = { showNightModeDialog() }
@@ -454,8 +455,9 @@ class QuickSettingsFragment : DialogFragment() {
 
     private fun showNightModeDialog() {
         val nightModeTitles = resources.getStringArray(R.array.night_mode)
+        val nightModeLabelRes = if (settings.showsAndroidAuto()) R.string.night_mode else R.string.night_mode_carplay
         MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
-            .setTitle(R.string.night_mode)
+            .setTitle(nightModeLabelRes)
             .setSingleChoiceItems(nightModeTitles, settings.nightMode.value) { dialog, which ->
                 val newMode = Settings.NightMode.fromInt(which) ?: Settings.NightMode.AUTO
                 settings.nightMode = newMode

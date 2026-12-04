@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Задержка из-за трафика: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d км/ч</string>
     <string name="night_mode">Тёмный режим (Android Auto)</string>
+    <string name="night_mode_carplay">Тёмный режим (CarPlay)</string>
     <string name="night_mode_help">Выбирает, когда Android Auto показывает тёмное оформление. Приложение сообщает телефону «день» или «ночь», и телефон меняет свои экраны. «Авто» следует восходу и закату. «Сигнал фар» считывает сигнал ILL+ на устройствах, которые его передают. Остальные режимы работают как в настройке приложения выше.</string>
     <string name="night_mode_threshold">Порог ночного режима</string>
     <string name="enter_threshold_value">Введите пороговое значение</string>
@@ -1236,6 +1237,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="static_bssid_enter_value">Введите BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Задайте BSSID точки доступа вручную. Нужно, только если ни один источник на устройстве его не сообщает; в журнале указан каждый опрошенный источник.</string>
     <string name="media_key_routing">Передача кнопок мультимедиа в Android Auto</string>
+    <string name="media_key_routing_carplay">Передача кнопок мультимедиа в CarPlay</string>
     <string name="media_key_routing_always">Всегда</string>
     <string name="media_key_routing_auto">Автоматически</string>
     <string name="media_key_routing_never">Никогда</string>
@@ -1598,6 +1600,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="logs_copied_to_clipboard">Логи скопированы в буфер обмена. Если файл превышал ~250 КБ, скопированы только начало и конец, чтобы не превысить лимит буфера обмена Android. Полный лог сохранён в:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Не удалось скопировать логи в буфер обмена</string>
     <string name="connecting_driver">Запуск Android Auto с %s</string>
+    <string name="connecting_driver_carplay">Запуск CarPlay с %s</string>
     <string name="connecting_driver_disconnected">%s не подключён, выполняется пробуждение...</string>
     <string name="driver_device_disconnected">Нет подключения, будет активирован</string>
     <string name="no_usb_host_support">Это головное устройство не поддерживает режим USB-хоста, поэтому проводной Android Auto недоступен. Используйте беспроводное подключение.</string>

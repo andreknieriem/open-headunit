@@ -299,6 +299,7 @@
     <string name="night_overlay_traffic_delay">ट्रैफिक देरी: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d किमी/घं</string>
     <string name="night_mode">डार्क मोड (Android Auto)</string>
+    <string name="night_mode_carplay">डार्क मोड (CarPlay)</string>
     <string name="night_mode_help">तय करता है कि Android Auto अपना गहरा रूप कब दिखाए। ऐप फ़ोन को दिन या रात बताता है, और फ़ोन अपनी स्क्रीन बदलता है। «Auto» सूर्योदय और सूर्यास्त के अनुसार चलता है। «Car Headlight Signal» उन यूनिट पर ILL+ सिग्नल पढ़ता है जो इसे बताती हैं। बाकी मोड ऊपर की ऐप सेटिंग की तरह काम करते हैं।</string>
     <string name="night_mode_threshold">नाइट मोड थ्रेशोल्ड</string>
     <string name="enter_threshold_value">थ्रेशोल्ड मान दर्ज करें</string>
@@ -808,6 +809,7 @@
     <string name="static_audio_focus_description">फ़ोन को बताता है कि ऑडियो फ़ोकस हमेशा बना रहता है। इससे उन सामान्य यूनिट पर आवाज़ कटना रुकता है जो फ़ोकस गलत बताती हैं। यह नेविगेशन की बोलकर दी गई सूचनाओं के दौरान सॉफ़्टवेयर से म्यूज़िक की आवाज़ भी घटाता है। आवाज़ न कटे, तो इसे बंद रखें।</string>
     <string name="static_audio_focus_summary">फ़ोन को बताता है कि ऑडियो फ़ोकस हमेशा बना रहता है, ताकि आवाज़ न कटे।</string>
     <string name="media_key_routing">मीडिया बटन Android Auto को भेजें</string>
+    <string name="media_key_routing_carplay">मीडिया बटन CarPlay को भेजें</string>
     <string name="media_key_routing_always">हमेशा</string>
     <string name="media_key_routing_auto">स्वचालित</string>
     <string name="media_key_routing_never">कभी नहीं</string>
@@ -1696,6 +1698,7 @@
     <string name="driver_selection_auto_in">%1$d सेकंड में %2$s से अपने-आप कनेक्ट हो रहा है...</string>
     <string name="driver_selection_dialog_title">ड्राइवर फ़ोन चुनें</string>
     <string name="connecting_driver">%s के साथ Android Auto शुरू हो रहा है</string>
+    <string name="connecting_driver_carplay">%s के साथ CarPlay शुरू हो रहा है</string>
     <string name="connecting_driver_disconnected">%s कनेक्ट नहीं है, उसे चालू किया जा रहा है...</string>
     <string name="driver_none">कोई नहीं</string>
     <string name="show_all_devices">सभी ब्लूटूथ डिवाइस दिखाएं</string>

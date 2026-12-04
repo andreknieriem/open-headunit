@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Atraso no trânsito: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Modo escuro (Android Auto)</string>
+    <string name="night_mode_carplay">Modo escuro (CarPlay)</string>
     <string name="night_mode_help">Escolhe quando o Android Auto mostra o visual escuro. O app informa ao smartphone se é dia ou noite, e o smartphone muda as telas dele. Auto segue o nascer e o pôr do sol. Sinal dos faróis do carro lê o sinal ILL+ nas unidades que o informam. Os outros modos funcionam como na configuração do app acima.</string>
     <string name="night_mode_threshold">Limite do modo noturno</string>
     <string name="enter_threshold_value">Inserir valor do limite</string>
@@ -1239,6 +1240,7 @@
     <string name="static_bssid_enter_value">Insira o BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Defina o BSSID do ponto de acesso manualmente. Só é necessário quando nenhuma fonte deste dispositivo informa um; o registro lista cada fonte consultada.</string>
     <string name="media_key_routing">Enviar botões de mídia ao Android Auto</string>
+    <string name="media_key_routing_carplay">Enviar botões de mídia ao CarPlay</string>
     <string name="media_key_routing_always">Sempre</string>
     <string name="media_key_routing_auto">Automático</string>
     <string name="media_key_routing_never">Nunca</string>
@@ -1597,6 +1599,7 @@
     <string name="logs_copied_to_clipboard">Logs copiados para a área de transferência. Se o log tinha mais de ~250 KB, apenas o início e o fim foram copiados para respeitar o limite de área de transferência do Android. O log completo foi salvo em:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Falha ao copiar logs para a área de transferência</string>
     <string name="connecting_driver">Iniciando Android Auto com %s</string>
+    <string name="connecting_driver_carplay">Iniciando CarPlay com %s</string>
     <string name="connecting_driver_disconnected">%s está desconectado, ativando...</string>
     <string name="driver_device_disconnected">Desconectado, será ativado</string>
     <string name="no_usb_host_support">Esta central multimídia não é compatível com o modo host USB, então o Android Auto com fio não está disponível. Use uma conexão sem fio.</string>

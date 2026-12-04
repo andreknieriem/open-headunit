@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">تأخير المرور: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d كم/س</string>
     <string name="night_mode">الوضع الداكن (Android Auto)</string>
+    <string name="night_mode_carplay">الوضع الداكن (CarPlay)</string>
     <string name="night_mode_help">يحدد متى يعرض Android Auto مظهره الداكن. يخبر التطبيق الهاتف بالنهار أو الليل، ويغيّر الهاتف شاشاته. «تلقائي» يتبع الشروق والغروب. «إشارة مصابيح السيارة» تقرأ إشارة ILL+ في الوحدات التي تبلّغ عنها. تعمل الأوضاع الأخرى كما في إعداد التطبيق أعلاه.</string>
     <string name="night_mode_threshold">عتبة الوضع الليلي</string>
     <string name="enter_threshold_value">أدخل قيمة العتبة</string>
@@ -1239,6 +1240,7 @@
     <string name="static_bssid_enter_value">أدخل BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">اضبط BSSID لنقطة الوصول يدويًا. لا يلزم إلا عندما لا يبلّغ عنه أي مصدر في هذا الجهاز؛ يذكر السجل كل مصدر تم الاستعلام عنه.</string>
     <string name="media_key_routing">إرسال أزرار الوسائط إلى Android Auto</string>
+    <string name="media_key_routing_carplay">إرسال أزرار الوسائط إلى CarPlay</string>
     <string name="media_key_routing_always">دائمًا</string>
     <string name="media_key_routing_auto">تلقائي</string>
     <string name="media_key_routing_never">أبدًا</string>
@@ -1597,6 +1599,7 @@
 %s</string>
     <string name="logs_copy_to_clipboard_failed">فشل نسخ السجلات إلى الحافظة</string>
     <string name="connecting_driver">بدء تشغيل Android Auto باستخدام %s</string>
+    <string name="connecting_driver_carplay">بدء تشغيل CarPlay باستخدام %s</string>
     <string name="connecting_driver_disconnected">%s غير متصل، جارٍ إيقاظه...</string>
     <string name="driver_device_disconnected">غير متصل، سيتم إيقاظه</string>
     <string name="no_usb_host_support">هذه الوحدة لا تدعم وضع USB Host، لذا فإن Android Auto السلكي غير متاح. يرجى استخدام اتصال لاسلكي.</string>

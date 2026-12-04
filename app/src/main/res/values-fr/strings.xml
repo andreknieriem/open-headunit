@@ -293,6 +293,7 @@
     <string name="night_overlay_traffic_delay">Retard trafic : +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Mode sombre (Android Auto)</string>
+    <string name="night_mode_carplay">Mode sombre (CarPlay)</string>
     <string name="night_mode_help">Choisit quand Android Auto affiche son apparence sombre. L\'application indique jour ou nuit au téléphone, et le téléphone change ses écrans. « Auto » suit le lever et le coucher du soleil. « Signal des phares » lit le signal ILL+ sur les appareils qui le fournissent. Les autres modes fonctionnent comme dans le réglage de l\'application ci-dessus.</string>
     <string name="night_mode_threshold">Seuil du mode nuit</string>
     <string name="enter_threshold_value">Entrer la valeur du seuil</string>
@@ -686,6 +687,7 @@
     <string name="static_audio_focus_description">Indique au téléphone que le focus audio est toujours conservé. Cela évite les coupures de son sur les autoradios génériques qui signalent mal le focus. Cela baisse aussi le volume de la musique par logiciel pendant les consignes vocales de navigation. Laissez-le désactivé sauf si le son se coupe.</string>
     <string name="static_audio_focus_summary">Indique au téléphone que le focus audio est toujours conservé, pour éviter les coupures audio.</string>
     <string name="media_key_routing">Envoyer les boutons multimédia à Android Auto</string>
+    <string name="media_key_routing_carplay">Envoyer les boutons multimédia à CarPlay</string>
     <string name="media_key_routing_always">Toujours</string>
     <string name="media_key_routing_auto">Automatique</string>
     <string name="media_key_routing_never">Jamais</string>
@@ -1663,6 +1665,7 @@
     <string name="logs_copied_to_clipboard">Journaux copiés dans le presse-papiers. Si le journal dépassait environ 250 Ko, seuls le début et la fin ont été copiés pour respecter la limite d\'Android. Le journal complet est enregistré dans :\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Échec de la copie des journaux dans le presse-papiers</string>
     <string name="connecting_driver">Démarrage d\'Android Auto avec %s</string>
+    <string name="connecting_driver_carplay">Démarrage de CarPlay avec %s</string>
     <string name="connecting_driver_disconnected">%s est déconnecté, réveil en cours...</string>
     <string name="driver_device_disconnected">Déconnecté, sera réveillé</string>
     <string name="no_usb_host_support">Cet autoradio ne prend pas en charge le mode hôte USB. Android Auto filaire n\'est donc pas disponible. Utilisez une connexion sans fil.</string>

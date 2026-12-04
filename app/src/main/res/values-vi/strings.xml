@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Trễ do giao thông: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Chế độ tối (Android Auto)</string>
+    <string name="night_mode_carplay">Chế độ tối (CarPlay)</string>
     <string name="night_mode_help">Chọn lúc Android Auto hiện giao diện tối. Ứng dụng báo cho điện thoại là ngày hay đêm, và điện thoại đổi các màn hình của nó. Tự động theo lúc mặt trời mọc và lặn. Tín hiệu đèn xe đọc tín hiệu ILL+ trên các thiết bị có báo. Các chế độ khác hoạt động như trong cài đặt của ứng dụng ở trên.</string>
     <string name="night_mode_threshold">Ngưỡng chế độ tối</string>
     <string name="enter_threshold_value">Nhập giá trị ngưỡng</string>
@@ -1239,6 +1240,7 @@
     <string name="static_bssid_enter_value">Nhập BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Đặt BSSID của điểm truy cập theo cách thủ công. Chỉ cần khi không có nguồn nào trên thiết bị này cho biết BSSID; nhật ký nêu tên từng nguồn đã hỏi.</string>
     <string name="media_key_routing">Gửi phím đa phương tiện tới Android Auto</string>
+    <string name="media_key_routing_carplay">Gửi phím đa phương tiện tới CarPlay</string>
     <string name="media_key_routing_always">Luôn luôn</string>
     <string name="media_key_routing_auto">Tự động</string>
     <string name="media_key_routing_never">Không bao giờ</string>
@@ -1597,6 +1599,7 @@
     <string name="logs_copied_to_clipboard">Đã sao chép nhật ký vào khay nhớ tạm. Nếu nhật ký lớn hơn khoảng 250 KB, chỉ phần đầu và phần cuối được sao chép để không vượt giới hạn khay nhớ tạm của Android. Nhật ký đầy đủ được lưu tại:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Không thể sao chép nhật ký vào khay nhớ tạm</string>
     <string name="connecting_driver">Đang khởi động Android Auto với %s</string>
+    <string name="connecting_driver_carplay">Đang khởi động CarPlay với %s</string>
     <string name="connecting_driver_disconnected">%s đã ngắt kết nối, đang đánh thức...</string>
     <string name="driver_device_disconnected">Đã ngắt kết nối, sẽ được đánh thức</string>
     <string name="no_usb_host_support">Thiết bị này không hỗ trợ chế độ USB host nên không thể dùng Android Auto có dây. Hãy dùng kết nối không dây.</string>

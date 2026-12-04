@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">საცობის დაყოვნება: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d კმ/სთ</string>
     <string name="night_mode">მუქი რეჟიმი (Android Auto)</string>
+    <string name="night_mode_carplay">მუქი რეჟიმი (CarPlay)</string>
     <string name="night_mode_help">ირჩევს, როდის აჩვენებს Android Auto ბნელ იერს. აპი ტელეფონს ატყობინებს დღეა თუ ღამე, ტელეფონი კი თავის ეკრანებს ცვლის. „ავტო“ მზის ამოსვლა-ჩასვლას მისდევს. „ავტომობილის ფარების სიგნალი“ კითხულობს ILL+ სიგნალს იმ მოწყობილობებზე, რომლებიც მას გადასცემს. დანარჩენი რეჟიმები ისე მუშაობს, როგორც ზემოთ აპის პარამეტრში.</string>
     <string name="night_mode_threshold">მუქი რეჟიმის ზღვარი</string>
     <string name="enter_threshold_value">შეიყვანეთ ზღვრული მნიშვნელობა</string>
@@ -1160,6 +1161,7 @@
     <string name="static_bssid_enter_value">შეიყვანეთ BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">მიუთითეთ წვდომის წერტილის BSSID ხელით. საჭიროა მხოლოდ მაშინ, როცა ამ მოწყობილობაზე არცერთი წყარო მას არ აბრუნებს; ჟურნალში ჩამოთვლილია ყველა გამოკითხული წყარო.</string>
     <string name="media_key_routing">მედია ღილაკების გაგზავნა Android Auto-ში</string>
+    <string name="media_key_routing_carplay">მედია ღილაკების გაგზავნა CarPlay-ში</string>
     <string name="media_key_routing_always">ყოველთვის</string>
     <string name="media_key_routing_auto">ავტომატურად</string>
     <string name="media_key_routing_never">არასოდეს</string>
@@ -1578,6 +1580,7 @@
     <string name="logs_copied_to_clipboard">ჟურნალი დაკოპირდა ბუფერში. თუ ის ~250 KB-ზე დიდი იყო, Android-ის ბუფერის ლიმიტის გამო დაკოპირდა მხოლოდ დასაწყისი და დასასრული. სრული ჟურნალი შენახულია აქ:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">ჟურნალის ბუფერში კოპირება ვერ მოხერხდა</string>
     <string name="connecting_driver">Android Auto-ს გაშვება %s-ით</string>
+    <string name="connecting_driver_carplay">CarPlay-ს გაშვება %s-ით</string>
     <string name="connecting_driver_disconnected">%s გათიშულია, ხდება გამოღვიძება...</string>
     <string name="driver_device_disconnected">გათიშულია, გაიღვიძებს</string>
     <string name="no_usb_host_support">ამ მოწყობილობას USB ჰოსტის რეჟიმი არ აქვს, ამიტომ სადენიანი Android Auto მიუწვდომელია. გამოიყენეთ უსადენო კავშირი.</string>

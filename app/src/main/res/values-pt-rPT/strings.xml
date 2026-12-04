@@ -300,6 +300,7 @@
     <string name="night_overlay_traffic_delay">Atraso de trânsito: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Modo escuro (Android Auto)</string>
+    <string name="night_mode_carplay">Modo escuro (CarPlay)</string>
     <string name="night_mode_help">Escolhe quando o Android Auto mostra o aspeto escuro. A aplicação diz ao telemóvel se é dia ou noite, e o telemóvel muda os seus ecrãs. Auto segue o nascer e o pôr do sol. Car Headlight Signal lê o sinal ILL+ nas unidades que o indicam. Os outros modos funcionam como na definição da aplicação acima.</string>
     <string name="night_mode_threshold">Limite do modo noturno</string>
     <string name="enter_threshold_value">Introduzir valor limite</string>
@@ -810,6 +811,7 @@
     <string name="static_audio_focus_description">Informa o telemóvel de que o foco de áudio está sempre retido. Isto evita quebras de som em unidades genéricas que comunicam mal o foco. Também baixa o volume da música por software durante as indicações de voz da navegação. Deixe desativado, a menos que o som falhe.</string>
     <string name="static_audio_focus_summary">Informa o telemóvel de que o foco de áudio está sempre retido, para evitar perdas de áudio.</string>
     <string name="media_key_routing">Enviar botões multimédia para o Android Auto</string>
+    <string name="media_key_routing_carplay">Enviar botões multimédia para o CarPlay</string>
     <string name="media_key_routing_always">Sempre</string>
     <string name="media_key_routing_auto">Automático</string>
     <string name="media_key_routing_never">Nunca</string>
@@ -1698,6 +1700,7 @@
     <string name="driver_selection_auto_in">A ligar automaticamente a %2$s em %1$d s...</string>
     <string name="driver_selection_dialog_title">Escolher telemóvel do condutor</string>
     <string name="connecting_driver">A iniciar o Android Auto com %s</string>
+    <string name="connecting_driver_carplay">A iniciar o CarPlay com %s</string>
     <string name="connecting_driver_disconnected">%s está desligado. A ativá-lo...</string>
     <string name="driver_none">Nenhum</string>
     <string name="show_all_devices">Mostrar todos os dispositivos Bluetooth</string>

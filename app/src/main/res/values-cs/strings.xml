@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Zdržení: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Tmavý režim (Android Auto)</string>
+    <string name="night_mode_carplay">Tmavý režim (CarPlay)</string>
     <string name="night_mode_help">Určuje, kdy Android Auto zobrazuje tmavý vzhled. Aplikace telefonu sdělí den nebo noc a telefon změní své obrazovky. „Auto“ se řídí východem a západem slunce. „Signál světlometů auta“ čte signál ILL+ u jednotek, které ho hlásí. Ostatní režimy fungují jako v nastavení aplikace výše.</string>
     <string name="night_mode_threshold">Práh nočního režimu</string>
     <string name="enter_threshold_value">Zadejte hodnotu prahu</string>
@@ -1239,6 +1240,7 @@
     <string name="static_bssid_enter_value">Zadejte BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Nastavte BSSID přístupového bodu ručně. Potřeba jen tam, kde jej žádný zdroj v tomto zařízení neuvádí; protokol vypíše každý dotázaný zdroj.</string>
     <string name="media_key_routing">Odesílat mediální tlačítka do Android Auto</string>
+    <string name="media_key_routing_carplay">Odesílat mediální tlačítka do CarPlay</string>
     <string name="media_key_routing_always">Vždy</string>
     <string name="media_key_routing_auto">Automaticky</string>
     <string name="media_key_routing_never">Nikdy</string>
@@ -1596,6 +1598,7 @@
     <string name="logs_copied_to_clipboard">Protokoly byly zkopírovány do schránky. Pokud byl protokol větší než ~250 KB, zkopíroval se jen začátek a konec kvůli limitu schránky Androidu. Celý protokol je uložen v:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Kopírování protokolů do schránky se nezdařilo</string>
     <string name="connecting_driver">Spouštění Android Auto s %s</string>
+    <string name="connecting_driver_carplay">Spouštění CarPlay s %s</string>
     <string name="connecting_driver_disconnected">Zařízení %s je odpojeno, probouzí se…</string>
     <string name="driver_device_disconnected">Odpojeno, bude probuzeno</string>
     <string name="no_usb_host_support">Tato jednotka nepodporuje režim hostitele USB, proto kabelové Android Auto není k dispozici. Použijte bezdrátové připojení.</string>

@@ -45,7 +45,6 @@ class QuickSettingsFragment : DialogFragment() {
     private lateinit var toolbar: MaterialToolbar
 
     private var originalViewMode: Settings.ViewMode? = null
-    private var originalScale: Boolean? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,7 +60,6 @@ class QuickSettingsFragment : DialogFragment() {
 
         settings = App.provide(requireContext()).settings
         originalViewMode = settings.viewMode
-        originalScale = settings.forcedScale
 
         toolbar = view.findViewById<MaterialToolbar>(R.id.toolbar)
         toolbar.setNavigationOnClickListener { dismiss() }

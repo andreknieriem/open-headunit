@@ -31,7 +31,7 @@ object SettingsFilterPolicy {
         // General
         "vehicleInfoSettings", "usbWirelessDongle", "useLibusb", "galCompatibilityMode", "bluetoothAddress",
         // Graphic
-        "resolution", "displays", "customInsets", "pixelAspectRatioE4", "viewMode", "forcedScale", "hudMirroring",
+        "resolution", "displays", "customInsets", "pixelAspectRatioE4", "viewMode", "hudMirroring",
         // Video
         "videoCodec", "narrowBandProfileCap", "debugVideoLowLatency",
         // Audio

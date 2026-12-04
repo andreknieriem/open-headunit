@@ -6,6 +6,7 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -210,7 +211,6 @@ class SystemUIInsetsTest {
             screenOrientation = Settings.ScreenOrientation.LANDSCAPE
             fullscreenMode = Settings.FullscreenMode.IMMERSIVE
             viewMode = Settings.ViewMode.SURFACE
-            forcedScale = true
             videoFitMode = fitMode
             resolutionId = resolution.id
             dpiPixelDensity = 160
@@ -327,8 +327,8 @@ class SystemUIInsetsTest {
 
     private fun assertProjection(left: Int, top: Int, right: Int, bottom: Int) {
         assertGeometry(left, top, right, bottom)
-        assertEquals(child.width, child.layoutParams.width)
-        assertEquals(child.height, child.layoutParams.height)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.width)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.height)
         assertEquals(child.width, HeadUnitScreenConfig.getUsableWidth())
         assertEquals(child.height, HeadUnitScreenConfig.getUsableHeight())
         val point = TouchCoordinateMapper.map(
@@ -390,8 +390,8 @@ class SystemUIInsetsTest {
         HeadUnitScreenConfig.updateSurfaceDimensions(960, 500)
         dispatch(insets(cutout = Insets.NONE))
         completeFrame()
-        assertEquals(960, child.layoutParams.width)
-        assertEquals(500, child.layoutParams.height)
+        assertEquals(960, HeadUnitScreenConfig.getUsableWidth())
+        assertEquals(500, HeadUnitScreenConfig.getUsableHeight())
 
         dispatch(insets(navigation = Insets.of(0, 0, 42, 0), cutout = Insets.NONE))
         assertProjection(0, 24, 42, 0)
@@ -499,8 +499,9 @@ class SystemUIInsetsTest {
             content.layout(0, 0, 1000, 600)
             completeFrame()
             scaleProjection()
-            assertEquals(1000, child.layoutParams.width)
-            assertEquals(528, child.layoutParams.height)
+            assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.width)
+            assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.height)
+            assertEquals(1000, HeadUnitScreenConfig.getUsableWidth())
             assertEquals(528, HeadUnitScreenConfig.getUsableHeight())
         } finally {
             other.pause().stop().destroy()
@@ -529,8 +530,8 @@ class SystemUIInsetsTest {
             assertEquals(500, HeadUnitScreenConfig.getUsableHeight())
             dispatch(insets(cutout = Insets.NONE))
             completeFrame()
-            assertEquals(960, child.layoutParams.width)
-            assertEquals(500, child.layoutParams.height)
+            assertEquals(960, HeadUnitScreenConfig.getUsableWidth())
+            assertEquals(500, HeadUnitScreenConfig.getUsableHeight())
         } finally {
             other.pause().stop().destroy()
         }
@@ -592,8 +593,8 @@ class SystemUIInsetsTest {
             dispatch(insets(cutout = Insets.NONE))
             assertWire(announce(), marginW = 0, marginH = 0, par = 10800)
             completeFrame()
-            assertEquals(960, child.width)
-            assertEquals(500, child.height)
+            assertEquals(960, HeadUnitScreenConfig.getUsableWidth())
+            assertEquals(500, HeadUnitScreenConfig.getUsableHeight())
             assertWire(announce(), marginW = 0, marginH = 0, par = 10800)
         }
     }
@@ -728,24 +729,23 @@ class SystemUIInsetsTest {
         completeFrame()
         assertEquals(960, HeadUnitScreenConfig.getUsableWidth())
         assertEquals(500, HeadUnitScreenConfig.getUsableHeight())
-        assertEquals(960, child.width)
-        assertEquals(500, child.height)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.width)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, child.layoutParams.height)
         assertWire(announce(), marginW = 0, marginH = 0, par = 10800)
     }
 
     @Test
     fun `queued surface from the old fitted view is discarded after the scaler lays out the new frame`() {
         prepareProjection()
-        applyProjection(Settings.FullscreenMode.NONE)
-        dispatch(insets(cutout = Insets.NONE))
         layoutRoot(1000, 600)
         assertEquals(600, child.height)
+        applyProjection(Settings.FullscreenMode.NONE)
+        dispatch(insets(cutout = Insets.NONE))
         SystemUI.measureProjectionSurface(root, child) {
             HeadUnitScreenConfig.updateSurfaceDimensions(1000, 600)
         }
 
-        // The root's first completed pass publishes 528 usable rows. Its scaler callback then
-        // requests the second layout, where the captured 600-row view no longer exists.
+        // Completing the pass lays out the padded 528-row view, so the captured 600-row sample is discarded.
         completeFrame()
         assertProjection(0, 24, 0, 48)
         assertEquals(528, child.height)
@@ -903,10 +903,8 @@ class SystemUIInsetsTest {
         assertEquals(640, HeadUnitScreenConfig.getUsableHeight())
         assertEquals(0, HeadUnitScreenConfig.getWidthMargin())
         assertEquals(293, HeadUnitScreenConfig.getHeightMargin())
-        assertEquals(1920, HeadUnitScreenConfig.getCoverWidth())
-        assertEquals(1080, HeadUnitScreenConfig.getCoverHeight())
 
-        // ProjectionViewScaler resizes SurfaceView to 1920x1080 in COVER mode.
+        // Below API 24, ProjectionViewScaler resizes SurfaceView by layout to ~1920x1080 in COVER mode.
         // That surface callback must not overwrite the 1920x640 usable canvas or zero the margins.
         assertFalse(HeadUnitScreenConfig.updateSurfaceDimensions(1920, 1080))
         assertEquals(1920, HeadUnitScreenConfig.getUsableWidth())

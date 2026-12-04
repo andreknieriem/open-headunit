@@ -20,12 +20,12 @@ object SurfaceViewFitPolicy {
     }
 
     fun decide(
-        sdkInt: Int, isSurfaceView: Boolean, forcedScale: Boolean,
+        sdkInt: Int, isSurfaceView: Boolean,
         paddingLeft: Int, paddingTop: Int, contentWidth: Int, contentHeight: Int,
         scaleX: Float, scaleY: Float,
     ): Fit {
         val scalesOk = scaleX.isFinite() && scaleY.isFinite() && scaleX != 0f && scaleY != 0f
-        if (sdkInt >= 24 || !isSurfaceView || forcedScale || !scalesOk ||
+        if (sdkInt >= 24 || !isSurfaceView || !scalesOk ||
             contentWidth <= 0 || contentHeight <= 0
         ) return Fit.ViewScale
         val width = (contentWidth * abs(scaleX)).roundToInt()

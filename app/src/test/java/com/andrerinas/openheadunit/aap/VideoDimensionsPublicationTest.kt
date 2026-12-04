@@ -46,7 +46,6 @@ class VideoDimensionsPublicationTest {
         private val base = RuntimeEnvironment.getApplication()
         val settings = spy(Settings(base))
         private val previousHudMirroring = settings.hudMirroring
-        private val previousForcedScale = HeadUnitScreenConfig.forcedScale
         private val app = mock<App>()
         private val component = mock<AppComponent>()
         private val context = object : ContextWrapper(base) {
@@ -90,10 +89,7 @@ class VideoDimensionsPublicationTest {
             installView(view)
         }
         fun installSurfaceView(): ProjectionView {
-            HeadUnitScreenConfig::class.java.getDeclaredField("forcedScale")
-                .apply { isAccessible = true }.setBoolean(null, true)
             doReturn(Settings.VideoFitMode.FILL).whenever(settings).videoFitMode
-            doReturn(true).whenever(settings).forcedScale
             doReturn(Settings.ViewMode.SURFACE).whenever(settings).viewMode
             val target = spy(ProjectionView(context).apply {
                 layoutParams = FrameLayout.LayoutParams(1920, 1080)
@@ -169,8 +165,6 @@ class VideoDimensionsPublicationTest {
         }
         override fun close() {
             settings.hudMirroring = previousHudMirroring
-            HeadUnitScreenConfig::class.java.getDeclaredField("forcedScale")
-                .apply { isAccessible = true }.setBoolean(null, previousForcedScale)
             decoder.stop("dimensions test cleanup")
             softwareWorkers.forEach { it.join(3_000); assertFalse(it.isAlive) }
             softwareFailure.get()?.let { throw AssertionError("software dimension worker failed", it) }
@@ -267,7 +261,7 @@ class VideoDimensionsPublicationTest {
                 f.drainUi()
                 assertEquals(1920 to 1080, f.storedSize(target))
                 if (holder != null) {
-                    verify(holder).setFixedSize(1920, 1080)
+                    verify(holder, atLeastOnce()).setSizeFromLayout()
                     clearInvocations(holder)
                 }
                 resumeFps.countDown()
@@ -279,8 +273,6 @@ class VideoDimensionsPublicationTest {
                 // A new valid token must not make a stale selected fallback authoritative.
                 f.decoder.notifyVideoDimensions()
                 f.drainUi()
-                // FILL's forced-scale SurfaceView path consumes dimensions as buffer geometry,
-                // unlike TextureView's negotiated-layout scaler. Reject the actual stale call.
                 if (holder != null) verify(holder, never()).setFixedSize(800, 480)
                 assertEquals("reannouncement overwrote actual output dimensions", 1920 to 1080, f.storedSize(target))
                 assertEquals(VideoSize(1920, 1080), f.decoder.videoSize)

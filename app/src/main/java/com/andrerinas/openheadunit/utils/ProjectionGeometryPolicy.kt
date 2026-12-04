@@ -78,14 +78,6 @@ object ProjectionGeometryPolicy {
         )
     }
 
-    // These two size the view on the legacy forcedScale SurfaceView path, which lays the whole
-    // buffer out rather than scaling it, so they measure the buffer and not the margin-reduced canvas.
-    fun coverWidth(panelW: Int, panelH: Int, videoW: Int, videoH: Int): Int =
-        (videoW * coverScaleFactor(panelW, panelH, videoW, videoH)).roundToInt()
-
-    fun coverHeight(panelW: Int, panelH: Int, videoW: Int, videoH: Int): Int =
-        (videoH * coverScaleFactor(panelW, panelH, videoW, videoH)).roundToInt()
-
     /**
      * The scale factor at which the negotiated buffer is projected when computing margins.
      * In COVER mode the buffer is scaled up to cover the panel ([coverScaleFactor]) even on small
@@ -129,7 +121,6 @@ object ProjectionGeometryPolicy {
      */
     fun scaleX(
         mode: Settings.VideoFitMode,
-        forcedScale: Boolean,
         panelW: Int,
         panelH: Int,
         videoW: Int,
@@ -137,7 +128,6 @@ object ProjectionGeometryPolicy {
         marginW: Int,
         marginH: Int
     ): Float {
-        if (forcedScale) return 1.0f
         val uiW = uiWidth(videoW, marginW)
         val uiH = uiHeight(videoH, marginH)
         if (mode == Settings.VideoFitMode.FILL) return divideOrOne(videoW.toFloat(), uiW.toFloat())
@@ -146,7 +136,6 @@ object ProjectionGeometryPolicy {
 
     fun scaleY(
         mode: Settings.VideoFitMode,
-        forcedScale: Boolean,
         panelW: Int,
         panelH: Int,
         videoW: Int,
@@ -154,7 +143,6 @@ object ProjectionGeometryPolicy {
         marginW: Int,
         marginH: Int
     ): Float {
-        if (forcedScale) return 1.0f
         val uiW = uiWidth(videoW, marginW)
         val uiH = uiHeight(videoH, marginH)
         if (mode == Settings.VideoFitMode.FILL) return divideOrOne(videoH.toFloat(), uiH.toFloat())

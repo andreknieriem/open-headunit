@@ -299,7 +299,6 @@ class SettingsFragment : Fragment() {
     private var pendingFloatingButtonYPercent by pending::floatingButtonYPercent
     private var pendingAaExitAction by pending::aaExitAction
     private var pendingVideoFitMode by pending::videoFitMode
-    private var pendingForcedScale by pending::forcedScale
     private var pendingHudMirroring by pending::hudMirroring
 
     private var pendingKillOnDisconnect by pending::killOnDisconnect
@@ -748,7 +747,6 @@ class SettingsFragment : Fragment() {
         pendingAaExitAction?.let { if (it != settings.rawAaExitAction) settings.rawAaExitAction = it }
         FloatingButtonManager.update(requireContext())
         pendingVideoFitMode?.let { if (it != settings.videoFitMode) settings.videoFitMode = it }
-        pendingForcedScale?.let { if (it != settings.forcedScale) settings.forcedScale = it }
         pendingHudMirroring?.let { if (it != settings.hudMirroring) settings.hudMirroring = it }
 
         pendingKillOnDisconnect?.let { if (it != settings.rawKillOnDisconnect) settings.rawKillOnDisconnect = it }
@@ -1893,22 +1891,6 @@ class SettingsFragment : Fragment() {
                     .show()
             }
         ))
-
-        if (pendingViewMode == Settings.ViewMode.SURFACE) {
-            items.add(SettingItem.ToggleSettingEntry(
-                stableId = "forcedScale",
-                nameResId = R.string.forced_scale,
-                descriptionResId = R.string.forced_scale_summary,
-                helpResId = R.string.forced_scale_description,
-                isChecked = pendingForcedScale ?: settings.forcedScale,
-                onCheckedChanged = { isChecked ->
-                    pendingForcedScale = isChecked
-                    requiresRestart = true
-                    checkChanges()
-                    updateSettingsList()
-                }
-            ))
-        }
 
         items.add(SettingItem.ToggleSettingEntry(
             stableId = "hudMirroring",

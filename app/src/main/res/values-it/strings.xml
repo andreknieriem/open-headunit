@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Ritardo traffico: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Modalità scura (Android Auto)</string>
+    <string name="night_mode_carplay">Modalità scura (CarPlay)</string>
     <string name="night_mode_help">Sceglie quando Android Auto mostra l\'aspetto scuro. L\'app comunica al telefono giorno o notte e il telefono cambia le sue schermate. Auto segue alba e tramonto. Segnale fari auto legge il segnale ILL+ sulle unità che lo forniscono. Le altre modalità funzionano come nell\'impostazione dell\'app qui sopra.</string>
     <string name="night_mode_threshold">Soglia modalità notte</string>
     <string name="enter_threshold_value">Inserisci valore soglia</string>
@@ -1241,6 +1242,7 @@
     <string name="static_bssid_enter_value">Inserisci BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Imposta a mano il BSSID del punto di accesso. Serve solo se nessuna fonte su questo dispositivo ne indica uno; il log elenca ogni fonte interrogata.</string>
     <string name="media_key_routing">Invia i tasti multimediali ad Android Auto</string>
+    <string name="media_key_routing_carplay">Invia i tasti multimediali ad CarPlay</string>
     <string name="media_key_routing_always">Sempre</string>
     <string name="media_key_routing_auto">Automatico</string>
     <string name="media_key_routing_never">Mai</string>
@@ -1599,6 +1601,7 @@
     <string name="logs_copied_to_clipboard">Log copiati negli appunti. Se il log superava ~250 KB, sono stati copiati solo l\'inizio e la fine per rispettare il limite degli appunti di Android. Il log completo è salvato in:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Impossibile copiare i log negli appunti</string>
     <string name="connecting_driver">Avvio di Android Auto con %s</string>
+    <string name="connecting_driver_carplay">Avvio di CarPlay con %s</string>
     <string name="connecting_driver_disconnected">%s è disconnesso, riattivazione in corso...</string>
     <string name="driver_device_disconnected">Disconnesso, verrà riattivato</string>
     <string name="no_usb_host_support">Questa unità non supporta la modalità host USB; Android Auto via cavo non è disponibile. Usa una connessione wireless.</string>

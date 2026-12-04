@@ -95,6 +95,7 @@
     <string name="night_overlay_traffic_delay">교통 지연: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">다크 모드(Android Auto)</string>
+    <string name="night_mode_carplay">다크 모드(CarPlay)</string>
     <string name="night_mode_help">Android Auto를 어두운 모습으로 표시할 시점을 선택합니다. 앱이 휴대전화에 낮인지 밤인지 알려 주면 휴대전화가 화면을 바꿉니다. 자동은 일출과 일몰을 따릅니다. 차량 전조등 신호는 ILL+ 신호를 보고하는 기기에서 해당 신호를 읽습니다. 나머지 모드는 위의 앱 설정과 같은 방식으로 동작합니다.</string>
     <string name="night_mode_threshold">다크 모드 기준값</string>
     <string name="enter_threshold_value">기준값 입력</string>
@@ -1234,6 +1235,7 @@
     <string name="enter_pixel_aspect_ratio_value">픽셀 종횡비의 10000배 값(정사각형은 10000)</string>
     <string name="cannot_open_settings">시스템 설정을 열 수 없습니다.</string>
     <string name="media_key_routing">미디어 버튼 입력을 Android Auto로 전달</string>
+    <string name="media_key_routing_carplay">미디어 버튼 입력을 CarPlay로 전달</string>
     <string name="media_key_routing_always">항상</string>
     <string name="media_key_routing_auto">자동</string>
     <string name="media_key_routing_never">사용 안 함</string>
@@ -1590,6 +1592,7 @@
     <string name="logs_copied_to_clipboard">로그를 클립보드에 복사했습니다. 로그가 약 250KB보다 크면 Android 클립보드 제한 때문에 앞부분과 끝부분만 복사됩니다. 전체 로그 저장 위치:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">로그를 클립보드에 복사하지 못했습니다.</string>
     <string name="connecting_driver">Android Auto 시작 중: %s</string>
+    <string name="connecting_driver_carplay">CarPlay 시작 중: %s</string>
     <string name="connecting_driver_disconnected">%s 연결 끊김, 깨우는 중…</string>
     <string name="driver_device_disconnected">연결 끊김, 깨우기 예정</string>
     <string name="no_usb_host_support">이 헤드유닛은 USB 호스트 모드를 지원하지 않으므로 유선 Android Auto를 사용할 수 없습니다. 무선 연결을 사용해 주세요.</string>

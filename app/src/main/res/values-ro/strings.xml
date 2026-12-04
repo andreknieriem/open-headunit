@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Întârziere trafic: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Mod întunecat (Android Auto)</string>
+    <string name="night_mode_carplay">Mod întunecat (CarPlay)</string>
     <string name="night_mode_help">Alege când arată Android Auto aspectul întunecat. Aplicația spune telefonului zi sau noapte, iar telefonul își schimbă ecranele. Auto urmează răsăritul și apusul. Semnal faruri auto citește semnalul ILL+ pe unitățile care îl raportează. Celelalte moduri funcționează ca în setarea aplicației de mai sus.</string>
     <string name="night_mode_threshold">Prag mod de noapte</string>
     <string name="enter_threshold_value">Introdu valoarea pragului</string>
@@ -1235,6 +1236,7 @@
     <string name="static_bssid_enter_value">Introdu BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Setează manual BSSID-ul punctului de acces. Necesar doar când nicio sursă de pe acest dispozitiv nu raportează unul; jurnalul indică fiecare sursă interogată.</string>
     <string name="media_key_routing">Trimite butoanele media către Android Auto</string>
+    <string name="media_key_routing_carplay">Trimite butoanele media către CarPlay</string>
     <string name="media_key_routing_always">Întotdeauna</string>
     <string name="media_key_routing_auto">Automat</string>
     <string name="media_key_routing_never">Niciodată</string>
@@ -1593,6 +1595,7 @@
     <string name="logs_copied_to_clipboard">Jurnalele au fost copiate în clipboard. Dacă jurnalul a depășit ~250 KB, s-au copiat doar începutul și sfârșitul, pentru a respecta limita clipboardului Android. Jurnalul complet este salvat în:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Nu s-au putut copia jurnalele în clipboard</string>
     <string name="connecting_driver">Se pornește Android Auto cu %s</string>
+    <string name="connecting_driver_carplay">Se pornește CarPlay cu %s</string>
     <string name="connecting_driver_disconnected">%s este deconectat, se reactivează...</string>
     <string name="driver_device_disconnected">Deconectat, va fi reactivat</string>
     <string name="no_usb_host_support">Această unitate nu acceptă modul gazdă USB, deci Android Auto prin cablu nu este disponibil. Folosește o conexiune wireless.</string>

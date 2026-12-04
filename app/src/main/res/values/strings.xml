@@ -329,6 +329,7 @@
     <string name="night_overlay_traffic_delay">Traffic delay: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Dark Mode (Android Auto)</string>
+    <string name="night_mode_carplay">Dark Mode (CarPlay)</string>
     <string name="night_mode_help">Chooses when Android Auto shows its dark look. The app tells the phone day or night, and the phone changes its screens. Auto follows sunrise and sunset. Car Headlight Signal reads the ILL+ signal on units that report it. The other modes work as in the app setting above.</string>
     <string name="night_mode_threshold">Night Mode Threshold</string>
     <string name="enter_threshold_value">Enter Threshold Value</string>
@@ -848,6 +849,7 @@
     <string name="static_audio_focus_description">Tells the phone that audio focus is always held. This stops the sound dropping out on generic head units that report focus wrongly. It also lowers the music volume by software during spoken navigation. Leave it off unless the sound drops out.</string>
     <string name="static_audio_focus_summary">Tell the phone audio focus is always held, to stop audio routing losses.</string>
     <string name="media_key_routing">Send Media Buttons To Android Auto</string>
+    <string name="media_key_routing_carplay">Send Media Buttons To CarPlay</string>
     <string name="media_key_routing_always">Always</string>
     <string name="media_key_routing_auto">Automatic</string>
     <string name="media_key_routing_never">Never</string>
@@ -1855,6 +1857,7 @@
     <string name="driver_selection_auto_in">Auto-connecting to %2$s in %1$ds...</string>
     <string name="driver_selection_dialog_title">Select Driver Phone</string>
     <string name="connecting_driver">Starting Android Auto with %s</string>
+    <string name="connecting_driver_carplay">Starting CarPlay with %s</string>
     <string name="connecting_driver_disconnected">%s is disconnected, waking it...</string>
     <string name="driver_none">None</string>
     <string name="show_all_devices">Show all Bluetooth devices</string>

@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Forgalmi késés: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Sötét mód (Android Auto)</string>
+    <string name="night_mode_carplay">Sötét mód (CarPlay)</string>
     <string name="night_mode_help">Megadja, mikor mutatja az Android Auto a sötét megjelenését. Az alkalmazás közli a telefonnal, hogy nappal vagy éjszaka van, és a telefon vált a képernyőin. Az „Auto” a napkeltét és napnyugtát követi. Az „Autó fényszóró jelzés” az ILL+ jelet olvassa azokon az egységeken, amelyek jelentik. A többi mód úgy működik, mint a fenti alkalmazásbeállításnál.</string>
     <string name="night_mode_threshold">Éjszakai mód küszöbértéke</string>
     <string name="enter_threshold_value">Add meg a küszöbértéket</string>
@@ -1233,6 +1234,7 @@
     <string name="static_bssid_enter_value">Adja meg a BSSID-t (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Az elérési pont BSSID-jének kézi megadása. Csak akkor szükséges, ha az eszközön egyetlen forrás sem ad meg ilyet; a napló felsorolja az összes megkérdezett forrást.</string>
     <string name="media_key_routing">Médiagombok küldése az Android Autónak</string>
+    <string name="media_key_routing_carplay">Send Media Buttons To CarPlay</string>
     <string name="media_key_routing_always">Mindig</string>
     <string name="media_key_routing_auto">Automatikus</string>
     <string name="media_key_routing_never">Soha</string>
@@ -1592,6 +1594,7 @@
     <string name="logs_copied_to_clipboard">A naplók a vágólapra másolva. Ha a napló nagyobb volt ~250 KB-nál, az Android vágólapkorlátja miatt csak az eleje és a vége lett átmásolva. A teljes napló itt található:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Nem sikerült a naplókat a vágólapra másolni</string>
     <string name="connecting_driver">Android Auto indítása ezzel: %s</string>
+    <string name="connecting_driver_carplay">CarPlay indítása ezzel: %s</string>
     <string name="connecting_driver_disconnected">%s nincs csatlakozva, felébresztés...</string>
     <string name="driver_device_disconnected">Nincs csatlakozva, felébresztés következik</string>
     <string name="no_usb_host_support">Ez a fejegység nem támogatja az USB-gazdagép módot, ezért a vezetékes Android Auto nem érhető el. Használjon vezeték nélküli kapcsolatot.</string>

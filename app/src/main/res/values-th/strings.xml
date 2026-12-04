@@ -299,6 +299,7 @@
     <string name="night_overlay_traffic_delay">รถติดล่าช้า: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d กม./ชม.</string>
     <string name="night_mode">โหมดมืด (Android Auto)</string>
+    <string name="night_mode_carplay">โหมดมืด (CarPlay)</string>
     <string name="night_mode_help">เลือกว่า Android Auto จะแสดงหน้าตามืดเมื่อใด แอปบอกโทรศัพท์ว่าเป็นกลางวันหรือกลางคืน แล้วโทรศัพท์จะเปลี่ยนหน้าจอของตัวเอง Auto จะทำตามเวลาพระอาทิตย์ขึ้นและตก Car Headlight Signal อ่านสัญญาณ ILL+ ในอุปกรณ์ที่รายงานค่านี้ โหมดอื่นทำงานเหมือนการตั้งค่าของแอปด้านบน</string>
     <string name="night_mode_threshold">เกณฑ์โหมดกลางคืน</string>
     <string name="enter_threshold_value">ป้อนค่าเกณฑ์</string>
@@ -809,6 +810,7 @@
     <string name="static_audio_focus_description">แจ้งโทรศัพท์ว่าโฟกัสเสียงถูกถือไว้ตลอด ช่วยป้องกันเสียงขาดหายบนเฮดยูนิตทั่วไปที่รายงานโฟกัสผิด และลดระดับเสียงเพลงด้วยซอฟต์แวร์ขณะมีเสียงนำทาง ปิดไว้หากเสียงไม่ขาดหาย</string>
     <string name="static_audio_focus_summary">แจ้งโทรศัพท์ว่าโฟกัสเสียงถูกถือไว้ตลอด เพื่อป้องกันเสียงขาดหาย</string>
     <string name="media_key_routing">ส่งปุ่มสื่อไปยัง Android Auto</string>
+    <string name="media_key_routing_carplay">ส่งปุ่มสื่อไปยัง CarPlay</string>
     <string name="media_key_routing_always">เสมอ</string>
     <string name="media_key_routing_auto">อัตโนมัติ</string>
     <string name="media_key_routing_never">ไม่เคย</string>
@@ -1696,6 +1698,7 @@
     <string name="driver_selection_auto_in">เชื่อมต่ออัตโนมัติกับ %2$s ในอีก %1$d วินาที...</string>
     <string name="driver_selection_dialog_title">เลือกโทรศัพท์คนขับ</string>
     <string name="connecting_driver">กำลังเริ่ม Android Auto ด้วย %s</string>
+    <string name="connecting_driver_carplay">กำลังเริ่ม CarPlay ด้วย %s</string>
     <string name="connecting_driver_disconnected">%s ถูกตัดการเชื่อมต่อ กำลังปลุก...</string>
     <string name="driver_none">ไม่มี</string>
     <string name="show_all_devices">แสดงอุปกรณ์บลูทูธทั้งหมด</string>

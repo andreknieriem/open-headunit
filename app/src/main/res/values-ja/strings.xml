@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">渋滞遅延: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">ダークモード (Android Auto)</string>
+    <string name="night_mode_carplay">ダークモード (CarPlay)</string>
     <string name="night_mode_help">Android Auto をダークな見た目にするタイミングを選びます。アプリがスマートフォンに昼か夜かを伝え、スマートフォンが画面を切り替えます。自動は日の出と日の入りに従います。「車のヘッドライト信号」は、対応する機器で ILL+ 信号を読み取ります。それ以外のモードは、上のアプリの設定と同じ動作です。</string>
     <string name="night_mode_threshold">ナイトモードのしきい値</string>
     <string name="enter_threshold_value">しきい値を入力</string>
@@ -1241,6 +1242,7 @@
     <string name="static_bssid_enter_value">BSSIDを入力 (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">アクセスポイントのBSSIDを手動で設定します。この端末のどこからもBSSIDを取得できない場合にのみ必要です。ログには、問い合わせたすべての取得元が記録されます。</string>
     <string name="media_key_routing">メディアボタンを Android Auto に送信</string>
+    <string name="media_key_routing_carplay">メディアボタンを CarPlay に送信</string>
     <string name="media_key_routing_always">常に送信</string>
     <string name="media_key_routing_auto">自動</string>
     <string name="media_key_routing_never">送信しない</string>
@@ -1599,6 +1601,7 @@
     <string name="logs_copied_to_clipboard">ログをクリップボードにコピーしました。ログが約250 KBを超えていたため、Androidのクリップボードの上限に収まるよう先頭と末尾のみをコピーしました。全ログの保存先:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">ログのコピーに失敗しました</string>
     <string name="connecting_driver">%s で Android Auto を起動中</string>
+    <string name="connecting_driver_carplay">%s で CarPlay を起動中</string>
     <string name="connecting_driver_disconnected">%s は接続されていません。スリープを解除中...</string>
     <string name="driver_device_disconnected">未接続（自動でスリープ解除します）</string>
     <string name="no_usb_host_support">このヘッドユニットはUSBホストモードに対応していないため、有線Android Autoは利用できません。ワイヤレス接続をご利用ください。</string>

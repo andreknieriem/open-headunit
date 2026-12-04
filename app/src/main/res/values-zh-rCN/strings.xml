@@ -90,6 +90,7 @@
     <string name="night_overlay_traffic_delay">拥堵延迟：+%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">深色模式（Android Auto）</string>
+    <string name="night_mode_carplay">深色模式（CarPlay）</string>
     <string name="night_mode_help">选择 Android Auto 何时显示深色外观。应用告诉手机是白天还是夜晚，手机随之切换其界面。“Auto”跟随日出日落。“Car Headlight Signal”在会上报的设备上读取 ILL+ 信号。其他模式的工作方式与上方的应用设置相同。</string>
     <string name="night_mode_threshold">夜间模式阈值</string>
     <string name="enter_threshold_value">输入阈值</string>
@@ -1235,6 +1236,7 @@
     <string name="static_bssid_enter_value">输入 BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">手动设置接入点的 BSSID。仅当本设备上没有任何来源能报告该值时才需要；日志会列出查询过的所有来源。</string>
     <string name="media_key_routing">将媒体按键发送到 Android Auto</string>
+    <string name="media_key_routing_carplay">将媒体按键发送到 CarPlay</string>
     <string name="media_key_routing_always">始终</string>
     <string name="media_key_routing_auto">自动</string>
     <string name="media_key_routing_never">从不</string>
@@ -1593,6 +1595,7 @@
     <string name="logs_copied_to_clipboard">日志已复制到剪贴板。如果日志大于约 250 KB，为了不超过 Android 剪贴板的限制，只复制了开头和结尾部分。完整日志保存在：\n%s</string>
     <string name="logs_copy_to_clipboard_failed">无法将日志复制到剪贴板</string>
     <string name="connecting_driver">正在通过 %s 启动 Android Auto</string>
+    <string name="connecting_driver_carplay">正在通过 %s 启动 CarPlay</string>
     <string name="connecting_driver_disconnected">%s 已断开连接，正在唤醒…</string>
     <string name="driver_device_disconnected">已断开连接，将被唤醒</string>
     <string name="no_usb_host_support">此车机不支持 USB 主机模式，无法使用有线 Android Auto。请改用无线连接。</string>

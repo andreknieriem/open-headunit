@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Затримка трафіку: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d км/год</string>
     <string name="night_mode">Темний режим (Android Auto)</string>
+    <string name="night_mode_carplay">Темний режим (CarPlay)</string>
     <string name="night_mode_help">Вибирає, коли Android Auto показує темне оформлення. Додаток повідомляє телефону «день» або «ніч», і телефон змінює свої екрани. «Авто» дотримується сходу й заходу сонця. «Сигнал фар» зчитує сигнал ILL+ на пристроях, які його передають. Інші режими працюють як у налаштуванні додатка вище.</string>
     <string name="night_mode_threshold">Поріг нічного режиму</string>
     <string name="enter_threshold_value">Введіть порогове значення</string>
@@ -1240,6 +1241,7 @@
     <string name="static_bssid_enter_value">Введіть BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Задайте BSSID точки доступу вручну. Потрібно лише там, де жодне джерело на цьому пристрої його не повідомляє. У журналі вказано всі опитані джерела.</string>
     <string name="media_key_routing">Надсилати медіакнопки в Android Auto</string>
+    <string name="media_key_routing_carplay">Надсилати медіакнопки в CarPlay</string>
     <string name="media_key_routing_always">Завжди</string>
     <string name="media_key_routing_auto">Автоматично</string>
     <string name="media_key_routing_never">Ніколи</string>
@@ -1598,6 +1600,7 @@
     <string name="logs_copied_to_clipboard">Журнал скопійовано в буфер обміну. Якщо журнал перевищував ~250 КБ, скопійовано лише його початок і кінець, щоб не перевищити обмеження буфера обміну Android. Повний журнал збережено в:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Не вдалося скопіювати журнали в буфер обміну</string>
     <string name="connecting_driver">Запуск Android Auto з пристроєм %s</string>
+    <string name="connecting_driver_carplay">Запуск CarPlay з пристроєм %s</string>
     <string name="connecting_driver_disconnected">Пристрій %s роз\'єднано, виконується активація...</string>
     <string name="driver_device_disconnected">Роз\'єднано, буде активовано</string>
     <string name="no_usb_host_support">Цей головний блок не підтримує режим USB-хоста, тому дротовий Android Auto на ньому недоступний. Використовуйте бездротове підключення.</string>

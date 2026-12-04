@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Retraso por tráfico: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Modo oscuro (Android Auto)</string>
+    <string name="night_mode_carplay">Modo oscuro (CarPlay)</string>
     <string name="night_mode_help">Elige cuándo Android Auto muestra su aspecto oscuro. La app le dice al móvil si es de día o de noche, y el móvil cambia sus pantallas. «Auto» sigue el amanecer y el atardecer. «Señal de faros del coche» lee la señal ILL+ en las unidades que la informan. Los demás modos funcionan como en el ajuste de la app de arriba.</string>
     <string name="night_mode_threshold">Umbral del modo noche</string>
     <string name="enter_threshold_value">Introducir valor de umbral</string>
@@ -1248,6 +1249,7 @@
     <string name="static_bssid_enter_value">Introduce el BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Establece a mano el BSSID del punto de acceso. Solo hace falta si ningún origen de este dispositivo indica uno; el registro nombra cada origen consultado.</string>
     <string name="media_key_routing">Enviar botones multimedia a Android Auto</string>
+    <string name="media_key_routing_carplay">Enviar botones multimedia a CarPlay</string>
     <string name="media_key_routing_always">Siempre</string>
     <string name="media_key_routing_auto">Automático</string>
     <string name="media_key_routing_never">Nunca</string>
@@ -1607,6 +1609,7 @@
     <string name="logs_copied_to_clipboard">Registros copiados al portapapeles. Si superaban ~250 KB, solo se copiaron el inicio y el final para no exceder el límite del portapapeles de Android. El registro completo está en:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Error al copiar los registros al portapapeles</string>
     <string name="connecting_driver">Iniciando Android Auto con %s</string>
+    <string name="connecting_driver_carplay">Iniciando CarPlay con %s</string>
     <string name="connecting_driver_disconnected">%s está desconectado, activándolo...</string>
     <string name="driver_device_disconnected">Desconectado, se activará</string>
 

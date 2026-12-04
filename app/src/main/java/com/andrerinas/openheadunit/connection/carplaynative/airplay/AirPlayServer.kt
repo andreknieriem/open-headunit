@@ -117,6 +117,12 @@ class AirPlayServer(
         if (connection.send(AirPlayCommands.forceKeyFrame())) AppLog.i("CarPlayNative: keyframe requested ($reason)") else throttle.release()
     }
 
+    /** Drops the active client session (if any) without closing the listening socket. */
+    fun disconnectCurrent(reason: String) {
+        current?.close(reason, quiet = true)
+        current = null
+    }
+
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
         current?.close("server closed", quiet = true)

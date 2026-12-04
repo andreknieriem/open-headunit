@@ -299,6 +299,7 @@
     <string name="night_overlay_traffic_delay">Keterlambatan lalu lintas: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/j</string>
     <string name="night_mode">Mode Gelap (Android Auto)</string>
+    <string name="night_mode_carplay">Mode Gelap (CarPlay)</string>
     <string name="night_mode_help">Memilih kapan Android Auto menampilkan tampilan gelap. Aplikasi memberi tahu ponsel siang atau malam, lalu ponsel mengubah layarnya. Auto mengikuti matahari terbit dan terbenam. Car Headlight Signal membaca sinyal ILL+ pada unit yang melaporkannya. Mode lain bekerja seperti pada setelan aplikasi di atas.</string>
     <string name="night_mode_threshold">Ambang Batas Mode Malam</string>
     <string name="enter_threshold_value">Masukkan Nilai Ambang Batas</string>
@@ -809,6 +810,7 @@
     <string name="static_audio_focus_description">Memberi tahu ponsel bahwa fokus audio selalu dipegang. Ini mencegah suara putus di head unit generik yang melaporkan fokus dengan salah. Ini juga menurunkan volume musik lewat perangkat lunak saat petunjuk suara navigasi. Biarkan nonaktif kecuali suara putus.</string>
     <string name="static_audio_focus_summary">Memberi tahu ponsel bahwa fokus audio selalu dipegang, untuk mencegah suara putus.</string>
     <string name="media_key_routing">Kirim Tombol Media Ke Android Auto</string>
+    <string name="media_key_routing_carplay">Kirim Tombol Media Ke CarPlay</string>
     <string name="media_key_routing_always">Selalu</string>
     <string name="media_key_routing_auto">Otomatis</string>
     <string name="media_key_routing_never">Tidak Pernah</string>
@@ -1698,6 +1700,7 @@
     <string name="driver_selection_auto_in">Menghubungkan otomatis ke %2$s dalam %1$d dtk...</string>
     <string name="driver_selection_dialog_title">Pilih Ponsel Pengemudi</string>
     <string name="connecting_driver">Memulai Android Auto dengan %s</string>
+    <string name="connecting_driver_carplay">Memulai CarPlay dengan %s</string>
     <string name="connecting_driver_disconnected">%s tidak terhubung, sedang diaktifkan...</string>
     <string name="driver_none">Tidak ada</string>
     <string name="show_all_devices">Tampilkan semua perangkat Bluetooth</string>

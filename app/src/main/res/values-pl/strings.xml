@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Opóźnienie ruchu: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Tryb ciemny (Android Auto)</string>
+    <string name="night_mode_carplay">Tryb ciemny (CarPlay)</string>
     <string name="night_mode_help">Określa, kiedy Android Auto pokazuje ciemny wygląd. Aplikacja informuje telefon, czy jest dzień, czy noc, a telefon zmienia swoje ekrany. Auto podąża za wschodem i zachodem słońca. Sygnał świateł auta odczytuje sygnał ILL+ na stacjach, które go zgłaszają. Pozostałe tryby działają jak w ustawieniu aplikacji powyżej.</string>
     <string name="night_mode_threshold">Próg trybu nocnego</string>
     <string name="enter_threshold_value">Wprowadź wartość progu</string>
@@ -1238,6 +1239,7 @@
     <string name="static_bssid_enter_value">Wpisz BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Ustaw ręcznie BSSID hotspotu. Opcja potrzebna tylko wtedy, gdy urządzenie nie jest w stanie wykryć go automatycznie. W logach widnieje lista wszystkich sprawdzonych źródeł.</string>
     <string name="media_key_routing">Wysyłaj przyciski multimedialne do Android Auto</string>
+    <string name="media_key_routing_carplay">Wysyłaj przyciski multimedialne do CarPlay</string>
     <string name="media_key_routing_always">Zawsze</string>
     <string name="media_key_routing_auto">Automatycznie</string>
     <string name="media_key_routing_never">Nigdy</string>
@@ -1598,6 +1600,7 @@
     <string name="logs_copied_to_clipboard">Logi skopiowane do schowka. Jeśli log przekraczał ~250 KB, skopiowano tylko początek i koniec, aby nie przekroczyć limitu schowka Androida. Pełny log zapisano w:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Nie udało się skopiować logów do schowka</string>
     <string name="connecting_driver">Uruchamianie Android Auto z %s</string>
+    <string name="connecting_driver_carplay">Uruchamianie CarPlay z %s</string>
     <string name="connecting_driver_disconnected">%s jest rozłączony, wybudzanie...</string>
     <string name="driver_device_disconnected">Rozłączono, zostanie wybudzony</string>
     <string name="no_usb_host_support">To urządzenie nie obsługuje trybu hosta USB, więc przewodowy Android Auto jest niedostępny. Użyj połączenia bezprzewodowego.</string>

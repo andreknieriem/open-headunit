@@ -92,6 +92,7 @@
     <string name="night_overlay_traffic_delay">Trafik gecikmesi: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/s</string>
     <string name="night_mode">Koyu Mod (Android Auto)</string>
+    <string name="night_mode_carplay">Koyu Mod (CarPlay)</string>
     <string name="night_mode_help">Android Auto\'nun koyu görünümü ne zaman göstereceğini seçer. Uygulama telefona gündüz veya gece bilgisini verir ve telefon ekranlarını değiştirir. Otomatik, gün doğumu ve batımını izler. Araç farı sinyali, bildiren ünitelerde ILL+ sinyalini okur. Diğer modlar yukarıdaki uygulama ayarındaki gibi çalışır.</string>
     <string name="night_mode_threshold">Gece Modu Eşiği</string>
     <string name="enter_threshold_value">Eşik Değerini Girin</string>
@@ -1232,6 +1233,7 @@
     <string name="static_bssid_enter_value">BSSID girin (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Erişim noktasının BSSID\'sini elle ayarlayın. Yalnızca bu cihazdaki hiçbir kaynak BSSID bildirmediğinde gerekir; günlük, sorulan her kaynağı listeler.</string>
     <string name="media_key_routing">Medya tuşlarını Android Auto\'ya gönder</string>
+    <string name="media_key_routing_carplay">Medya tuşlarını CarPlay\'ya gönder</string>
     <string name="media_key_routing_always">Her zaman</string>
     <string name="media_key_routing_auto">Otomatik</string>
     <string name="media_key_routing_never">Hiçbir zaman</string>
@@ -1590,6 +1592,7 @@
     <string name="logs_copied_to_clipboard">Günlükler panoya kopyalandı. Günlük yaklaşık 250 KB\'tan büyükse Android pano sınırını aşmamak için yalnızca başı ve sonu kopyalandı; tam günlük şuraya kaydedildi:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Günlükler panoya kopyalanamadı</string>
     <string name="connecting_driver">%s ile Android Auto başlatılıyor</string>
+    <string name="connecting_driver_carplay">%s ile CarPlay başlatılıyor</string>
     <string name="connecting_driver_disconnected">%s bağlantısı kesildi, uyandırılıyor...</string>
     <string name="driver_device_disconnected">Bağlantı kesildi, uyandırılacak</string>
     <string name="no_usb_host_support">Bu ana ünite USB ana bilgisayar modunu desteklemiyor, bu nedenle kablolu Android Auto kullanılamaz. Lütfen kablosuz bağlantı kullanın.</string>

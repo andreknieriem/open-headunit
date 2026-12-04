@@ -90,6 +90,7 @@
     <string name="night_overlay_traffic_delay">Verkeersvertraging: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/u</string>
     <string name="night_mode">Donkere modus (Android Auto)</string>
+    <string name="night_mode_carplay">Donkere modus (CarPlay)</string>
     <string name="night_mode_help">Bepaalt wanneer Android Auto zijn donkere uiterlijk toont. De app geeft de telefoon door of het dag of nacht is, en de telefoon past zijn schermen aan. Auto volgt zonsopgang en zonsondergang. Koplampsignaal auto leest het ILL+-signaal op units die dat doorgeven. De andere modi werken zoals bij de app-instelling hierboven.</string>
     <string name="night_mode_threshold">Drempelwaarde nachtmodus</string>
     <string name="enter_threshold_value">Voer drempelwaarde in</string>
@@ -1237,6 +1238,7 @@
     <string name="static_bssid_enter_value">BSSID invoeren (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Stel de BSSID van het toegangspunt handmatig in. Alleen nodig als niets op dit apparaat er een doorgeeft; het logboek noemt elke bron die is gevraagd.</string>
     <string name="media_key_routing">Mediatoetsen naar Android Auto sturen</string>
+    <string name="media_key_routing_carplay">Mediatoetsen naar CarPlay sturen</string>
     <string name="media_key_routing_always">Altijd</string>
     <string name="media_key_routing_auto">Automatisch</string>
     <string name="media_key_routing_never">Nooit</string>
@@ -1597,6 +1599,7 @@
     <string name="logs_copied_to_clipboard">Logs gekopieerd naar het klembord. Was de log groter dan ~250 KB, dan zijn alleen het begin en het einde gekopieerd om binnen de klembordlimiet van Android te blijven. De volledige log staat in:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Kopiëren van logs naar klembord mislukt</string>
     <string name="connecting_driver">Android Auto starten met %s</string>
+    <string name="connecting_driver_carplay">CarPlay starten met %s</string>
     <string name="connecting_driver_disconnected">%s is niet verbonden, wordt gewekt...</string>
     <string name="driver_device_disconnected">Verbinding verbroken, wordt gewekt</string>
     <string name="no_usb_host_support">Deze headunit ondersteunt de USB-hostmodus niet, dus bekabeld Android Auto is niet beschikbaar. Gebruik een draadloze verbinding.</string>

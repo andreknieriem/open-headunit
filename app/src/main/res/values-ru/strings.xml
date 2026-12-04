@@ -114,6 +114,23 @@
     <string name="car_signal_headlights_on">Включены</string>
     <string name="car_signal_headlights_off">Отключены</string>
     <string name="car_signal_calibration_saved">Калибровка ILL+ сохранена и применена</string>
+    <string name="theme_signal_profile">Профиль сигнала</string>
+    <string name="theme_signal_profile_baic_bj30">BAIC BJ30 / BJ30E</string>
+    <string name="theme_signal_profile_custom">Свой</string>
+    <string name="theme_signal_profile_title">Выберите профиль сигнала</string>
+    <string name="theme_signal_key">Ключ настроек</string>
+    <string name="theme_signal_namespace">Таблица настроек</string>
+    <string name="theme_signal_dark_value">Значение для тёмной темы</string>
+    <string name="theme_signal_light_value">Значение для светлой темы</string>
+    <string name="theme_signal_info_format">%1$s = %2$s, сейчас: %3$s</string>
+    <string name="theme_signal_value_missing">недоступен на этой магнитоле</string>
+    <string name="theme_signal_value_unknown">неизвестное значение</string>
+    <string name="theme_signal_state_dark">тёмная</string>
+    <string name="theme_signal_state_light">светлая</string>
+    <string name="theme_signal_custom_empty">Введите ключ, в котором магнитола хранит свою тему.</string>
+    <string name="theme_signal_detected_format">Эта магнитола хранит тему в %1$s (%2$s). Следовать ей?</string>
+    <string name="theme_signal_use_detected">Использовать этот сигнал</string>
+    <string name="theme_signal_help">Некоторые магнитолы хранят светлую/тёмную тему в собственной системной настройке и не меняют ночной режим Android. Приложение следует этой настройке, а цвета системных панелей для каждой темы меняются вместе с ней.</string>
     <string name="night_mode_start">Время начала ночного режима</string>
     <string name="night_mode_end">Время окончания ночного режима</string>
     <string name="night_mode_time_help">Тёмный режим включён каждый день с времени начала до времени окончания. Диапазон может переходить через полночь, например с 22:00 до 06:00. Время берётся с часов этого устройства.</string>

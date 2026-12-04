@@ -21,6 +21,7 @@
         <item>Brilho da tela</item>
         <item>Sinal dos faróis do carro (ILL+)</item>
         <item>Localização (por área)</item>
+        <item>System theme signal</item>
 </string-array>
 
     <string-array name="screen_orientation">

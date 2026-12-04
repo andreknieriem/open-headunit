@@ -114,6 +114,23 @@
     <string name="car_signal_headlights_on">Увімкнені</string>
     <string name="car_signal_headlights_off">Вимкнені</string>
     <string name="car_signal_calibration_saved">Калібрування ILL+ збережено й застосовано</string>
+    <string name="theme_signal_profile">Профіль сигналу</string>
+    <string name="theme_signal_profile_baic_bj30">BAIC BJ30 / BJ30E</string>
+    <string name="theme_signal_profile_custom">Власний</string>
+    <string name="theme_signal_profile_title">Виберіть профіль сигналу</string>
+    <string name="theme_signal_key">Ключ налаштувань</string>
+    <string name="theme_signal_namespace">Таблиця налаштувань</string>
+    <string name="theme_signal_dark_value">Значення для темної теми</string>
+    <string name="theme_signal_light_value">Значення для світлої теми</string>
+    <string name="theme_signal_info_format">%1$s = %2$s, зараз: %3$s</string>
+    <string name="theme_signal_value_missing">недоступний на цій магнітолі</string>
+    <string name="theme_signal_value_unknown">невідоме значення</string>
+    <string name="theme_signal_state_dark">темна</string>
+    <string name="theme_signal_state_light">світла</string>
+    <string name="theme_signal_custom_empty">Введіть ключ, у якому магнітола зберігає свою тему.</string>
+    <string name="theme_signal_detected_format">Ця магнітола зберігає тему в %1$s (%2$s). Слідувати їй?</string>
+    <string name="theme_signal_use_detected">Використати цей сигнал</string>
+    <string name="theme_signal_help">Деякі магнітоли зберігають світлу/темну тему у власному системному налаштуванні й не змінюють нічний режим Android. Застосунок слідує цьому налаштуванню, а кольори системних панелей для кожної теми змінюються разом із ним.</string>
     <string name="night_mode_start">Час початку нічного режиму</string>
     <string name="night_mode_end">Час закінчення нічного режиму</string>
     <string name="night_mode_time_help">Темний режим увімкнено щодня від часу початку до часу завершення. Діапазон може переходити через північ, наприклад з 22:00 до 06:00. Час береться з годинника цього пристрою.</string>

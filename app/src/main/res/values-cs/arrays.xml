@@ -21,6 +21,7 @@
         <item>Jas obrazovky</item>
         <item>Signál světlometů auta (ILL+)</item>
         <item>Poloha (podle oblasti)</item>
+        <item>System theme signal</item>
 </string-array>
 
     <string-array name="screen_orientation">

@@ -23,6 +23,7 @@
         <item>Luminosité de l\'écran</item>
         <item>Signal des phares (ILL+)</item>
         <item>Emplacement (par zone)</item>
+        <item>System theme signal</item>
     </string-array>
 
     <string-array name="screen_orientation">

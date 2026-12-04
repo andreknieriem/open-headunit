@@ -21,6 +21,7 @@
         <item>Képernyő fényereje</item>
         <item>Autó fényszóró jelzés (ILL+)</item>
         <item>Hely (terület szerint)</item>
+        <item>System theme signal</item>
 </string-array>
 
     <string-array name="screen_orientation">

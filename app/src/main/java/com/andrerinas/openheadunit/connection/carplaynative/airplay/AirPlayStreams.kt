@@ -200,11 +200,16 @@ internal class AudioReceiver(
             when (opened) {
                 is AudioPacketOpener.Result.Opened -> {
                     if (formats.needsConfigure(channel, sinkFormat)) {
-                        AppLog.i("CarPlayNative: audio $streamType $audioType ${sinkFormat.sampleRate}Hz/${sinkFormat.channels}")
+                        val codecTag = if (sinkFormat.isAac) " AAC" else ""
+                        AppLog.i("CarPlayNative: audio $streamType $audioType ${sinkFormat.sampleRate}Hz/${sinkFormat.channels}$codecTag")
                         sink.configure(channel, sinkFormat)
                     }
-                    val pcm = AudioPacketOpener.swapS16InPlace(opened.payload)
-                    sink.write(channel, pcm, 0, pcm.size)
+                    val bytes = if (format.codec == AirPlayAudioRouting.Codec.LPCM) {
+                        AudioPacketOpener.swapS16InPlace(opened.payload)
+                    } else {
+                        opened.payload
+                    }
+                    sink.write(channel, bytes, 0, bytes.size)
                 }
                 is AudioPacketOpener.Result.AuthFailed -> if (opened.first) AppLog.w("CarPlayNative: an audio packet failed its tag; dropped")
                 AudioPacketOpener.Result.TooShort -> Unit

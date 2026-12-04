@@ -197,7 +197,7 @@ class CarPlayWirelessManager(
             val wildcard = InetAddress.getByName("0.0.0.0")
             val airPlay = AirPlayServer(
                 bindAddress = wildcard,
-                info = CarPlayNativeInfo.config(product, macText, width, height, densityDpi(), options()),
+                info = CarPlayNativeInfo.config(product, macText, width, height, densityDpi(), options(), wireless = true),
                 identity = identity,
                 pairings = storage.pairings(),
                 signer = signer,

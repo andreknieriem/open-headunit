@@ -5,7 +5,7 @@ import com.andrerinas.openheadunit.aap.protocol.Channel
 /** Box audio decode types as sample rate and channel count. */
 object CarPlayBoxAudioFormat {
 
-    data class Format(val sampleRate: Int, val channels: Int)
+    data class Format(val sampleRate: Int, val channels: Int, val isAac: Boolean = false)
 
     fun forDecodeType(decodeType: Int): Format? = when (decodeType) {
         1, 2 -> Format(44100, 2)

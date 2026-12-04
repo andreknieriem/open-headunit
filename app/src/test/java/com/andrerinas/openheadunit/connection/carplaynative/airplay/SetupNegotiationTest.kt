@@ -139,12 +139,27 @@ class SetupNegotiationTest {
     fun otherStreamTypesAreUnsupportedAndStayOutOfTheAnswer() {
         val list = streams(
             PlistValue.dict("type" to int(111)),
-            PlistValue.dict("type" to int(102)), PlistValue.dict("type" to int(130)),
+            PlistValue.dict("type" to int(130)),
             PlistValue.dict("noType" to int(1)),
         )
         assertTrue(list.all { it is Stream.Unsupported })
-        assertEquals(listOf(111L, 102L, 130L, -1L), list.map { (it as Stream.Unsupported).type })
+        assertEquals(listOf(111L, 130L, -1L), list.map { (it as Stream.Unsupported).type })
         assertEquals(emptyList<PlistValue>(), (SetupNegotiation.streamsResponse(emptyList())["streams"] as PlistValue.Items).items)
+    }
+
+    @Test
+    fun aTypeOneZeroTwoMediaStreamIsParsedAndEchoed() {
+        val audio = streams(
+            PlistValue.dict(
+                "type" to int(102), "audioType" to text("media"), "audioFormat" to int(0x40_0000),
+                "streamConnectionID" to int(99), "audioLatencyMs" to int(1000),
+            ),
+        ).single() as Stream.Audio
+        assertEquals(102, audio.type)
+        assertEquals("media", audio.audioType)
+        assertEquals(0x40_0000L, audio.formatBits)
+        assertEquals("99", audio.connectionId)
+        assertEquals(int(102), SetupNegotiation.audioEntry(audio, 7400, 7401)["type"])
     }
 
     @Test

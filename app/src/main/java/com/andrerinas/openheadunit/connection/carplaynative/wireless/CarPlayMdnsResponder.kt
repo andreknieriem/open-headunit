@@ -34,7 +34,7 @@ class CarPlayMdnsResponder(
         val publicKeyHex: String,
         val airPlayPort: Int = 7000,
         val sourceVersion: String = "320.17",
-        val features: String = "0x44540380,0x61",
+        val features: String = "0x4c140380,0x61",
         val flags: String = "0x4",
     )
 

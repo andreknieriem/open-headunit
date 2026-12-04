@@ -110,6 +110,7 @@ class SettingsPendingCopy {
     var showOverLockScreen: Boolean? = null
     var nightOverlayWhileLocked: Boolean? = null
     var lockedGestures: Boolean? = null
+    var relockIdleSeconds: Int? = null
     var insetLeft: Int? = null
     var insetTop: Int? = null
     var insetRight: Int? = null
@@ -216,6 +217,7 @@ class SettingsPendingCopy {
         showOverLockScreen = settings.showOverLockScreen
         nightOverlayWhileLocked = settings.nightOverlayWhileLocked
         lockedGestures = settings.lockedGestures
+        relockIdleSeconds = settings.relockIdleSeconds
         insetLeft = settings.insetLeft
         insetTop = settings.insetTop
         insetRight = settings.insetRight
@@ -328,6 +330,7 @@ class SettingsPendingCopy {
         showOverLockScreen != settings.showOverLockScreen ||
         nightOverlayWhileLocked != settings.nightOverlayWhileLocked ||
         lockedGestures != settings.lockedGestures ||
+        relockIdleSeconds != settings.relockIdleSeconds ||
         insetLeft != settings.insetLeft ||
         insetTop != settings.insetTop ||
         insetRight != settings.insetRight ||

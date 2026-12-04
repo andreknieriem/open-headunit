@@ -281,6 +281,8 @@ object SettingsBackupManager {
         "show-over-lock-screen" to ValueType.BOOLEAN,
         "night-overlay-while-locked" to ValueType.BOOLEAN,
         "locked-gestures" to ValueType.BOOLEAN,
+        // Seconds; IdleRelockPolicy.normalize maps any other stored value to the nearest choice below.
+        "relock-idle-seconds" to ValueType.INT,
         "auto-enable-hotspot" to ValueType.BOOLEAN,
         "use-system-hotspot" to ValueType.BOOLEAN,
         "headunit-server-network" to ValueType.INT,

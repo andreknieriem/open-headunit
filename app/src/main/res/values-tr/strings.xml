@@ -1424,6 +1424,9 @@
     <string name="locked_gestures">Kilitliyken hareketler</string>
     <string name="locked_gestures_summary">İki parmak: parça değiştirmek için sola veya sağa kaydırın, oynat/duraklat için dokunun.</string>
     <string name="locked_gestures_help">Bu cihaz kilitliyken, sonraki parça için iki parmakla sağa, önceki parça için sola kaydırın veya oynatmak ya da duraklatmak için iki parmakla dokunun; kısa bir bildirim gönderilen tuşu gösterir. Hareketler telefona yalnızca medya tuşları olarak ulaşır ve bunlar yalnızca oynatmayı kontrol eder; dokunmalar Android Auto\'ya asla ulaşmaz. Tek parmakla dokunmak yalnızca “Kilitli” bildirimini gösterir.</string>
+    <string name="relock_idle">Boştayken yeniden kilitle</string>
+    <string name="relock_idle_summary">Kullanılmadan geçen sürenin ardından cihazı kilitler. Kilitli görünüm ekranda kalır.</string>
+    <string name="relock_idle_help">Kilidi açılmış bir cihaz, ekranı açık olduğu sürece açık kalır ve yansıtma ekranı açık tutar. Burada bir süre ayarlanırsa, bu süre boyunca yansıtmaya dokunulmadığında ve hiçbir tuşa basılmadığında cihaz kendini kilitler. Ekran kısa bir süre kararır, ardından kilitli görünümü yeniden gösterir. Bunun için ekranı kapatma izni gerekir ve süre yalnızca yansıtma öndeyken sayılır.</string>
     <string name="audio_stream_settings">Ses akışları</string>
     <string name="audio_stream_settings_description">Her Android Auto kanalının hangi sistem akışında çalacağını seçin.</string>
     <string name="audio_stream_settings_info">Android Auto sesi üç kanaldan gönderir: Medya, Yönlendirme ve Sistem sesleri. Her biri ana üniteye bir sistem akışı üzerinden iletilir. Seçtiğiniz akış, hangi ses tuşunu izleyeceğini ve birçok ana ünitede amplifikatörün onun için hiç açılıp açılmayacağını belirler. Kaydetmeden önce akışta test tonu dinlemek için hoparlör düğmesini kullanın.</string>

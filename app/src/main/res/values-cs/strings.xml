@@ -1431,6 +1431,9 @@
     <string name="locked_gestures">Gesta při zamčení</string>
     <string name="locked_gestures_summary">Dva prsty: přejetím doleva či doprava změníte skladbu, klepnutím přehrajete/pozastavíte.</string>
     <string name="locked_gestures_help">Dokud je tato jednotka zamčená, přejeďte dvěma prsty doprava pro další skladbu, doleva pro předchozí, nebo klepněte dvěma prsty pro přehrání či pozastavení; krátké oznámení ukáže odeslané tlačítko. Gesta se do telefonu dostanou jen jako mediální tlačítka, která ovládají pouze přehrávání; dotyky se do Android Auto nikdy nedostanou. Dotyk jedním prstem jen zobrazí oznámení „Zamčeno“.</string>
+    <string name="relock_idle">Znovu zamknout při nečinnosti</string>
+    <string name="relock_idle_summary">Zamkne tuto jednotku po době bez použití. Zamčené zobrazení zůstane na obrazovce.</string>
+    <string name="relock_idle_help">Odemčená jednotka zůstává otevřená, dokud svítí obrazovka, a projekce nechává obrazovku zapnutou. Je-li zde nastaven čas, jednotka se sama zamkne, jakmile se projekce po tuto dobu nikdo nedotkl a nestiskl žádnou klávesu. Obrazovka na okamžik ztmavne a pak znovu ukáže zamčené zobrazení. Je k tomu potřeba oprávnění vypínat obrazovku a počítá se to jen tehdy, když je projekce v popředí.</string>
     <string name="audio_stream_settings">Zvukové streamy</string>
     <string name="audio_stream_settings_description">Vyberte systémový stream, na kterém hraje každý kanál Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto posílá zvuk třemi kanály: Média, Navigace a Systémové zvuky. Každý se do autorádia dostane určitým systémovým streamem a zvolený stream určuje, kterým tlačítkem hlasitosti se řídí a u řady autorádií i to, zda se pro něj vůbec zapne zesilovač. Tlačítkem reproduktoru si před uložením přehrajte na streamu zkušební tón.</string>

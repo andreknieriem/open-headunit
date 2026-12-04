@@ -298,6 +298,7 @@ class SettingsFragment : Fragment() {
     private var pendingFloatingButtonXPercent by pending::floatingButtonXPercent
     private var pendingFloatingButtonYPercent by pending::floatingButtonYPercent
     private var pendingAaExitAction by pending::aaExitAction
+    private var pendingExitStopsEverything by pending::exitStopsEverything
     private var pendingVideoFitMode by pending::videoFitMode
     private var pendingHudMirroring by pending::hudMirroring
 
@@ -745,6 +746,7 @@ class SettingsFragment : Fragment() {
         pendingFloatingButtonXPercent?.let { if (it != settings.floatingButtonXPercent) settings.floatingButtonXPercent = it }
         pendingFloatingButtonYPercent?.let { if (it != settings.floatingButtonYPercent) settings.floatingButtonYPercent = it }
         pendingAaExitAction?.let { if (it != settings.rawAaExitAction) settings.rawAaExitAction = it }
+        pendingExitStopsEverything?.let { if (it != settings.exitStopsEverything) settings.exitStopsEverything = it }
         FloatingButtonManager.update(requireContext())
         pendingVideoFitMode?.let { if (it != settings.videoFitMode) settings.videoFitMode = it }
         pendingHudMirroring?.let { if (it != settings.hudMirroring) settings.hudMirroring = it }
@@ -2498,6 +2500,19 @@ class SettingsFragment : Fragment() {
                 }
             ))
         }
+
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "exitStopsEverything",
+            nameResId = R.string.exit_stops_everything,
+            descriptionResId = R.string.exit_stops_everything_summary,
+            helpResId = R.string.exit_stops_everything_help,
+            isChecked = pendingExitStopsEverything ?: settings.exitStopsEverything,
+            onCheckedChanged = { isChecked ->
+                pendingExitStopsEverything = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
 
         // Lets automation apps such as Tasker rewrite this unit's setup and drive the log
         // capture. Connecting and disconnecting work with this off.

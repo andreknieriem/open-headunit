@@ -829,6 +829,9 @@
     <string name="pref_aa_exit_action_title">Android Auto Exit Action</string>
     <string name="pref_aa_exit_action_summary">Action when tapping Exit inside the Android Auto app drawer.</string>
     <string name="pref_aa_exit_action_help">Chooses what happens when you tap Exit in Android Auto. Return to OEM Launcher shows this unit\'s own home screen. Return to App Home shows this app\'s home screen. With these two, the phone stays connected. Disconnect Session ends the session. When this app is the car launcher, Return to OEM Launcher acts as Return to App Home.</string>
+    <string name="exit_stops_everything">Exit stops everything</string>
+    <string name="exit_stops_everything_summary">Exit and Stop end the app service, not only the session.</string>
+    <string name="exit_stops_everything_help">When on, Exit on the home screen and Stop in the projection exit dialog stop the app service. Auto-start can start it again later. When off, Exit only ends the session if an auto-start setting is on. The Disconnect button always only ends the session.</string>
     <string name="aa_exit_action_oem_launcher">Return to OEM Launcher (Minimize)</string>
     <string name="aa_exit_action_app_home">Return to App Home</string>
     <string name="aa_exit_action_disconnect">Disconnect Session</string>

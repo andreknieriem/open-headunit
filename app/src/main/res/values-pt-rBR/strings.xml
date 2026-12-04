@@ -1596,6 +1596,9 @@
     <string name="pref_aa_exit_action_title">Ação ao sair do Android Auto</string>
     <string name="pref_aa_exit_action_summary">Ação ao tocar em Sair na gaveta de apps do Android Auto.</string>
     <string name="pref_aa_exit_action_help">Escolhe o que acontece ao tocar em Sair no Android Auto. Voltar à tela inicial original mostra a tela inicial da própria unidade. Voltar ao início do app mostra a tela inicial deste app. Com essas duas, o smartphone continua conectado. Desconectar sessão encerra a sessão. Quando este app é o launcher do carro, Voltar à tela inicial original age como Voltar ao início do app.</string>
+    <string name="exit_stops_everything">Sair interrompe tudo</string>
+    <string name="exit_stops_everything_summary">Sair e Parar encerram o serviço do app, não só a sessão.</string>
+    <string name="exit_stops_everything_help">Quando ativado, Sair na tela inicial e Parar na caixa de saída da projeção param o serviço do app. A inicialização automática pode iniciá-lo de novo depois. Quando desativado, Sair só encerra a sessão se uma configuração de inicialização automática estiver ativa. O botão Desconectar sempre encerra apenas a sessão.</string>
     <string name="aa_exit_action_oem_launcher">Voltar à tela inicial original (minimizar)</string>
     <string name="aa_exit_action_app_home">Voltar ao início do app</string>
     <string name="aa_exit_action_disconnect">Desconectar sessão</string>

@@ -1589,6 +1589,9 @@
     <string name="pref_aa_exit_action_title">Android Auto 종료 시 동작</string>
     <string name="pref_aa_exit_action_summary">Android Auto 앱 서랍에서 종료를 탭했을 때의 동작을 설정합니다.</string>
     <string name="pref_aa_exit_action_help">Android Auto에서 종료를 탭했을 때의 동작을 선택합니다. 순정 런처로 돌아가기는 이 기기의 기본 홈 화면을 표시합니다. 앱 홈 화면으로 돌아가기는 이 앱의 홈 화면을 표시합니다. 이 두 가지는 휴대전화가 계속 연결된 상태로 유지됩니다. Android Auto 연결 종료는 세션을 끝냅니다. 이 앱이 차량 런처이면 순정 런처로 돌아가기가 앱 홈 화면으로 돌아가기처럼 동작합니다.</string>
+    <string name="exit_stops_everything">종료 시 모두 중지</string>
+    <string name="exit_stops_everything_summary">종료와 중지가 세션뿐 아니라 앱 서비스도 끝냅니다.</string>
+    <string name="exit_stops_everything_help">켜면 홈 화면의 종료와 투사 종료 대화상자의 중지가 앱 서비스를 중지합니다. 자동 시작이 나중에 다시 시작할 수 있습니다. 끄면 자동 시작 설정이 켜져 있을 때만 종료가 세션을 끝냅니다. 연결 해제 버튼은 항상 세션만 끝냅니다.</string>
     <string name="aa_exit_action_oem_launcher">순정 런처로 돌아가기(최소화)</string>
     <string name="aa_exit_action_app_home">앱 홈 화면으로 돌아가기</string>
     <string name="aa_exit_action_disconnect">Android Auto 연결 종료</string>

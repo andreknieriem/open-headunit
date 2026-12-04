@@ -1591,6 +1591,9 @@
     <string name="pref_aa_exit_action_title">Android Auto kilépési művelet</string>
     <string name="pref_aa_exit_action_summary">Az Android Auto alkalmazásfiókjában a Kilépés gombra koppintáskor végrehajtott művelet.</string>
     <string name="pref_aa_exit_action_help">Megadja, mi történjen, ha az Android Autóban a Kilépésre koppint. A „Vissza a gyári indítóhoz” az egység saját kezdőképernyőjét mutatja. A „Vissza az alkalmazás kezdőlapjára” ennek az alkalmazásnak a kezdőképernyőjét mutatja. Ennél a kettőnél a telefon csatlakozva marad. A „Munkamenet bontása” befejezi a munkamenetet. Ha ez az alkalmazás a jármű indítója, a „Vissza a gyári indítóhoz” úgy működik, mint a „Vissza az alkalmazás kezdőlapjára”.</string>
+    <string name="exit_stops_everything">A Kilépés mindent leállít</string>
+    <string name="exit_stops_everything_summary">A Kilépés és a Leállítás az app szolgáltatását állítja le, nem csak a munkamenetet.</string>
+    <string name="exit_stops_everything_help">Bekapcsolva a kezdőképernyő Kilépés gombja és a vetítés kilépési párbeszédablakának Leállítás gombja leállítja az app szolgáltatását. Az automatikus indítás később újra elindíthatja. Kikapcsolva a Kilépés csak akkor zárja le a munkamenetet, ha valamelyik automatikus indítási beállítás be van kapcsolva. A Leválasztás gomb mindig csak a munkamenetet zárja le.</string>
     <string name="aa_exit_action_oem_launcher">Vissza a gyári indítóhoz (kicsinyítés)</string>
     <string name="aa_exit_action_app_home">Vissza az alkalmazás kezdőlapjára</string>
     <string name="aa_exit_action_disconnect">Munkamenet bontása</string>

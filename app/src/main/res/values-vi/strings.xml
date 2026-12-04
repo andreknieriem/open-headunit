@@ -1596,6 +1596,9 @@
     <string name="pref_aa_exit_action_title">Hành động khi thoát Android Auto</string>
     <string name="pref_aa_exit_action_summary">Hành động khi nhấn Thoát trong danh sách ứng dụng Android Auto.</string>
     <string name="pref_aa_exit_action_help">Chọn điều xảy ra khi bạn chạm Thoát trong Android Auto. Quay lại trình khởi chạy OEM hiện màn hình chính riêng của thiết bị. Quay lại trang chủ ứng dụng hiện màn hình chính của ứng dụng này. Với hai tùy chọn này, điện thoại vẫn kết nối. Ngắt kết nối phiên kết thúc phiên. Khi ứng dụng này là trình khởi chạy của xe, Quay lại trình khởi chạy OEM hoạt động như Quay lại trang chủ ứng dụng.</string>
+    <string name="exit_stops_everything">Thoát dừng mọi thứ</string>
+    <string name="exit_stops_everything_summary">Thoát và Dừng kết thúc dịch vụ của ứng dụng, không chỉ phiên.</string>
+    <string name="exit_stops_everything_help">Khi bật, Thoát trên màn hình chính và Dừng trong hộp thoại thoát chiếu sẽ dừng dịch vụ của ứng dụng. Tự khởi động có thể bật lại dịch vụ sau đó. Khi tắt, Thoát chỉ kết thúc phiên nếu một cài đặt tự khởi động đang bật. Nút Ngắt kết nối luôn chỉ kết thúc phiên.</string>
     <string name="aa_exit_action_oem_launcher">Quay lại trình khởi chạy OEM (Thu nhỏ)</string>
     <string name="aa_exit_action_app_home">Quay lại trang chủ ứng dụng</string>
     <string name="aa_exit_action_disconnect">Ngắt kết nối phiên</string>

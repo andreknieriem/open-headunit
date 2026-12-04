@@ -790,6 +790,9 @@
     <string name="pref_aa_exit_action_title">Android Auto से बाहर निकलने पर कार्रवाई</string>
     <string name="pref_aa_exit_action_summary">Android Auto ऐप ड्रॉअर में बाहर निकलें पर टैप करने पर क्या हो।</string>
     <string name="pref_aa_exit_action_help">तय करता है कि Android Auto में बाहर निकलें पर टैप करने पर क्या हो। «OEM लॉन्चर पर लौटें» इस यूनिट की अपनी होम स्क्रीन दिखाता है। «ऐप होम पर लौटें» इस ऐप की होम स्क्रीन दिखाता है। इन दोनों में फ़ोन जुड़ा रहता है। «सत्र डिसकनेक्ट करें» सत्र खत्म करता है। जब यह ऐप कार का लॉन्चर हो, तब «OEM लॉन्चर पर लौटें» «ऐप होम पर लौटें» की तरह काम करता है।</string>
+    <string name="exit_stops_everything">बाहर निकलना सब रोकता है</string>
+    <string name="exit_stops_everything_summary">बाहर निकलें और रोकें ऐप सेवा को बंद करते हैं, सिर्फ़ सत्र को नहीं।</string>
+    <string name="exit_stops_everything_help">चालू होने पर, होम स्क्रीन पर बाहर निकलें और प्रोजेक्शन निकास संवाद में रोकें ऐप सेवा को रोक देते हैं। ऑटो-स्टार्ट इसे बाद में फिर शुरू कर सकता है। बंद होने पर, बाहर निकलें केवल तब सत्र समाप्त करता है जब कोई ऑटो-स्टार्ट सेटिंग चालू हो। डिस्कनेक्ट बटन हमेशा केवल सत्र समाप्त करता है।</string>
     <string name="aa_exit_action_oem_launcher">OEM लॉन्चर पर लौटें (छोटा करें)</string>
     <string name="aa_exit_action_app_home">ऐप होम पर लौटें</string>
     <string name="aa_exit_action_disconnect">सत्र डिसकनेक्ट करें</string>

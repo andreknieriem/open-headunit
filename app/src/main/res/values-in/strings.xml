@@ -791,6 +791,9 @@
     <string name="pref_aa_exit_action_title">Tindakan Keluar Android Auto</string>
     <string name="pref_aa_exit_action_summary">Tindakan saat mengetuk Keluar di dalam laci aplikasi Android Auto.</string>
     <string name="pref_aa_exit_action_help">Memilih apa yang terjadi saat Anda mengetuk Keluar di Android Auto. Kembali ke Peluncur OEM menampilkan layar utama unit ini sendiri. Kembali ke Beranda Aplikasi menampilkan layar utama aplikasi ini. Dengan dua opsi ini, ponsel tetap tersambung. Putuskan Sesi mengakhiri sesi. Jika aplikasi ini adalah launcher mobil, Kembali ke Peluncur OEM bekerja seperti Kembali ke Beranda Aplikasi.</string>
+    <string name="exit_stops_everything">Keluar menghentikan semuanya</string>
+    <string name="exit_stops_everything_summary">Keluar dan Berhenti mengakhiri layanan aplikasi, bukan hanya sesi.</string>
+    <string name="exit_stops_everything_help">Saat aktif, Keluar di layar utama dan Berhenti di dialog keluar proyeksi menghentikan layanan aplikasi. Mulai otomatis dapat menjalankannya lagi nanti. Saat nonaktif, Keluar hanya mengakhiri sesi jika ada pengaturan mulai otomatis yang aktif. Tombol Putuskan selalu hanya mengakhiri sesi.</string>
     <string name="aa_exit_action_oem_launcher">Kembali ke Peluncur OEM (Minimalkan)</string>
     <string name="aa_exit_action_app_home">Kembali ke Beranda Aplikasi</string>
     <string name="aa_exit_action_disconnect">Putuskan Sesi</string>

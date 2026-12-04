@@ -1592,6 +1592,9 @@
     <string name="pref_aa_exit_action_title">離開 Android Auto 的動作</string>
     <string name="pref_aa_exit_action_summary">在 Android Auto 應用程式選單點選「離開」時執行的動作。</string>
     <string name="pref_aa_exit_action_help">選擇在 Android Auto 中輕觸「結束」時的行為。「返回原廠主畫面」會顯示本裝置自己的主畫面。「返回應用程式主頁」會顯示本應用程式的主畫面。這兩項都會讓手機保持連線。「中斷連線」會結束工作階段。當本應用程式是車輛啟動器時，「返回原廠主畫面」的效果與「返回應用程式主頁」相同。</string>
+    <string name="exit_stops_everything">結束即全部停止</string>
+    <string name="exit_stops_everything_summary">結束和停止會結束應用程式服務，而不只是結束工作階段。</string>
+    <string name="exit_stops_everything_help">開啟後，主畫面上的結束和投影結束對話框中的停止會停止應用程式服務。自動啟動之後可能會再次啟動它。關閉時，只有開啟了某項自動啟動設定，結束才會結束工作階段。中斷連線按鈕一律只結束工作階段。</string>
     <string name="aa_exit_action_oem_launcher">返回原廠主畫面（最小化）</string>
     <string name="aa_exit_action_app_home">返回應用程式主頁</string>
     <string name="aa_exit_action_disconnect">中斷連線</string>

@@ -792,6 +792,9 @@
     <string name="pref_aa_exit_action_title">Ação ao sair do Android Auto</string>
     <string name="pref_aa_exit_action_summary">Ação ao tocar em Sair dentro da gaveta de aplicações do Android Auto.</string>
     <string name="pref_aa_exit_action_help">Escolhe o que acontece ao tocar em Sair no Android Auto. Regressar ao lançador de fábrica mostra o ecrã inicial da própria unidade. Regressar ao ecrã inicial da aplicação mostra o ecrã inicial desta aplicação. Com estas duas, o telemóvel continua ligado. Desligar sessão termina a sessão. Quando esta aplicação é o lançador do carro, Regressar ao lançador de fábrica funciona como Regressar ao ecrã inicial da aplicação.</string>
+    <string name="exit_stops_everything">Sair interrompe tudo</string>
+    <string name="exit_stops_everything_summary">Sair e Parar terminam o serviço da app, não só a sessão.</string>
+    <string name="exit_stops_everything_help">Quando ativado, Sair no ecrã inicial e Parar na caixa de saída da projeção param o serviço da app. O arranque automático pode iniciá-lo de novo mais tarde. Quando desativado, Sair só termina a sessão se uma definição de arranque automático estiver ativa. O botão Desligar termina sempre apenas a sessão.</string>
     <string name="aa_exit_action_oem_launcher">Regressar ao lançador de fábrica (Minimizar)</string>
     <string name="aa_exit_action_app_home">Regressar ao ecrã inicial da aplicação</string>
     <string name="aa_exit_action_disconnect">Desligar sessão</string>

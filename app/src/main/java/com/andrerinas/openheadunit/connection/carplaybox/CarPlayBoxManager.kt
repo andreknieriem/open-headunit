@@ -160,7 +160,7 @@ class CarPlayBoxManager(
     private fun readLoop(conn: ProjectionConnection) {
         val buf = ByteArray(CarPlayBoxFrameCodec.WRITE_CHUNK)
         try {
-            while (live) {
+            while (live && connection === conn) {
                 // Timeout 0: a silent box is not an error, and a timed read would count as one.
                 val n = conn.recvBlocking(buf, buf.size, 0, false)
                 if (n < 0) {
@@ -170,6 +170,7 @@ class CarPlayBoxManager(
                 }
                 if (n == 0) continue
                 for (decoded in decoder.feed(buf, 0, n)) {
+                    if (connection !== conn) return
                     when (decoded) {
                         is CarPlayBoxFrameCodec.Decoded.Message -> handle(decoded.frame)
                         is CarPlayBoxFrameCodec.Decoded.Encrypted -> {
@@ -186,9 +187,9 @@ class CarPlayBoxManager(
                 }
             }
         } catch (e: Exception) {
-            AppLog.e("CarPlayBox: read failed: ${e.message}")
+            if (connection === conn) AppLog.e("CarPlayBox: read failed: ${e.message}")
         }
-        if (live) feed(Event.StreamEnded("read error"))
+        if (live && connection === conn) feed(Event.StreamEnded("read error"))
     }
 
     private fun handle(frame: CarPlayBoxFrameCodec.Frame) {

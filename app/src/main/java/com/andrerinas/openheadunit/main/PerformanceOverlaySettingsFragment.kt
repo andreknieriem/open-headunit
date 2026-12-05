@@ -140,6 +140,7 @@ class PerformanceOverlaySettingsFragment : Fragment() {
         items.add(fieldRow(PerformanceOverlayField.BATTERY, R.string.overlay_field_battery, R.string.overlay_field_battery_summary))
         items.add(fieldRow(PerformanceOverlayField.MEMORY, R.string.overlay_field_memory))
         items.add(fieldRow(PerformanceOverlayField.WIFI, R.string.overlay_field_wifi_signal, R.string.overlay_field_wifi_signal_summary))
+        items.add(fieldRow(PerformanceOverlayField.BITRATE, R.string.overlay_field_bitrate, R.string.overlay_field_bitrate_summary))
 
         // The overlay sits in a top corner, and on a panel with an OEM bar that corner is covered.
         val overlayPositions = arrayOf(getString(R.string.margin_left), getString(R.string.margin_right))

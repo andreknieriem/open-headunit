@@ -664,6 +664,8 @@
     <string name="overlay_field_memory">可用内存</string>
     <string name="overlay_field_wifi_signal">Wi-Fi 信号</string>
     <string name="overlay_field_wifi_signal_summary">本机所连 Wi-Fi 网络的信号强度，单位为 dBm。</string>
+    <string name="overlay_field_bitrate">链路比特率</string>
+    <string name="overlay_field_bitrate_summary">手机解密后发送到本设备的数据量（Mbps）：总计、视频和音频。</string>
     <string name="performance_overlay_no_lines">无行</string>
     <string name="show_performance_overlay">显示性能浮层</string>
     <string name="overlay_position">性能浮层位置</string>

@@ -683,6 +683,8 @@
     <string name="overlay_field_memory">Bộ nhớ trống</string>
     <string name="overlay_field_wifi_signal">Tín hiệu Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Cường độ sóng của mạng Wi-Fi mà thiết bị đã tham gia, tính bằng dBm.</string>
+    <string name="overlay_field_bitrate">Tốc độ bit của liên kết</string>
+    <string name="overlay_field_bitrate_summary">Dữ liệu điện thoại gửi đến thiết bị này sau khi giải mã, tính bằng Mbps: tổng, video và âm thanh.</string>
     <string name="performance_overlay_no_lines">Không có dòng</string>
     <string name="show_performance_overlay">Hiển thị lớp phủ hiệu suất</string>
     <string name="overlay_position">Vị trí lớp phủ hiệu suất</string>

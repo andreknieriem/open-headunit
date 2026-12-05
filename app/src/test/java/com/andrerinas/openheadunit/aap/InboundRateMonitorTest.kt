@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.aap
 
 import com.andrerinas.openheadunit.aap.protocol.Channel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -144,5 +145,70 @@ class InboundRateMonitorTest {
         assertTrue(line, line.contains("video="))
         assertTrue(line, line.contains("audio="))
         assertTrue(line, line.contains("other="))
+    }
+
+    @Test
+    fun `running totals grow across windows and a reset clears them`() {
+        val monitor = InboundRateMonitor()
+        monitor.onMessage(Channel.ID_VID, 1000, 0L)
+        monitor.onMessage(Channel.ID_AUD, 200, 1L)
+        monitor.onMessage(Channel.ID_VID, 1000, window)
+        monitor.onMessage(Channel.ID_CTR, 10, window + 1)
+        monitor.onMessage(Channel.ID_VID2, 50, window + 2)
+        monitor.onMessage(Channel.ID_VID, 1000, window * 2)
+        val totals = monitor.totals
+        assertEquals(3000L, totals.video)
+        assertEquals(200L, totals.audio)
+        assertEquals(10L, totals.other)
+        assertEquals(50L, totals.auxVideo)
+        val session = totals.session
+        monitor.reset()
+        val cleared = monitor.totals
+        assertEquals(0L, cleared.video + cleared.audio + cleared.other + cleared.auxVideo)
+        assertNotEquals(session, cleared.session)
+    }
+
+    @Test
+    fun `two monitors never share a session stamp`() {
+        val a = InboundRateMonitor()
+        val b = InboundRateMonitor()
+        val seen = mutableSetOf(a.totals.session, b.totals.session)
+        assertEquals(2, seen.size)
+        a.reset()
+        b.reset()
+        for (stamp in listOf(a.totals.session, b.totals.session)) {
+            assertTrue("stamp $stamp repeats an earlier one", seen.add(stamp))
+        }
+    }
+
+    @Test
+    fun `the window edges frame each report exactly`() {
+        val monitor = InboundRateMonitor()
+        monitor.onMessage(Channel.ID_VID, 1000, 5L)
+        val first = monitor.windowEdge!!
+        assertEquals(0L, first.video)
+        assertEquals(5L, first.atMs)
+        assertEquals(0, first.windows)
+        monitor.onMessage(Channel.ID_AUD, 300, 6L)
+        val report = monitor.onMessage(Channel.ID_VID, 1000, 5L + window)!!
+        val second = monitor.windowEdge!!
+        assertEquals(1, second.windows)
+        assertEquals(report.videoBytes, second.video - first.video)
+        assertEquals(report.audioBytes, second.audio - first.audio)
+        assertEquals(report.otherBytes, second.other - first.other)
+        assertEquals(report.windowMs, second.atMs - first.atMs)
+        monitor.reset()
+        assertNull(monitor.windowEdge)
+    }
+
+    @Test
+    fun `a reset clears the aux video count`() {
+        val monitor = InboundRateMonitor()
+        monitor.onMessage(Channel.ID_VID2, 500, 0L)
+        monitor.reset()
+        monitor.onMessage(Channel.ID_VID, 1000, 0L)
+        val report = monitor.onMessage(Channel.ID_VID, 1000, window)!!
+        assertEquals(0, report.auxVideoMessages)
+        assertEquals(0L, report.auxVideoBytes)
     }
 }

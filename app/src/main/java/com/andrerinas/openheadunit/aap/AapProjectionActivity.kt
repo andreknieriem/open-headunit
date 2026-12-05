@@ -226,7 +226,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private var nightOverlayWhileLockedOn = false
     private var dimmerView: ProjectionDimmerView? = null
     private val performanceOverlay by lazy {
-        PerformanceOverlay(settings) { videoDecoder.lastFrameRenderedMs }
+        PerformanceOverlay(
+            settings,
+            { videoDecoder.lastFrameRenderedMs },
+            { commManager.inboundTotals },
+            { commManager.inboundWindowEdge }
+        )
     }
 
     private var isOrientationReceiverRegistered = false

@@ -1193,6 +1193,8 @@
     <string name="overlay_field_memory">Memori kosong</string>
     <string name="overlay_field_wifi_signal">Sinyal Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Sinyal jaringan Wi-Fi yang disambungi unit ini, dalam dBm.</string>
+    <string name="overlay_field_bitrate">Bit rate tautan</string>
+    <string name="overlay_field_bitrate_summary">Data yang dikirim ponsel ke unit ini setelah didekripsi, dalam Mbps: total, video, dan audio.</string>
     <string name="performance_overlay_no_lines">Tanpa baris</string>
     <string name="show_performance_overlay">Tampilkan Overlay Performa</string>
     <string name="overlay_position">Posisi overlay performa</string>

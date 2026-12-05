@@ -665,6 +665,8 @@
     <string name="overlay_field_memory">Memória livre</string>
     <string name="overlay_field_wifi_signal">Sinal Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Sinal da rede Wi-Fi à qual esta unidade se conectou, em dBm.</string>
+    <string name="overlay_field_bitrate">Taxa de bits do link</string>
+    <string name="overlay_field_bitrate_summary">Dados que o celular envia a esta unidade após a decifragem, em Mbps: total, vídeo e áudio.</string>
     <string name="performance_overlay_no_lines">Sem linhas</string>
     <string name="show_performance_overlay">Mostrar sobreposição de desempenho</string>
     <string name="overlay_position">Posição da sobreposição de desempenho</string>

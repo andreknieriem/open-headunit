@@ -665,6 +665,8 @@
     <string name="overlay_field_memory">Memorie liberă</string>
     <string name="overlay_field_wifi_signal">Semnal Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Semnalul rețelei Wi-Fi la care s-a conectat unitatea, în dBm.</string>
+    <string name="overlay_field_bitrate">Rata de biți a legăturii</string>
+    <string name="overlay_field_bitrate_summary">Datele trimise de telefon către această unitate după decriptare, în Mbps: total, video și audio.</string>
     <string name="performance_overlay_no_lines">Fără linii</string>
     <string name="show_performance_overlay">Afișează suprapunerea de performanță</string>
     <string name="overlay_position">Poziția suprapunerii de performanță</string>

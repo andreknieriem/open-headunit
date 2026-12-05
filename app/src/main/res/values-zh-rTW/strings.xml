@@ -664,6 +664,8 @@
     <string name="overlay_field_memory">可用記憶體</string>
     <string name="overlay_field_wifi_signal">Wi-Fi 訊號</string>
     <string name="overlay_field_wifi_signal_summary">本裝置所連 Wi-Fi 網路的訊號強度，單位為 dBm。</string>
+    <string name="overlay_field_bitrate">連結位元率</string>
+    <string name="overlay_field_bitrate_summary">手機解密後傳送到本裝置的資料量（Mbps）：總計、影片與音訊。</string>
     <string name="performance_overlay_no_lines">不顯示項目</string>
     <string name="show_performance_overlay">顯示效能浮層</string>
     <string name="overlay_position">效能浮層位置</string>

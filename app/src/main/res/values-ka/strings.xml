@@ -724,6 +724,8 @@
     <string name="overlay_field_memory">თავისუფალი მეხსიერება</string>
     <string name="overlay_field_wifi_signal">Wi-Fi სიგნალი</string>
     <string name="overlay_field_wifi_signal_summary">იმ Wi-Fi ქსელის სიგნალი, რომელსაც ეს მოწყობილობა დაუკავშირდა, dBm-ში.</string>
+    <string name="overlay_field_bitrate">კავშირის ბიტრეიტი</string>
+    <string name="overlay_field_bitrate_summary">მონაცემები, რომელსაც ტელეფონი გაშიფვრის შემდეგ ამ მოწყობილობას უგზავნის, Mbps-ში: ჯამური, ვიდეო და აუდიო.</string>
     <string name="show_performance_overlay">წარმადობის ინდიკატორის ჩვენება</string>
     <string name="overlay_position">წარმადობის ინდიკატორის მდებარეობა</string>
     <string name="overlay_position_help">აჩვენებს ჩვენებების ველს გამოსახულების ზედა მარცხენა ან ზედა მარჯვენა კუთხეში. გადაიტანეთ, თუ ამ მოწყობილობის ეკრანზე რომელიმე ზოლი ამ კუთხეს ფარავს.</string>

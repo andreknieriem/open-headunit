@@ -666,6 +666,8 @@
     <string name="overlay_field_memory">Szabad memória</string>
     <string name="overlay_field_wifi_signal">Wi-Fi-jel</string>
     <string name="overlay_field_wifi_signal_summary">Az egység által használt Wi-Fi-hálózat jele dBm-ben.</string>
+    <string name="overlay_field_bitrate">Kapcsolat bitrátája</string>
+    <string name="overlay_field_bitrate_summary">A telefon által visszafejtés után ennek az egységnek küldött adat Mbps-ben: összes, videó és hang.</string>
     <string name="performance_overlay_no_lines">Nincs sor</string>
     <string name="show_performance_overlay">Teljesítményjelző megjelenítése</string>
     <string name="overlay_position">Teljesítményjelző helye</string>

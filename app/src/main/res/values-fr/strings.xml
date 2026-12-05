@@ -993,6 +993,8 @@
     <string name="overlay_field_memory">Mémoire libre</string>
     <string name="overlay_field_wifi_signal">Signal Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Signal du réseau Wi-Fi rejoint par cet appareil, en dBm.</string>
+    <string name="overlay_field_bitrate">Débit de la liaison</string>
+    <string name="overlay_field_bitrate_summary">Données envoyées par le téléphone à cet appareil après déchiffrement, en Mbit/s : total, vidéo et audio.</string>
     <string name="performance_overlay_no_lines">Aucune ligne</string>
     <string name="show_performance_overlay">Afficher la superposition des performances</string>
     <string name="overlay_position">Position de la superposition des performances</string>

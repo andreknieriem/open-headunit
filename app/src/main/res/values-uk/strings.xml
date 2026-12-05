@@ -665,6 +665,8 @@
     <string name="overlay_field_memory">Вільна пам\'ять</string>
     <string name="overlay_field_wifi_signal">Сигнал Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Рівень сигналу мережі Wi-Fi, до якої підключено пристрій, у дБм.</string>
+    <string name="overlay_field_bitrate">Швидкість каналу</string>
+    <string name="overlay_field_bitrate_summary">Дані, які телефон надсилає цьому пристрою після розшифрування, у Мбіт/с: загалом, відео й аудіо.</string>
     <string name="performance_overlay_no_lines">Немає рядків</string>
     <string name="show_performance_overlay">Показувати панель продуктивності</string>
     <string name="overlay_position">Положення панелі продуктивності</string>

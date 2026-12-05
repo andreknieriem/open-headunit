@@ -674,6 +674,8 @@ Open Headunit предоставляется «как есть» без каки
     <string name="overlay_field_memory">Свободная память</string>
     <string name="overlay_field_wifi_signal">Сигнал Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Уровень сигнала сети Wi-Fi, к которой подключено устройство, в дБм.</string>
+    <string name="overlay_field_bitrate">Скорость канала</string>
+    <string name="overlay_field_bitrate_summary">Данные, которые телефон отправляет этому устройству после расшифровки, в Мбит/с: всего, видео и аудио.</string>
     <string name="performance_overlay_no_lines">Нет строк</string>
     <string name="show_performance_overlay">Показывать панель производительности</string>
     <string name="overlay_position">Положение панели производительности</string>

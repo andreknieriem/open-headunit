@@ -668,6 +668,8 @@
     <string name="overlay_field_memory">空きメモリ</string>
     <string name="overlay_field_wifi_signal">Wi-Fi信号</string>
     <string name="overlay_field_wifi_signal_summary">この機器が接続している Wi-Fi ネットワークの電波強度（dBm）です。</string>
+    <string name="overlay_field_bitrate">リンクのビットレート</string>
+    <string name="overlay_field_bitrate_summary">復号後にスマートフォンがこの機器へ送るデータ量（Mbps）：合計、映像、音声。</string>
     <string name="performance_overlay_no_lines">行なし</string>
     <string name="show_performance_overlay">パフォーマンス表示を有効にする</string>
     <string name="overlay_position">パフォーマンス表示の位置</string>

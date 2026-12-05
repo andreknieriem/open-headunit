@@ -1,10 +1,11 @@
 package com.andrerinas.openheadunit.view
 
+import com.andrerinas.openheadunit.aap.InboundRateMonitor
 import java.util.Locale
 
 /** One overlay line each. Declaration order is the print order; the bit is the stored flag. */
 enum class PerformanceOverlayField(val bit: Int) {
-    FPS(1), CPU(2), TEMP(4), FRAME(8), BATTERY(16), MEMORY(32), WIFI(64)
+    FPS(1), CPU(2), TEMP(4), FRAME(8), BATTERY(16), MEMORY(32), WIFI(64), BITRATE(128)
 }
 
 /** What the sampler must read for the chosen lines. */
@@ -17,6 +18,9 @@ data class DeviceReadings(
     val freeMemoryMb: Long? = null,
     val stationRssiDbm: Int? = null
 )
+
+/** Inbound payload rate over one interval, in decimal Mbps. */
+data class LinkRate(val totalMbps: Double, val videoMbps: Double, val audioMbps: Double)
 
 /**
  * The decidable half of the projection performance overlay: which lines print, what they say, what
@@ -41,7 +45,8 @@ object PerformanceOverlayPolicy {
         loadAverage: Double?,
         tempC: Int?,
         frameAgeMs: Long?,
-        device: DeviceReadings = DeviceReadings()
+        device: DeviceReadings = DeviceReadings(),
+        link: LinkRate? = null
     ): String = PerformanceOverlayField.values().filter { it in fields }.joinToString("\n") { field ->
         when (field) {
             PerformanceOverlayField.FPS -> "FPS: ${fps?.toString() ?: "--"}"
@@ -61,8 +66,41 @@ object PerformanceOverlayPolicy {
             }
             PerformanceOverlayField.MEMORY -> "Mem: ${device.freeMemoryMb?.let { "${it}MB" } ?: "--"}"
             PerformanceOverlayField.WIFI -> "RSSI: ${device.stationRssiDbm?.let { "${it}dBm" } ?: "--"}"
+            PerformanceOverlayField.BITRATE -> if (link == null) "Link: --" else String.format(
+                Locale.US, "Link: %.1f Mbps (V %.1f / A %.1f)", link.totalMbps, link.videoMbps, link.audioMbps
+            )
         }
     }
+
+    /** Null on a missing snapshot, a session change, a backwards count or no elapsed time. */
+    fun linkRate(
+        previous: InboundRateMonitor.Totals?,
+        current: InboundRateMonitor.Totals?,
+        elapsedMs: Long
+    ): LinkRate? {
+        if (previous == null || current == null || previous.session != current.session || elapsedMs <= 0L) return null
+        val video = current.video - previous.video
+        val audio = current.audio - previous.audio
+        val other = current.other - previous.other
+        val aux = current.auxVideo - previous.auxVideo
+        if (video < 0L || audio < 0L || other < 0L || aux < 0L) return null
+        fun mbps(bytes: Long) = bytes * 8 / (elapsedMs * 1000.0)
+        return LinkRate(mbps(video + audio + other + aux), mbps(video), mbps(audio))
+    }
+
+    /** The rate of exactly one monitor window: two consecutive edges of one session. */
+    fun windowRate(previousEdge: InboundRateMonitor.Totals?, edge: InboundRateMonitor.Totals?): LinkRate? {
+        if (previousEdge == null || edge == null || previousEdge.session != edge.session ||
+            edge.windows != previousEdge.windows + 1
+        ) return null
+        return linkRate(previousEdge, edge, edge.atMs - previousEdge.atMs)
+    }
+
+    fun linkLogLine(rate: LinkRate?, windowMs: Long): String =
+        if (rate == null) "link --" else String.format(
+            Locale.US, "link over %dms total %.1f V %.1f A %.1f Mbps",
+            windowMs, rate.totalMbps, rate.videoMbps, rate.audioMbps
+        )
 
     fun sampling(fields: Set<PerformanceOverlayField>): Set<PerformanceOverlaySource> {
         val sources = mutableSetOf<PerformanceOverlaySource>()

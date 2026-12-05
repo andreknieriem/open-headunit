@@ -17,6 +17,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import com.andrerinas.openheadunit.aap.InboundRateMonitor
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import java.io.File
@@ -31,13 +32,18 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class PerformanceOverlay(
     private val settings: Settings,
-    private val lastFrameRenderedMs: () -> Long
+    private val lastFrameRenderedMs: () -> Long,
+    private val inboundTotals: () -> InboundRateMonitor.Totals?,
+    private val inboundWindowEdge: () -> InboundRateMonitor.Totals?
 ) {
     private var textView: TextView? = null
     private var currentFps: Int? = null
     private var released = false
     private var fields = emptySet<PerformanceOverlayField>()
     private var sources = emptySet<PerformanceOverlaySource>()
+    private var previousTotals: InboundRateMonitor.Totals? = null
+    private var previousTotalsAtMs = 0L
+    private var heldEdge: InboundRateMonitor.Totals? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private val sampler = PerformanceSampler()
@@ -117,6 +123,8 @@ class PerformanceOverlay(
 
     fun start() {
         handler.removeCallbacks(tick)
+        previousTotals = null
+        heldEdge = null
         if (PerformanceOverlayPolicy.isEmpty(fields)) return
         tick.run()
     }
@@ -131,7 +139,31 @@ class PerformanceOverlay(
         executor.shutdownNow()
     }
 
+    /** Main thread. The rate since the previous tick, and one log line per closed monitor window. */
+    private fun readLinkRate(): LinkRate? {
+        if (PerformanceOverlayField.BITRATE !in fields) return null
+        val nowMs = SystemClock.elapsedRealtime()
+        val current = inboundTotals()
+        val rate = PerformanceOverlayPolicy.linkRate(previousTotals, current, nowMs - previousTotalsAtMs)
+        previousTotals = current
+        previousTotalsAtMs = nowMs
+        val edge = inboundWindowEdge()
+        val held = heldEdge
+        if (edge != null && edge != held) {
+            if (held != null) {
+                AppLog.i(
+                    "PerformanceOverlay: " + PerformanceOverlayPolicy.linkLogLine(
+                        PerformanceOverlayPolicy.windowRate(held, edge), edge.atMs - held.atMs
+                    )
+                )
+            }
+            heldEdge = edge
+        }
+        return rate
+    }
+
     private fun requestUpdate() {
+        val linkSnapshot = readLinkRate()
         if (!sampleInFlight.compareAndSet(false, true)) return
 
         val fpsSnapshot = currentFps
@@ -139,7 +171,7 @@ class PerformanceOverlay(
         try {
             executor.execute {
                 try {
-                    val text = buildText(fpsSnapshot, lastFrameSnapshot)
+                    val text = buildText(fpsSnapshot, lastFrameSnapshot, linkSnapshot)
                     handler.post {
                         if (!released && textView?.visibility == View.VISIBLE) {
                             textView?.text = text
@@ -156,7 +188,7 @@ class PerformanceOverlay(
         }
     }
 
-    private fun buildText(fpsSnapshot: Int?, lastFrameSnapshot: Long): String {
+    private fun buildText(fpsSnapshot: Int?, lastFrameSnapshot: Long, link: LinkRate?): String {
         val metrics = sampler.sample(sources)
         val frameAgeMs = if (lastFrameSnapshot > 0L) {
             SystemClock.elapsedRealtime() - lastFrameSnapshot
@@ -165,7 +197,7 @@ class PerformanceOverlay(
         }
         return PerformanceOverlayPolicy.format(
             fields, fpsSnapshot, metrics.appCpuPercent, metrics.totalCpuPercent,
-            metrics.loadAverage, metrics.temperatureC, frameAgeMs, metrics.device
+            metrics.loadAverage, metrics.temperatureC, frameAgeMs, metrics.device, link
         )
     }
 

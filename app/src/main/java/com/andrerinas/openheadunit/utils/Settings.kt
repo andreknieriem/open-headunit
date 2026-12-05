@@ -2308,6 +2308,13 @@ class Settings(private val context: Context) {
             prefs.edit().putInt("overlay-fields", PerformanceOverlayPolicy.toBits(value)).apply()
         }
 
+    // Field names joined by commas, written only when changed (ADR 0001).
+    var overlayOrder: List<PerformanceOverlayField>
+        get() = PerformanceOverlayPolicy.normalizeOrder(prefs.getString("overlay-order", null))
+        set(value) {
+            prefs.edit().putString("overlay-order", value.joinToString(",") { it.name }).apply()
+        }
+
     companion object {
         const val PREFS_NAME = "settings"
 

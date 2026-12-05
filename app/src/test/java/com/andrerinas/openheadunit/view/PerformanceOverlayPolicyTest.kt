@@ -99,6 +99,14 @@ class PerformanceOverlayPolicyTest {
     }
 
     @Test
+    fun `lines follow a stored order`() {
+        val order = PerformanceOverlayPolicy.normalizeOrder("WIFI,FPS")
+        val set = setOf(PerformanceOverlayField.FPS, PerformanceOverlayField.WIFI)
+        assertEquals("RSSI: --\nFPS: 60",
+            PerformanceOverlayPolicy.format(set, 60, null, null, null, null, null, order = order))
+    }
+
+    @Test
     fun `no field prints nothing`() {
         assertEquals("", text(emptySet()))
         assertTrue(PerformanceOverlayPolicy.isEmpty(emptySet()))
@@ -221,6 +229,16 @@ class PerformanceOverlayPolicyTest {
         assertEquals(SettingsBackupManager.ValueType.INT, SettingsBackupManager.backupKeys["overlay-fields"])
     }
 
+    @Test
+    fun `overlay-order is in the settings backup as a string`() {
+        assertEquals(SettingsBackupManager.ValueType.STRING, SettingsBackupManager.backupKeys["overlay-order"])
+    }
+
+    @Test
+    fun `overlay-order is not a reset-only key`() {
+        assertFalse("overlay-order" in SettingsBackupManager.resetOnlyKeys)
+    }
+
     private val labels = mapOf(
         PerformanceOverlayField.FPS to "FPS",
         PerformanceOverlayField.CPU to "CPU",
@@ -246,6 +264,14 @@ class PerformanceOverlayPolicyTest {
     fun `the entry row keeps the line order`() {
         val set = setOf(PerformanceOverlayField.FRAME, PerformanceOverlayField.FPS)
         assertEquals("FPS, Frame age (right)", summary(true, set, "right"))
+    }
+
+    @Test
+    fun `the entry row follows a stored order`() {
+        val set = setOf(PerformanceOverlayField.FRAME, PerformanceOverlayField.FPS)
+        val order = PerformanceOverlayPolicy.normalizeOrder("FRAME,FPS")
+        assertEquals("Frame age, FPS (left)",
+            PerformanceOverlayPolicy.entrySummary(true, set, labels, "Off", "No lines", "left", order))
     }
 
     @Test
@@ -360,5 +386,67 @@ class PerformanceOverlayPolicyTest {
         assertTrue(PerformanceOverlayPolicy.tickWanted(fps, true))
         assertFalse(PerformanceOverlayPolicy.tickWanted(emptySet(), true))
         assertFalse(PerformanceOverlayPolicy.tickWanted(fps, false))
+    }
+
+    @Test
+    fun `a stored order drops unknown names and appends missing ones`() {
+        val f = PerformanceOverlayField.values().toList()
+        val got = PerformanceOverlayPolicy.normalizeOrder("WIFI,NOPE,FPS")
+        assertEquals(listOf(PerformanceOverlayField.WIFI, PerformanceOverlayField.FPS) +
+            f.filter { it != PerformanceOverlayField.WIFI && it != PerformanceOverlayField.FPS }, got)
+        assertEquals(f, PerformanceOverlayPolicy.normalizeOrder(null))
+        assertEquals(f, PerformanceOverlayPolicy.normalizeOrder(""))
+        assertEquals(1, PerformanceOverlayPolicy.normalizeOrder("FPS,FPS,CPU").count { it == PerformanceOverlayField.FPS })
+    }
+
+    @Test
+    fun `a line keeps its place when it is turned off`() {
+        val order = PerformanceOverlayPolicy.normalizeOrder("WIFI,FPS,CPU")
+        fun fmt(set: Set<PerformanceOverlayField>) =
+            PerformanceOverlayPolicy.format(set, 60, 1, 2, null, null, null, order = order)
+        val noWifi = setOf(PerformanceOverlayField.FPS, PerformanceOverlayField.CPU)
+        assertEquals("FPS: 60\nCPU: app 1% / sys 2%", fmt(noWifi))
+        assertEquals("RSSI: --\nFPS: 60\nCPU: app 1% / sys 2%", fmt(noWifi + PerformanceOverlayField.WIFI))
+    }
+
+    @Test
+    fun `an unchanged order is not saved`() {
+        val order = PerformanceOverlayPolicy.DEFAULT_ORDER
+        assertNull(PerformanceOverlayPolicy.orderToSave(order, order))
+        val moved = PerformanceOverlayPolicy.moved(order, 0, 1)
+        assertEquals(moved, PerformanceOverlayPolicy.orderToSave(moved, order))
+    }
+
+    @Test
+    fun `moving a line up or down`() {
+        val list = listOf("a", "b", "c", "d")
+        assertEquals(listOf("a", "c", "b", "d"), PerformanceOverlayPolicy.moved(list, 2, 1))
+        assertEquals(listOf("a", "c", "b", "d"), PerformanceOverlayPolicy.moved(list, 1, 2))
+        assertEquals(listOf("b", "c", "d", "a"), PerformanceOverlayPolicy.moved(list, 0, 3))
+        assertEquals(list, PerformanceOverlayPolicy.moved(list, 4, 0))
+        assertEquals(list, PerformanceOverlayPolicy.moved(list, 0, -1))
+    }
+
+    @Test
+    fun `a field with no line row is skipped and keeps its slot`() {
+        val order = listOf("a", "x", "b", "c")
+        val withLine = setOf("a", "b", "c")
+        assertEquals(listOf("a", "b", "c"), PerformanceOverlayPolicy.rowsWithLine(order, withLine))
+        assertEquals(listOf("b", "x", "a", "c"), PerformanceOverlayPolicy.movedAmong(order, withLine, 0, 1))
+        assertEquals(listOf("c", "x", "a", "b"), PerformanceOverlayPolicy.movedAmong(order, withLine, 2, 0))
+        assertEquals(order, PerformanceOverlayPolicy.movedAmong(order, withLine, 3, 0))
+
+        val list = listOf("a", "b", "c", "d")
+        val all = list.toSet()
+        for ((from, to) in listOf(2 to 1, 1 to 2, 0 to 3, 4 to 0)) {
+            assertEquals(PerformanceOverlayPolicy.moved(list, from, to), PerformanceOverlayPolicy.movedAmong(list, all, from, to))
+        }
+    }
+
+    @Test
+    fun `describe follows the order`() {
+        val order = PerformanceOverlayPolicy.normalizeOrder("CPU,FPS")
+        assertEquals("fields=CPU,FPS sources=cpu side=left",
+            PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS, PerformanceOverlayField.CPU), false, order))
     }
 }

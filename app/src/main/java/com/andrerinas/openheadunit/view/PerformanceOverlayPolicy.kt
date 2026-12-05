@@ -22,8 +22,12 @@ data class DeviceReadings(
 /** Inbound payload rate over one interval, in decimal Mbps. */
 data class LinkRate(val totalMbps: Double, val videoMbps: Double, val audioMbps: Double)
 
-/** What a built overlay shows: the lines and the side. A stored config that differs needs a reload. */
-data class OverlayConfig(val fields: Set<PerformanceOverlayField>, val onRight: Boolean)
+/** What a built overlay shows: the lines, their order and the side. A stored config that differs needs a reload. */
+data class OverlayConfig(
+    val fields: Set<PerformanceOverlayField>,
+    val onRight: Boolean,
+    val order: List<PerformanceOverlayField> = PerformanceOverlayPolicy.DEFAULT_ORDER
+)
 
 /**
  * The decidable half of the projection performance overlay: which lines print, what they say, what
@@ -32,6 +36,41 @@ data class OverlayConfig(val fields: Set<PerformanceOverlayField>, val onRight: 
 object PerformanceOverlayPolicy {
 
     const val DEFAULT_BITS = 0b1111
+
+    val DEFAULT_ORDER: List<PerformanceOverlayField> = PerformanceOverlayField.values().toList()
+
+    /** Stored names in order; unknown and repeated names drop out and missing ones follow in declaration order. */
+    fun normalizeOrder(stored: String?): List<PerformanceOverlayField> {
+        val named = stored.orEmpty().split(",").mapNotNull { name ->
+            PerformanceOverlayField.values().firstOrNull { it.name == name.trim() }
+        }.distinct()
+        return named + DEFAULT_ORDER.filter { it !in named }
+    }
+
+    /** A new list with one item moved; an index out of range returns the input. */
+    fun <T> moved(order: List<T>, from: Int, to: Int): List<T> {
+        if (from !in order.indices || to !in order.indices) return order
+        val list = order.toMutableList()
+        list.add(to, list.removeAt(from))
+        return list
+    }
+
+    /** The items of [order] that have a row, in order. */
+    fun <T> rowsWithLine(order: List<T>, withLine: Set<T>): List<T> = order.filter { it in withLine }
+
+    /** Moves one row, [from] and [to] index the rows; an item with no row keeps its slot in [order]. */
+    fun <T> movedAmong(order: List<T>, withLine: Set<T>, from: Int, to: Int): List<T> {
+        val rows = rowsWithLine(order, withLine)
+        val next = moved(rows, from, to)
+        if (next == rows) return order
+        val rowIt = next.iterator()
+        return order.map { if (it in withLine) rowIt.next() else it }
+    }
+
+    fun orderToSave(
+        pending: List<PerformanceOverlayField>,
+        current: List<PerformanceOverlayField>
+    ): List<PerformanceOverlayField>? = if (pending == current) null else pending
 
     fun toBits(fields: Set<PerformanceOverlayField>): Int = fields.fold(0) { acc, f -> acc or f.bit }
 
@@ -49,8 +88,9 @@ object PerformanceOverlayPolicy {
         tempC: Int?,
         frameAgeMs: Long?,
         device: DeviceReadings = DeviceReadings(),
-        link: LinkRate? = null
-    ): String = PerformanceOverlayField.values().filter { it in fields }.joinToString("\n") { field ->
+        link: LinkRate? = null,
+        order: List<PerformanceOverlayField> = DEFAULT_ORDER
+    ): String = order.filter { it in fields }.joinToString("\n") { field ->
         when (field) {
             PerformanceOverlayField.FPS -> "FPS: ${fps?.toString() ?: "--"}"
             PerformanceOverlayField.CPU -> {
@@ -122,10 +162,11 @@ object PerformanceOverlayPolicy {
         labels: Map<PerformanceOverlayField, String>,
         off: String,
         none: String,
-        side: String
+        side: String,
+        order: List<PerformanceOverlayField> = DEFAULT_ORDER
     ): String {
         if (!show) return off
-        val names = PerformanceOverlayField.values().filter { it in fields }
+        val names = order.filter { it in fields }
             .joinToString(", ") { labels[it] ?: it.name }
         return "${names.ifEmpty { none }} ($side)"
     }
@@ -136,8 +177,12 @@ object PerformanceOverlayPolicy {
     fun tickWanted(fields: Set<PerformanceOverlayField>, visible: Boolean): Boolean =
         visible && !isEmpty(fields)
 
-    fun describe(fields: Set<PerformanceOverlayField>, onRight: Boolean = false): String {
-        val names = PerformanceOverlayField.values().filter { it in fields }.joinToString(",") { it.name }
+    fun describe(
+        fields: Set<PerformanceOverlayField>,
+        onRight: Boolean = false,
+        order: List<PerformanceOverlayField> = DEFAULT_ORDER
+    ): String {
+        val names = order.filter { it in fields }.joinToString(",") { it.name }
         val sources = PerformanceOverlaySource.values().filter { it in sampling(fields) }
             .joinToString(",") { it.name.lowercase(Locale.US) }
         return "fields=${names.ifEmpty { "none" }} sources=${sources.ifEmpty { "none" }} " +

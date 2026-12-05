@@ -42,6 +42,7 @@ class PerformanceOverlay(
     private var fields = emptySet<PerformanceOverlayField>()
     private var sources = emptySet<PerformanceOverlaySource>()
     private var config = OverlayConfig(emptySet(), false)
+    private var order = PerformanceOverlayPolicy.DEFAULT_ORDER
     private var previousTotals: InboundRateMonitor.Totals? = null
     private var previousTotalsAtMs = 0L
     private var heldEdge: InboundRateMonitor.Totals? = null
@@ -71,10 +72,11 @@ class PerformanceOverlay(
         if (textView != null) return
         fields = settings.overlayFields
         val onRight = settings.overlayPosition == Settings.OverlayPosition.RIGHT
-        config = OverlayConfig(fields, onRight)
+        order = settings.overlayOrder
+        config = OverlayConfig(fields, onRight, order)
         sources = PerformanceOverlayPolicy.sampling(fields)
         sampler.appContext = container.context.applicationContext
-        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields, onRight)}")
+        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields, onRight, order)}")
         val view = TextView(container.context).apply {
             setTextColor(Color.YELLOW)
             textSize = 12f
@@ -96,7 +98,7 @@ class PerformanceOverlay(
     private fun applyStyle(view: TextView) {
         view.setBackgroundColor(Color.parseColor("#80000000"))
         view.setPadding(10, 5, 10, 5)
-        view.text = PerformanceOverlayPolicy.format(fields, null, null, null, null, null, null)
+        view.text = PerformanceOverlayPolicy.format(fields, null, null, null, null, null, null, order = order)
         // An empty text view still draws its padding and background, so strip both.
         if (PerformanceOverlayPolicy.isEmpty(fields)) {
             view.setBackgroundColor(Color.TRANSPARENT)
@@ -115,12 +117,15 @@ class PerformanceOverlay(
     /** Applies the stored lines and side to a built overlay; does nothing when they match. */
     fun reload() {
         val view = textView ?: return
-        val stored = OverlayConfig(settings.overlayFields, settings.overlayPosition == Settings.OverlayPosition.RIGHT)
+        val stored = OverlayConfig(
+            settings.overlayFields, settings.overlayPosition == Settings.OverlayPosition.RIGHT, settings.overlayOrder
+        )
         if (!PerformanceOverlayPolicy.needsReload(config, stored)) return
         config = stored
         fields = stored.fields
+        order = stored.order
         sources = PerformanceOverlayPolicy.sampling(fields)
-        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields, stored.onRight)}")
+        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields, stored.onRight, order)}")
         applyStyle(view)
         view.layoutParams = layoutParamsFor(stored.onRight)
         if (PerformanceOverlayPolicy.tickWanted(fields, view.visibility == View.VISIBLE)) start() else stop()
@@ -225,7 +230,7 @@ class PerformanceOverlay(
         }
         return PerformanceOverlayPolicy.format(
             fields, fpsSnapshot, metrics.appCpuPercent, metrics.totalCpuPercent,
-            metrics.loadAverage, metrics.temperatureC, frameAgeMs, metrics.device, link
+            metrics.loadAverage, metrics.temperatureC, frameAgeMs, metrics.device, link, order
         )
     }
 

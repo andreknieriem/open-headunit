@@ -1,6 +1,7 @@
 package selflaunch
 
 import com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession
+import com.andrerinas.openheadunit.utils.CarLink
 
 import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
 import com.andrerinas.openheadunit.connection.wifi.modes.WifiLauncherNative

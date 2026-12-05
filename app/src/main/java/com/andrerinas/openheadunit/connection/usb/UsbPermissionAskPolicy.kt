@@ -71,8 +71,9 @@ object UsbPermissionAskPolicy {
     fun raiseDefersToAndroid(hasPermission: Boolean, inputs: Inputs): Boolean =
         !hasPermission && defersToAndroid(inputs)
 
-    /** A visible home covers no chooser, so a deferred ask there gets a note pointing at the USB button. */
-    fun hintsUserAsk(hasPermission: Boolean, action: Action): Boolean = !hasPermission && action == Action.DEFER
+    /** A visible home covers no chooser, so a deferred or already-asked (e.g. cancelled) plug gets a note pointing at the USB button. */
+    fun hintsUserAsk(hasPermission: Boolean, action: Action): Boolean =
+        !hasPermission && (action == Action.DEFER || action == Action.ASKED)
 
     /** A user ask may reopen a dialog whose answer was lost, but not one it opened a moment ago. */
     fun userPassesOpenEntry(entryAgeMs: Long): Boolean = entryAgeMs >= USER_REPEAT_MS

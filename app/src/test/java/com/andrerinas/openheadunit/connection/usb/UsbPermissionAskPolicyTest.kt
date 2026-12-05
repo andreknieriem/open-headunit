@@ -115,10 +115,12 @@ class UsbPermissionAskPolicyTest {
     }
 
     @Test
-    fun `a deferred ask without permission hints at the USB button, and nothing else does`() {
+    fun `a deferred or already-asked plug without permission hints at the USB button, and nothing else does`() {
         assertTrue(UsbPermissionAskPolicy.hintsUserAsk(false, Action.DEFER))
+        assertTrue(UsbPermissionAskPolicy.hintsUserAsk(false, Action.ASKED))
         assertFalse(UsbPermissionAskPolicy.hintsUserAsk(true, Action.DEFER))
-        for (action in listOf(Action.ASK, Action.ASKED, Action.HOLD)) {
+        assertFalse(UsbPermissionAskPolicy.hintsUserAsk(true, Action.ASKED))
+        for (action in listOf(Action.ASK, Action.HOLD)) {
             assertFalse(action.name, UsbPermissionAskPolicy.hintsUserAsk(false, action))
         }
     }

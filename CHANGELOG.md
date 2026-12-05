@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.0-beta2
+- USB: add "Automatically request USB permission" setting under General (enabled by default, across all 26 locales) so Android head units and permanently plugged-in USB dongles reconnect automatically after reboot without waiting indefinitely for Android's USB chooser (#1399, fixes #1388)
 - Navigation: declare `com.andrerinas.headunitrevived.permission.NAVIGATION_UPDATE` in the manifest to match `NavigationUpdateIntent.BROADCAST_PERMISSION` so signature-guarded navigation broadcasts are delivered (#1398, fixes #1397), thanks to @BoroBro
 - Vehicle type: allow selecting the car's own Bluetooth link under Vehicle Info so a session reports as a car while connected to it (#1387), thanks to @mark-alexander-hub
 - Apple CarPlay: request Android Audio Focus (API 16–35) and apply per-channel volume offsets in `AudioDecoderBoxSink` so OEM head units (e.g. Geely/Neusoft, Topway, FYT) route CarPlay audio to the speakers (#1396)

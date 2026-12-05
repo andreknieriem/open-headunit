@@ -1,10 +1,11 @@
 package com.andrerinas.openheadunit.view
 
+import com.andrerinas.openheadunit.aap.InboundRateMonitor
 import java.util.Locale
 
 /** One overlay line each. Declaration order is the print order; the bit is the stored flag. */
 enum class PerformanceOverlayField(val bit: Int) {
-    FPS(1), CPU(2), TEMP(4), FRAME(8), BATTERY(16), MEMORY(32), WIFI(64)
+    FPS(1), CPU(2), TEMP(4), FRAME(8), BATTERY(16), MEMORY(32), WIFI(64), BITRATE(128)
 }
 
 /** What the sampler must read for the chosen lines. */
@@ -18,6 +19,16 @@ data class DeviceReadings(
     val stationRssiDbm: Int? = null
 )
 
+/** Inbound payload rate over one interval, in decimal Mbps. */
+data class LinkRate(val totalMbps: Double, val videoMbps: Double, val audioMbps: Double)
+
+/** What a built overlay shows: the lines, their order and the side. A stored config that differs needs a reload. */
+data class OverlayConfig(
+    val fields: Set<PerformanceOverlayField>,
+    val onRight: Boolean,
+    val order: List<PerformanceOverlayField> = PerformanceOverlayPolicy.DEFAULT_ORDER
+)
+
 /**
  * The decidable half of the projection performance overlay: which lines print, what they say, what
  * must be sampled for them, the two CPU figures and the temperature it picks out of the thermal zones.
@@ -25,6 +36,41 @@ data class DeviceReadings(
 object PerformanceOverlayPolicy {
 
     const val DEFAULT_BITS = 0b1111
+
+    val DEFAULT_ORDER: List<PerformanceOverlayField> = PerformanceOverlayField.values().toList()
+
+    /** Stored names in order; unknown and repeated names drop out and missing ones follow in declaration order. */
+    fun normalizeOrder(stored: String?): List<PerformanceOverlayField> {
+        val named = stored.orEmpty().split(",").mapNotNull { name ->
+            PerformanceOverlayField.values().firstOrNull { it.name == name.trim() }
+        }.distinct()
+        return named + DEFAULT_ORDER.filter { it !in named }
+    }
+
+    /** A new list with one item moved; an index out of range returns the input. */
+    fun <T> moved(order: List<T>, from: Int, to: Int): List<T> {
+        if (from !in order.indices || to !in order.indices) return order
+        val list = order.toMutableList()
+        list.add(to, list.removeAt(from))
+        return list
+    }
+
+    /** The items of [order] that have a row, in order. */
+    fun <T> rowsWithLine(order: List<T>, withLine: Set<T>): List<T> = order.filter { it in withLine }
+
+    /** Moves one row, [from] and [to] index the rows; an item with no row keeps its slot in [order]. */
+    fun <T> movedAmong(order: List<T>, withLine: Set<T>, from: Int, to: Int): List<T> {
+        val rows = rowsWithLine(order, withLine)
+        val next = moved(rows, from, to)
+        if (next == rows) return order
+        val rowIt = next.iterator()
+        return order.map { if (it in withLine) rowIt.next() else it }
+    }
+
+    fun orderToSave(
+        pending: List<PerformanceOverlayField>,
+        current: List<PerformanceOverlayField>
+    ): List<PerformanceOverlayField>? = if (pending == current) null else pending
 
     fun toBits(fields: Set<PerformanceOverlayField>): Int = fields.fold(0) { acc, f -> acc or f.bit }
 
@@ -41,8 +87,10 @@ object PerformanceOverlayPolicy {
         loadAverage: Double?,
         tempC: Int?,
         frameAgeMs: Long?,
-        device: DeviceReadings = DeviceReadings()
-    ): String = PerformanceOverlayField.values().filter { it in fields }.joinToString("\n") { field ->
+        device: DeviceReadings = DeviceReadings(),
+        link: LinkRate? = null,
+        order: List<PerformanceOverlayField> = DEFAULT_ORDER
+    ): String = order.filter { it in fields }.joinToString("\n") { field ->
         when (field) {
             PerformanceOverlayField.FPS -> "FPS: ${fps?.toString() ?: "--"}"
             PerformanceOverlayField.CPU -> {
@@ -61,8 +109,41 @@ object PerformanceOverlayPolicy {
             }
             PerformanceOverlayField.MEMORY -> "Mem: ${device.freeMemoryMb?.let { "${it}MB" } ?: "--"}"
             PerformanceOverlayField.WIFI -> "RSSI: ${device.stationRssiDbm?.let { "${it}dBm" } ?: "--"}"
+            PerformanceOverlayField.BITRATE -> if (link == null) "Link: --" else String.format(
+                Locale.US, "Link: %.1f Mbps (V %.1f / A %.1f)", link.totalMbps, link.videoMbps, link.audioMbps
+            )
         }
     }
+
+    /** Null on a missing snapshot, a session change, a backwards count or no elapsed time. */
+    fun linkRate(
+        previous: InboundRateMonitor.Totals?,
+        current: InboundRateMonitor.Totals?,
+        elapsedMs: Long
+    ): LinkRate? {
+        if (previous == null || current == null || previous.session != current.session || elapsedMs <= 0L) return null
+        val video = current.video - previous.video
+        val audio = current.audio - previous.audio
+        val other = current.other - previous.other
+        val aux = current.auxVideo - previous.auxVideo
+        if (video < 0L || audio < 0L || other < 0L || aux < 0L) return null
+        fun mbps(bytes: Long) = bytes * 8 / (elapsedMs * 1000.0)
+        return LinkRate(mbps(video + audio + other + aux), mbps(video), mbps(audio))
+    }
+
+    /** The rate of exactly one monitor window: two consecutive edges of one session. */
+    fun windowRate(previousEdge: InboundRateMonitor.Totals?, edge: InboundRateMonitor.Totals?): LinkRate? {
+        if (previousEdge == null || edge == null || previousEdge.session != edge.session ||
+            edge.windows != previousEdge.windows + 1
+        ) return null
+        return linkRate(previousEdge, edge, edge.atMs - previousEdge.atMs)
+    }
+
+    fun linkLogLine(rate: LinkRate?, windowMs: Long): String =
+        if (rate == null) "link --" else String.format(
+            Locale.US, "link over %dms total %.1f V %.1f A %.1f Mbps",
+            windowMs, rate.totalMbps, rate.videoMbps, rate.audioMbps
+        )
 
     fun sampling(fields: Set<PerformanceOverlayField>): Set<PerformanceOverlaySource> {
         val sources = mutableSetOf<PerformanceOverlaySource>()
@@ -81,19 +162,31 @@ object PerformanceOverlayPolicy {
         labels: Map<PerformanceOverlayField, String>,
         off: String,
         none: String,
-        side: String
+        side: String,
+        order: List<PerformanceOverlayField> = DEFAULT_ORDER
     ): String {
         if (!show) return off
-        val names = PerformanceOverlayField.values().filter { it in fields }
+        val names = order.filter { it in fields }
             .joinToString(", ") { labels[it] ?: it.name }
         return "${names.ifEmpty { none }} ($side)"
     }
 
-    fun describe(fields: Set<PerformanceOverlayField>): String {
-        val names = PerformanceOverlayField.values().filter { it in fields }.joinToString(",") { it.name }
+    fun needsReload(cached: OverlayConfig, stored: OverlayConfig): Boolean = cached != stored
+
+    /** The one-second tick runs only for a visible overlay with at least one line. */
+    fun tickWanted(fields: Set<PerformanceOverlayField>, visible: Boolean): Boolean =
+        visible && !isEmpty(fields)
+
+    fun describe(
+        fields: Set<PerformanceOverlayField>,
+        onRight: Boolean = false,
+        order: List<PerformanceOverlayField> = DEFAULT_ORDER
+    ): String {
+        val names = order.filter { it in fields }.joinToString(",") { it.name }
         val sources = PerformanceOverlaySource.values().filter { it in sampling(fields) }
             .joinToString(",") { it.name.lowercase(Locale.US) }
-        return "fields=${names.ifEmpty { "none" }} sources=${sources.ifEmpty { "none" }}"
+        return "fields=${names.ifEmpty { "none" }} sources=${sources.ifEmpty { "none" }} " +
+            "side=${if (onRight) "right" else "left"}"
     }
 
     /**

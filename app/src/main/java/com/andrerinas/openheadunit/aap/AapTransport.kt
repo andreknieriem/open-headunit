@@ -435,6 +435,9 @@ class AapTransport(
      */
     private val inboundRateMonitor = InboundRateMonitor()
 
+    internal val inboundTotals: InboundRateMonitor.Totals get() = inboundRateMonitor.totals
+    internal val inboundWindowEdge: InboundRateMonitor.Totals? get() = inboundRateMonitor.windowEdge
+
     /** Which Bluetooth profiles share the radio, printed beside each quiet window. */
     private val bluetoothLinkMonitor = BluetoothLinkMonitor(context)
 

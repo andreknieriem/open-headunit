@@ -664,6 +664,8 @@
     <string name="overlay_field_memory">Vrij geheugen</string>
     <string name="overlay_field_wifi_signal">Wifi-signaal</string>
     <string name="overlay_field_wifi_signal_summary">Signaal van het wifi-netwerk waarmee deze unit verbonden is, in dBm.</string>
+    <string name="overlay_field_bitrate">Linkbitrate</string>
+    <string name="overlay_field_bitrate_summary">Gegevens die de telefoon na ontsleuteling naar dit toestel stuurt, in Mbps: totaal, video en audio.</string>
     <string name="performance_overlay_no_lines">Geen regels</string>
     <string name="show_performance_overlay">Prestatie-overlay tonen</string>
     <string name="overlay_position">Positie van prestatie-overlay</string>

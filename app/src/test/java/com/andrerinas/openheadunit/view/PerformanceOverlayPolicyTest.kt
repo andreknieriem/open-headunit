@@ -1,6 +1,10 @@
 package com.andrerinas.openheadunit.view
 
+import com.andrerinas.openheadunit.aap.InboundRateMonitor
+import com.andrerinas.openheadunit.aap.protocol.Channel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import com.andrerinas.openheadunit.utils.SettingsBackupManager
@@ -95,6 +99,14 @@ class PerformanceOverlayPolicyTest {
     }
 
     @Test
+    fun `lines follow a stored order`() {
+        val order = PerformanceOverlayPolicy.normalizeOrder("WIFI,FPS")
+        val set = setOf(PerformanceOverlayField.FPS, PerformanceOverlayField.WIFI)
+        assertEquals("RSSI: --\nFPS: 60",
+            PerformanceOverlayPolicy.format(set, 60, null, null, null, null, null, order = order))
+    }
+
+    @Test
     fun `no field prints nothing`() {
         assertEquals("", text(emptySet()))
         assertTrue(PerformanceOverlayPolicy.isEmpty(emptySet()))
@@ -103,7 +115,7 @@ class PerformanceOverlayPolicyTest {
     @Test
     fun `an unreadable value prints dashes`() {
         assertEquals(
-            "FPS: --\nCPU: app -- / sys --\nTemp: --\nFrame: --\nBatt: --\nMem: --\nRSSI: --",
+            "FPS: --\nCPU: app -- / sys --\nTemp: --\nFrame: --\nBatt: --\nMem: --\nRSSI: --\nLink: --",
             PerformanceOverlayPolicy.format(all, null, null, null, null, null, null)
         )
     }
@@ -120,7 +132,7 @@ class PerformanceOverlayPolicyTest {
 
     @Test
     fun `the field set round-trips through its stored int`() {
-        for (bits in 0..127) {
+        for (bits in 0..255) {
             val fields = PerformanceOverlayPolicy.fromBits(bits)
             assertEquals(bits, PerformanceOverlayPolicy.toBits(fields))
             assertEquals(fields, PerformanceOverlayPolicy.fromBits(PerformanceOverlayPolicy.toBits(fields)))
@@ -130,11 +142,12 @@ class PerformanceOverlayPolicyTest {
     @Test
     fun `the stored default is the original four lines`() {
         assertEquals(legacy, PerformanceOverlayPolicy.fromBits(PerformanceOverlayPolicy.DEFAULT_BITS))
+        assertFalse(PerformanceOverlayField.BITRATE in PerformanceOverlayPolicy.fromBits(0b1111))
     }
 
     @Test
     fun `unknown bits are ignored`() {
-        assertEquals(all, PerformanceOverlayPolicy.fromBits(0xFF))
+        assertEquals(all, PerformanceOverlayPolicy.fromBits(0x1FF))
     }
 
     @Test
@@ -146,15 +159,17 @@ class PerformanceOverlayPolicyTest {
         assertEquals(setOf(PerformanceOverlaySource.TEMP),
             PerformanceOverlayPolicy.sampling(setOf(PerformanceOverlayField.TEMP)))
         assertEquals(PerformanceOverlaySource.values().toSet(), PerformanceOverlayPolicy.sampling(all))
+        assertEquals(emptySet<PerformanceOverlaySource>(),
+            PerformanceOverlayPolicy.sampling(setOf(PerformanceOverlayField.BITRATE)))
     }
 
     @Test
     fun `describe names the fields and the sources`() {
-        assertEquals("fields=FPS sources=none",
+        assertEquals("fields=FPS sources=none side=left",
             PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS)))
-        assertEquals("fields=FPS,CPU,TEMP,FRAME,BATTERY,MEMORY,WIFI sources=cpu,temp,battery,memory,wifi",
+        assertEquals("fields=FPS,CPU,TEMP,FRAME,BATTERY,MEMORY,WIFI,BITRATE sources=cpu,temp,battery,memory,wifi side=left",
             PerformanceOverlayPolicy.describe(all))
-        assertEquals("fields=none sources=none", PerformanceOverlayPolicy.describe(emptySet()))
+        assertEquals("fields=none sources=none side=left", PerformanceOverlayPolicy.describe(emptySet()))
     }
 
     private fun device(readings: DeviceReadings, field: PerformanceOverlayField) =
@@ -214,6 +229,16 @@ class PerformanceOverlayPolicyTest {
         assertEquals(SettingsBackupManager.ValueType.INT, SettingsBackupManager.backupKeys["overlay-fields"])
     }
 
+    @Test
+    fun `overlay-order is in the settings backup as a string`() {
+        assertEquals(SettingsBackupManager.ValueType.STRING, SettingsBackupManager.backupKeys["overlay-order"])
+    }
+
+    @Test
+    fun `overlay-order is not a reset-only key`() {
+        assertFalse("overlay-order" in SettingsBackupManager.resetOnlyKeys)
+    }
+
     private val labels = mapOf(
         PerformanceOverlayField.FPS to "FPS",
         PerformanceOverlayField.CPU to "CPU",
@@ -242,7 +267,186 @@ class PerformanceOverlayPolicyTest {
     }
 
     @Test
+    fun `the entry row follows a stored order`() {
+        val set = setOf(PerformanceOverlayField.FRAME, PerformanceOverlayField.FPS)
+        val order = PerformanceOverlayPolicy.normalizeOrder("FRAME,FPS")
+        assertEquals("Frame age, FPS (left)",
+            PerformanceOverlayPolicy.entrySummary(true, set, labels, "Off", "No lines", "left", order))
+    }
+
+    @Test
     fun `the entry row says when no line is chosen`() {
         assertEquals("No lines (left)", summary(true, emptySet(), "left"))
+    }
+
+    private fun totals(
+        video: Long = 0L, audio: Long = 0L, other: Long = 0L, aux: Long = 0L,
+        session: Int = 0, atMs: Long = 0L, windows: Int = 0
+    ) = InboundRateMonitor.Totals(video, audio, other, aux, session, atMs, windows)
+
+    private fun link(rate: LinkRate?) = PerformanceOverlayPolicy.format(
+        setOf(PerformanceOverlayField.BITRATE), null, null, null, null, null, null, link = rate
+    )
+
+    @Test
+    fun `link prints total, video and audio in decimal Mbps`() {
+        // Test values: 525000 video and 37500 audio bytes in one second.
+        val rate = PerformanceOverlayPolicy.linkRate(totals(), totals(video = 525000, audio = 37500), 1000L)
+        assertEquals("Link: 4.5 Mbps (V 4.2 / A 0.3)", link(rate))
+    }
+
+    @Test
+    fun `link prints dashes for a null input, a negative delta or no elapsed time`() {
+        val a = totals(video = 100)
+        assertEquals("Link: --", link(PerformanceOverlayPolicy.linkRate(null, a, 1000L)))
+        assertEquals("Link: --", link(PerformanceOverlayPolicy.linkRate(a, null, 1000L)))
+        assertEquals("Link: --", link(PerformanceOverlayPolicy.linkRate(a, totals(video = 50), 1000L)))
+        assertEquals("Link: --", link(PerformanceOverlayPolicy.linkRate(a, totals(video = 200), 0L)))
+        assertEquals("Link: --", link(PerformanceOverlayPolicy.linkRate(a, totals(video = 200), -5L)))
+    }
+
+    @Test
+    fun `link prints dashes once across a session change, then a rate`() {
+        val old = totals(video = 900000, session = 0)
+        val fresh = totals(video = 125000, session = 1)
+        assertNull(PerformanceOverlayPolicy.linkRate(old, fresh, 1000L))
+        val next = PerformanceOverlayPolicy.linkRate(fresh, totals(video = 250000, session = 1), 1000L)
+        assertEquals("Link: 1.0 Mbps (V 1.0 / A 0.0)", link(next))
+    }
+
+    @Test
+    fun `a reconnect inside one tick prints dashes`() {
+        val old = InboundRateMonitor().also { it.reset() }
+        old.onMessage(Channel.ID_CTR, 2000, 0L)
+        val fresh = InboundRateMonitor().also { it.reset() }
+        fresh.onMessage(Channel.ID_CTR, 3000, 0L)
+        assertNull(PerformanceOverlayPolicy.linkRate(old.totals, fresh.totals, 1000L))
+
+        // The edge the overlay holds from the old transport, then a closed window on the new one.
+        val oldEdge = InboundRateMonitor().also { it.reset() }.let {
+            it.onMessage(Channel.ID_CTR, 1000, 0L)
+            it.windowEdge!!
+        }
+        val next = InboundRateMonitor().also { it.reset() }
+        next.onMessage(Channel.ID_CTR, 1000, 1000L)
+        val newFirst = next.windowEdge!!
+        next.onMessage(Channel.ID_CTR, 1000, 1000L + InboundRateMonitor.WINDOW_MS)
+        val newClosed = next.windowEdge!!
+        assertNotNull(PerformanceOverlayPolicy.windowRate(newFirst, newClosed))
+        assertNull(PerformanceOverlayPolicy.windowRate(oldEdge, newClosed))
+    }
+
+    @Test
+    fun `link counts aux video and other in the total only`() {
+        val rate = PerformanceOverlayPolicy.linkRate(
+            totals(), totals(video = 125000, audio = 125000, other = 125000, aux = 125000), 1000L
+        )!!
+        assertEquals("Link: 4.0 Mbps (V 1.0 / A 1.0)", link(rate))
+    }
+
+    @Test
+    fun `the link log line reads the window mean`() {
+        // 4125000 video and 5625000 audio bytes over 30 s.
+        val rate = PerformanceOverlayPolicy.linkRate(totals(), totals(video = 4125000, audio = 5625000), 30000L)
+        assertEquals("link over 30000ms total 2.6 V 1.1 A 1.5 Mbps", PerformanceOverlayPolicy.linkLogLine(rate, 30000L))
+        assertEquals("link --", PerformanceOverlayPolicy.linkLogLine(null, 30000L))
+    }
+
+    @Test
+    fun `a window rate needs two consecutive edges of one session`() {
+        val three = totals(video = 1000, atMs = 90000, windows = 3)
+        val four = totals(video = 3750001, atMs = 120000, windows = 4)
+        val rate = PerformanceOverlayPolicy.windowRate(three, four)!!
+        assertEquals(1.0, rate.videoMbps, 0.001)
+        assertNull(PerformanceOverlayPolicy.windowRate(three, four.copy(windows = 5)))
+        assertNull(PerformanceOverlayPolicy.windowRate(three, four.copy(session = 1)))
+        assertNull(PerformanceOverlayPolicy.windowRate(null, four))
+        assertNull(PerformanceOverlayPolicy.windowRate(three, null))
+    }
+
+    @Test
+    fun `describe names the side`() {
+        assertEquals("fields=FPS sources=none side=right",
+            PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS), true))
+    }
+
+    @Test
+    fun `a reload is needed only when the stored config differs`() {
+        val fps = setOf(PerformanceOverlayField.FPS)
+        val cached = OverlayConfig(fps, false)
+        assertFalse(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps, false)))
+        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps + PerformanceOverlayField.CPU, false)))
+        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(emptySet(), false)))
+        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps, true)))
+    }
+
+    @Test
+    fun `the tick runs only for a visible, non-empty set`() {
+        val fps = setOf(PerformanceOverlayField.FPS)
+        assertTrue(PerformanceOverlayPolicy.tickWanted(fps, true))
+        assertFalse(PerformanceOverlayPolicy.tickWanted(emptySet(), true))
+        assertFalse(PerformanceOverlayPolicy.tickWanted(fps, false))
+    }
+
+    @Test
+    fun `a stored order drops unknown names and appends missing ones`() {
+        val f = PerformanceOverlayField.values().toList()
+        val got = PerformanceOverlayPolicy.normalizeOrder("WIFI,NOPE,FPS")
+        assertEquals(listOf(PerformanceOverlayField.WIFI, PerformanceOverlayField.FPS) +
+            f.filter { it != PerformanceOverlayField.WIFI && it != PerformanceOverlayField.FPS }, got)
+        assertEquals(f, PerformanceOverlayPolicy.normalizeOrder(null))
+        assertEquals(f, PerformanceOverlayPolicy.normalizeOrder(""))
+        assertEquals(1, PerformanceOverlayPolicy.normalizeOrder("FPS,FPS,CPU").count { it == PerformanceOverlayField.FPS })
+    }
+
+    @Test
+    fun `a line keeps its place when it is turned off`() {
+        val order = PerformanceOverlayPolicy.normalizeOrder("WIFI,FPS,CPU")
+        fun fmt(set: Set<PerformanceOverlayField>) =
+            PerformanceOverlayPolicy.format(set, 60, 1, 2, null, null, null, order = order)
+        val noWifi = setOf(PerformanceOverlayField.FPS, PerformanceOverlayField.CPU)
+        assertEquals("FPS: 60\nCPU: app 1% / sys 2%", fmt(noWifi))
+        assertEquals("RSSI: --\nFPS: 60\nCPU: app 1% / sys 2%", fmt(noWifi + PerformanceOverlayField.WIFI))
+    }
+
+    @Test
+    fun `an unchanged order is not saved`() {
+        val order = PerformanceOverlayPolicy.DEFAULT_ORDER
+        assertNull(PerformanceOverlayPolicy.orderToSave(order, order))
+        val moved = PerformanceOverlayPolicy.moved(order, 0, 1)
+        assertEquals(moved, PerformanceOverlayPolicy.orderToSave(moved, order))
+    }
+
+    @Test
+    fun `moving a line up or down`() {
+        val list = listOf("a", "b", "c", "d")
+        assertEquals(listOf("a", "c", "b", "d"), PerformanceOverlayPolicy.moved(list, 2, 1))
+        assertEquals(listOf("a", "c", "b", "d"), PerformanceOverlayPolicy.moved(list, 1, 2))
+        assertEquals(listOf("b", "c", "d", "a"), PerformanceOverlayPolicy.moved(list, 0, 3))
+        assertEquals(list, PerformanceOverlayPolicy.moved(list, 4, 0))
+        assertEquals(list, PerformanceOverlayPolicy.moved(list, 0, -1))
+    }
+
+    @Test
+    fun `a field with no line row is skipped and keeps its slot`() {
+        val order = listOf("a", "x", "b", "c")
+        val withLine = setOf("a", "b", "c")
+        assertEquals(listOf("a", "b", "c"), PerformanceOverlayPolicy.rowsWithLine(order, withLine))
+        assertEquals(listOf("b", "x", "a", "c"), PerformanceOverlayPolicy.movedAmong(order, withLine, 0, 1))
+        assertEquals(listOf("c", "x", "a", "b"), PerformanceOverlayPolicy.movedAmong(order, withLine, 2, 0))
+        assertEquals(order, PerformanceOverlayPolicy.movedAmong(order, withLine, 3, 0))
+
+        val list = listOf("a", "b", "c", "d")
+        val all = list.toSet()
+        for ((from, to) in listOf(2 to 1, 1 to 2, 0 to 3, 4 to 0)) {
+            assertEquals(PerformanceOverlayPolicy.moved(list, from, to), PerformanceOverlayPolicy.movedAmong(list, all, from, to))
+        }
+    }
+
+    @Test
+    fun `describe follows the order`() {
+        val order = PerformanceOverlayPolicy.normalizeOrder("CPU,FPS")
+        assertEquals("fields=CPU,FPS sources=cpu side=left",
+            PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS, PerformanceOverlayField.CPU), false, order))
     }
 }

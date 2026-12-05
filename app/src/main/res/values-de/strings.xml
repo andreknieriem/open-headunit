@@ -727,6 +727,8 @@
     <string name="overlay_field_memory">Freier Speicher</string>
     <string name="overlay_field_wifi_signal">WLAN-Signal</string>
     <string name="overlay_field_wifi_signal_summary">Signal des WLANs, dem dieses Gerät beigetreten ist, in dBm.</string>
+    <string name="overlay_field_bitrate">Link-Datenrate</string>
+    <string name="overlay_field_bitrate_summary">Daten, die das Smartphone nach der Entschlüsselung an dieses Gerät sendet, in Mbit/s: gesamt, Video und Audio.</string>
     <string name="performance_overlay_no_lines">Keine Zeilen</string>
     <string name="show_performance_overlay">Leistungsanzeige einblenden</string>
     <string name="overlay_position">Position der Leistungsanzeige</string>

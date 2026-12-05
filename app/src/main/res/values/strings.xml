@@ -1299,6 +1299,8 @@
     <string name="overlay_field_memory">Free memory</string>
     <string name="overlay_field_wifi_signal">WiFi signal</string>
     <string name="overlay_field_wifi_signal_summary">Signal of the Wi-Fi network this unit joined, in dBm.</string>
+    <string name="overlay_field_bitrate">Link bit rate</string>
+    <string name="overlay_field_bitrate_summary">Data the phone sends after decryption, in Mbps: total, video and audio.</string>
     <string name="performance_overlay_no_lines">No lines</string>
     <string name="show_performance_overlay">Show Performance Overlay</string>
     <string name="overlay_position">Performance overlay position</string>

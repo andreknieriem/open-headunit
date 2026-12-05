@@ -667,6 +667,8 @@
     <string name="overlay_field_memory">Volná paměť</string>
     <string name="overlay_field_wifi_signal">Signál Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Signál sítě Wi-Fi, ke které se jednotka připojila, v dBm.</string>
+    <string name="overlay_field_bitrate">Přenosová rychlost spojení</string>
+    <string name="overlay_field_bitrate_summary">Data, která telefon posílá do této jednotky po dešifrování, v Mbps: celkem, video a zvuk.</string>
     <string name="performance_overlay_no_lines">Žádné řádky</string>
     <string name="show_performance_overlay">Zobrazit výkonnostní překryv</string>
     <string name="overlay_position">Umístění výkonnostního překryvu</string>

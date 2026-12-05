@@ -1,4 +1,10 @@
 # Changelog
+### 4.2.0-beta2
+- Apple CarPlay: request Android Audio Focus (API 16–35) and apply per-channel volume offsets in `AudioDecoderBoxSink` so OEM head units (e.g. Geely/Neusoft, Topway, FYT) route CarPlay audio to the speakers (#1396)
+- Car Mode & Exit: hold Android Car Mode only while a projection session is live (instead of the whole service lifetime), and add an "Exit stops everything" setting under Automation across all 26 locales (#1394), thanks to @o-jcardenass
+- Self Mode: leave the local media player, audio focus, and device GPS untouched in loopback sessions, and report clearly when Android Auto is not installed (#1336), thanks to @o-jcardenass
+- Apple CarPlay Box: prevent a retiring reader thread from ending a newly started session
+
 ### 4.2.0-beta1
 - Apple CarPlay: enable Wireless CarPlay media audio via stream type 102 (AAC-LC 44.1/48 kHz) with wireless `/info` capabilities, RTSP `RECORD`/`/feedback` responses, and `AudioDecoder` AAC passthrough so audio routes to the head unit instead of the iPhone speaker (#1391)
 - Video: remove the legacy Forced Scale toggle and SurfaceView bypass path (superseded by Video Fit Mode), while keeping one-time migration of existing `forced_scale` preferences (#1390)

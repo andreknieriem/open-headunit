@@ -1733,6 +1733,17 @@ class CommManager(
         Unit
     }
 
+    /**
+     * The phone reads the vehicle type once, at session start, so a change reaches it only
+     * through a new session. Taken like a Save: the session ends and is brought straight back.
+     */
+    fun restartForVehicleType(): Unit = synchronized(transportLifecycleLock) {
+        if (_transport == null) return@synchronized
+        AppLog.i("CommManager: the vehicle type changed; reconnecting the projection session")
+        disconnect(isUserExit = false, honorKillOnDisconnect = false,
+            reason = DisconnectReason.SETTINGS_RESTART)
+    }
+
     // -----------------------------------------------------------------------------------------
     // Disconnect
     // -----------------------------------------------------------------------------------------

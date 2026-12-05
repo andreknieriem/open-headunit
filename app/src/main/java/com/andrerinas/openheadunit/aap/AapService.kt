@@ -68,6 +68,7 @@ import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.AppPermissions
 import com.andrerinas.openheadunit.utils.BluetoothAddressSeedPolicy
 import com.andrerinas.openheadunit.utils.CarLauncherManager
+import com.andrerinas.openheadunit.utils.CarLink
 import com.andrerinas.openheadunit.utils.BluetoothHelper
 import com.andrerinas.openheadunit.utils.DisplayTargets
 import com.andrerinas.openheadunit.utils.DummyVpnPolicy
@@ -1613,8 +1614,11 @@ class AapService : Service() {
                     selfLauncherManager.onConnectionEstablished()
                 }
                 when (state) {
-                    is CommManager.ConnectionState.Connecting ->
+                    is CommManager.ConnectionState.Connecting -> {
+                        // Nothing is announced until this attempt's own service discovery.
+                        CarLink.onSessionEnded()
                         emitSessionState(SessionStateIntent.STATE_CONNECTING)
+                    }
                     is CommManager.ConnectionState.Connected -> {
                         // Connection resources are already active before projection has a surface.
                         // Record this boundary so an early handshake cancellation cleans them up.
@@ -1667,6 +1671,7 @@ class AapService : Service() {
                         // count failures where they happen (CommManager.onUsbHandshakeEnded).
                     }
                     is CommManager.ConnectionState.Disconnected -> {
+                        CarLink.onSessionEnded()
                         selfLauncherManager.onConnectionEnded(state)
                         if (hasEverConnected || state.hadPhysicalConnection) {
                             hasEverConnected = true
@@ -2747,8 +2752,8 @@ class AapService : Service() {
         )
         AppLog.i("Registered wake detection receiver (${wakeFilter.countActions()} actions)")
 
-        // Registered whether or not a device is chosen: the list can change while the service
-        // runs, and the handler returns on its first line when it is empty.
+        // Registered whether or not a device is chosen: the lists can change while the service
+        // runs, and the handler does nothing for a device on neither of them.
         ContextCompat.registerReceiver(
             this, btAutoDisconnectReceiver,
             IntentFilter().apply {
@@ -2761,8 +2766,9 @@ class AapService : Service() {
     }
 
     /**
-     * Watches the links chosen under "Auto-disconnect on Bluetooth". Runtime-registered so it
-     * cannot outlive the session, and on ACL because the selection is addresses, not profiles.
+     * Watches the links chosen under "Auto-disconnect on Bluetooth", and the car's own Bluetooth
+     * that decides the vehicle type ([CarLink]). Runtime-registered so it cannot outlive the
+     * session, and on ACL because the selection is addresses, not profiles.
      */
     private val btAutoDisconnectReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -2771,9 +2777,7 @@ class AapService : Service() {
                 android.bluetooth.BluetoothDevice.ACTION_ACL_DISCONNECTED -> false
                 else -> return
             }
-            val watched = App.provide(this@AapService).settings.autoDisconnectBluetoothDeviceMacs
-            if (watched.isEmpty()) return
-
+            val unitSettings = App.provide(this@AapService).settings
             val device = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 intent.getParcelableExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE, android.bluetooth.BluetoothDevice::class.java)
             } else {
@@ -2781,6 +2785,16 @@ class AapService : Service() {
                 intent.getParcelableExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE)
             }
             val mac = device?.address
+
+            // The car's stereo is what tells the car from a two-wheeler, and it is usually late:
+            // it boots with the ignition and connects after the session is already up.
+            if (CarLink.onAclEvent(this@AapService, unitSettings, mac, connected) && commManager.isConnected) {
+                AppLog.i("AapService: the car's Bluetooth connected after this session began as another vehicle; starting it again as a car.")
+                commManager.restartForVehicleType()
+            }
+
+            val watched = unitSettings.autoDisconnectBluetoothDeviceMacs
+            if (watched.isEmpty()) return
 
             when (BtAutoDisconnectPolicy.onAclEvent(watched, mac, connected)) {
                 BtAutoDisconnectArm.IGNORE -> {}

@@ -194,6 +194,7 @@ object SettingsBackupManager {
         "vehicle-year" to ValueType.STRING,
         "vehicle-id" to ValueType.STRING,
         "vehicle-type" to ValueType.INT,
+        "vehicle-car-bt-macs" to ValueType.STRING_SET,
         "head-unit-make" to ValueType.STRING,
         "head-unit-model" to ValueType.STRING,
         "wifi-connection-mode" to ValueType.INT,

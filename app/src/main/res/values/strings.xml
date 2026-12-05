@@ -1432,6 +1432,10 @@
     <string name="vehicle_type_truck">Truck</string>
     <string name="vehicle_type_motorcycle">Motorcycle</string>
     <string name="vehicle_type_forced_by_microphone">Head unit microphone is off, so the phone uses its own. Android Auto will see a motorcycle.</string>
+    <string name="vehicle_car_bt_label">Car\'s Bluetooth</string>
+    <string name="vehicle_car_bt_pick">Select the car\'s own Bluetooth (its stereo, not the phone)</string>
+    <string name="vehicle_car_bt_note">While the car\'s Bluetooth is connected, Android Auto sees a car, whatever the type above says. Without it the type above is used, so one unit can serve a car and a two-wheeler. If the car connects after a session has started, the session starts again as a car.</string>
+    <string name="vehicle_car_bt_unavailable">Turn Bluetooth on and allow it for this app to choose a device.</string>
     <string name="vehicle_id_description">Internal identifier only. Changing this will cause your phone to treat this as a different vehicle, resetting your Android Auto preferences for this car.</string>
     <string name="vehicle_id_help">Android Auto uses this ID, with the make, model and year, to know this car again. A new ID makes the phone treat this unit as a new car and reset its Android Auto settings for it. Truck and Motorcycle add their own ending to the ID, so each type counts as a different car.</string>
     <string name="head_unit_make_label">Make</string>

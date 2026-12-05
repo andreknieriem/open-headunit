@@ -384,6 +384,9 @@ object NativeDriverSelectionPolicy {
         else -> lapsed
     }
 
+    /** Whether the selector counts down to an automatic pick; "Always" waits for the driver. */
+    fun countsDown(mode: Mode): Boolean = mode != Mode.ALWAYS
+
     /**
      * Determines whether the driver/device selection dialog should be displayed.
      *
@@ -404,7 +407,7 @@ object NativeDriverSelectionPolicy {
         if (pairedCount == 0) return false
 
         return when (mode) {
-            Mode.ALWAYS -> pairedCount > 1
+            Mode.ALWAYS -> pairedCount >= 1
             Mode.AUTO -> when {
                 // One connected phone names the driver unambiguously.
                 connectedCount == 1 -> false

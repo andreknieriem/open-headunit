@@ -25,12 +25,13 @@ class NativeDriverSelectionPolicyTest {
     }
 
     @Test
-    fun `one phone in scope, or none paired, never shows the selector in any mode`() {
-        for (mode in Mode.entries) {
+    fun `one phone in scope, or none paired, never shows the selector in DISABLED and AUTO`() {
+        for (mode in listOf(Mode.DISABLED, Mode.AUTO)) {
             assertFalse(NativeDriverSelectionPolicy.shouldShowSelector(mode, pairedCount = 0, knownCount = 0, connectedCount = 0))
             assertFalse(NativeDriverSelectionPolicy.shouldShowSelector(mode, pairedCount = 1, knownCount = 1, connectedCount = 1))
             assertFalse(NativeDriverSelectionPolicy.shouldShowSelector(mode, pairedCount = 1, knownCount = 1, connectedCount = 0))
         }
+        assertFalse(NativeDriverSelectionPolicy.shouldShowSelector(Mode.ALWAYS, pairedCount = 0, knownCount = 0, connectedCount = 0))
     }
 
     @Test
@@ -39,8 +40,20 @@ class NativeDriverSelectionPolicyTest {
     }
 
     @Test
-    fun `ALWAYS with one phone and an empty scope stays silent`() {
-        assertFalse(NativeDriverSelectionPolicy.shouldShowSelector(Mode.ALWAYS, pairedCount = 1, connectedCount = 0, knownCount = 0))
+    fun `ALWAYS asks with one offered phone that nothing knows`() {
+        assertTrue(NativeDriverSelectionPolicy.shouldShowSelector(Mode.ALWAYS, pairedCount = 1, connectedCount = 0, knownCount = 0))
+    }
+
+    @Test
+    fun `ALWAYS asks with one offered phone that is linked`() {
+        assertTrue(NativeDriverSelectionPolicy.shouldShowSelector(Mode.ALWAYS, pairedCount = 1, connectedCount = 1, knownCount = 1))
+    }
+
+    @Test
+    fun `only ALWAYS has no countdown`() {
+        assertFalse(NativeDriverSelectionPolicy.countsDown(Mode.ALWAYS))
+        assertTrue(NativeDriverSelectionPolicy.countsDown(Mode.AUTO))
+        assertTrue(NativeDriverSelectionPolicy.countsDown(Mode.DISABLED))
     }
 
     @Test

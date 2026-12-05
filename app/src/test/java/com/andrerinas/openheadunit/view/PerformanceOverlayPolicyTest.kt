@@ -157,11 +157,11 @@ class PerformanceOverlayPolicyTest {
 
     @Test
     fun `describe names the fields and the sources`() {
-        assertEquals("fields=FPS sources=none",
+        assertEquals("fields=FPS sources=none side=left",
             PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS)))
-        assertEquals("fields=FPS,CPU,TEMP,FRAME,BATTERY,MEMORY,WIFI,BITRATE sources=cpu,temp,battery,memory,wifi",
+        assertEquals("fields=FPS,CPU,TEMP,FRAME,BATTERY,MEMORY,WIFI,BITRATE sources=cpu,temp,battery,memory,wifi side=left",
             PerformanceOverlayPolicy.describe(all))
-        assertEquals("fields=none sources=none", PerformanceOverlayPolicy.describe(emptySet()))
+        assertEquals("fields=none sources=none side=left", PerformanceOverlayPolicy.describe(emptySet()))
     }
 
     private fun device(readings: DeviceReadings, field: PerformanceOverlayField) =
@@ -336,5 +336,29 @@ class PerformanceOverlayPolicyTest {
         assertNull(PerformanceOverlayPolicy.windowRate(three, four.copy(session = 1)))
         assertNull(PerformanceOverlayPolicy.windowRate(null, four))
         assertNull(PerformanceOverlayPolicy.windowRate(three, null))
+    }
+
+    @Test
+    fun `describe names the side`() {
+        assertEquals("fields=FPS sources=none side=right",
+            PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS), true))
+    }
+
+    @Test
+    fun `a reload is needed only when the stored config differs`() {
+        val fps = setOf(PerformanceOverlayField.FPS)
+        val cached = OverlayConfig(fps, false)
+        assertFalse(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps, false)))
+        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps + PerformanceOverlayField.CPU, false)))
+        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(emptySet(), false)))
+        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps, true)))
+    }
+
+    @Test
+    fun `the tick runs only for a visible, non-empty set`() {
+        val fps = setOf(PerformanceOverlayField.FPS)
+        assertTrue(PerformanceOverlayPolicy.tickWanted(fps, true))
+        assertFalse(PerformanceOverlayPolicy.tickWanted(emptySet(), true))
+        assertFalse(PerformanceOverlayPolicy.tickWanted(fps, false))
     }
 }

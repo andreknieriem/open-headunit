@@ -726,15 +726,21 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
             updateDesaturation(com.andrerinas.openheadunit.utils.NightMode(settings, false).current)
 
-            if (settings.showPerformanceOverlay && !performanceOverlay.isAttached) {
-                attachPerformanceOverlay()
-            } else if (!settings.showPerformanceOverlay && performanceOverlay.isAttached) {
-                performanceOverlay.setVisible(false)
-                performanceOverlay.stop()
-            } else if (settings.showPerformanceOverlay && performanceOverlay.isAttached) {
-                performanceOverlay.setVisible(true)
-                performanceOverlay.start()
-            }
+            applyOverlaySettings()
+        }
+    }
+
+    /** Applies the stored overlay lines, side and visibility; in picture-in-picture only the lines. */
+    private fun applyOverlaySettings() {
+        performanceOverlay.reload()
+        if (App.isPiPActive) return
+        if (settings.showPerformanceOverlay && !performanceOverlay.isAttached) {
+            attachPerformanceOverlay()
+        } else if (!settings.showPerformanceOverlay && performanceOverlay.isAttached) {
+            performanceOverlay.hide()
+        } else if (settings.showPerformanceOverlay && performanceOverlay.isAttached) {
+            performanceOverlay.setVisible(true)
+            performanceOverlay.start()
         }
     }
 
@@ -1529,6 +1535,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         armIdleRelock()
         closeCallRaiseEpisode("the projection is back in front")
         AppLog.i("AapProjectionActivity: onResume")
+        applyOverlaySettings()
         // Coming back from the stock car screen on a Topway unit leaves the speakers on the car.
         // Only ask MainUI for Android audio when Audio Sink is enabled; when audio stays on OEM
         // car Bluetooth, sending CLOSEMEDIA forces iDrive/NTG5.2 to switch away to AUX/radio.

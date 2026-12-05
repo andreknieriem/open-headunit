@@ -41,6 +41,7 @@ class PerformanceOverlay(
     private var released = false
     private var fields = emptySet<PerformanceOverlayField>()
     private var sources = emptySet<PerformanceOverlaySource>()
+    private var config = OverlayConfig(emptySet(), false)
     private var previousTotals: InboundRateMonitor.Totals? = null
     private var previousTotalsAtMs = 0L
     private var heldEdge: InboundRateMonitor.Totals? = null
@@ -69,21 +70,16 @@ class PerformanceOverlay(
     fun attachTo(container: FrameLayout) {
         if (textView != null) return
         fields = settings.overlayFields
+        val onRight = settings.overlayPosition == Settings.OverlayPosition.RIGHT
+        config = OverlayConfig(fields, onRight)
         sources = PerformanceOverlayPolicy.sampling(fields)
         sampler.appContext = container.context.applicationContext
-        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields)}")
+        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields, onRight)}")
         val view = TextView(container.context).apply {
             setTextColor(Color.YELLOW)
             textSize = 12f
             setTypeface(null, Typeface.BOLD)
-            setBackgroundColor(Color.parseColor("#80000000"))
-            setPadding(10, 5, 10, 5)
-            text = PerformanceOverlayPolicy.format(fields, null, null, null, null, null, null)
-            // An empty text view still draws its padding and background, so strip both.
-            if (PerformanceOverlayPolicy.isEmpty(fields)) {
-                setBackgroundColor(Color.TRANSPARENT)
-                setPadding(0, 0, 0, 0)
-            }
+            applyStyle(this)
             // Lift it above everything. Only from API 21, which is why bringToFront exists below.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 elevation = 100f
@@ -93,16 +89,48 @@ class PerformanceOverlay(
                 scaleX = -1.0f
             }
         }
-        val onRight = settings.overlayPosition == Settings.OverlayPosition.RIGHT
-        val params = FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            gravity = Gravity.TOP or if (onRight) Gravity.END else Gravity.START
-            if (onRight) setMargins(0, 20, 20, 0) else setMargins(20, 20, 0, 0)
-        }
         textView = view
-        container.addView(view, params)
+        container.addView(view, layoutParamsFor(onRight))
+    }
+
+    private fun applyStyle(view: TextView) {
+        view.setBackgroundColor(Color.parseColor("#80000000"))
+        view.setPadding(10, 5, 10, 5)
+        view.text = PerformanceOverlayPolicy.format(fields, null, null, null, null, null, null)
+        // An empty text view still draws its padding and background, so strip both.
+        if (PerformanceOverlayPolicy.isEmpty(fields)) {
+            view.setBackgroundColor(Color.TRANSPARENT)
+            view.setPadding(0, 0, 0, 0)
+        }
+    }
+
+    private fun layoutParamsFor(onRight: Boolean) = FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams.WRAP_CONTENT,
+        FrameLayout.LayoutParams.WRAP_CONTENT
+    ).apply {
+        gravity = Gravity.TOP or if (onRight) Gravity.END else Gravity.START
+        if (onRight) setMargins(0, 20, 20, 0) else setMargins(20, 20, 0, 0)
+    }
+
+    /** Applies the stored lines and side to a built overlay; does nothing when they match. */
+    fun reload() {
+        val view = textView ?: return
+        val stored = OverlayConfig(settings.overlayFields, settings.overlayPosition == Settings.OverlayPosition.RIGHT)
+        if (!PerformanceOverlayPolicy.needsReload(config, stored)) return
+        config = stored
+        fields = stored.fields
+        sources = PerformanceOverlayPolicy.sampling(fields)
+        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields, stored.onRight)}")
+        applyStyle(view)
+        view.layoutParams = layoutParamsFor(stored.onRight)
+        if (PerformanceOverlayPolicy.tickWanted(fields, view.visibility == View.VISIBLE)) start() else stop()
+    }
+
+    fun hide() {
+        val view = textView ?: return
+        if (view.visibility == View.VISIBLE) AppLog.i("PerformanceOverlay: hidden")
+        view.visibility = View.GONE
+        stop()
     }
 
     /**

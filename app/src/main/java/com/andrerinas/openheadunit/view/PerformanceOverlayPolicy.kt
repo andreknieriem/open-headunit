@@ -22,6 +22,9 @@ data class DeviceReadings(
 /** Inbound payload rate over one interval, in decimal Mbps. */
 data class LinkRate(val totalMbps: Double, val videoMbps: Double, val audioMbps: Double)
 
+/** What a built overlay shows: the lines and the side. A stored config that differs needs a reload. */
+data class OverlayConfig(val fields: Set<PerformanceOverlayField>, val onRight: Boolean)
+
 /**
  * The decidable half of the projection performance overlay: which lines print, what they say, what
  * must be sampled for them, the two CPU figures and the temperature it picks out of the thermal zones.
@@ -127,11 +130,18 @@ object PerformanceOverlayPolicy {
         return "${names.ifEmpty { none }} ($side)"
     }
 
-    fun describe(fields: Set<PerformanceOverlayField>): String {
+    fun needsReload(cached: OverlayConfig, stored: OverlayConfig): Boolean = cached != stored
+
+    /** The one-second tick runs only for a visible overlay with at least one line. */
+    fun tickWanted(fields: Set<PerformanceOverlayField>, visible: Boolean): Boolean =
+        visible && !isEmpty(fields)
+
+    fun describe(fields: Set<PerformanceOverlayField>, onRight: Boolean = false): String {
         val names = PerformanceOverlayField.values().filter { it in fields }.joinToString(",") { it.name }
         val sources = PerformanceOverlaySource.values().filter { it in sampling(fields) }
             .joinToString(",") { it.name.lowercase(Locale.US) }
-        return "fields=${names.ifEmpty { "none" }} sources=${sources.ifEmpty { "none" }}"
+        return "fields=${names.ifEmpty { "none" }} sources=${sources.ifEmpty { "none" }} " +
+            "side=${if (onRight) "right" else "left"}"
     }
 
     /**

@@ -1648,6 +1648,9 @@
     <string name="pref_aa_exit_action_title">Aktion beim Beenden von Android Auto</string>
     <string name="pref_aa_exit_action_summary">Aktion beim Antippen von „Beenden“ in der App-Übersicht von Android Auto.</string>
     <string name="pref_aa_exit_action_help">Legt fest, was passiert, wenn du in Android Auto auf „Beenden“ tippst. „Zurück zum OEM-Launcher“ zeigt den eigenen Startbildschirm dieses Geräts. „Zurück zum App-Hauptmenü“ zeigt die Startseite dieser App. Bei diesen beiden bleibt das Smartphone verbunden. „Verbindung trennen“ beendet die Sitzung. Ist diese App der Fahrzeug-Launcher, wirkt „Zurück zum OEM-Launcher“ wie „Zurück zum App-Hauptmenü“.</string>
+    <string name="exit_stops_everything">Beenden stoppt alles</string>
+    <string name="exit_stops_everything_summary">Beenden und Stopp beenden den App-Dienst, nicht nur die Sitzung.</string>
+    <string name="exit_stops_everything_help">Wenn aktiv, stoppen „Beenden“ auf dem Startbildschirm und „Stopp“ im Beenden-Dialog der Projektion den App-Dienst. Der Autostart kann ihn später wieder starten. Wenn aus, beendet „Beenden“ nur die Sitzung, sofern eine Autostart-Einstellung aktiv ist. Die Schaltfläche „Trennen“ beendet immer nur die Sitzung.</string>
     <string name="aa_exit_action_oem_launcher">Zurück zum OEM-Launcher (Minimieren)</string>
     <string name="aa_exit_action_app_home">Zurück zum App-Hauptmenü</string>
     <string name="aa_exit_action_disconnect">Verbindung trennen</string>

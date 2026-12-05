@@ -791,6 +791,9 @@
     <string name="pref_aa_exit_action_title">การกระทำเมื่อออกจาก Android Auto</string>
     <string name="pref_aa_exit_action_summary">การกระทำเมื่อแตะ ออก ภายในหน้ารวมแอปของ Android Auto</string>
     <string name="pref_aa_exit_action_help">เลือกสิ่งที่เกิดขึ้นเมื่อคุณแตะออกใน Android Auto กลับสู่ลอนเชอร์ติดรถ จะแสดงหน้าจอหลักของอุปกรณ์เอง กลับสู่หน้าแรกของแอปจะแสดงหน้าจอหลักของแอปนี้ ทั้งสองแบบโทรศัพท์ยังคงเชื่อมต่ออยู่ ยกเลิกการเชื่อมต่อเซสชันจะจบเซสชัน เมื่อแอปนี้เป็นตัวเปิดแอปของรถ กลับสู่ลอนเชอร์ติดรถ จะทำงานเหมือนกลับสู่หน้าแรกของแอป</string>
+    <string name="exit_stops_everything">ออกแล้วหยุดทั้งหมด</string>
+    <string name="exit_stops_everything_summary">ออกและหยุดจะปิดบริการของแอป ไม่ใช่แค่เซสชัน</string>
+    <string name="exit_stops_everything_help">เมื่อเปิด ปุ่มออกบนหน้าหลักและปุ่มหยุดในกล่องโต้ตอบออกจากการฉายจะหยุดบริการของแอป การเริ่มอัตโนมัติอาจเริ่มบริการอีกครั้งภายหลัง เมื่อปิด ปุ่มออกจะจบเฉพาะเซสชัน และเมื่อเปิดการตั้งค่าเริ่มอัตโนมัติอย่างใดอย่างหนึ่งเท่านั้น ปุ่มตัดการเชื่อมต่อจะจบเฉพาะเซสชันเสมอ</string>
     <string name="aa_exit_action_oem_launcher">กลับสู่ลอนเชอร์ติดรถ (ย่อขนาด)</string>
     <string name="aa_exit_action_app_home">กลับสู่หน้าแรกของแอป</string>
     <string name="aa_exit_action_disconnect">ยกเลิกการเชื่อมต่อเซสชัน</string>

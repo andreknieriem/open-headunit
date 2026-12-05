@@ -1596,6 +1596,9 @@
     <string name="pref_aa_exit_action_title">Actie bij afsluiten Android Auto</string>
     <string name="pref_aa_exit_action_summary">Actie bij tikken op Afsluiten in het app-overzicht van Android Auto.</string>
     <string name="pref_aa_exit_action_help">Bepaalt wat er gebeurt als je in Android Auto op Afsluiten tikt. Terug naar OEM-launcher toont het eigen startscherm van deze unit. Terug naar startscherm van de app toont het startscherm van deze app. Bij deze twee blijft de telefoon verbonden. Verbinding verbreken beëindigt de sessie. Is deze app de launcher van de auto, dan werkt Terug naar OEM-launcher als Terug naar startscherm van de app.</string>
+    <string name="exit_stops_everything">Afsluiten stopt alles</string>
+    <string name="exit_stops_everything_summary">Afsluiten en Stoppen beëindigen de appservice, niet alleen de sessie.</string>
+    <string name="exit_stops_everything_help">Als dit aan staat, stoppen Afsluiten op het startscherm en Stoppen in het afsluitdialoogvenster van de projectie de appservice. Automatisch starten kan hem later weer starten. Als dit uit staat, beëindigt Afsluiten alleen de sessie wanneer een instelling voor automatisch starten aan staat. De knop Verbinding verbreken beëindigt altijd alleen de sessie.</string>
     <string name="aa_exit_action_oem_launcher">Terug naar OEM-launcher (minimaliseren)</string>
     <string name="aa_exit_action_app_home">Terug naar startscherm van de app</string>
     <string name="aa_exit_action_disconnect">Verbinding verbreken</string>

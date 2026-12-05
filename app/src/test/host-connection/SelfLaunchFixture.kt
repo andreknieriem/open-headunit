@@ -243,6 +243,7 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     private fun sendBroadcast(intent: Intent) {}
     // XYAUTO
     private fun maybeAutoResumePlaybackOnReconnect() {}
+    private fun syncCarMode(state: CommManager.ConnectionState) {}
     // SELF_END_POLICY
     // OBSERVER
     val network = ConnectivityManager()

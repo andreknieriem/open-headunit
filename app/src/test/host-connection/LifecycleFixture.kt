@@ -185,6 +185,8 @@ private class ObserverFixture(
     private var isDestroying = false
     // PRODUCTION XYAUTO
     private fun maybeAutoResumePlaybackOnReconnect() {}
+    val carModeCalls = mutableListOf<ConnectionState>()
+    private fun syncCarMode(state: ConnectionState) { carModeCalls.add(state) }
     private fun stopDummyVpn(reason: DummyVpnPolicy.Reason) {}
     fun start() { observeConnectionState() }
     fun connected() { transition(ConnectionState.Connected) }
@@ -216,6 +218,7 @@ private fun scanControlObserverRegression() {
                     try {
                         observer.start()
                         check(WifiScanControl.calls.single() == WifiScanControl.Call(observer))
+                        check(observer.carModeCalls.single() is ConnectionState.Disconnected) { "Car Mode sync skipped the initial state" }
                         observer.transition(firstLive)
                         val xyExpected = if (firstLive == ConnectionState.HandshakeComplete ||
                             firstLive == ConnectionState.TransportStarted) accepted else null
@@ -223,6 +226,7 @@ private fun scanControlObserverRegression() {
                         check(WifiScanControl.calls.last() == WifiScanControl.Call(observer, accepted,
                             strategy == NativeStrategy.HOTSPOT)) { "scan start missing: SDK=$sdk phase=$firstLive" }
                         observer.disconnected()
+                        check(observer.carModeCalls.last() is ConnectionState.Disconnected) { "Car Mode sync missed the end" }
                         check(XyAutoMediaSession.calls.last().session == null)
                         check(WifiScanControl.calls.last() == WifiScanControl.Call(observer))
                         val replacement = Any()

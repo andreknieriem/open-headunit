@@ -1592,6 +1592,9 @@
     <string name="pref_aa_exit_action_title">Acțiune la ieșirea din Android Auto</string>
     <string name="pref_aa_exit_action_summary">Acțiune la apăsarea pe Ieșire din meniul Android Auto.</string>
     <string name="pref_aa_exit_action_help">Alege ce se întâmplă când atingi Ieșire în Android Auto. Revenire la lansatorul OEM arată ecranul principal al unității. Revenire la ecranul principal al aplicației arată ecranul principal al acestei aplicații. Cu aceste două, telefonul rămâne conectat. Deconectează sesiunea încheie sesiunea. Când această aplicație este launcherul mașinii, Revenire la lansatorul OEM acționează ca Revenire la ecranul principal al aplicației.</string>
+    <string name="exit_stops_everything">Ieșirea oprește tot</string>
+    <string name="exit_stops_everything_summary">Ieșire și Oprire încheie serviciul aplicației, nu doar sesiunea.</string>
+    <string name="exit_stops_everything_help">Când este activat, Ieșire pe ecranul principal și Oprire în dialogul de ieșire din proiecție opresc serviciul aplicației. Pornirea automată îl poate porni din nou mai târziu. Când este dezactivat, Ieșire încheie doar sesiunea dacă o setare de pornire automată este activă. Butonul Deconectare încheie întotdeauna doar sesiunea.</string>
     <string name="aa_exit_action_oem_launcher">Revenire la lansatorul OEM (Minimizare)</string>
     <string name="aa_exit_action_app_home">Revenire la ecranul principal al aplicației</string>
     <string name="aa_exit_action_disconnect">Deconectează sesiunea</string>

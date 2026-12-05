@@ -1595,6 +1595,9 @@
     <string name="pref_aa_exit_action_title">إجراء الخروج من Android Auto</string>
     <string name="pref_aa_exit_action_summary">الإجراء عند النقر على خروج داخل قائمة تطبيقات Android Auto.</string>
     <string name="pref_aa_exit_action_help">يحدد ما يحدث عند لمس «خروج» في Android Auto. «العودة إلى المشغل الأصلي» يعرض الشاشة الرئيسية للوحدة نفسها. «العودة إلى الصفحة الرئيسية للتطبيق» يعرض الشاشة الرئيسية لهذا التطبيق. مع هذين الخيارين يبقى الهاتف متصلًا. «قطع الاتصال» ينهي الجلسة. عندما يكون هذا التطبيق مشغّل السيارة، يعمل «العودة إلى المشغل الأصلي» مثل «العودة إلى الصفحة الرئيسية للتطبيق».</string>
+    <string name="exit_stops_everything">الخروج يوقف كل شيء</string>
+    <string name="exit_stops_everything_summary">الخروج والإيقاف ينهيان خدمة التطبيق، لا الجلسة فقط.</string>
+    <string name="exit_stops_everything_help">عند التشغيل، يوقف الخروج في الشاشة الرئيسية والإيقاف في حوار الخروج من العرض خدمة التطبيق. قد يعيد التشغيل التلقائي تشغيلها لاحقًا. عند الإيقاف، ينهي الخروج الجلسة فقط إذا كان أحد إعدادات التشغيل التلقائي مفعّلًا. زر قطع الاتصال ينهي الجلسة فقط دائمًا.</string>
     <string name="aa_exit_action_oem_launcher">العودة إلى المشغل الأصلي (تصغير)</string>
     <string name="aa_exit_action_app_home">العودة إلى الصفحة الرئيسية للتطبيق</string>
     <string name="aa_exit_action_disconnect">قطع الاتصال</string>

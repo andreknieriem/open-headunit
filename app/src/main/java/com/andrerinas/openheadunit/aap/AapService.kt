@@ -179,7 +179,8 @@ class AapService : Service() {
     // SupervisorJob prevents a child coroutine failure from cancelling the whole scope
     val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
-    private lateinit var uiModeManager: UiModeManager
+    private var uiModeManager: UiModeManager? = null
+    private var carModeState = CarModeSessionPolicy.State()
     private var nightModeManager: NightModeManager? = null
     private var wifiAutoStartReceiver: WifiAutoStartReceiver? = null
     private var mediaSession: MediaSessionCompat? = null
@@ -221,7 +222,7 @@ class AapService : Service() {
             },
             displaySize = { resources.displayMetrics.widthPixels to resources.displayMetrics.heightPixels },
             densityDpi = { resources.displayMetrics.densityDpi },
-        )
+        ).also { watchCarModeSource(it.state) }
     }
 
     /** Brings the box screen up the way the AA raise does: directly, over other apps, or by notification. */
@@ -255,7 +256,7 @@ class AapService : Service() {
             this,
             aaSessionLive = { commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting },
             ask = { usbLauncherManager.askUsbPermission(it, "CarPlayNative") },
-        )?.also { watchCarPlayNative(it) }
+        )?.also { watchCarPlayNative(it); watchCarModeSource(it.phase) }
     }
 
     /** Raises the native screen once per session. The end counter tells a new session from the old one, as phases can merge. */
@@ -282,7 +283,7 @@ class AapService : Service() {
             this,
             aaSessionLive = { commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting },
             onRaiseScreen = { serviceScope.launch(Dispatchers.Main) { raiseCarPlayNative() } },
-        )
+        )?.also { watchCarModeSource(it.phase) }
     }
 
     /** The wireless CarPlay manager, or null below API 21. Stopped in [onDestroy]. */
@@ -1461,21 +1462,74 @@ class AapService : Service() {
         }
     }
 
-    /** Enables Android Automotive UI mode so the system uses car-optimised layouts. */
+    private fun carModeOwnerPrefs() = getSharedPreferences(CAR_MODE_OWNER_PREFS, MODE_PRIVATE)
+
+    /** Clears a Car Mode hold that a force-stop or crash left behind. It enables nothing: a session does that. */
     private fun setupCarMode() {
-        val appSettings = App.provide(this).settings
-        if (appSettings.isCarLauncherActive) {
-            AppLog.i("AapService: Car launcher is active, skipping enableCarMode to prevent 'Driving app running' notification")
-            return
+        val held = carModeOwnerPrefs().getBoolean(CAR_MODE_HELD_KEY, false)
+        val action = CarModeSessionPolicy.atCreate(held)
+        if (action == CarModeSessionPolicy.Action.NONE) {
+            AppLog.i("AapService: Car mode untouched (service start)")
+        } else {
+            applyCarMode(action, "service start, stale hold")
         }
+    }
+
+    private fun carPlayLiveNow(): Boolean = CarModeSessionPolicy.carPlaySecured(
+        carPlayNativeManagerIfMade?.phase?.value,
+        carPlayWirelessManagerIfMade?.phase?.value,
+        if (carPlayBoxLazy.isInitialized()) carPlayBoxLazy.value.state.value else null,
+    )
+
+    /** Car Mode follows a live Android Auto session or a secured CarPlay session. */
+    private fun syncCarMode(state: CommManager.ConnectionState) {
+        val aaLive = state is CommManager.ConnectionState.HandshakeComplete ||
+            state is CommManager.ConnectionState.TransportStarted
+        stepCarMode(aaLive, carPlayLiveNow(), state is CommManager.ConnectionState.Disconnected)
+    }
+
+    private fun syncCarModeFromCarPlay() {
+        val state = commManager.connectionState.value
+        val aaLive = state is CommManager.ConnectionState.HandshakeComplete ||
+            state is CommManager.ConnectionState.TransportStarted
+        val carPlayLive = carPlayLiveNow()
+        stepCarMode(aaLive, carPlayLive, !carPlayLive)
+    }
+
+    private fun stepCarMode(aaLive: Boolean, carPlayLive: Boolean, ended: Boolean) {
+        val step = CarModeSessionPolicy.step(
+            carModeState, aaLive, carPlayLive, ended, App.provide(this).settings.isCarLauncherActive
+        )
+        carModeState = step.state
+        applyCarMode(step.action, if (step.action == CarModeSessionPolicy.Action.ENABLE) "session" else "session end")
+    }
+
+    private fun watchCarModeSource(phase: kotlinx.coroutines.flow.Flow<*>) {
+        serviceScope.launch { phase.collect { syncCarModeFromCarPlay() } }
+    }
+
+    private fun applyCarMode(action: CarModeSessionPolicy.Action, why: String) {
         try {
-            val mgr = getSystemService(UI_MODE_SERVICE) as? UiModeManager
-            if (mgr != null) {
-                uiModeManager = mgr
-                mgr.enableCarMode(0)
+            when (action) {
+                CarModeSessionPolicy.Action.ENABLE -> {
+                    val mgr = uiModeManager ?: (getSystemService(UI_MODE_SERVICE) as? UiModeManager) ?: return
+                    uiModeManager = mgr
+                    carModeOwnerPrefs().edit().putBoolean(CAR_MODE_HELD_KEY, true).commit()
+                    mgr.enableCarMode(0)
+                    AppLog.i("AapService: Car mode on ($why)")
+                }
+                CarModeSessionPolicy.Action.DISABLE -> {
+                    val mgr = uiModeManager ?: (getSystemService(UI_MODE_SERVICE) as? UiModeManager)
+                    mgr?.disableCarMode(0)
+                    carModeOwnerPrefs().edit().putBoolean(CAR_MODE_HELD_KEY, false).commit()
+                    AppLog.i("AapService: Car mode off ($why)")
+                }
+                CarModeSessionPolicy.Action.SKIP_FOR_LAUNCHER ->
+                    AppLog.i("AapService: Car launcher is active, skipping enableCarMode to prevent 'Driving app running' notification")
+                CarModeSessionPolicy.Action.NONE -> {}
             }
         } catch (e: Exception) {
-            AppLog.w("AapService: Failed to enable car mode: ${e.message}")
+            AppLog.w("AapService: Car mode $action failed: ${e.message}")
         }
     }
 
@@ -1548,6 +1602,7 @@ class AapService : Service() {
                     } else WifiScanControl.end(this@AapService)
                 }
                 refreshXyAutoMediaPolicy(state)
+                syncCarMode(state)
                 if (state === initialTerminal) return@collect
                 // Activity can advance the handshake before this conflated collector sees
                 // Connected. Every observed live phase must retire obsolete Save launch work.
@@ -3786,13 +3841,7 @@ class AapService : Service() {
         stationScanMonitor.stop(this)
         try { carKeysManager.unregisterAll() } catch (e: Exception) { AppLog.w("AapService: Error unregistering carKeysManager: ${e.message}") }
         try { wifiAutoStartReceiver?.let { unregisterReceiver(it) } } catch (_: Exception) {}
-        try {
-            if (::uiModeManager.isInitialized) {
-                uiModeManager.disableCarMode(0)
-            }
-        } catch (e: Exception) {
-            AppLog.w("AapService: Error disabling car mode: ${e.message}")
-        }
+        applyCarMode(CarModeSessionPolicy.atDestroy(), "service destroy")
         try { selfLauncherManager.stop(wasConnected = commManager.isConnected) } catch (_: Exception) {}
         try { serviceScope.cancel() } catch (_: Exception) {}
         try { LogExporter.stopCapture() } catch (_: Exception) {}
@@ -4718,6 +4767,9 @@ class AapService : Service() {
     // -------------------------------------------------------------------------
 
     companion object {
+        private const val CAR_MODE_OWNER_PREFS = "car_mode_owner"
+        private const val CAR_MODE_HELD_KEY = "car-mode-held"
+
         @Volatile
         var instance: AapService? = null
             private set

@@ -1662,6 +1662,9 @@
     <string name="pref_aa_exit_action_title">Action pour quitter Android Auto</string>
     <string name="pref_aa_exit_action_summary">Action lors de l\'appui sur Quitter dans le tiroir d\'applications Android Auto.</string>
     <string name="pref_aa_exit_action_help">Choisit ce qui se passe quand vous touchez Quitter dans Android Auto. « Retour au lanceur OEM » affiche l\'écran d\'accueil de cet appareil. « Retour à l\'accueil de l\'application » affiche l\'accueil de cette application. Avec ces deux choix, le téléphone reste connecté. « Déconnecter la session » termine la session. Quand cette application est le lanceur du véhicule, « Retour au lanceur OEM » agit comme « Retour à l\'accueil de l\'application ».</string>
+    <string name="exit_stops_everything">Quitter arrête tout</string>
+    <string name="exit_stops_everything_summary">Quitter et Arrêter terminent le service de l\'appli, pas seulement la session.</string>
+    <string name="exit_stops_everything_help">Si activé, Quitter sur l\'écran d\'accueil et Arrêter dans le dialogue de sortie de la projection arrêtent le service de l\'appli. Le démarrage automatique peut le relancer plus tard. Si désactivé, Quitter ne termine que la session quand un réglage de démarrage automatique est actif. Le bouton Déconnecter ne termine toujours que la session.</string>
     <string name="aa_exit_action_oem_launcher">Retour au lanceur OEM (Réduire)</string>
     <string name="aa_exit_action_app_home">Retour à l\'accueil de l\'application</string>
     <string name="aa_exit_action_disconnect">Déconnecter la session</string>

@@ -209,6 +209,11 @@ class Settings(private val context: Context) {
             prefs.edit().putInt("aa-exit-action", action.value).apply()
         }
 
+    /** Exit and the projection Stop end the service instead of only the session. Off by default. */
+    var exitStopsEverything: Boolean
+        get() = prefs.getBoolean("exit-stops-everything", false)
+        set(value) { prefs.edit().putBoolean("exit-stops-everything", value).apply() }
+
     enum class ExitAction(val value: Int) {
         OEM_LAUNCHER(0),
         APP_HOME(1),

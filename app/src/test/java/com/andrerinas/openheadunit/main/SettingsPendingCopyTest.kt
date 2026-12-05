@@ -59,6 +59,8 @@ class SettingsPendingCopyTest {
         val copy = SettingsPendingCopy()
         copy.loadFrom(settings)
         assertFalse(copy.differsFrom(settings))
+        assertFalse(settings.exitStopsEverything)
+        assertEquals(false, copy.exitStopsEverything)
         assertEquals(5, copy.micInputSource)
         assertEquals("aa:bb:cc:dd:ee:01", copy.staticBSSID)
         assertEquals("11:22:33:44:55:01", copy.staticP2pBSSID)

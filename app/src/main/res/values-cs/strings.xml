@@ -1595,6 +1595,9 @@
     <string name="pref_aa_exit_action_title">Akce při ukončení Android Auto</string>
     <string name="pref_aa_exit_action_summary">Akce po klepnutí na Ukončit v nabídce aplikací Android Auto.</string>
     <string name="pref_aa_exit_action_help">Určuje, co se stane po klepnutí na Ukončit v Android Auto. „Návrat do OEM spouštěče“ zobrazí vlastní domovskou obrazovku této jednotky. „Zpět na úvod aplikace“ zobrazí domovskou obrazovku této aplikace. U těchto dvou zůstane telefon připojen. „Odpojit relaci“ ukončí relaci. Pokud je tato aplikace launcherem vozidla, „Návrat do OEM spouštěče“ funguje jako „Zpět na úvod aplikace“.</string>
+    <string name="exit_stops_everything">Konec vše zastaví</string>
+    <string name="exit_stops_everything_summary">Konec a Zastavit ukončí službu aplikace, ne jen relaci.</string>
+    <string name="exit_stops_everything_help">Když je zapnuto, Konec na domovské obrazovce a Zastavit v dialogu ukončení projekce zastaví službu aplikace. Automatické spuštění ji může později znovu spustit. Když je vypnuto, Konec ukončí jen relaci, pokud je zapnuté nějaké automatické spuštění. Tlačítko Odpojit vždy ukončí jen relaci.</string>
     <string name="aa_exit_action_oem_launcher">Návrat do OEM spouštěče (minimalizovat)</string>
     <string name="aa_exit_action_app_home">Zpět na úvod aplikace</string>
     <string name="aa_exit_action_disconnect">Odpojit relaci</string>

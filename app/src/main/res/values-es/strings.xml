@@ -1654,6 +1654,9 @@
     <string name="pref_aa_exit_action_title">Acción al salir de Android Auto</string>
     <string name="pref_aa_exit_action_summary">Acción al tocar Salir en el menú de apps de Android Auto.</string>
     <string name="pref_aa_exit_action_help">Elige qué pasa al tocar Salir en Android Auto. «Volver al lanzador del fabricante» muestra la pantalla de inicio de esta unidad. «Volver al inicio de la app» muestra el inicio de esta app. Con estas dos, el celular sigue conectado. «Desconectar sesión» finaliza la sesión. Si esta app es el launcher del vehículo, «Volver al lanzador del fabricante» actúa como «Volver al inicio de la app».</string>
+    <string name="exit_stops_everything">Salir lo detiene todo</string>
+    <string name="exit_stops_everything_summary">Salir y Detener finalizan el servicio de la app, no solo la sesión.</string>
+    <string name="exit_stops_everything_help">Si está activado, Salir en la pantalla de inicio y Detener en el diálogo de salida de la proyección detienen el servicio de la app. El inicio automático puede iniciarlo de nuevo más tarde. Si está desactivado, Salir solo finaliza la sesión cuando hay un ajuste de inicio automático activo. El botón Desconectar siempre finaliza solo la sesión.</string>
     <string name="aa_exit_action_oem_launcher">Volver al lanzador del fabricante (minimizar)</string>
     <string name="aa_exit_action_app_home">Volver al inicio de la app</string>
     <string name="aa_exit_action_disconnect">Desconectar sesión</string>

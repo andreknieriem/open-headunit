@@ -12,6 +12,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
+import com.andrerinas.openheadunit.main.ExitActionPolicy
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.andrerinas.openheadunit.App
@@ -187,6 +188,11 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
                             wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
                         } else {
                             wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
+                        }
+                        if (ExitActionPolicy.dialogStop(settings.exitStopsEverything) == ExitActionPolicy.Action.STOP_SERVICE) {
+                            ContextCompat.startForegroundService(this, Intent(this, AapService::class.java).apply {
+                                action = AapService.ACTION_STOP_SERVICE
+                            })
                         }
                         finish()
                     }

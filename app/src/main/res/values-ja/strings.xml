@@ -371,6 +371,9 @@
     <string name="listen_for_usb_attach_label">接続されたスマートフォン/AAドングルを検出</string>
     <string name="listen_for_usb_attach_description">接続されたスマートフォンやAndroid Autoドングルに対して、AndroidがOpen Headunitを提案し、選択を記憶します。オフの場合、Androidは提案しません。USBボタンを使い、毎回ダイアログに応答します。</string>
     <string name="listen_for_usb_attach_summary">スマートフォンやドングルを差し込んだとき、Androidがこのアプリを提案できるようにします。</string>
+    <string name="auto_request_usb_permission_label">USB 権限を自動的に要求</string>
+    <string name="auto_request_usb_permission_summary">接続時に Android がこのアプリを開かない場合、自動的に USB アクセスを要求します。</string>
+    <string name="auto_request_usb_permission_help">再起動後に USB の既定設定を忘れる、または Android の USB 選択画面を表示しない Android ヘッドユニットや常時接続 USB ドングルではオンのままにしてください。他のアプリと USB 機器を共有し、Android のダイアログのみを使いたい場合はオフにします。</string>
     <string name="show_toast_messages">トースト通知を表示</string>
     <string name="show_toast_messages_description">接続・切断・モード切替時にステータスのトースト通知を表示します。</string>
     <string name="show_toast_messages_help">スマートフォンの接続時と切断時、および接続モードが変わったときに、短いポップアップメッセージを表示します。画面をすっきりさせたい場合は、オフにしてください。失敗や拒否のメッセージは引き続き表示されます。</string>

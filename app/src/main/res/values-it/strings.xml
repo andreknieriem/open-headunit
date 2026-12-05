@@ -371,6 +371,9 @@
     <string name="listen_for_usb_attach_label">Rileva smartphone/dongle AA collegati</string>
     <string name="listen_for_usb_attach_description">Android può proporre Open Headunit per uno smartphone o un dongle Android Auto collegato e ricorda la tua scelta. Se è disattivata, Android non lo propone. Usa il pulsante USB e rispondi a una finestra di dialogo ogni volta.</string>
     <string name="listen_for_usb_attach_summary">Android può proporre l\'app quando viene collegato uno smartphone o un dongle.</string>
+    <string name="auto_request_usb_permission_label">Richiedi automaticamente il permesso USB</string>
+    <string name="auto_request_usb_permission_summary">Richiede automaticamente l\'accesso USB se Android non apre questa app al collegamento.</string>
+    <string name="auto_request_usb_permission_help">Mantienilo attivo sulle autoradio Android e sui dongle USB sempre collegati il cui sistema salta il selettore USB o dimentica le app predefinite dopo il riavvio. Disattivalo se condividi i dispositivi USB con un\'altra app e vuoi solo la finestra di Android.</string>
     <string name="show_toast_messages">Mostra messaggi toast</string>
     <string name="show_toast_messages_description">Mostra popup di stato alla connessione, alla disconnessione e al cambio di modalità.</string>
     <string name="show_toast_messages_help">Mostra brevi messaggi a comparsa quando un telefono si connette o si disconnette e quando cambia la modalità di connessione. Disattivalo per tenere lo schermo libero. I messaggi su un errore o un rifiuto restano visibili.</string>

@@ -25,9 +25,10 @@ class UsbPermissionAskPolicyTest {
         ownSwitchAgeMs: Long? = null,
         alreadyAsked: Boolean = false,
         source: Source = Source.AUTOMATIC,
+        autoRequestPermission: Boolean = false,
     ) = Inputs(
         accessory, mtp, filterMatches, activityEnabled, automotive, sdkInt,
-        listenForUsb, attachAgeMs, ownSwitchAgeMs, alreadyAsked, source,
+        listenForUsb, attachAgeMs, ownSwitchAgeMs, alreadyAsked, source, autoRequestPermission,
     )
 
     private fun decide(i: Inputs) = UsbPermissionAskPolicy.decide(i).action
@@ -35,11 +36,21 @@ class UsbPermissionAskPolicyTest {
     @Test
     fun `listen off on attach holds instead of asking`() {
         assertEquals(Action.HOLD, decide(inputs(listenForUsb = false, activityEnabled = false)))
+        assertEquals(Action.HOLD, decide(inputs(listenForUsb = false, autoRequestPermission = true)))
     }
 
     @Test
-    fun `listen on with Android's route known defers to Android`() {
-        assertEquals(Action.DEFER, decide(inputs(accessory = true)))
+    fun `listen on with Android's route known defers to Android when auto-request is off`() {
+        assertEquals(Action.DEFER, decide(inputs(accessory = true, autoRequestPermission = false)))
+    }
+
+    @Test
+    fun `auto-request permission asks once even when Android's filter matches on attach`() {
+        assertEquals(Action.ASK, decide(inputs(autoRequestPermission = true)))
+        assertEquals(Action.ASK, decide(inputs(accessory = true, autoRequestPermission = true)))
+        assertFalse(UsbPermissionAskPolicy.defersToAndroid(inputs(autoRequestPermission = true)))
+        assertFalse(UsbPermissionAskPolicy.raiseDefersToAndroid(false, inputs(autoRequestPermission = true)))
+        assertEquals(Action.ASKED, decide(inputs(alreadyAsked = true, autoRequestPermission = true)))
     }
 
     @Test
@@ -194,12 +205,17 @@ class UsbPermissionAskPolicyTest {
     @Test
     fun `the decision line names every input and the action`() {
         assertEquals(
-            "identity=accessory mtp=no filter=match activity=on listen=on attach=1000ms " +
+            "identity=accessory mtp=no filter=match activity=on listen=on autoAsk=off attach=1000ms " +
                 "source=automatic action=defer",
             UsbPermissionAskPolicy.decide(inputs(accessory = true)).toString(),
         )
         assertEquals(
-            "identity=normal mtp=yes filter=none activity=off listen=off attach=none " +
+            "identity=accessory mtp=no filter=match activity=on listen=on autoAsk=on attach=1000ms " +
+                "source=automatic action=ask",
+            UsbPermissionAskPolicy.decide(inputs(accessory = true, autoRequestPermission = true)).toString(),
+        )
+        assertEquals(
+            "identity=normal mtp=yes filter=none activity=off listen=off autoAsk=off attach=none " +
                 "source=automatic action=hold",
             UsbPermissionAskPolicy.decide(
                 inputs(

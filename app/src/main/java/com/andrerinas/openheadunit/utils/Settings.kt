@@ -1818,6 +1818,11 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("listen-for-usb-devices", true)
         set(value) { prefs.edit().putBoolean("listen-for-usb-devices", value).apply() }
 
+    /** When true, request USB permission automatically if Android's attach handler did not grant it. */
+    var autoRequestUsbPermission: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_REQUEST_USB_PERMISSION, true)
+        set(value) { prefs.edit().putBoolean(KEY_AUTO_REQUEST_USB_PERMISSION, value).apply() }
+
     /** When true, the home screen presents USB connections as wireless (for USB wireless dongles). */
     var usbWirelessDongle: Boolean
         get() = prefs.getBoolean(KEY_USB_WIRELESS_DONGLE, false)
@@ -2511,6 +2516,7 @@ class Settings(private val context: Context) {
         private const val KEY_AUTO_START_ON_USB = "auto-start-on-usb"
         const val KEY_SCREEN_ORIENTATION = "screen-orientation"
         private const val KEY_LISTEN_FOR_USB_DEVICES = "listen-for-usb-devices"
+        private const val KEY_AUTO_REQUEST_USB_PERMISSION = "auto-request-usb-permission"
         private const val KEY_USB_WIRELESS_DONGLE = "usb-wireless-dongle"
         private const val KEY_AUTO_START_BT_MAC = "auto-start-bt-mac"
         private const val KEY_AUTO_START_BT_MACS = "auto-start-bt-macs"

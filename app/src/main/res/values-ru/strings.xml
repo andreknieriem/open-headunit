@@ -340,6 +340,9 @@
     <string name="listen_for_usb_attach_label">Обнаруживать телефоны/адаптеры AA</string>
     <string name="listen_for_usb_attach_description">Android может предложить Open Headunit для подключённого телефона или адаптера Android Auto и запомнить ваш выбор. Если параметр выключен, Android не предлагает приложение. Используйте кнопку USB и каждый раз отвечайте в диалоговом окне.</string>
     <string name="listen_for_usb_attach_summary">Android может предложить это приложение при подключении телефона или адаптера.</string>
+    <string name="auto_request_usb_permission_label">Автоматически запрашивать разрешение USB</string>
+    <string name="auto_request_usb_permission_summary">Автоматически запрашивать доступ к USB, если Android не открывает приложение при подключении.</string>
+    <string name="auto_request_usb_permission_help">Оставьте включённым для головных устройств на Android и постоянно подключённых USB-адаптеров, если система пропускает выбор USB или забывает приложения по умолчанию после перезагрузки. Отключите, если используете USB-устройства с другим приложением.</string>
     <string name="show_toast_messages">Показывать всплывающие сообщения</string>
     <string name="show_toast_messages_description">Отображать всплывающие сообщения о статусе при подключении, отключении и смене режима.</string>
     <string name="show_toast_messages_help">Показывает короткие всплывающие сообщения, когда телефон подключается или отключается и когда меняется режим подключения. Выключите, чтобы экран оставался чистым. Сообщения о сбое или отказе всё равно показываются.</string>

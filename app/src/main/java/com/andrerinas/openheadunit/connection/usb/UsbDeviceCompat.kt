@@ -178,6 +178,7 @@ class UsbDeviceCompat(val wrappedDevice: UsbDevice) {
                 ownSwitchAgeMs = UsbPermissionAsks.ownSwitchAgeMs(UsbPermissionAsks.nowMs()),
                 alreadyAsked = UsbPermissionAsks.isAsked(device.deviceName, presentPaths),
                 source = source,
+                autoRequestPermission = settings.autoRequestUsbPermission,
             )
         }
 

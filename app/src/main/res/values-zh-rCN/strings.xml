@@ -339,6 +339,9 @@
     <string name="listen_for_usb_attach_label">检测插入的手机/AA 适配器</string>
     <string name="listen_for_usb_attach_description">Android 会为插入的手机或 Android Auto 适配器推荐 Open Headunit，并记住你的选择。关闭后，Android 不再推荐。请使用 USB 按钮，每次都需要回应一个对话框。</string>
     <string name="listen_for_usb_attach_summary">插入手机或适配器时，Android 可推荐此应用。</string>
+    <string name="auto_request_usb_permission_label">自动请求 USB 权限</string>
+    <string name="auto_request_usb_permission_summary">如果插入设备时 Android 未打开此应用，则自动请求 USB 访问权限。</string>
+    <string name="auto_request_usb_permission_help">对于在重启后会忘记默认设置或跳过 Android USB 选择框的 Android 车机和常插 USB 适配器，请保持开启。如果您与其他应用共享 USB 设备且只希望使用 Android 自带对话框，请关闭此项。</string>
     <string name="show_toast_messages">显示 Toast 提示</string>
     <string name="show_toast_messages_description">在连接、断开连接和切换模式时显示状态提示。</string>
     <string name="show_toast_messages_help">在手机连接或断开，以及连接模式改变时，显示简短的弹出消息。关闭可保持屏幕整洁。关于失败或拒绝的消息仍会显示。</string>

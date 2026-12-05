@@ -340,6 +340,9 @@
     <string name="listen_for_usb_attach_label">Wykrywaj podłączone telefony/dongle AA</string>
     <string name="listen_for_usb_attach_description">Android może zaproponować Open Headunit po podłączeniu telefonu lub dongla Android Auto i zapamiętać twój wybór. Gdy opcja jest wyłączona, Android go nie proponuje. Użyj przycisku USB i za każdym razem odpowiedz w oknie dialogowym.</string>
     <string name="listen_for_usb_attach_summary">Android może zaproponować aplikację po podłączeniu telefonu lub dongla.</string>
+    <string name="auto_request_usb_permission_label">Automatycznie proś o uprawnienia USB</string>
+    <string name="auto_request_usb_permission_summary">Automatycznie prosi o dostęp do USB, jeśli Android nie otworzy tej aplikacji po podłączeniu.</string>
+    <string name="auto_request_usb_permission_help">Pozostaw włączone w radiach Android i przy stale podłączonych adapterach USB, gdy system pomija okno wyboru USB lub zapomina ustawienia domyślne po restarcie. Wyłącz, jeśli współdzielisz urządzenia USB z inną aplikacją i chcesz korzystać wyłącznie z okna Androida.</string>
     <string name="show_toast_messages">Pokazuj krótkie komunikaty</string>
     <string name="show_toast_messages_description">Wyświetlaj krótkie komunikaty o stanie przy łączeniu, rozłączaniu i zmianie trybu.</string>
     <string name="show_toast_messages_help">Pokazuje krótkie komunikaty, gdy telefon się łączy lub rozłącza oraz gdy zmienia się tryb połączenia. Wyłącz, aby ekran był czysty. Komunikaty o błędzie lub odmowie nadal się pojawiają.</string>

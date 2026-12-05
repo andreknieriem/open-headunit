@@ -368,6 +368,9 @@
     <string name="listen_for_usb_attach_label">Takılan telefonları/AA dongle\'larını algıla</string>
     <string name="listen_for_usb_attach_description">Android, takılan telefon veya Android Auto dongle\'ı için Open Headunit\'i önerebilir ve seçiminizi hatırlar. Kapalıyken Android önermez. USB düğmesini kullanın ve her seferinde bir iletişim kutusunu yanıtlayın.</string>
     <string name="listen_for_usb_attach_summary">Telefon veya dongle takıldığında Android\'in bu uygulamayı önermesini sağlar.</string>
+    <string name="auto_request_usb_permission_label">USB iznini otomatik iste</string>
+    <string name="auto_request_usb_permission_summary">Takıldığında Android bu uygulamayı açmazsa USB erişimini otomatik olarak ister.</string>
+    <string name="auto_request_usb_permission_help">Sistemin USB seçiciyi atladığı veya yeniden başlatma sonrası varsayılanları unuttuğu Android ana üniteler ve sürekli takılı USB dongle\'lar için açık tutun. USB cihazlarını başka bir uygulamayla paylaşıyorsanız ve yalnızca Android\'in kendi iletişim kutusunu istiyorsanız kapatın.</string>
     <string name="show_toast_messages">Geçici Mesajları Göster</string>
     <string name="show_toast_messages_description">Bağlantı, bağlantı kesilmesi ve mod değiştirme sırasında kısa durum mesajları göster.</string>
     <string name="show_toast_messages_help">Bir telefon bağlandığında veya bağlantısı kesildiğinde ve bağlantı modu değiştiğinde kısa açılır mesajlar gösterir. Ekranı temiz tutmak için kapatın. Bir hata veya ret hakkındaki mesajlar yine de gösterilir.</string>

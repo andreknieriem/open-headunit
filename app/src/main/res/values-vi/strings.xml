@@ -350,6 +350,9 @@
     <string name="listen_for_usb_attach_label">Phát hiện điện thoại/dongle AA được cắm</string>
     <string name="listen_for_usb_attach_description">Android có thể đề xuất Open Headunit cho điện thoại hoặc dongle Android Auto được cắm và ghi nhớ lựa chọn của bạn. Khi tắt, Android không đề xuất. Dùng nút USB và trả lời một hộp thoại mỗi lần.</string>
     <string name="listen_for_usb_attach_summary">Android có thể đề xuất ứng dụng này khi cắm điện thoại hoặc dongle.</string>
+    <string name="auto_request_usb_permission_label">Tự động yêu cầu quyền USB</string>
+    <string name="auto_request_usb_permission_summary">Tự động yêu cầu quyền truy cập USB nếu Android không mở ứng dụng này khi cắm thiết bị.</string>
+    <string name="auto_request_usb_permission_help">Bật tùy chọn này cho màn hình Android trên xe và dongle USB cắm cố định khi hệ thống bỏ qua hộp thoại chọn USB hoặc quên ứng dụng mặc định sau khi khởi động lại. Tắt nếu bạn dùng chung thiết bị USB với ứng dụng khác và chỉ muốn dùng hộp thoại của Android.</string>
     <string name="show_toast_messages">Hiển thị thông báo Toast</string>
     <string name="show_toast_messages_description">Hiển thị thông báo trạng thái khi kết nối, ngắt kết nối và chuyển chế độ.</string>
     <string name="show_toast_messages_help">Hiện các thông báo ngắn khi điện thoại kết nối hoặc ngắt kết nối, và khi chế độ kết nối thay đổi. Tắt để màn hình gọn. Các thông báo về lỗi hoặc bị từ chối vẫn hiện.</string>

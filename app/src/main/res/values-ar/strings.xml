@@ -340,6 +340,9 @@
     <string name="listen_for_usb_attach_label">اكتشاف الهاتف أو دونغل AA عند توصيله</string>
     <string name="listen_for_usb_attach_description">يتيح لنظام Android عرض Open Headunit عند توصيل هاتف أو دونغل Android Auto وتذكّر اختيارك. عند الإيقاف، لا يعرضه Android. استخدم زر USB وأجب عن مربع حوار في كل مرة.</string>
     <string name="listen_for_usb_attach_summary">يتيح لنظام Android عرض هذا التطبيق عند توصيل هاتف أو دونغل.</string>
+    <string name="auto_request_usb_permission_label">طلب إذن USB تلقائيًا</string>
+    <string name="auto_request_usb_permission_summary">طلب الوصول إلى USB تلقائيًا إذا لم يفتح Android هذا التطبيق عند التوصيل.</string>
+    <string name="auto_request_usb_permission_help">أبقِ هذا الخيار مفعّلًا لوحدات الرأس بنظام Android ودونغلات USB المتصلة دائمًا التي يتجاهل نظامها منتقي USB أو ينسى الإعدادات الافتراضية بعد إعادة التشغيل. أوقفه إذا كنت تشارك أجهزة USB مع تطبيق آخر وتريد أن يسأل نظام Android فقط.</string>
     <string name="show_toast_messages">إظهار الرسائل المنبثقة (Toast)</string>
     <string name="show_toast_messages_description">عرض الرسائل المنبثقة للحالة عند الاتصال والانفصال وتغيير الوضع.</string>
     <string name="show_toast_messages_help">يعرض رسائل منبثقة قصيرة عند اتصال هاتف أو انفصاله، وعند تغيير وضع الاتصال. أوقفه لإبقاء الشاشة خالية. تبقى الرسائل عن الفشل أو الرفض ظاهرة.</string>

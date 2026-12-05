@@ -340,6 +340,9 @@
     <string name="listen_for_usb_attach_label">Rozpoznávat připojené telefony/AA dongly</string>
     <string name="listen_for_usb_attach_description">Android může nabídnout aplikaci Open Headunit pro zapojený telefon nebo dongl Android Auto a zapamatuje si vaši volbu. Když je vypnuto, Android ji nenabízí. Použijte tlačítko USB a pokaždé odpovězte v dialogu.</string>
     <string name="listen_for_usb_attach_summary">Android může nabídnout tuto aplikaci po zapojení telefonu nebo donglu.</string>
+    <string name="auto_request_usb_permission_label">Automaticky žádat o oprávnění USB</string>
+    <string name="auto_request_usb_permission_summary">Automaticky požádat o přístup k USB, pokud Android tuto aplikaci při připojení neotevře.</string>
+    <string name="auto_request_usb_permission_help">Nechte zapnuté u autorádií s Androidem a trvale připojených USB adaptérů, kde systém přeskočí výběr USB nebo po restartu zapomene výchozí aplikaci. Vypněte, pokud sdílíte USB zařízení s jinou aplikací a chcete pouze systémový dialog Androidu.</string>
     <string name="show_toast_messages">Zobrazovat krátká oznámení</string>
     <string name="show_toast_messages_description">Zobrazit vyskakovací zprávy o stavu při připojení, odpojení a změně režimu.</string>
     <string name="show_toast_messages_help">Zobrazuje krátké vyskakovací zprávy, když se telefon připojí nebo odpojí a když se změní režim připojení. Vypněte, aby zůstala obrazovka čistá. Zprávy o selhání nebo odmítnutí se zobrazují dál.</string>

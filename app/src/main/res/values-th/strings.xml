@@ -602,6 +602,9 @@
     <string name="listen_for_usb_attach_label">ตรวจหาโทรศัพท์หรือดองเกิล AA ที่เสียบอยู่</string>
     <string name="listen_for_usb_attach_description">Android เสนอ Open Headunit สำหรับโทรศัพท์หรือดองเกิล Android Auto ที่เสียบอยู่ และจดจำตัวเลือกของคุณ เมื่อปิดอยู่ Android จะไม่เสนอ ใช้ปุ่ม USB และตอบกล่องโต้ตอบทุกครั้ง</string>
     <string name="listen_for_usb_attach_summary">Android เสนอแอปนี้ได้เมื่อเสียบโทรศัพท์หรือดองเกิล</string>
+    <string name="auto_request_usb_permission_label">ขอสิทธิ์ USB โดยอัตโนมัติ</string>
+    <string name="auto_request_usb_permission_summary">ขอสิทธิ์เข้าถึง USB โดยอัตโนมัติหาก Android ไม่เปิดแอปนี้เมื่อเสียบอุปกรณ์</string>
+    <string name="auto_request_usb_permission_help">เปิดไว้สำหรับวิทยุติดรถยนต์ Android และดองเกิล USB ที่เสียบค้างไว้ซึ่งระบบข้ามหน้าต่างเลือก USB หรือลืมค่าเริ่มต้นหลังรีสตาร์ท ปิดหากคุณใช้อุปกรณ์ USB ร่วมกับแอปอื่นและต้องการให้แสดงเฉพาะหน้าต่างของ Android</string>
     <string name="show_toast_messages">แสดงข้อความแจ้งเตือน Toast</string>
     <string name="show_toast_messages_description">แสดงป๊อปอัปสถานะเมื่อเชื่อมต่อ ตัดการเชื่อมต่อ และเปลี่ยนโหมด</string>
     <string name="show_toast_messages_help">แสดงข้อความป๊อปอัปสั้นๆ เมื่อโทรศัพท์เชื่อมต่อหรือตัดการเชื่อมต่อ และเมื่อโหมดการเชื่อมต่อเปลี่ยน ปิดเพื่อให้หน้าจอไม่รก ข้อความเกี่ยวกับความล้มเหลวหรือการปฏิเสธยังคงแสดง</string>

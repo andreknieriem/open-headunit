@@ -602,6 +602,9 @@
     <string name="listen_for_usb_attach_label">Deteksi ponsel/dongle AA yang dicolokkan</string>
     <string name="listen_for_usb_attach_description">Android dapat menawarkan Open Headunit untuk ponsel atau dongle Android Auto yang dicolokkan dan mengingat pilihan Anda. Jika nonaktif, Android tidak menawarkannya. Gunakan tombol USB dan jawab dialog setiap kali.</string>
     <string name="listen_for_usb_attach_summary">Android dapat menawarkan aplikasi ini saat ponsel atau dongle dicolokkan.</string>
+    <string name="auto_request_usb_permission_label">Minta izin USB secara otomatis</string>
+    <string name="auto_request_usb_permission_summary">Minta akses USB secara otomatis jika Android tidak membuka aplikasi ini saat tersambung.</string>
+    <string name="auto_request_usb_permission_help">Biarkan aktif untuk head unit Android dan dongle USB yang terpasang permanen jika sistem melewatkan pemilih USB Android atau melupakan default setelah restart. Matikan jika Anda berbagi perangkat USB dengan aplikasi lain dan hanya ingin dialog bawaan Android.</string>
     <string name="show_toast_messages">Tampilkan Pesan Toast</string>
     <string name="show_toast_messages_description">Tampilkan pesan toast status saat menghubungkan, memutuskan, dan berpindah mode.</string>
     <string name="show_toast_messages_help">Menampilkan pesan pop-up singkat saat ponsel tersambung atau terputus, dan saat mode koneksi berubah. Nonaktifkan agar layar tetap bersih. Pesan tentang kegagalan atau penolakan tetap muncul.</string>

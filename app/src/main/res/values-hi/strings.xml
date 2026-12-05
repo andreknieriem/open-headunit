@@ -602,6 +602,9 @@
     <string name="listen_for_usb_attach_label">प्लग इन किए फ़ोन/AA डोंगल पहचानें</string>
     <string name="listen_for_usb_attach_description">Android, प्लग इन किए गए फ़ोन या Android Auto डोंगल के लिए Open Headunit का विकल्प दिखा सकता है और आपकी पसंद याद रखता है। बंद होने पर Android यह विकल्प नहीं दिखाता। USB बटन का उपयोग करें और हर बार एक डायलॉग का जवाब दें।</string>
     <string name="listen_for_usb_attach_summary">फ़ोन या डोंगल प्लग इन होने पर Android इस ऐप का विकल्प दिखा सकता है।</string>
+    <string name="auto_request_usb_permission_label">USB अनुमति स्वतः मांगें</string>
+    <string name="auto_request_usb_permission_summary">यदि प्लग-इन करने पर Android यह ऐप नहीं खोलता है, तो स्वतः USB एक्सेस मांगें।</string>
+    <string name="auto_request_usb_permission_help">Android हेड यूनिट और स्थायी रूप से लगे USB डोंगल के लिए इसे चालू रखें, जहां सिस्टम USB चयनकर्ता को छोड़ देता है या रीबूट के बाद डिफ़ॉल्ट भूल जाता है। यदि आप किसी अन्य ऐप के साथ USB डिवाइस साझा करते हैं और केवल Android का संवाद चाहते हैं, तो इसे बंद करें।</string>
     <string name="show_toast_messages">टोस्ट संदेश दिखाएं</string>
     <string name="show_toast_messages_description">कनेक्ट, डिसकनेक्ट और मोड बदलने पर स्थिति वाले टोस्ट पॉपअप दिखाएं।</string>
     <string name="show_toast_messages_help">फ़ोन के जुड़ने या कटने पर, और कनेक्शन मोड बदलने पर छोटे पॉप-अप संदेश दिखाता है। स्क्रीन साफ़ रखने के लिए इसे बंद करें। विफलता या इनकार के संदेश फिर भी दिखते हैं।</string>

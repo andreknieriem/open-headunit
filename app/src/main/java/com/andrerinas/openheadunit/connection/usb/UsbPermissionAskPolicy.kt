@@ -30,6 +30,7 @@ object UsbPermissionAskPolicy {
         val ownSwitchAgeMs: Long?,
         val alreadyAsked: Boolean,
         val source: Source,
+        val autoRequestPermission: Boolean = false,
     )
 
     class Decision(private val inputs: Inputs, val action: Action) {
@@ -39,6 +40,7 @@ object UsbPermissionAskPolicy {
             " filter=" + (if (inputs.filterMatches) "match" else "none") +
             " activity=" + onOff(inputs.activityEnabled) +
             " listen=" + onOff(inputs.listenForUsb) +
+            " autoAsk=" + onOff(inputs.autoRequestPermission) +
             " attach=" + (inputs.attachAgeMs?.let { "${it}ms" } ?: "none") +
             " source=" + inputs.source.name.lowercase(java.util.Locale.US) +
             " action=" + action.name.lowercase(java.util.Locale.US)
@@ -56,8 +58,11 @@ object UsbPermissionAskPolicy {
     /**
      * Android owns the ask: it shows its chooser or starts another app's saved default, and no
      * public API says which. From API 24 an MTP device gets a notification instead, unless on a car.
+     * When [Inputs.autoRequestPermission] is on, the app asks once itself instead of waiting forever
+     * on head-unit ROMs that suppress Android's USB chooser or forget defaults across reboots.
      */
     fun defersToAndroid(inputs: Inputs): Boolean {
+        if (inputs.autoRequestPermission) return false
         val mtpNotified = inputs.sdkInt >= 24 && inputs.mtp && !inputs.automotive
         return inputs.activityEnabled && inputs.filterMatches && !mtpNotified
     }

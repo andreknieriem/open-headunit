@@ -339,6 +339,9 @@
     <string name="listen_for_usb_attach_label">Csatlakoztatott telefonok/AA donglik felismerése</string>
     <string name="listen_for_usb_attach_description">Az Android felkínálhatja az Open Headunit alkalmazást a csatlakoztatott telefonhoz vagy Android Auto donglihoz, és megjegyzi a választást. Kikapcsolt állapotban az Android nem kínálja fel. Használja az USB gombot, és minden alkalommal válaszoljon egy párbeszédablakban.</string>
     <string name="listen_for_usb_attach_summary">Az Android felkínálhatja az alkalmazást telefon vagy dongli csatlakoztatásakor.</string>
+    <string name="auto_request_usb_permission_label">USB-engedély automatikus kérése</string>
+    <string name="auto_request_usb_permission_summary">Automatikusan USB-hozzáférést kér, ha az Android nem nyitja meg az alkalmazást csatlakoztatáskor.</string>
+    <string name="auto_request_usb_permission_help">Hagyd bekapcsolva Android fejegységeken és állandóan csatlakoztatott USB-dongle-oknál, ahol a rendszer kihagyja az USB-választót vagy újraindítás után elfelejti az alapértelmezést. Kapcsold ki, ha más alkalmazással osztod meg az USB-eszközt, és csak az Android saját ablakát szeretnéd.</string>
     <string name="show_toast_messages">Felugró üzenetek megjelenítése</string>
     <string name="show_toast_messages_description">Állapotjelző felugró üzenetek megjelenítése csatlakozáskor, bontáskor és módváltáskor.</string>
     <string name="show_toast_messages_help">Rövid felugró üzeneteket mutat, ha telefon csatlakozik vagy leválik, és ha a kapcsolati mód megváltozik. Kapcsolja ki, hogy a képernyő tiszta maradjon. A hibáról vagy elutasításról szóló üzenetek továbbra is megjelennek.</string>

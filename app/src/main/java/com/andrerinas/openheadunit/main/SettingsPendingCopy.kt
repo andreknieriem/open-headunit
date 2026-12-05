@@ -51,6 +51,7 @@ class SettingsPendingCopy {
     var audioMatchingMode: com.andrerinas.openheadunit.decoder.audio.AudioTimeCorrectionMode? = null
     var useLibusb: Boolean? = null
     var listenForUsbDevices: Boolean? = null
+    var autoRequestUsbPermission: Boolean? = null
     var usbWirelessDongle: Boolean? = null
     var audioQueueCapacity: Int? = null
     var showToastMessages: Boolean? = null
@@ -158,6 +159,7 @@ class SettingsPendingCopy {
         audioMatchingMode = settings.audioMatchingMode
         useLibusb = settings.useLibusb
         listenForUsbDevices = settings.listenForUsbDevices
+        autoRequestUsbPermission = settings.autoRequestUsbPermission
         usbWirelessDongle = settings.usbWirelessDongle
         audioQueueCapacity = settings.audioQueueCapacity
         showToastMessages = settings.showToastMessages
@@ -271,6 +273,7 @@ class SettingsPendingCopy {
         audioMatchingMode != settings.audioMatchingMode ||
         useLibusb != settings.useLibusb ||
         listenForUsbDevices != settings.listenForUsbDevices ||
+        autoRequestUsbPermission != settings.autoRequestUsbPermission ||
         usbWirelessDongle != settings.usbWirelessDongle ||
         audioQueueCapacity != settings.audioQueueCapacity ||
         showToastMessages != settings.showToastMessages ||

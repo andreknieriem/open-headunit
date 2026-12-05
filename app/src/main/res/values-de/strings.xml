@@ -401,6 +401,9 @@
     <string name="listen_for_usb_attach_label">Angeschlossene Smartphones/AA-Dongles erkennen</string>
     <string name="listen_for_usb_attach_description">Android kann Open Headunit für ein angeschlossenes Smartphone oder einen Android-Auto-Dongle anbieten und merkt sich deine Wahl. Ist die Option aus, bietet Android die App nicht an. Nutze die USB-Taste und beantworte jedes Mal eine Abfrage.</string>
     <string name="listen_for_usb_attach_summary">Android bietet die App beim Anschließen eines Smartphones oder Dongles an.</string>
+    <string name="auto_request_usb_permission_label">USB-Berechtigung automatisch anfordern</string>
+    <string name="auto_request_usb_permission_summary">USB-Zugriff automatisch anfordern, wenn Android die App beim Einstecken nicht öffnet.</string>
+    <string name="auto_request_usb_permission_help">Lass diese Option für Android-Autoradios und dauerhaft eingesteckte USB-Dongles aktiv, wenn das System den USB-Auswahldialog überspringt oder Standard-Apps nach dem Neustart vergisst. Schalte sie aus, wenn du USB-Geräte mit einer anderen App teilst und nur Androids eigenen Dialog nutzen möchtest.</string>
     <string name="blacklisted">Blockiert (Blacklist)</string>
     <string name="usb_blacklist_one_mode">Dieses Gerät übermittelt keinen Namen. Die Blacklist gilt deshalb für seine USB-ID: für jedes Gerät mit dieser ID und nur in diesem USB-Modus. Im Android-Auto-Modus kann es sich weiterhin verbinden.</string>
     <string name="usb_blacklist_android_asks">Android fragt beim Anschließen dieses Geräts möglicherweise trotzdem nach. Wähle die passende App und aktiviere das Kontrollkästchen, um sie immer zu verwenden. Dann fragt Android nicht mehr nach.</string>

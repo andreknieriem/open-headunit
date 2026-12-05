@@ -377,6 +377,9 @@
     <string name="listen_for_usb_attach_label">연결된 휴대전화/AA 동글 감지</string>
     <string name="listen_for_usb_attach_description">Android가 연결된 휴대전화나 Android Auto 동글에 대해 Open Headunit을 제안하고 선택을 기억합니다. 사용 중지하면 Android가 제안하지 않습니다. USB 버튼을 사용하고 매번 대화상자에 응답해야 합니다.</string>
     <string name="listen_for_usb_attach_summary">휴대전화나 동글을 꽂으면 Android가 이 앱을 제안할 수 있게 합니다.</string>
+    <string name="auto_request_usb_permission_label">USB 권한 자동 요청</string>
+    <string name="auto_request_usb_permission_summary">연결 시 Android가 이 앱을 열지 않으면 자동으로 USB 접근 권한을 요청합니다.</string>
+    <string name="auto_request_usb_permission_help">재부팅 후 기본 앱을 잊거나 USB 선택 창을 건너뛰는 Android 헤드유닛 및 상시 연결 USB 동글에서는 켜 두세요. 다른 앱과 USB 기기를 공유하며 Android 기본 대화상자만 사용하려면 끄세요.</string>
     <string name="show_toast_messages">팝업 메시지 표시</string>
     <string name="show_toast_messages_description">연결, 연결 해제, 모드 전환 시 상태를 짧은 팝업 메시지로 표시합니다.</string>
     <string name="show_toast_messages_help">휴대전화가 연결되거나 연결이 끊길 때, 그리고 연결 모드가 바뀔 때 짧은 팝업 메시지를 표시합니다. 화면을 깔끔하게 유지하려면 사용 중지하세요. 오류나 거부에 관한 메시지는 계속 표시됩니다.</string>

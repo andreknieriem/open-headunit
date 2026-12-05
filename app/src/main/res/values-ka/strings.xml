@@ -363,6 +363,9 @@
     <string name="listen_for_usb_attach_label">მიერთებული ტელეფონების/AA დონგლების აღმოჩენა</string>
     <string name="listen_for_usb_attach_description">Android-ს შეუძლია შემოგთავაზოთ Open Headunit მიერთებული ტელეფონისთვის ან Android Auto დონგლისთვის და დაიმახსოვროს თქვენი არჩევანი. გამორთვისას Android ამას არ შემოგთავაზებს. გამოიყენეთ USB ღილაკი და ყოველ ჯერზე უპასუხეთ დიალოგს.</string>
     <string name="listen_for_usb_attach_summary">Android-ს შეუძლია შემოგთავაზოთ ეს აპი ტელეფონის ან დონგლის მიერთებისას.</string>
+    <string name="auto_request_usb_permission_label">USB ნებართვის ავტომატური მოთხოვნა</string>
+    <string name="auto_request_usb_permission_summary">ავტომატურად მოითხოვს USB წვდომას, თუ Android შეერთებისას ამ აპს არ ხსნის.</string>
+    <string name="auto_request_usb_permission_help">დატოვეთ ჩართული Android მაგნიტოლებზე და მუდმივად შეერთებულ USB დონგლებზე, სადაც სისტემა გამოტოვებს USB არჩევის ფანჯარას ან გადატვირთვის შემდეგ ივიწყებს ნაგულისხმევ აპს. გამორთეთ, თუ USB მოწყობილობას სხვა აპთან იზიარებთ.</string>
     <string name="show_toast_messages">მოკლე შეტყობინებების ჩვენება</string>
     <string name="show_toast_messages_description">სტატუსის შეტყობინებების ჩვენება დაკავშირების, გათიშვის და რეჟიმის შეცვლისას.</string>
     <string name="show_toast_messages_help">აჩვენებს მოკლე შეტყობინებებს, როცა ტელეფონი უკავშირდება ან ითიშება და როცა კავშირის რეჟიმი იცვლება. გამორთეთ ეკრანის სუფთა დასატოვებლად. შეტყობინებები შეცდომის ან უარყოფის შესახებ მაინც გამოჩნდება.</string>

@@ -340,6 +340,9 @@
     <string name="listen_for_usb_attach_label">Виявляти підключені телефони/адаптери AA</string>
     <string name="listen_for_usb_attach_description">Android може запропонувати Open Headunit для підключеного телефона або адаптера Android Auto і запам\'ятати ваш вибір. Якщо вимкнено, Android не пропонує застосунок. Скористайтеся кнопкою USB і щоразу відповідайте в діалоговому вікні.</string>
     <string name="listen_for_usb_attach_summary">Android може запропонувати цей застосунок, коли підключено телефон чи адаптер.</string>
+    <string name="auto_request_usb_permission_label">Автоматично запитувати дозвіл USB</string>
+    <string name="auto_request_usb_permission_summary">Автоматично запитує доступ до USB, якщо Android не відкриває цей застосунок під час підключення.</string>
+    <string name="auto_request_usb_permission_help">Залиште увімкненим для головних пристроїв Android і постійно підключених USB-адаптерів, якщо система пропускає вибір USB або забуває типові налаштування після перезавантаження. Вимкніть, якщо ділите USB-пристрої з іншим застосунком.</string>
     <string name="show_toast_messages">Показувати спливні повідомлення</string>
     <string name="show_toast_messages_description">Показувати спливні повідомлення про стан під час підключення, відключення та зміни режиму.</string>
     <string name="show_toast_messages_help">Показує короткі спливні повідомлення, коли телефон підключається чи відключається і коли змінюється режим підключення. Вимкніть, щоб екран залишався чистим. Повідомлення про збій або відмову все одно показуються.</string>

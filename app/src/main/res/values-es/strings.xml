@@ -341,6 +341,9 @@
     <string name="listen_for_usb_attach_label">Detectar teléfonos/dongles AA conectados</string>
     <string name="listen_for_usb_attach_description">Android puede ofrecer Open Headunit para un teléfono o dongle de Android Auto conectado y recordar tu elección. Si está desactivado, Android no lo ofrece. Usa el botón USB y responde un cuadro de diálogo cada vez.</string>
     <string name="listen_for_usb_attach_summary">Android puede ofrecer esta app al conectar un teléfono o dongle.</string>
+    <string name="auto_request_usb_permission_label">Solicitar permiso USB automáticamente</string>
+    <string name="auto_request_usb_permission_summary">Solicita acceso USB automáticamente si Android no abre esta app al conectar.</string>
+    <string name="auto_request_usb_permission_help">Mantenlo activado en radios Android y dongles USB conectados de forma permanente cuyo sistema omite el selector USB u olvida las apps predeterminadas tras reiniciar. Desactívalo si compartes dispositivos USB con otra app y prefieres solo el diálogo de Android.</string>
     <string name="show_toast_messages">Mostrar mensajes emergentes</string>
     <string name="show_toast_messages_description">Mostrar mensajes emergentes de estado al conectar, desconectar y cambiar de modo.</string>
     <string name="show_toast_messages_help">Muestra mensajes emergentes breves cuando un celular se conecta o desconecta, y cuando cambia el modo de conexión. Desactívalo para mantener la pantalla despejada. Los mensajes sobre un fallo o un rechazo se siguen mostrando.</string>

@@ -151,7 +151,7 @@ class SettingsFragment : Fragment() {
     // Wireless items here only appear in Basic when the user connects wirelessly (see filterSettings).
     private val basicSettingIds = setOf(
         // General
-        "autoOptimize", "projectionPlatform", "connectionMode", "appLanguage", "listenForUsbDevices", "usbWirelessDongle",
+        "autoOptimize", "projectionPlatform", "connectionMode", "appLanguage", "listenForUsbDevices", "autoRequestUsbPermission", "usbWirelessDongle",
         // Apple CarPlay
         "carPlayBoxEnabled", "carPlayNativeEnabled", "carPlayNativeStatus", "carPlayIdentityImport", "carPlayBluetoothAddress",
         // Wireless (shown in Basic only when WiFi is among the selected connection modes).
@@ -237,6 +237,7 @@ class SettingsFragment : Fragment() {
     private var pendingAudioTimeCorrectionMode by pending::audioMatchingMode
     private var pendingUseLibusb by pending::useLibusb
     private var pendingListenForUsbDevices by pending::listenForUsbDevices
+    private var pendingAutoRequestUsbPermission by pending::autoRequestUsbPermission
     private var pendingUsbWirelessDongle by pending::usbWirelessDongle
     private var pendingAudioQueueCapacity by pending::audioQueueCapacity
     private var pendingShowToastMessages by pending::showToastMessages
@@ -777,6 +778,7 @@ class SettingsFragment : Fragment() {
             Settings.syncListenForUsbDevicesToDeviceStorage(requireContext(), it)
             Settings.setUsbAttachedActivityEnabled(requireContext(), it)
         }
+        pendingAutoRequestUsbPermission?.let { if (it != settings.autoRequestUsbPermission) settings.autoRequestUsbPermission = it }
         pendingUsbWirelessDongle?.let { if (it != settings.usbWirelessDongle) settings.usbWirelessDongle = it }
         pendingNarrowBandProfileCap?.let { if (it != settings.narrowBandProfileCap) settings.narrowBandProfileCap = it }
         pendingDebugVideoLowLatency?.let { if (it != settings.debugVideoLowLatency) settings.debugVideoLowLatency = it }
@@ -1091,6 +1093,19 @@ class SettingsFragment : Fragment() {
             isChecked = pendingListenForUsbDevices ?: true,
             onCheckedChanged = { isChecked ->
                 pendingListenForUsbDevices = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "autoRequestUsbPermission",
+            nameResId = R.string.auto_request_usb_permission_label,
+            descriptionResId = R.string.auto_request_usb_permission_summary,
+            helpResId = R.string.auto_request_usb_permission_help,
+            isChecked = pendingAutoRequestUsbPermission ?: true,
+            onCheckedChanged = { isChecked ->
+                pendingAutoRequestUsbPermission = isChecked
                 checkChanges()
                 updateSettingsList()
             }

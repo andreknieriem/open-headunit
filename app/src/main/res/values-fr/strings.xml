@@ -558,6 +558,9 @@
     <string name="listen_for_usb_attach_label">Détecter téléphones/dongles AA branchés</string>
     <string name="listen_for_usb_attach_description">Android peut proposer Open Headunit pour un téléphone ou un dongle Android Auto branché et mémoriser votre choix. Si l\'option est désactivée, Android ne le propose pas. Utilisez le bouton USB et répondez à une boîte de dialogue à chaque fois.</string>
     <string name="listen_for_usb_attach_summary">Android propose l\'appli au branchement d\'un téléphone ou d\'un dongle.</string>
+    <string name="auto_request_usb_permission_label">Demander automatiquement l\'autorisation USB</string>
+    <string name="auto_request_usb_permission_summary">Demande l\'accès USB automatiquement si Android n\'ouvre pas cette application au branchement.</string>
+    <string name="auto_request_usb_permission_help">Laissez cette option activée sur les autoradios Android et les dongles USB branchés en permanence dont le système ignore le sélecteur USB ou oublie les applications par défaut après redémarrage. Désactivez-la si vous partagez vos périphériques USB avec une autre application.</string>
     <string name="show_toast_messages">Afficher les messages toast</string>
     <string name="show_toast_messages_description">Afficher des messages d\'état lors de la connexion, de la déconnexion et du changement de mode.</string>
     <string name="show_toast_messages_help">Affiche de courts messages contextuels quand un téléphone se connecte ou se déconnecte, et quand le mode de connexion change. Désactivez-le pour garder l\'écran dégagé. Les messages d\'échec ou de refus restent affichés.</string>

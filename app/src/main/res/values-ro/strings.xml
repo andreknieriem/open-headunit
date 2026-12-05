@@ -366,6 +366,9 @@
     <string name="listen_for_usb_attach_label">Detectează telefoanele/dongle-urile AA conectate</string>
     <string name="listen_for_usb_attach_description">Android poate oferi Open Headunit pentru un telefon sau un dongle Android Auto conectat și reține alegerea ta. Când este dezactivată, Android nu îl oferă. Folosește butonul USB și răspunde de fiecare dată la o casetă de dialog.</string>
     <string name="listen_for_usb_attach_summary">Android poate oferi aplicația când este branșat un telefon sau un dongle.</string>
+    <string name="auto_request_usb_permission_label">Solicită automat permisiunea USB</string>
+    <string name="auto_request_usb_permission_summary">Solicită automat acces USB dacă Android nu deschide această aplicație la conectare.</string>
+    <string name="auto_request_usb_permission_help">Păstrează activat pe unitățile Android și dongle-urile USB conectate permanent al căror sistem omite selectorul USB sau uită aplicațiile implicite după repornire. Dezactivează dacă împarți dispozitive USB cu altă aplicație și vrei doar dialogul Android.</string>
     <string name="show_toast_messages">Afișează mesaje Toast</string>
     <string name="show_toast_messages_description">Afișează mesaje pop-up de stare la conectare, deconectare și schimbarea modului.</string>
     <string name="show_toast_messages_help">Arată mesaje scurte când un telefon se conectează sau se deconectează și când se schimbă modul de conexiune. Dezactiveaz-o ca să păstrezi ecranul curat. Mesajele despre o eroare sau o refuzare apar în continuare.</string>

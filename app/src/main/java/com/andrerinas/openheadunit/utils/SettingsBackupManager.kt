@@ -242,6 +242,7 @@ object SettingsBackupManager {
         "auto-start-on-wifi" to ValueType.BOOLEAN,
         "auto-start-wifi-ssid" to ValueType.STRING,
         "listen-for-usb-devices" to ValueType.BOOLEAN,
+        "auto-request-usb-permission" to ValueType.BOOLEAN,
         "usb-wireless-dongle" to ValueType.BOOLEAN,
         "carplay-box-enabled" to ValueType.BOOLEAN,
         "carplay-native-enabled" to ValueType.BOOLEAN,

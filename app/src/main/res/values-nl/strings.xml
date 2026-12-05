@@ -339,6 +339,9 @@
     <string name="listen_for_usb_attach_label">Aangesloten telefoons/AA-dongles detecteren</string>
     <string name="listen_for_usb_attach_description">Android kan Open Headunit aanbieden voor een aangesloten telefoon of Android Auto-dongle en onthoudt je keuze. Als dit uit staat, biedt Android de app niet aan. Gebruik de USB-knop en beantwoord elke keer een dialoogvenster.</string>
     <string name="listen_for_usb_attach_summary">Android kan deze app aanbieden als je een telefoon of dongle aansluit.</string>
+    <string name="auto_request_usb_permission_label">USB-toestemming automatisch aanvragen</string>
+    <string name="auto_request_usb_permission_summary">Vraagt automatisch USB-toegang aan als Android deze app bij aansluiten niet opent.</string>
+    <string name="auto_request_usb_permission_help">Laat dit aan voor Android-autoradio\'s en vast aangesloten USB-dongles waarbij het systeem de USB-kiezer overslaat of standaarden na herstart vergeet. Zet het uit als je USB-apparaten deelt met een andere app en alleen Androids eigen dialoog wilt.</string>
     <string name="show_toast_messages">Toastberichten tonen</string>
     <string name="show_toast_messages_description">Statuspop-ups tonen bij verbinden, verbreken en moduswissel.</string>
     <string name="show_toast_messages_help">Toont korte pop-upberichten als een telefoon verbinding maakt of verbreekt, en als de verbindingsmodus wijzigt. Zet dit uit om het scherm vrij te houden. Berichten over een fout of een weigering blijven zichtbaar.</string>

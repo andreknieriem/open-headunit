@@ -1531,9 +1531,9 @@
     <string name="native_driver_selection_mode_off">無効</string>
     <string name="native_driver_selection_mode_auto">自動</string>
     <string name="native_driver_selection_mode_always">常に確認</string>
-    <string name="native_driver_selection_help">アプリがどのスマートフォンを使うか確認するタイミングを選びます。無効: 確認せず、WiFiボタンは最も可能性の高いスマートフォンに接続します。自動: ペアリング済みのスマートフォンが複数あるときだけ確認します。Bluetoothで接続中のスマートフォンが1台、またはわかっているスマートフォンが1台なら、それを使います。常に確認: ペアリング済みが複数なら、起動のたびに確認します。リストを開いている間は、選択するかカウントダウンが終わるまで、どのスマートフォンも接続しません。2台接続中の場合、最も可能性が高いのはスマートフォンリストで上位のほうです。</string>
+    <string name="native_driver_selection_help">アプリがどのスマートフォンを使うか確認するタイミングを選びます。無効: 確認せず、WiFiボタンは最も可能性の高いスマートフォンに接続します。自動: ペアリング済みのスマートフォンが複数あるときだけ確認します。Bluetoothで接続中のスマートフォンが1台、またはわかっているスマートフォンが1台なら、それを使います。常に確認: ペアリング済みが1台でも、起動のたびに確認し、カウントダウンなしで選択を待ちます。選択するまで、どのスマートフォンも接続しません。2台接続中の場合、最も可能性が高いのはスマートフォンリストで上位のほうです。</string>
     <string name="native_driver_selection_timeout">自動接続カウントダウン</string>
-    <string name="native_driver_selection_timeout_help">ドライバーの一覧が開くとカウントダウンが始まり、終わると最も可能性の高いスマートフォンに接続します。ここではそのカウントダウンを 3 秒から 30 秒で設定します。終わる前にスマートフォンをタップすると、自分で選べます。</string>
+    <string name="native_driver_selection_timeout_help">自動の場合、ドライバーの一覧が開くとカウントダウンが始まり、終わると最も可能性の高いスマートフォンに接続します。ここではそのカウントダウンを 3 秒から 30 秒で設定します。終わる前にスマートフォンをタップすると、自分で選べます。「常に確認」ではカウントダウンはありません。</string>
     <string name="switch_driver">スマートフォンを切り替え</string>
     <string name="driver_device_connected">車内 / 接続中</string>
     <string name="driver_device_paired">ペアリング済み</string>

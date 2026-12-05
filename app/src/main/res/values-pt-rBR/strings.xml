@@ -1529,9 +1529,9 @@
     <string name="native_driver_selection_mode_off">Desativado</string>
     <string name="native_driver_selection_mode_auto">Automático</string>
     <string name="native_driver_selection_mode_always">Sempre perguntar</string>
-    <string name="native_driver_selection_help">Define quando o app pergunta qual celular usar. Desativado: nunca pergunta, e o botão WiFi conecta o celular mais provável. Automático: só pergunta quando há mais de um celular pareado. Com um celular conectado por Bluetooth, ou só um celular conhecido, ele usa esse. Sempre perguntar: pergunta a cada início com mais de um celular pareado. Enquanto a lista está aberta, nenhum celular se conecta até você escolher um ou a contagem regressiva acabar. Se houver dois celulares conectados, o mais provável é o que está mais acima na lista de celulares.</string>
+    <string name="native_driver_selection_help">Define quando o app pergunta qual celular usar. Desativado: nunca pergunta, e o botão WiFi conecta o celular mais provável. Automático: só pergunta quando há mais de um celular pareado. Com um celular conectado por Bluetooth, ou só um celular conhecido, ele usa esse. Sempre perguntar: pergunta a cada início, mesmo com um só celular pareado, e espera sua escolha sem contagem regressiva. Nenhum celular se conecta até você escolher um. Se houver dois celulares conectados, o mais provável é o que está mais acima na lista de celulares.</string>
     <string name="native_driver_selection_timeout">Contagem regressiva</string>
-    <string name="native_driver_selection_timeout_help">Quando a lista de motoristas abre, ela faz uma contagem regressiva e depois conecta ao smartphone mais provável. Aqui você define a contagem, de 3 a 30 segundos. Toque em um smartphone antes do fim para escolher você mesmo.</string>
+    <string name="native_driver_selection_timeout_help">No modo Automático, quando a lista de motoristas abre, ela faz uma contagem regressiva e depois conecta ao smartphone mais provável. Aqui você define a contagem, de 3 a 30 segundos. Toque em um smartphone antes do fim para escolher você mesmo. Sempre perguntar não tem contagem regressiva.</string>
     <string name="switch_driver">Trocar telefone</string>
     <string name="driver_device_connected">No veículo / Conectado</string>
     <string name="driver_device_paired">Pareado</string>

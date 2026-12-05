@@ -214,7 +214,7 @@ class AapService : Service() {
         CarPlayBoxManager(
             serviceScope,
             VideoDecoderBoxSink(app.videoDecoder),
-            AudioDecoderBoxSink(app.audioDecoder, app.settings),
+            AudioDecoderBoxSink(app.audioDecoder, app.settings, com.andrerinas.openheadunit.connection.carplaybox.AndroidBoxAudioFocus(this)),
             MicRecorderBoxMic(MicRecorder(this)),
             aaSessionLive = {
                 commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting

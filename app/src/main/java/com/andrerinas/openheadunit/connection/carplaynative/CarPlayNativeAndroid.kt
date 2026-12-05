@@ -104,7 +104,7 @@ object CarPlayNativeWiring {
             carkit = LockdownCarkitOpener(File(context.noBackupFilesDir, "carplay/pair")),
             storage = AirPlayStorage(File(context.noBackupFilesDir, "carplay/airplay")),
             video = VideoDecoderBoxSink(app.videoDecoder),
-            audio = AudioDecoderBoxSink(app.audioDecoder, app.settings),
+            audio = AudioDecoderBoxSink(app.audioDecoder, app.settings, com.andrerinas.openheadunit.connection.carplaybox.AndroidBoxAudioFocus(context)),
             gate = ArbiterBoxGate,
             // Read at each attach, so a setting or an identity changed mid-session counts at the next one.
             inputs = {
@@ -137,7 +137,7 @@ object CarPlayNativeWiring {
         return com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager(
             context = context,
             video = VideoDecoderBoxSink(app.videoDecoder),
-            audio = AudioDecoderBoxSink(app.audioDecoder, app.settings),
+            audio = AudioDecoderBoxSink(app.audioDecoder, app.settings, com.andrerinas.openheadunit.connection.carplaybox.AndroidBoxAudioFocus(context)),
             gate = ArbiterBoxGate,
             aaSessionLive = aaSessionLive,
             displaySize = { metrics.widthPixels to metrics.heightPixels },

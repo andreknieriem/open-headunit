@@ -1441,6 +1441,13 @@
     <string name="audio_stream_settings">오디오 스트림</string>
     <string name="audio_stream_settings_description">각 Android Auto 오디오 채널에 사용할 시스템 스트림을 선택하세요.</string>
     <string name="audio_stream_settings_info">Android Auto는 미디어, 안내 음성, 시스템 소리의 세 채널로 오디오를 보냅니다. 각 채널의 오디오는 시스템 스트림으로 헤드유닛에 전달됩니다. 선택한 스트림에 따라 볼륨 키로 조절하는 음량 항목이 달라집니다. 많은 헤드유닛에서는 앰프의 음소거가 해제되는지도 스트림에 따라 달라집니다. 저장하기 전에 스피커 버튼으로 해당 스트림의 테스트음을 들어 보세요.</string>
+    <string name="audio_routing">오디오 라우팅</string>
+    <string name="audio_routing_summary">Android Auto 및 CarPlay 오디오를 시스템에 어떻게 표시할지 정합니다.</string>
+    <string name="audio_routing_auto">자동</string>
+    <string name="audio_routing_streams">Android 스트림</string>
+    <string name="audio_routing_car">차량 오디오 용도(Android Automotive)</string>
+    <string name="audio_routing_help">자동: Android Automotive 차량에서는 차량 오디오 용도를, 다른 헤드유닛에서는 Android 스트림을 사용합니다.\n\nAndroid 스트림: 각 채널이 이전처럼 아래에서 선택한 스트림으로 재생됩니다. 차량 오디오 용도에서 소리가 사라지면 이 옵션을 선택하세요.\n\n차량 오디오 용도: 차량 내장 앱과 같은 방식으로 소리를 표시하므로 안내 음성이 내비게이션 볼륨을 사용하고 음악을 일시중지하는 대신 줄입니다. 헤드유닛이 이 방식으로 오디오를 라우팅하지만 감지되지 않으면 이 옵션을 선택하세요.</string>
+    <string name="audio_routing_car_hint">차량 오디오 용도가 사용 중이므로 아래 스트림 선택은 적용되지 않습니다.</string>
     <string name="audio_channel_media">미디어</string>
     <string name="audio_channel_media_description">음악, 팟캐스트, 라디오, 오디오북 등 앱에서 재생하는 오디오입니다. 스테레오로 전송되는 유일한 채널입니다(48 kHz).</string>
     <string name="audio_channel_media_summary">앱 재생: 음악, 팟캐스트, 라디오, 오디오북. 스테레오, 48 kHz.</string>

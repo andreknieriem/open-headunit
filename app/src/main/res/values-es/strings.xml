@@ -1457,6 +1457,13 @@
     <string name="audio_stream_settings">Flujos de audio</string>
     <string name="audio_stream_settings_description">Elige el flujo del sistema en el que suena cada canal de Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto envía el audio por tres canales: Multimedia, Guía y Sonidos del sistema. Cada uno llega a la unidad central en un flujo del sistema. El flujo que elijas determina qué tecla de volumen lo controla y, en muchas unidades, si el amplificador se activa para él. Usa el botón del altavoz para oír un tono de prueba en el flujo antes de guardar.</string>
+    <string name="audio_routing">Enrutamiento de audio</string>
+    <string name="audio_routing_summary">Cómo se etiqueta para el sistema el audio de Android Auto y CarPlay.</string>
+    <string name="audio_routing_auto">Automático</string>
+    <string name="audio_routing_streams">Flujos de Android</string>
+    <string name="audio_routing_car">Usos de audio del coche (Android Automotive)</string>
+    <string name="audio_routing_help">Automático: usos de audio del coche en un coche con Android Automotive y flujos de Android en cualquier otra unidad central.\n\nFlujos de Android: cada canal suena en el flujo elegido abajo, como antes. Elige esta opción si se pierde el sonido con los usos de audio del coche.\n\nUsos de audio del coche: etiqueta el sonido como lo hacen las apps integradas del coche, para que las indicaciones usen el volumen de navegación y bajen la música en vez de pausarla. Elige esta opción si tu unidad central enruta el audio así pero no se detecta.</string>
+    <string name="audio_routing_car_hint">Los usos de audio del coche están activos, así que las opciones de flujo de abajo no se aplican.</string>
     <string name="audio_channel_media">Multimedia</string>
     <string name="audio_channel_media_description">Reproducción de aplicaciones: música, pódcast, radio y audiolibros. El único canal que se envía en estéreo (48 kHz).</string>
     <string name="audio_channel_media_summary">Reproducción de apps: música, podcasts, radio, audiolibros. Estéreo, 48 kHz.</string>

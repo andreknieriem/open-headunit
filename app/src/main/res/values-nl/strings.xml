@@ -1448,6 +1448,13 @@
     <string name="audio_stream_settings">Audiostreams</string>
     <string name="audio_stream_settings_description">Kies via welke systeemstream elk Android Auto-kanaal wordt afgespeeld.</string>
     <string name="audio_stream_settings_info">Android Auto verstuurt audio via drie kanalen: Media, Navigatiestem en Systeemgeluiden. Elk kanaal bereikt de headunit via een systeemstream. De gekozen stream bepaalt welke volumetoets erbij hoort en, op veel headunits, of de versterker er wel voor wordt aangezet. Gebruik de luidsprekerknop om vóór het opslaan een testtoon op de stream te horen.</string>
+    <string name="audio_routing">Audiorouting</string>
+    <string name="audio_routing_summary">Hoe audio van Android Auto en CarPlay voor het systeem wordt gelabeld.</string>
+    <string name="audio_routing_auto">Automatisch</string>
+    <string name="audio_routing_streams">Android-streams</string>
+    <string name="audio_routing_car">Audiogebruik van de auto (Android Automotive)</string>
+    <string name="audio_routing_help">Automatisch: Audiogebruik van de auto in een Android Automotive-auto, Android-streams op elke andere headunit.\n\nAndroid-streams: Elk kanaal speelt zoals voorheen af op de stream die hieronder is gekozen. Kies dit als er geluid wegvalt met het audiogebruik van de auto.\n\nAudiogebruik van de auto: Labelt geluid zoals ingebouwde auto-apps dat doen, zodat routeaanwijzingen het navigatievolume gebruiken en de muziek zachter zetten in plaats van te pauzeren. Kies dit als je headunit audio zo routeert maar niet wordt herkend.</string>
+    <string name="audio_routing_car_hint">Het audiogebruik van de auto is actief, dus de streamkeuzes hieronder gelden niet.</string>
     <string name="audio_channel_media">Media</string>
     <string name="audio_channel_media_description">Weergave door apps: muziek, podcasts, radio en luisterboeken. Het enige kanaal dat in stereo wordt verstuurd (48 kHz).</string>
     <string name="audio_channel_media_summary">Afspelen van apps: muziek, podcasts, radio, audioboeken. Stereo, 48 kHz.</string>

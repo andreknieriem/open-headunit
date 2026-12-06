@@ -847,6 +847,13 @@
     <string name="audio_stream_settings">Fluxos de áudio</string>
     <string name="audio_stream_settings_description">Escolha o fluxo do sistema onde cada canal do Android Auto é reproduzido.</string>
     <string name="audio_stream_settings_info">O Android Auto envia áudio em três canais: Multimédia, Orientação e Sons do sistema. Cada um é entregue à unidade num fluxo do sistema. O fluxo escolhido determina a tecla de volume que o controla e, em muitas unidades, se o amplificador ativa o som para esse canal. Utilize o botão do altifalante para ouvir um tom de teste no fluxo antes de guardar.</string>
+    <string name="audio_routing">Encaminhamento de áudio</string>
+    <string name="audio_routing_summary">Como o áudio do Android Auto e do CarPlay é identificado para o sistema.</string>
+    <string name="audio_routing_auto">Automático</string>
+    <string name="audio_routing_streams">Fluxos do Android</string>
+    <string name="audio_routing_car">Utilizações de áudio do carro (Android Automotive)</string>
+    <string name="audio_routing_help">Automático: utilizações de áudio do carro num carro com Android Automotive, fluxos do Android em qualquer outra unidade.\n\nFluxos do Android: cada canal toca no fluxo escolhido abaixo, como antes. Escolha esta opção se o som desaparecer com as utilizações de áudio do carro.\n\nUtilizações de áudio do carro: identifica o som como as apps integradas do carro, para que as indicações usem o volume de navegação e baixem a música em vez de a pausar. Escolha esta opção se a sua unidade encaminha o áudio assim, mas não é detetada.</string>
+    <string name="audio_routing_car_hint">As utilizações de áudio do carro estão ativas, por isso as opções de fluxo abaixo não se aplicam.</string>
     <string name="audio_channel_media">Multimédia</string>
     <string name="audio_channel_media_description">Reprodução de aplicações: música, podcasts, rádio e audiolivros. O único canal enviado em estéreo (48 kHz).</string>
     <string name="audio_channel_media_summary">Reprodução de aplicações: música, podcasts, rádio, audiolivros. Estéreo, 48 kHz.</string>

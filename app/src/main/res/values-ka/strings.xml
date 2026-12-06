@@ -1429,6 +1429,13 @@
     <string name="audio_stream_settings">აუდიონაკადები</string>
     <string name="audio_stream_settings_description">აირჩიეთ სისტემური ნაკადი, რომელზეც უკრავს Android Auto-ს თითოეული არხი.</string>
     <string name="audio_stream_settings_info">Android Auto ხმას სამ არხზე აგზავნის: მედია, სავიგაციო მითითებები და სისტემური ხმები. თითოეული სისტემური ნაკადით აღწევს მაგნიტოლამდე და არჩეული ნაკადი განსაზღვრავს, ხმის რომელ ღილაკს დაემორჩილება და, ბევრ მაგნიტოლაზე, ჩაირთვება თუ არა მისთვის გამაძლიერებელი. დინამიკის ღილაკით შენახვამდე მოისმინეთ სატესტო სიგნალი ამ ნაკადზე.</string>
+    <string name="audio_routing">აუდიოს მარშრუტიზაცია</string>
+    <string name="audio_routing_summary">როგორ ინიშნება Android Auto-სა და CarPlay-ის აუდიო სისტემისთვის.</string>
+    <string name="audio_routing_auto">ავტომატური</string>
+    <string name="audio_routing_streams">Android-ის ნაკადები</string>
+    <string name="audio_routing_car">მანქანის აუდიოს გამოყენება (Android Automotive)</string>
+    <string name="audio_routing_help">ავტომატური: მანქანის აუდიოს გამოყენება Android Automotive მანქანაში, Android-ის ნაკადები ნებისმიერ სხვა მაგნიტოლაზე.\n\nAndroid-ის ნაკადები: თითოეული არხი უკრავს ქვემოთ არჩეულ ნაკადზე, როგორც ადრე. აირჩიეთ ეს, თუ მანქანის აუდიოს გამოყენებისას ხმა იკარგება.\n\nმანქანის აუდიოს გამოყენება: ხმას ნიშნავს ისე, როგორც მანქანის ჩაშენებული აპები, ასე რომ მითითებები იყენებს ნავიგაციის ხმას და მუსიკას აჩუმებს პაუზის ნაცვლად. აირჩიეთ ეს, თუ თქვენი მაგნიტოლა აუდიოს ასე ანაწილებს, მაგრამ არ ამოიცნობა.</string>
+    <string name="audio_routing_car_hint">მანქანის აუდიოს გამოყენება აქტიურია, ამიტომ ქვემოთ ნაკადის არჩევანი არ მოქმედებს.</string>
     <string name="audio_channel_media">მედია</string>
     <string name="audio_channel_media_description">აპების დაკვრა: მუსიკა, პოდკასტები, რადიო და აუდიოწიგნები. ერთადერთი არხი, რომელიც სტერეოში იგზავნება (48 kHz).</string>
     <string name="audio_channel_media_summary">აპების დაკვრა: მუსიკა, პოდკასტები, რადიო, აუდიოწიგნები. სტერეო, 48 კჰც.</string>

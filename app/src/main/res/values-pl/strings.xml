@@ -1449,6 +1449,13 @@
     <string name="audio_stream_settings">Strumienie dźwięku</string>
     <string name="audio_stream_settings_description">Wybierz strumień systemowy, na którym odtwarzany jest każdy kanał Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto wysyła dźwięk trzema kanałami: Multimedia, Wskazówki i Dźwięki systemowe. Każdy trafia do radia samochodowego określonym strumieniem systemowym, a wybrany strumień decyduje, którym przyciskiem głośności jest sterowany i — w wielu radiach — czy wzmacniacz w ogóle się dla niego włączy. Użyj przycisku głośnika, aby przed zapisaniem usłyszeć ton testowy na danym strumieniu.</string>
+    <string name="audio_routing">Kierowanie dźwięku</string>
+    <string name="audio_routing_summary">Jak dźwięk z Android Auto i CarPlay jest oznaczany dla systemu.</string>
+    <string name="audio_routing_auto">Automatycznie</string>
+    <string name="audio_routing_streams">Strumienie Androida</string>
+    <string name="audio_routing_car">Zastosowania audio samochodu (Android Automotive)</string>
+    <string name="audio_routing_help">Automatycznie: zastosowania audio samochodu w samochodzie z Android Automotive, strumienie Androida na każdej innej stacji.\n\nStrumienie Androida: każdy kanał gra jak dotąd na strumieniu wybranym poniżej. Wybierz to, jeśli z zastosowaniami audio samochodu znika dźwięk.\n\nZastosowania audio samochodu: oznacza dźwięk tak jak wbudowane aplikacje samochodu, więc wskazówki używają głośności nawigacji i ściszają muzykę zamiast ją wstrzymywać. Wybierz to, jeśli Twoja stacja kieruje dźwięk w ten sposób, ale nie zostaje wykryta.</string>
+    <string name="audio_routing_car_hint">Zastosowania audio samochodu są aktywne, więc wybór strumieni poniżej nie ma zastosowania.</string>
     <string name="audio_channel_media">Multimedia</string>
     <string name="audio_channel_media_description">Odtwarzanie z aplikacji: muzyka, podcasty, radio i audiobooki. Jedyny kanał wysyłany w stereo (48 kHz).</string>
     <string name="audio_channel_media_summary">Odtwarzanie z aplikacji: muzyka, podcasty, radio, audiobooki. Stereo, 48 kHz.</string>

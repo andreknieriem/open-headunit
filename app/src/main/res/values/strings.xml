@@ -922,6 +922,14 @@
     <string name="audio_stream_settings">Audio Streams</string>
     <string name="audio_stream_settings_description">Choose the system stream each Android Auto channel plays on.</string>
     <string name="audio_stream_settings_info">Android Auto sends audio on three channels — Media, Guidance and System Sounds. Each one is handed to the head unit on a system stream, and which stream you pick decides the volume key it follows and, on many head units, whether the amplifier unmutes for it at all. Use the speaker button to hear a test tone on the stream before saving.</string>
+    <!-- Audio Routing: Android streams, or AudioAttributes usages the way Android Automotive cars route audio. -->
+    <string name="audio_routing">Audio Routing</string>
+    <string name="audio_routing_summary">How Android Auto and CarPlay audio is labelled for the system.</string>
+    <string name="audio_routing_auto">Automatic</string>
+    <string name="audio_routing_streams">Android Streams</string>
+    <string name="audio_routing_car">Car Audio Usages (Android Automotive)</string>
+    <string name="audio_routing_help">Automatic: Car audio usages on an Android Automotive car, Android streams on any other headunit.\n\nAndroid Streams: Each channel plays on the stream chosen below, as before. Choose this if sound goes missing with car audio usages.\n\nCar Audio Usages: Labels sound the way built-in car apps do, so directions use the navigation volume and lower the music instead of pausing it. Choose this if your headunit routes audio that way but is not detected.</string>
+    <string name="audio_routing_car_hint">Car audio usages are in use, so the stream choices below do not apply.</string>
     <!-- The three audio channels Android Auto opens. One set of names, used by the Audio Streams
          screen and by the Audio Volume Offset sliders, so both describe the same thing the same way. -->
     <string name="audio_channel_media">Media</string>

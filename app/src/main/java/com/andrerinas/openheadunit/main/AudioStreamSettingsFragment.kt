@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.main
 
 import android.media.AudioManager
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.decoder.audio.AudioRoutingPolicy
 import com.andrerinas.openheadunit.main.settings.SettingItem
 import com.andrerinas.openheadunit.main.settings.SettingsAdapter
 import com.andrerinas.openheadunit.utils.AudioStreamTester
@@ -29,6 +31,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
  * say "the usual three streams or one", and the stream a channel needs is head-unit specific.
  * Each channel gets a picker and a speaker button that auditions the pending choice, so a stream
  * can be tried and rejected without saving, restarting the service or connecting a phone.
+ *
+ * Audio Routing sits above them because it decides whether they apply at all: with car audio usages
+ * (see [AudioRoutingPolicy]) the channels are labelled by usage and the streams are not used, so the
+ * rows stay visible but greyed out, keeping their saved choice for when streams are picked again.
  */
 class AudioStreamSettingsFragment : Fragment() {
     private lateinit var settings: Settings
@@ -38,12 +44,14 @@ class AudioStreamSettingsFragment : Fragment() {
     private var saveButton: MaterialButton? = null
 
     // Pending states
+    private var pendingAudioRouting: AudioRoutingPolicy.Mode? = null
     private var pendingSeparateAudioStreams: Boolean? = null
     private var pendingMediaAudioStream: Int? = null
     private var pendingGuidanceAudioStream: Int? = null
     private var pendingSystemAudioStream: Int? = null
 
     private var hasChanges = false
+    private var isAutomotive = false
     private val SAVE_ITEM_ID = 1001
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -55,6 +63,8 @@ class AudioStreamSettingsFragment : Fragment() {
 
         settings = App.provide(requireContext()).settings
 
+        pendingAudioRouting = settings.audioRouting
+        isAutomotive = settings.isAutomotiveDevice
         pendingSeparateAudioStreams = settings.separateAudioStreams
         pendingMediaAudioStream = settings.mediaAudioStream
         pendingGuidanceAudioStream = settings.guidanceAudioStream
@@ -116,6 +126,7 @@ class AudioStreamSettingsFragment : Fragment() {
     }
 
     private fun saveSettings() {
+        pendingAudioRouting?.let { if (it != settings.audioRouting) settings.audioRouting = it }
         pendingSeparateAudioStreams?.let { if (it != settings.separateAudioStreams) settings.separateAudioStreams = it }
         pendingMediaAudioStream?.let { if (it != settings.mediaAudioStream) settings.mediaAudioStream = it }
         pendingGuidanceAudioStream?.let { if (it != settings.guidanceAudioStream) settings.guidanceAudioStream = it }
@@ -135,7 +146,8 @@ class AudioStreamSettingsFragment : Fragment() {
     }
 
     private fun checkChanges() {
-        hasChanges = pendingSeparateAudioStreams != settings.separateAudioStreams ||
+        hasChanges = pendingAudioRouting != settings.audioRouting ||
+                pendingSeparateAudioStreams != settings.separateAudioStreams ||
                 pendingMediaAudioStream != settings.mediaAudioStream ||
                 pendingGuidanceAudioStream != settings.guidanceAudioStream ||
                 pendingSystemAudioStream != settings.systemAudioStream
@@ -149,6 +161,19 @@ class AudioStreamSettingsFragment : Fragment() {
 
         items.add(SettingItem.CategoryHeader("audioStreams", R.string.audio_stream_settings))
         items.add(SettingItem.InfoBanner("audioStreamsInfo", R.string.audio_stream_settings_info))
+
+        // Usages need API 23, so older units keep streams and have nothing to choose here.
+        val carUsages = AudioRoutingPolicy.usesCarUsages(
+            pendingAudioRouting ?: AudioRoutingPolicy.Mode.AUTO, isAutomotive, Build.VERSION.SDK_INT)
+        if (Build.VERSION.SDK_INT >= AudioRoutingPolicy.MIN_SDK_CAR_USAGES) {
+            items.add(audioRoutingRow())
+            if (carUsages) {
+                items.add(SettingItem.InfoBanner(
+                    stableId = "audioRoutingCarHint",
+                    textResId = R.string.audio_routing_car_hint
+                ))
+            }
+        }
 
         // Point the vendor streams out rather than leaving them to be noticed. On a head unit that
         // has them they are usually the interesting answer, and their names ("MUSIC_SECOND (10)")
@@ -167,6 +192,7 @@ class AudioStreamSettingsFragment : Fragment() {
             descriptionResId = R.string.separate_audio_streams_summary,
             helpResId = R.string.separate_audio_streams_description,
             isChecked = separate,
+            isEnabled = !carUsages,
             onCheckedChanged = { isChecked ->
                 pendingSeparateAudioStreams = isChecked
                 checkChanges()
@@ -184,7 +210,8 @@ class AudioStreamSettingsFragment : Fragment() {
             pickerTitle = getString(
                 if (separate) R.string.audio_channel_media else R.string.audio_channel_all_short),
             current = { pendingMediaAudioStream ?: AudioManager.STREAM_MUSIC },
-            onPicked = { pendingMediaAudioStream = it }
+            onPicked = { pendingMediaAudioStream = it },
+            isEnabled = !carUsages
         ))
 
         // With separate streams off every channel plays on the media stream, so offering the other
@@ -195,20 +222,56 @@ class AudioStreamSettingsFragment : Fragment() {
                 nameResId = R.string.audio_channel_guidance,
                 descriptionResId = R.string.audio_channel_guidance_description,
                 current = { pendingGuidanceAudioStream ?: AudioManager.STREAM_VOICE_CALL },
-                onPicked = { pendingGuidanceAudioStream = it }
+                onPicked = { pendingGuidanceAudioStream = it },
+                isEnabled = !carUsages
             ))
             items.add(streamRow(
                 stableId = "systemAudioStream",
                 nameResId = R.string.audio_channel_system,
                 descriptionResId = R.string.audio_channel_system_description,
                 current = { pendingSystemAudioStream ?: AudioManager.STREAM_NOTIFICATION },
-                onPicked = { pendingSystemAudioStream = it }
+                onPicked = { pendingSystemAudioStream = it },
+                isEnabled = !carUsages
             ))
         }
 
         settingsAdapter.submitList(items) {
             scrollState?.let { recyclerView.layoutManager?.onRestoreInstanceState(it) }
         }
+    }
+
+    /** Automatic, Android streams or car audio usages, picked from a list like the other choices. */
+    private fun audioRoutingRow(): SettingItem.SettingEntry {
+        val modes = listOf(
+            AudioRoutingPolicy.Mode.AUTO,
+            AudioRoutingPolicy.Mode.STREAMS,
+            AudioRoutingPolicy.Mode.CAR_USAGES
+        )
+        val labels = arrayOf(
+            getString(R.string.audio_routing_auto),
+            getString(R.string.audio_routing_streams),
+            getString(R.string.audio_routing_car)
+        )
+        val current = modes.indexOf(pendingAudioRouting ?: AudioRoutingPolicy.Mode.AUTO).coerceAtLeast(0)
+        return SettingItem.SettingEntry(
+            stableId = "audioRouting",
+            nameResId = R.string.audio_routing,
+            descriptionResId = R.string.audio_routing_summary,
+            helpResId = R.string.audio_routing_help,
+            value = labels[current],
+            onClick = { _ ->
+                MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+                    .setTitle(R.string.audio_routing)
+                    .setSingleChoiceItems(labels, current) { dialog, which ->
+                        pendingAudioRouting = modes.getOrElse(which) { AudioRoutingPolicy.Mode.AUTO }
+                        checkChanges()
+                        dialog.dismiss()
+                        updateSettingsList()
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+        )
     }
 
     /** One channel: the stream it plays on, a picker for it, and a tone on the pending choice. */
@@ -219,12 +282,14 @@ class AudioStreamSettingsFragment : Fragment() {
         helpResId: Int? = null,
         current: () -> Int,
         onPicked: (Int) -> Unit,
-        pickerTitle: String = getString(nameResId)
+        pickerTitle: String = getString(nameResId),
+        isEnabled: Boolean = true
     ): SettingItem.StreamSettingEntry = SettingItem.StreamSettingEntry(
         stableId = stableId,
         nameResId = nameResId,
         descriptionResId = descriptionResId,
         helpResId = helpResId,
+        isEnabled = isEnabled,
         value = AudioStreamTester.label(requireContext(), current()),
         onClick = {
             val labels = AudioStreamTester.labels(requireContext())

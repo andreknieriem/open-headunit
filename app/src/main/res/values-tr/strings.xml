@@ -1441,6 +1441,13 @@
     <string name="audio_stream_settings">Ses akışları</string>
     <string name="audio_stream_settings_description">Her Android Auto kanalının hangi sistem akışında çalacağını seçin.</string>
     <string name="audio_stream_settings_info">Android Auto sesi üç kanaldan gönderir: Medya, Yönlendirme ve Sistem sesleri. Her biri ana üniteye bir sistem akışı üzerinden iletilir. Seçtiğiniz akış, hangi ses tuşunu izleyeceğini ve birçok ana ünitede amplifikatörün onun için hiç açılıp açılmayacağını belirler. Kaydetmeden önce akışta test tonu dinlemek için hoparlör düğmesini kullanın.</string>
+    <string name="audio_routing">Ses Yönlendirme</string>
+    <string name="audio_routing_summary">Android Auto ve CarPlay sesinin sistem için nasıl etiketlendiği.</string>
+    <string name="audio_routing_auto">Otomatik</string>
+    <string name="audio_routing_streams">Android akışları</string>
+    <string name="audio_routing_car">Araç ses kullanımları (Android Automotive)</string>
+    <string name="audio_routing_help">Otomatik: Android Automotive araçta araç ses kullanımları, diğer tüm ana ünitelerde Android akışları.\n\nAndroid akışları: Her kanal eskisi gibi aşağıda seçilen akışta çalar. Araç ses kullanımlarıyla ses kayboluyorsa bunu seçin.\n\nAraç ses kullanımları: Sesi aracın yerleşik uygulamaları gibi etiketler; böylece yönlendirmeler navigasyon ses seviyesini kullanır ve müziği duraklatmak yerine kısar. Ana üniteniz sesi bu şekilde yönlendiriyor ama algılanmıyorsa bunu seçin.</string>
+    <string name="audio_routing_car_hint">Araç ses kullanımları etkin, bu yüzden aşağıdaki akış seçimleri geçerli değil.</string>
     <string name="audio_channel_media">Medya</string>
     <string name="audio_channel_media_description">Uygulama oynatımı: müzik, podcast, radyo ve sesli kitaplar. Stereo gönderilen tek kanal (48 kHz).</string>
     <string name="audio_channel_media_summary">Uygulama oynatma: müzik, podcast, radyo, sesli kitap. Stereo, 48 kHz.</string>

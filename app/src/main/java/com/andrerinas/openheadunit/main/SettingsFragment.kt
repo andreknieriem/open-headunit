@@ -2162,6 +2162,7 @@ class SettingsFragment : Fragment() {
             nameResId = R.string.audio_stream_settings,
             value = getString(R.string.audio_stream_settings_description),
             searchKeywords = kw(
+                R.string.audio_routing,
                 R.string.separate_audio_streams,
                 R.string.audio_channel_media,
                 R.string.audio_channel_guidance,

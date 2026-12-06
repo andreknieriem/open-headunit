@@ -1448,6 +1448,13 @@
     <string name="audio_stream_settings">Zvukové streamy</string>
     <string name="audio_stream_settings_description">Vyberte systémový stream, na kterém hraje každý kanál Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto posílá zvuk třemi kanály: Média, Navigace a Systémové zvuky. Každý se do autorádia dostane určitým systémovým streamem a zvolený stream určuje, kterým tlačítkem hlasitosti se řídí a u řady autorádií i to, zda se pro něj vůbec zapne zesilovač. Tlačítkem reproduktoru si před uložením přehrajte na streamu zkušební tón.</string>
+    <string name="audio_routing">Směrování zvuku</string>
+    <string name="audio_routing_summary">Jak je zvuk z Android Auto a CarPlay označen pro systém.</string>
+    <string name="audio_routing_auto">Automaticky</string>
+    <string name="audio_routing_streams">Streamy Androidu</string>
+    <string name="audio_routing_car">Využití zvuku v autě (Android Automotive)</string>
+    <string name="audio_routing_help">Automaticky: Využití zvuku v autě v autě s Android Automotive, streamy Androidu na jakémkoli jiném autorádiu.\n\nStreamy Androidu: Každý kanál hraje jako dosud na streamu zvoleném níže. Zvolte, pokud s využitím zvuku v autě chybí zvuk.\n\nVyužití zvuku v autě: Označuje zvuk stejně jako vestavěné aplikace auta, takže pokyny používají hlasitost navigace a hudbu ztiší, místo aby ji pozastavily. Zvolte, pokud vaše autorádio směruje zvuk takto, ale není rozpoznáno.</string>
+    <string name="audio_routing_car_hint">Využití zvuku v autě je aktivní, takže volby streamů níže neplatí.</string>
     <string name="audio_channel_media">Média</string>
     <string name="audio_channel_media_description">Přehrávání aplikací: hudba, podcasty, rádio a audioknihy. Jediný kanál posílaný stereo (48 kHz).</string>
     <string name="audio_channel_media_summary">Přehrávání z aplikací: hudba, podcasty, rádio, audioknihy. Stereo, 48 kHz.</string>

@@ -1448,6 +1448,13 @@
     <string name="audio_stream_settings">Fluxos de áudio</string>
     <string name="audio_stream_settings_description">Escolha o fluxo do sistema em que cada canal do Android Auto toca.</string>
     <string name="audio_stream_settings_info">O Android Auto envia áudio em três canais: Mídia, Orientação e Sons do sistema. Cada um chega à central multimídia por um fluxo do sistema, e o fluxo escolhido define a tecla de volume que ele segue e, em muitas centrais, se o amplificador é ativado para ele. Use o botão do alto-falante para ouvir um tom de teste no fluxo antes de salvar.</string>
+    <string name="audio_routing">Roteamento de áudio</string>
+    <string name="audio_routing_summary">Como o áudio do Android Auto e do CarPlay é identificado para o sistema.</string>
+    <string name="audio_routing_auto">Automático</string>
+    <string name="audio_routing_streams">Fluxos do Android</string>
+    <string name="audio_routing_car">Usos de áudio do carro (Android Automotive)</string>
+    <string name="audio_routing_help">Automático: usos de áudio do carro em um carro com Android Automotive, fluxos do Android em qualquer outra central.\n\nFluxos do Android: cada canal toca no fluxo escolhido abaixo, como antes. Escolha esta opção se o som sumir com os usos de áudio do carro.\n\nUsos de áudio do carro: identifica o som como os apps integrados do carro fazem, para que as orientações usem o volume de navegação e abaixem a música em vez de pausá-la. Escolha esta opção se a sua central roteia o áudio assim, mas não é detectada.</string>
+    <string name="audio_routing_car_hint">Os usos de áudio do carro estão ativos, então as opções de fluxo abaixo não se aplicam.</string>
     <string name="audio_channel_media">Mídia</string>
     <string name="audio_channel_media_description">Reprodução dos aplicativos: música, podcasts, rádio e audiolivros. O único canal enviado em estéreo (48 kHz).</string>
     <string name="audio_channel_media_summary">Reprodução de apps: música, podcasts, rádio, audiolivros. Estéreo, 48 kHz.</string>

@@ -243,8 +243,7 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     private fun quiesceWirelessForWiredSession() {}
     private fun wifiLockHeldForMs(): Long? = null
     private fun cancelProjectionRaiseDeadline() {}
-    private fun armProjectionRaiseDeadline(value: Any) {}
-    private fun launchAapProjectionActivity() = Unit
+    private fun raiseProjectionOrRunScreenless() {}
     private fun sendBroadcast(intent: Intent) {}
     // XYAUTO
     private fun maybeAutoResumePlaybackOnReconnect() {}

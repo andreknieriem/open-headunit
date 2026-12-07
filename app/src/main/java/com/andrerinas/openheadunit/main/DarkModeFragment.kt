@@ -548,7 +548,8 @@ class DarkModeFragment : Fragment(), SensorEventListener {
         val ctx = requireContext()
         MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
             .setTitle(R.string.theme_signal_detect)
-            .setMessage(R.string.theme_signal_detect_state_question)
+            .setMessage(getString(R.string.theme_signal_detect_help) + "\n\n" +
+                getString(R.string.theme_signal_detect_state_question))
             .setPositiveButton(R.string.theme_signal_state_dark) { _, _ -> beginThemeSignalDetect(true) }
             .setNegativeButton(R.string.theme_signal_state_light) { _, _ -> beginThemeSignalDetect(false) }
             .setNeutralButton(R.string.cancel, null)

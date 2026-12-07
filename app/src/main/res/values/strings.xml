@@ -371,6 +371,7 @@
     <string name="theme_signal_use_detected">Use this signal</string>
     <string name="theme_signal_help">Some head units keep their light/dark theme in their own system setting and never change the Android night mode. The app then follows that setting, and the system bar colors per theme change with it.</string>
     <string name="theme_signal_detect">Detect from theme switch</string>
+    <string name="theme_signal_detect_help">The app will find the setting where the head unit keeps its theme.\n\n1. Tell the app which theme the head unit shows now.\n2. Switch the head unit to the other theme by hand, not through the automatic headlight switching, so the brightness does not change.\n3. Wait 2-3 seconds and come back to the app. The window may appear again, that is normal.\n4. Press Done. The app lists the settings that changed with the theme; pick the right one (usually there is only one) and the dark and light values are filled in.\n\nIf nothing is found, try again, or pick the key by hand with Browse settings.</string>
     <string name="theme_signal_detect_state_question">Which theme is the head unit showing right now?</string>
     <string name="theme_signal_detect_switch">Switch the theme on the head unit, wait a few seconds, then press Done.</string>
     <string name="theme_signal_detect_done">Done</string>

@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Forgalmi késés: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Sötét mód (Android Auto)</string>
+    <string name="night_mode_carplay">Sötét mód (CarPlay)</string>
     <string name="night_mode_help">Megadja, mikor mutatja az Android Auto a sötét megjelenését. Az alkalmazás közli a telefonnal, hogy nappal vagy éjszaka van, és a telefon vált a képernyőin. Az „Auto” a napkeltét és napnyugtát követi. Az „Autó fényszóró jelzés” az ILL+ jelet olvassa azokon az egységeken, amelyek jelentik. A többi mód úgy működik, mint a fenti alkalmazásbeállításnál.</string>
     <string name="night_mode_threshold">Éjszakai mód küszöbértéke</string>
     <string name="enter_threshold_value">Add meg a küszöbértéket</string>
@@ -114,6 +115,7 @@
     <string name="car_signal_headlights_on">Be</string>
     <string name="car_signal_headlights_off">Ki</string>
     <string name="car_signal_calibration_saved">Az ILL+ kalibrálás mentve és alkalmazva</string>
+    <string name="theme_signal_help">Egyes fejegységek a világos/sötét témát saját rendszerbeállításban tárolják, és soha nem váltják át az Android éjszakai módját. Az alkalmazás ilyenkor ezt a beállítást követi, és a témánkénti rendszersáv-színek is vele együtt változnak.</string>
     <string name="night_mode_start">Éjszakai mód kezdete</string>
     <string name="night_mode_end">Éjszakai mód vége</string>
     <string name="night_mode_time_help">A sötét mód naponta a kezdési időtől a befejezési időig be van kapcsolva. Az időtartam átnyúlhat éjfélen, például 22:00-tól 06:00-ig. Az időpontok az egység óráját követik.</string>
@@ -338,6 +340,9 @@
     <string name="listen_for_usb_attach_label">Csatlakoztatott telefonok/AA donglik felismerése</string>
     <string name="listen_for_usb_attach_description">Az Android felkínálhatja az Open Headunit alkalmazást a csatlakoztatott telefonhoz vagy Android Auto donglihoz, és megjegyzi a választást. Kikapcsolt állapotban az Android nem kínálja fel. Használja az USB gombot, és minden alkalommal válaszoljon egy párbeszédablakban.</string>
     <string name="listen_for_usb_attach_summary">Az Android felkínálhatja az alkalmazást telefon vagy dongli csatlakoztatásakor.</string>
+    <string name="auto_request_usb_permission_label">USB-engedély automatikus kérése</string>
+    <string name="auto_request_usb_permission_summary">Automatikusan USB-hozzáférést kér, ha az Android nem nyitja meg az alkalmazást csatlakoztatáskor.</string>
+    <string name="auto_request_usb_permission_help">Hagyd bekapcsolva Android fejegységeken és állandóan csatlakoztatott USB-dongle-oknál, ahol a rendszer kihagyja az USB-választót vagy újraindítás után elfelejti az alapértelmezést. Kapcsold ki, ha más alkalmazással osztod meg az USB-eszközt, és csak az Android saját ablakát szeretnéd.</string>
     <string name="show_toast_messages">Felugró üzenetek megjelenítése</string>
     <string name="show_toast_messages_description">Állapotjelző felugró üzenetek megjelenítése csatlakozáskor, bontáskor és módváltáskor.</string>
     <string name="show_toast_messages_help">Rövid felugró üzeneteket mutat, ha telefon csatlakozik vagy leválik, és ha a kapcsolati mód megváltozik. Kapcsolja ki, hogy a képernyő tiszta maradjon. A hibáról vagy elutasításról szóló üzenetek továbbra is megjelennek.</string>
@@ -662,6 +667,8 @@
     <string name="overlay_field_memory">Szabad memória</string>
     <string name="overlay_field_wifi_signal">Wi-Fi-jel</string>
     <string name="overlay_field_wifi_signal_summary">Az egység által használt Wi-Fi-hálózat jele dBm-ben.</string>
+    <string name="overlay_field_bitrate">Kapcsolat bitrátája</string>
+    <string name="overlay_field_bitrate_summary">A telefon által visszafejtés után ennek az egységnek küldött adat Mbps-ben: összes, videó és hang.</string>
     <string name="performance_overlay_no_lines">Nincs sor</string>
     <string name="show_performance_overlay">Teljesítményjelző megjelenítése</string>
     <string name="overlay_position">Teljesítményjelző helye</string>
@@ -1233,6 +1240,7 @@
     <string name="static_bssid_enter_value">Adja meg a BSSID-t (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Az elérési pont BSSID-jének kézi megadása. Csak akkor szükséges, ha az eszközön egyetlen forrás sem ad meg ilyet; a napló felsorolja az összes megkérdezett forrást.</string>
     <string name="media_key_routing">Médiagombok küldése az Android Autónak</string>
+    <string name="media_key_routing_carplay">Send Media Buttons To CarPlay</string>
     <string name="media_key_routing_always">Mindig</string>
     <string name="media_key_routing_auto">Automatikus</string>
     <string name="media_key_routing_never">Soha</string>
@@ -1425,6 +1433,9 @@
     <string name="locked_gestures">Kézmozdulatok zárolt állapotban</string>
     <string name="locked_gestures_summary">Két ujj: balra vagy jobbra húzva számot vált, koppintva lejátszik vagy szüneteltet.</string>
     <string name="locked_gestures_help">Amíg ez az egység zárolva van, húzza két ujját jobbra a következő számhoz, balra az előzőhöz, vagy koppintson két ujjal a lejátszáshoz vagy szüneteltetéshez; egy rövid üzenet megnevezi az elküldött gombot. A kézmozdulatok csak médiagombként jutnak el a telefonig, amelyek csak a lejátszást vezérlik; az érintések soha nem jutnak el az Android Autóig. Egy ujjas érintés csak a „Zárolva” üzenetet mutatja.</string>
+    <string name="relock_idle">Újrazárolás tétlenség esetén</string>
+    <string name="relock_idle_summary">Használat nélkül eltelt idő után zárolja az egységet. A zárolt nézet a képernyőn marad.</string>
+    <string name="relock_idle_help">A feloldott egység addig marad nyitva, amíg a képernyő be van kapcsolva, a kivetítés pedig bekapcsolva tartja a képernyőt. Ha itt időt állít be, az egység magától zárol, amint a kivetítést ennyi ideig nem érintették meg, és gombot sem nyomtak meg. A képernyő egy pillanatra elsötétül, majd újra a zárolt nézetet mutatja. Ehhez szükség van a képernyő kikapcsolásának engedélyére, és csak akkor számít, amikor a kivetítés van előtérben.</string>
     <string name="audio_stream_settings">Hangfolyamok</string>
     <string name="audio_stream_settings_description">Válassza ki, melyik rendszerfolyamon szóljon az egyes Android Auto-csatornák hangja.</string>
     <string name="audio_stream_settings_info">Az Android Auto három csatornán küldi a hangot: Média, Útmutatás és Rendszerhangok. Mindegyik egy rendszerfolyamon jut el a fejegységhez, és a választott folyam dönti el, melyik hangerőgombra reagál, illetve sok fejegységnél azt is, hogy az erősítő egyáltalán bekapcsol-e hozzá. A hangszóró gombbal mentés előtt meghallgathat egy tesztjelet az adott folyamon.</string>
@@ -1586,12 +1597,16 @@
     <string name="pref_aa_exit_action_title">Android Auto kilépési művelet</string>
     <string name="pref_aa_exit_action_summary">Az Android Auto alkalmazásfiókjában a Kilépés gombra koppintáskor végrehajtott művelet.</string>
     <string name="pref_aa_exit_action_help">Megadja, mi történjen, ha az Android Autóban a Kilépésre koppint. A „Vissza a gyári indítóhoz” az egység saját kezdőképernyőjét mutatja. A „Vissza az alkalmazás kezdőlapjára” ennek az alkalmazásnak a kezdőképernyőjét mutatja. Ennél a kettőnél a telefon csatlakozva marad. A „Munkamenet bontása” befejezi a munkamenetet. Ha ez az alkalmazás a jármű indítója, a „Vissza a gyári indítóhoz” úgy működik, mint a „Vissza az alkalmazás kezdőlapjára”.</string>
+    <string name="exit_stops_everything">A Kilépés mindent leállít</string>
+    <string name="exit_stops_everything_summary">A Kilépés és a Leállítás az app szolgáltatását állítja le, nem csak a munkamenetet.</string>
+    <string name="exit_stops_everything_help">Bekapcsolva a kezdőképernyő Kilépés gombja és a vetítés kilépési párbeszédablakának Leállítás gombja leállítja az app szolgáltatását. Az automatikus indítás később újra elindíthatja. Kikapcsolva a Kilépés csak akkor zárja le a munkamenetet, ha valamelyik automatikus indítási beállítás be van kapcsolva. A Leválasztás gomb mindig csak a munkamenetet zárja le.</string>
     <string name="aa_exit_action_oem_launcher">Vissza a gyári indítóhoz (kicsinyítés)</string>
     <string name="aa_exit_action_app_home">Vissza az alkalmazás kezdőlapjára</string>
     <string name="aa_exit_action_disconnect">Munkamenet bontása</string>
     <string name="logs_copied_to_clipboard">A naplók a vágólapra másolva. Ha a napló nagyobb volt ~250 KB-nál, az Android vágólapkorlátja miatt csak az eleje és a vége lett átmásolva. A teljes napló itt található:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Nem sikerült a naplókat a vágólapra másolni</string>
     <string name="connecting_driver">Android Auto indítása ezzel: %s</string>
+    <string name="connecting_driver_carplay">CarPlay indítása ezzel: %s</string>
     <string name="connecting_driver_disconnected">%s nincs csatlakozva, felébresztés...</string>
     <string name="driver_device_disconnected">Nincs csatlakozva, felébresztés következik</string>
     <string name="no_usb_host_support">Ez a fejegység nem támogatja az USB-gazdagép módot, ezért a vezetékes Android Auto nem érhető el. Használjon vezeték nélküli kapcsolatot.</string>

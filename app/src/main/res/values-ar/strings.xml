@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">تأخير المرور: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d كم/س</string>
     <string name="night_mode">الوضع الداكن (Android Auto)</string>
+    <string name="night_mode_carplay">الوضع الداكن (CarPlay)</string>
     <string name="night_mode_help">يحدد متى يعرض Android Auto مظهره الداكن. يخبر التطبيق الهاتف بالنهار أو الليل، ويغيّر الهاتف شاشاته. «تلقائي» يتبع الشروق والغروب. «إشارة مصابيح السيارة» تقرأ إشارة ILL+ في الوحدات التي تبلّغ عنها. تعمل الأوضاع الأخرى كما في إعداد التطبيق أعلاه.</string>
     <string name="night_mode_threshold">عتبة الوضع الليلي</string>
     <string name="enter_threshold_value">أدخل قيمة العتبة</string>
@@ -114,6 +115,7 @@
     <string name="car_signal_headlights_on">تشغيل</string>
     <string name="car_signal_headlights_off">إيقاف</string>
     <string name="car_signal_calibration_saved">تم حفظ معايرة ILL+ وتطبيقها</string>
+    <string name="theme_signal_help">تحتفظ بعض الوحدات الرئيسية بالسمة الفاتحة/الداكنة في إعداد نظام خاص بها ولا تغيّر وضع الليل في أندرويد. يتبع التطبيق حينها هذا الإعداد، وتتغير معه ألوان أشرطة النظام لكل سمة.</string>
     <string name="night_mode_start">وقت بدء الوضع الليلي</string>
     <string name="night_mode_end">وقت انتهاء الوضع الليلي</string>
     <string name="night_mode_time_help">يعمل الوضع الداكن كل يوم من وقت البدء إلى وقت الانتهاء. يمكن أن يتجاوز النطاق منتصف الليل، مثل 22:00 إلى 06:00. تتبع الأوقات ساعة هذه الوحدة.</string>
@@ -339,6 +341,9 @@
     <string name="listen_for_usb_attach_label">اكتشاف الهاتف أو دونغل AA عند توصيله</string>
     <string name="listen_for_usb_attach_description">يتيح لنظام Android عرض Open Headunit عند توصيل هاتف أو دونغل Android Auto وتذكّر اختيارك. عند الإيقاف، لا يعرضه Android. استخدم زر USB وأجب عن مربع حوار في كل مرة.</string>
     <string name="listen_for_usb_attach_summary">يتيح لنظام Android عرض هذا التطبيق عند توصيل هاتف أو دونغل.</string>
+    <string name="auto_request_usb_permission_label">طلب إذن USB تلقائيًا</string>
+    <string name="auto_request_usb_permission_summary">طلب الوصول إلى USB تلقائيًا إذا لم يفتح Android هذا التطبيق عند التوصيل.</string>
+    <string name="auto_request_usb_permission_help">أبقِ هذا الخيار مفعّلًا لوحدات الرأس بنظام Android ودونغلات USB المتصلة دائمًا التي يتجاهل نظامها منتقي USB أو ينسى الإعدادات الافتراضية بعد إعادة التشغيل. أوقفه إذا كنت تشارك أجهزة USB مع تطبيق آخر وتريد أن يسأل نظام Android فقط.</string>
     <string name="show_toast_messages">إظهار الرسائل المنبثقة (Toast)</string>
     <string name="show_toast_messages_description">عرض الرسائل المنبثقة للحالة عند الاتصال والانفصال وتغيير الوضع.</string>
     <string name="show_toast_messages_help">يعرض رسائل منبثقة قصيرة عند اتصال هاتف أو انفصاله، وعند تغيير وضع الاتصال. أوقفه لإبقاء الشاشة خالية. تبقى الرسائل عن الفشل أو الرفض ظاهرة.</string>
@@ -663,6 +668,8 @@
     <string name="overlay_field_memory">الذاكرة الحرة</string>
     <string name="overlay_field_wifi_signal">إشارة Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">إشارة شبكة Wi-Fi التي انضمت إليها هذه الوحدة، بوحدة dBm.</string>
+    <string name="overlay_field_bitrate">معدل بيانات الرابط</string>
+    <string name="overlay_field_bitrate_summary">البيانات التي يرسلها الهاتف إلى هذا الجهاز بعد فك التشفير، بوحدة Mbps: الإجمالي والفيديو والصوت.</string>
     <string name="performance_overlay_no_lines">بدون أسطر</string>
     <string name="show_performance_overlay">إظهار لوحة الأداء</string>
     <string name="overlay_position">موضع لوحة الأداء</string>
@@ -1239,6 +1246,7 @@
     <string name="static_bssid_enter_value">أدخل BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">اضبط BSSID لنقطة الوصول يدويًا. لا يلزم إلا عندما لا يبلّغ عنه أي مصدر في هذا الجهاز؛ يذكر السجل كل مصدر تم الاستعلام عنه.</string>
     <string name="media_key_routing">إرسال أزرار الوسائط إلى Android Auto</string>
+    <string name="media_key_routing_carplay">إرسال أزرار الوسائط إلى CarPlay</string>
     <string name="media_key_routing_always">دائمًا</string>
     <string name="media_key_routing_auto">تلقائي</string>
     <string name="media_key_routing_never">أبدًا</string>
@@ -1429,6 +1437,9 @@
     <string name="locked_gestures">الإيماءات أثناء القفل</string>
     <string name="locked_gestures_summary">إصبعان: اسحب يسارًا أو يمينًا لتغيير المسار، وانقر للتشغيل أو الإيقاف المؤقت.</string>
     <string name="locked_gestures_help">أثناء قفل هذا الجهاز، اسحب بإصبعين إلى اليمين للمسار التالي، وإلى اليسار للمسار السابق، أو انقر بإصبعين للتشغيل أو الإيقاف المؤقت؛ وتظهر ملاحظة قصيرة باسم الزر المُرسَل. تصل الإيماءات إلى الهاتف كأزرار وسائط فقط، وهي تتحكم في التشغيل ولا شيء غيره؛ ولا يصل اللمس أبدًا إلى Android Auto. اللمس بإصبع واحد يعرض ملاحظة «مقفل» فقط.</string>
+    <string name="relock_idle">القفل مجددًا عند عدم النشاط</string>
+    <string name="relock_idle_summary">يقفل هذا الجهاز بعد مدة بلا استخدام. يبقى عرض القفل ظاهرًا.</string>
+    <string name="relock_idle_help">يبقى الجهاز غير المقفل مفتوحًا ما دامت شاشته مضاءة، والعرض يُبقي الشاشة مضاءة. عند ضبط مدة هنا، يقفل الجهاز نفسه عندما لا يُلمس العرض ولا يُضغط أي مفتاح طوال تلك المدة. تُظلم الشاشة للحظة، ثم يظهر عرض القفل مجددًا. يتطلب ذلك إذن إطفاء الشاشة، ولا تُحتسب المدة إلا عندما يكون العرض في المقدمة.</string>
     <string name="audio_stream_settings">تدفقات الصوت</string>
     <string name="audio_stream_settings_description">اختر تدفق النظام الذي تُشغَّل عليه كل قناة من قنوات Android Auto.</string>
     <string name="audio_stream_settings_info">يرسل Android Auto الصوت عبر ثلاث قنوات: الوسائط، والإرشادات، وأصوات النظام. تصل كل قناة إلى وحدة الرأس عبر تدفق نظام، والتدفق الذي تختاره يحدد مفتاح مستوى الصوت الذي تتبعه، وفي كثير من الوحدات ما إذا كان مكبر الصوت سيعمل لها أصلًا. استخدم زر السماعة لسماع نغمة اختبار على التدفق قبل الحفظ.</string>
@@ -1590,6 +1601,9 @@
     <string name="pref_aa_exit_action_title">إجراء الخروج من Android Auto</string>
     <string name="pref_aa_exit_action_summary">الإجراء عند النقر على خروج داخل قائمة تطبيقات Android Auto.</string>
     <string name="pref_aa_exit_action_help">يحدد ما يحدث عند لمس «خروج» في Android Auto. «العودة إلى المشغل الأصلي» يعرض الشاشة الرئيسية للوحدة نفسها. «العودة إلى الصفحة الرئيسية للتطبيق» يعرض الشاشة الرئيسية لهذا التطبيق. مع هذين الخيارين يبقى الهاتف متصلًا. «قطع الاتصال» ينهي الجلسة. عندما يكون هذا التطبيق مشغّل السيارة، يعمل «العودة إلى المشغل الأصلي» مثل «العودة إلى الصفحة الرئيسية للتطبيق».</string>
+    <string name="exit_stops_everything">الخروج يوقف كل شيء</string>
+    <string name="exit_stops_everything_summary">الخروج والإيقاف ينهيان خدمة التطبيق، لا الجلسة فقط.</string>
+    <string name="exit_stops_everything_help">عند التشغيل، يوقف الخروج في الشاشة الرئيسية والإيقاف في حوار الخروج من العرض خدمة التطبيق. قد يعيد التشغيل التلقائي تشغيلها لاحقًا. عند الإيقاف، ينهي الخروج الجلسة فقط إذا كان أحد إعدادات التشغيل التلقائي مفعّلًا. زر قطع الاتصال ينهي الجلسة فقط دائمًا.</string>
     <string name="aa_exit_action_oem_launcher">العودة إلى المشغل الأصلي (تصغير)</string>
     <string name="aa_exit_action_app_home">العودة إلى الصفحة الرئيسية للتطبيق</string>
     <string name="aa_exit_action_disconnect">قطع الاتصال</string>
@@ -1597,6 +1611,7 @@
 %s</string>
     <string name="logs_copy_to_clipboard_failed">فشل نسخ السجلات إلى الحافظة</string>
     <string name="connecting_driver">بدء تشغيل Android Auto باستخدام %s</string>
+    <string name="connecting_driver_carplay">بدء تشغيل CarPlay باستخدام %s</string>
     <string name="connecting_driver_disconnected">%s غير متصل، جارٍ إيقاظه...</string>
     <string name="driver_device_disconnected">غير متصل، سيتم إيقاظه</string>
     <string name="no_usb_host_support">هذه الوحدة لا تدعم وضع USB Host، لذا فإن Android Auto السلكي غير متاح. يرجى استخدام اتصال لاسلكي.</string>

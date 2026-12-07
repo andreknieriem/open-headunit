@@ -47,6 +47,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.CredentialFiel
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.LocalHotspotPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaWakeDamagePolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtProbe
+import com.andrerinas.openheadunit.input.IdleRelockPolicy
 import com.andrerinas.openheadunit.input.MediaKeyRoutingPolicy
 import com.andrerinas.openheadunit.location.SpeedVolumePolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.ObservedP2pCredentials
@@ -72,11 +73,14 @@ import com.andrerinas.openheadunit.main.settings.DisplaysChoices
 import com.andrerinas.openheadunit.main.settings.SettingItem
 import com.andrerinas.openheadunit.main.settings.showNumericInputDialog
 import com.andrerinas.openheadunit.main.settings.SettingsAdapter
+import com.andrerinas.openheadunit.main.settings.confirmRemoveScreenOffGrant
+import com.andrerinas.openheadunit.main.settings.requestScreenOffGrant
 import com.andrerinas.openheadunit.main.settings.SettingsCategory
 import com.andrerinas.openheadunit.main.settings.SettingsFilterPolicy
 import com.andrerinas.openheadunit.main.settings.SettingsHeaderController
 import com.andrerinas.openheadunit.main.settings.SettingsLayoutPolicy
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.utils.AppPermissions
 import com.andrerinas.openheadunit.utils.AppThemeManager
 import com.andrerinas.openheadunit.utils.Settings
@@ -147,7 +151,7 @@ class SettingsFragment : Fragment() {
     // Wireless items here only appear in Basic when the user connects wirelessly (see filterSettings).
     private val basicSettingIds = setOf(
         // General
-        "autoOptimize", "projectionPlatform", "connectionMode", "appLanguage", "listenForUsbDevices", "usbWirelessDongle",
+        "autoOptimize", "projectionPlatform", "connectionMode", "appLanguage", "listenForUsbDevices", "autoRequestUsbPermission", "usbWirelessDongle",
         // Apple CarPlay
         "carPlayBoxEnabled", "carPlayNativeEnabled", "carPlayNativeStatus", "carPlayIdentityImport", "carPlayBluetoothAddress",
         // Wireless (shown in Basic only when WiFi is among the selected connection modes).
@@ -233,6 +237,7 @@ class SettingsFragment : Fragment() {
     private var pendingAudioTimeCorrectionMode by pending::audioMatchingMode
     private var pendingUseLibusb by pending::useLibusb
     private var pendingListenForUsbDevices by pending::listenForUsbDevices
+    private var pendingAutoRequestUsbPermission by pending::autoRequestUsbPermission
     private var pendingUsbWirelessDongle by pending::usbWirelessDongle
     private var pendingAudioQueueCapacity by pending::audioQueueCapacity
     private var pendingShowToastMessages by pending::showToastMessages
@@ -294,8 +299,8 @@ class SettingsFragment : Fragment() {
     private var pendingFloatingButtonXPercent by pending::floatingButtonXPercent
     private var pendingFloatingButtonYPercent by pending::floatingButtonYPercent
     private var pendingAaExitAction by pending::aaExitAction
+    private var pendingExitStopsEverything by pending::exitStopsEverything
     private var pendingVideoFitMode by pending::videoFitMode
-    private var pendingForcedScale by pending::forcedScale
     private var pendingHudMirroring by pending::hudMirroring
 
     private var pendingKillOnDisconnect by pending::killOnDisconnect
@@ -304,6 +309,7 @@ class SettingsFragment : Fragment() {
     private var pendingShowOverLockScreen by pending::showOverLockScreen
     private var pendingNightOverlayWhileLocked by pending::nightOverlayWhileLocked
     private var pendingLockedGestures by pending::lockedGestures
+    private var pendingRelockIdleSeconds by pending::relockIdleSeconds
 
     // Custom Insets
     private var pendingInsetLeft by pending::insetLeft
@@ -741,9 +747,9 @@ class SettingsFragment : Fragment() {
         pendingFloatingButtonXPercent?.let { if (it != settings.floatingButtonXPercent) settings.floatingButtonXPercent = it }
         pendingFloatingButtonYPercent?.let { if (it != settings.floatingButtonYPercent) settings.floatingButtonYPercent = it }
         pendingAaExitAction?.let { if (it != settings.rawAaExitAction) settings.rawAaExitAction = it }
+        pendingExitStopsEverything?.let { if (it != settings.exitStopsEverything) settings.exitStopsEverything = it }
         FloatingButtonManager.update(requireContext())
         pendingVideoFitMode?.let { if (it != settings.videoFitMode) settings.videoFitMode = it }
-        pendingForcedScale?.let { if (it != settings.forcedScale) settings.forcedScale = it }
         pendingHudMirroring?.let { if (it != settings.hudMirroring) settings.hudMirroring = it }
 
         pendingKillOnDisconnect?.let { if (it != settings.rawKillOnDisconnect) settings.rawKillOnDisconnect = it }
@@ -758,6 +764,7 @@ class SettingsFragment : Fragment() {
             }
         }
         pendingLockedGestures?.let { if (it != settings.lockedGestures) settings.lockedGestures = it }
+        pendingRelockIdleSeconds?.let { if (it != settings.relockIdleSeconds) settings.relockIdleSeconds = it }
         pendingAutoEnableHotspot?.let { if (it != settings.autoEnableHotspot) settings.autoEnableHotspot = it }
         // Read by every discovery sweep and by the home, so neither needs a restart. Written even
         // when unchanged: a unit that never chose reads its choice off "Auto-Enable Hotspot", and
@@ -771,6 +778,7 @@ class SettingsFragment : Fragment() {
             Settings.syncListenForUsbDevicesToDeviceStorage(requireContext(), it)
             Settings.setUsbAttachedActivityEnabled(requireContext(), it)
         }
+        pendingAutoRequestUsbPermission?.let { if (it != settings.autoRequestUsbPermission) settings.autoRequestUsbPermission = it }
         pendingUsbWirelessDongle?.let { if (it != settings.usbWirelessDongle) settings.usbWirelessDongle = it }
         pendingNarrowBandProfileCap?.let { if (it != settings.narrowBandProfileCap) settings.narrowBandProfileCap = it }
         pendingDebugVideoLowLatency?.let { if (it != settings.debugVideoLowLatency) settings.debugVideoLowLatency = it }
@@ -1085,6 +1093,19 @@ class SettingsFragment : Fragment() {
             isChecked = pendingListenForUsbDevices ?: true,
             onCheckedChanged = { isChecked ->
                 pendingListenForUsbDevices = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "autoRequestUsbPermission",
+            nameResId = R.string.auto_request_usb_permission_label,
+            descriptionResId = R.string.auto_request_usb_permission_summary,
+            helpResId = R.string.auto_request_usb_permission_help,
+            isChecked = pendingAutoRequestUsbPermission ?: true,
+            onCheckedChanged = { isChecked ->
+                pendingAutoRequestUsbPermission = isChecked
                 checkChanges()
                 updateSettingsList()
             }
@@ -1888,22 +1909,6 @@ class SettingsFragment : Fragment() {
             }
         ))
 
-        if (pendingViewMode == Settings.ViewMode.SURFACE) {
-            items.add(SettingItem.ToggleSettingEntry(
-                stableId = "forcedScale",
-                nameResId = R.string.forced_scale,
-                descriptionResId = R.string.forced_scale_summary,
-                helpResId = R.string.forced_scale_description,
-                isChecked = pendingForcedScale ?: settings.forcedScale,
-                onCheckedChanged = { isChecked ->
-                    pendingForcedScale = isChecked
-                    requiresRestart = true
-                    checkChanges()
-                    updateSettingsList()
-                }
-            ))
-        }
-
         items.add(SettingItem.ToggleSettingEntry(
             stableId = "hudMirroring",
             nameResId = R.string.hud_mirroring,
@@ -2441,6 +2446,47 @@ class SettingsFragment : Fragment() {
                     updateSettingsList()
                 }
             ))
+
+            // An unlocked unit stays open while the projection keeps the screen on; this locks it again.
+            val relockChoices = IdleRelockPolicy.CHOICES_SECONDS
+            val relockSeconds = IdleRelockPolicy.normalize(pendingRelockIdleSeconds ?: settings.relockIdleSeconds)
+            val relockLabels = relockChoices.map { relockIdleLabel(it) }.toTypedArray()
+            items.add(SettingItem.SettingEntry(
+                stableId = "relockIdle",
+                nameResId = R.string.relock_idle,
+                descriptionResId = R.string.relock_idle_summary,
+                helpResId = R.string.relock_idle_help,
+                value = relockIdleLabel(relockSeconds),
+                onClick = { _ ->
+                    MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+                        .setTitle(R.string.relock_idle)
+                        .setSingleChoiceItems(relockLabels, relockChoices.indexOf(relockSeconds)) { dialog, which ->
+                            pendingRelockIdleSeconds = relockChoices[which]
+                            checkChanges()
+                            dialog.dismiss()
+                            updateSettingsList()
+                        }
+                        .show()
+                }
+            ))
+
+            // Locking needs the same device admin grant as "Turn the screen off too".
+            if (relockSeconds > 0) {
+                val granted = ScreenPower.hasLockGrant(requireContext())
+                items.add(SettingItem.SettingEntry(
+                    stableId = "relockScreenGrant",
+                    nameResId = R.string.external_power_grant_label,
+                    value = getString(if (granted) R.string.external_power_grant_allowed else R.string.external_power_grant_missing),
+                    onClick = { _ ->
+                        if (granted) confirmRemoveScreenOffGrant(this@SettingsFragment, "SettingsFragment") { updateSettingsList() }
+                        else requestScreenOffGrant(requireContext(), "SettingsFragment")
+                    }
+                ))
+                items.add(SettingItem.InfoBanner(
+                    stableId = "relockScreenGrantHint",
+                    textResId = R.string.external_power_grant_uninstall_hint
+                ))
+            }
         }
 
         if (!isCarLauncherActive) {
@@ -2469,6 +2515,19 @@ class SettingsFragment : Fragment() {
                 }
             ))
         }
+
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "exitStopsEverything",
+            nameResId = R.string.exit_stops_everything,
+            descriptionResId = R.string.exit_stops_everything_summary,
+            helpResId = R.string.exit_stops_everything_help,
+            isChecked = pendingExitStopsEverything ?: settings.exitStopsEverything,
+            onCheckedChanged = { isChecked ->
+                pendingExitStopsEverything = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
 
         // Lets automation apps such as Tasker rewrite this unit's setup and drive the log
         // capture. Connecting and disconnecting work with this off.
@@ -2544,7 +2603,7 @@ class SettingsFragment : Fragment() {
         val currentMediaKeyMode = pendingMediaKeyRouting ?: MediaKeyRoutingPolicy.Mode.ALWAYS
         items.add(SettingItem.SegmentedButtonSettingEntry(
             stableId = "mediaKeyRouting",
-            nameResId = R.string.media_key_routing,
+            nameResId = if (settings.showsAndroidAuto()) R.string.media_key_routing else R.string.media_key_routing_carplay,
             helpResId = R.string.media_key_routing_help,
             options = listOf(
                 getString(R.string.media_key_routing_always),
@@ -2955,7 +3014,8 @@ class SettingsFragment : Fragment() {
             PerformanceOverlayField.FRAME to getString(R.string.overlay_field_frame_age),
             PerformanceOverlayField.BATTERY to getString(R.string.overlay_field_battery),
             PerformanceOverlayField.MEMORY to getString(R.string.overlay_field_memory),
-            PerformanceOverlayField.WIFI to getString(R.string.overlay_field_wifi_signal)
+            PerformanceOverlayField.WIFI to getString(R.string.overlay_field_wifi_signal),
+            PerformanceOverlayField.BITRATE to getString(R.string.overlay_field_bitrate)
         )
         items.add(SettingItem.SettingEntry(
             stableId = "performanceOverlay",
@@ -2966,12 +3026,13 @@ class SettingsFragment : Fragment() {
                 overlayLabels,
                 getString(R.string.appearance_off),
                 getString(R.string.performance_overlay_no_lines),
-                getString(if (settings.overlayPosition == Settings.OverlayPosition.RIGHT) R.string.margin_right else R.string.margin_left).lowercase()
+                getString(if (settings.overlayPosition == Settings.OverlayPosition.RIGHT) R.string.margin_right else R.string.margin_left).lowercase(),
+                settings.overlayOrder
             ),
             searchKeywords = kw(
                 R.string.overlay_field_fps, R.string.overlay_field_cpu, R.string.overlay_field_temperature,
                 R.string.overlay_field_frame_age, R.string.overlay_field_battery, R.string.overlay_field_memory,
-                R.string.overlay_field_wifi_signal, R.string.overlay_position
+                R.string.overlay_field_wifi_signal, R.string.overlay_field_bitrate, R.string.overlay_position
             ),
             onClick = {
                 findNavController().navigate(R.id.action_settingsFragment_to_performanceOverlaySettingsFragment)
@@ -4411,6 +4472,13 @@ class SettingsFragment : Fragment() {
             requireContext(),
             nativeHost = (pendingWifiConnectionMode ?: settings.wifiConnectionMode) == WifiLauncherMode.NATIVE,
             hotspot = (pendingNativeApTransport ?: settings.nativeApStrategy) == NativeStrategy.HOTSPOT)
+
+    /** The label of one "Lock again when idle" choice: Disabled, seconds below a minute, minutes above. */
+    private fun relockIdleLabel(seconds: Int): String = when {
+        seconds <= 0 -> getString(R.string.disabled)
+        seconds < 60 -> getString(R.string.external_power_delay_value, seconds)
+        else -> getString(R.string.night_overlay_duration_minutes, seconds / 60)
+    }
 
     override fun onResume() {
         super.onResume()

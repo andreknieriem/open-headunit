@@ -1,10 +1,18 @@
 package com.andrerinas.openheadunit.connection.carplaybox
 
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.os.Build
 import com.andrerinas.openheadunit.aap.protocol.AudioConfigs
+import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.decoder.audio.AudioDecoder
 import com.andrerinas.openheadunit.decoder.audio.MicRecorder
 import com.andrerinas.openheadunit.decoder.video.VideoDecoder
+import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.utils.TsMainUiAudioChannel
 
 /** The manager reaches the decoders only through these, so video and audio never see each other. */
 interface BoxVideoSink {
@@ -61,31 +69,135 @@ class VideoDecoderBoxSink(private val videoDecoder: VideoDecoder) : BoxVideoSink
     override fun stop(reason: String) = videoDecoder.stop(reason)
 }
 
+interface BoxAudioFocus {
+    fun request(stream: Int, focusGain: Int)
+    fun abandon()
+}
+
+object NoOpBoxAudioFocus : BoxAudioFocus {
+    override fun request(stream: Int, focusGain: Int) = Unit
+    override fun abandon() = Unit
+}
+
+/**
+ * Acquires Android Audio Focus for CarPlay audio playback so OEM head units (e.g. Geely/Neusoft,
+ * Topway, FYT) route amplifier output to Android's audio stream, and releases it on session end.
+ */
+class AndroidBoxAudioFocus(context: Context) : BoxAudioFocus {
+    private val appContext = context.applicationContext
+    private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private val lock = Any()
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        AppLog.i("CarPlayAudioFocus: focus change=$change")
+    }
+    private var activeRequest: Any? = null // AudioFocusRequest on API 26+
+    private var activeStream: Int? = null
+    private var activeGain: Int? = null
+
+    override fun request(stream: Int, focusGain: Int) {
+        val am = audioManager ?: return
+        synchronized(lock) {
+            // Avoid redundant requests if we already hold permanent gain on the same stream.
+            if (activeGain == AudioManager.AUDIOFOCUS_GAIN && activeStream == stream && focusGain == AudioManager.AUDIOFOCUS_GAIN) {
+                return
+            }
+            abandonLocked(am)
+            val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val usage = when (stream) {
+                    AudioManager.STREAM_NOTIFICATION -> AudioAttributes.USAGE_NOTIFICATION
+                    AudioManager.STREAM_VOICE_CALL -> AudioAttributes.USAGE_VOICE_COMMUNICATION
+                    else -> AudioAttributes.USAGE_MEDIA
+                }
+                val contentType = if (usage == AudioAttributes.USAGE_MEDIA) {
+                    AudioAttributes.CONTENT_TYPE_MUSIC
+                } else {
+                    AudioAttributes.CONTENT_TYPE_SPEECH
+                }
+                val attrs = AudioAttributes.Builder()
+                    .setUsage(usage)
+                    .setContentType(contentType)
+                    .build()
+                val req = AudioFocusRequest.Builder(focusGain)
+                    .setAudioAttributes(attrs)
+                    .setWillPauseWhenDucked(false)
+                    .setOnAudioFocusChangeListener(focusListener)
+                    .build()
+                activeRequest = req
+                am.requestAudioFocus(req)
+            } else {
+                @Suppress("DEPRECATION")
+                am.requestAudioFocus(focusListener, stream, focusGain)
+            }
+            activeStream = stream
+            activeGain = focusGain
+            AppLog.i("CarPlayAudioFocus: request stream=$stream gain=$focusGain -> ${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "GRANTED" else "FAILED ($result)"}")
+            TsMainUiAudioChannel.restore(appContext, "CarPlay audio", true)
+        }
+    }
+
+    override fun abandon() {
+        val am = audioManager ?: return
+        synchronized(lock) {
+            if (activeStream == null && activeRequest == null) return
+            abandonLocked(am)
+            AppLog.i("CarPlayAudioFocus: abandoned")
+        }
+    }
+
+    private fun abandonLocked(am: AudioManager) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            (activeRequest as? AudioFocusRequest)?.let { am.abandonAudioFocusRequest(it) }
+            activeRequest = null
+        } else if (activeStream != null) {
+            @Suppress("DEPRECATION")
+            am.abandonAudioFocus(focusListener)
+        }
+        activeStream = null
+        activeGain = null
+    }
+}
+
 class AudioDecoderBoxSink(
     private val audioDecoder: AudioDecoder,
     private val settings: Settings,
+    private val focus: BoxAudioFocus = NoOpBoxAudioFocus,
 ) : BoxAudioSink {
 
     private var session: AudioDecoder.PlaybackSession? = null
 
     override fun open() {
+        if (!settings.enableAudioSink) return
         session = audioDecoder.openSession(AudioDecoder.PlaybackCallbacks())
     }
 
     override fun configure(channel: Int, format: CarPlayBoxAudioFormat.Format) {
+        if (!settings.enableAudioSink) return
         val s = session ?: return
+        val stream = AudioConfigs.stream(channel, settings)
+        focus.request(stream, focusGainFor(channel))
+        val offset = when (channel) {
+            Channel.ID_AUD -> settings.mediaVolumeOffset
+            Channel.ID_AU1 -> settings.guidanceVolumeOffset
+            Channel.ID_AU2 -> settings.systemVolumeOffset
+            else -> 0
+        }
+        val gain = (1.0f + (offset / 100.0f)).coerceIn(0.0f, 2.5f)
         audioDecoder.stop(channel, s)
         audioDecoder.start(
-            channel, AudioConfigs.stream(channel, settings), format.sampleRate, 16, format.channels,
+            channel, stream, format.sampleRate, 16, format.channels,
+            isAac = format.isAac,
+            gain = gain,
             audioLatencyMultiplier = settings.audioLatencyMultiplier,
             audioQueueCapacity = settings.audioQueueCapacity,
             attachHwDspEqualizer = settings.attachHwDspEqualizer,
             preferAAudio = settings.useAAudioOutput,
+            isAdts = false,
             session = s,
         )
     }
 
     override fun write(channel: Int, buf: ByteArray, off: Int, len: Int) {
+        if (!settings.enableAudioSink) return
         val s = session ?: return
         audioDecoder.decode(channel, buf, off, len, s)
     }
@@ -93,6 +205,15 @@ class AudioDecoderBoxSink(
     override fun close() {
         session?.let { audioDecoder.closeSession(it) }
         session = null
+        focus.abandon()
+    }
+
+    companion object {
+        internal fun focusGainFor(channel: Int): Int = when (channel) {
+            Channel.ID_AU1 -> AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+            Channel.ID_AU2 -> AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+            else -> AudioManager.AUDIOFOCUS_GAIN
+        }
     }
 }
 

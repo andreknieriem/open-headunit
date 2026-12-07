@@ -278,7 +278,7 @@ object SystemUI {
                 "inset-left", "inset-top", "inset-right", "inset-bottom",
                 "view-mode", Settings.KEY_SCREEN_ORIENTATION,
                 "fullscreen-mode", "start-in-fullscreen-mode",
-                "video-fit-mode", "stretch_to_fill", "forced_scale",
+                "video-fit-mode", "stretch_to_fill",
                 "dpi-floor-override", "display-size-preset" -> {
                     if (Looper.myLooper() == Looper.getMainLooper()) {
                         settingsChanged()

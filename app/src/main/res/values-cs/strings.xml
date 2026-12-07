@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Zdržení: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Tmavý režim (Android Auto)</string>
+    <string name="night_mode_carplay">Tmavý režim (CarPlay)</string>
     <string name="night_mode_help">Určuje, kdy Android Auto zobrazuje tmavý vzhled. Aplikace telefonu sdělí den nebo noc a telefon změní své obrazovky. „Auto“ se řídí východem a západem slunce. „Signál světlometů auta“ čte signál ILL+ u jednotek, které ho hlásí. Ostatní režimy fungují jako v nastavení aplikace výše.</string>
     <string name="night_mode_threshold">Práh nočního režimu</string>
     <string name="enter_threshold_value">Zadejte hodnotu prahu</string>
@@ -114,6 +115,7 @@
     <string name="car_signal_headlights_on">Zapnuto</string>
     <string name="car_signal_headlights_off">Vypnuto</string>
     <string name="car_signal_calibration_saved">Kalibrace ILL+ byla uložena a použita</string>
+    <string name="theme_signal_help">Některé hlavní jednotky ukládají světlý/tmavý motiv do vlastního systémového nastavení a nikdy nemění noční režim Androidu. Aplikace pak toto nastavení sleduje a barvy systémových lišt pro jednotlivé motivy se mění spolu s ním.</string>
     <string name="night_mode_start">Čas zahájení nočního režimu</string>
     <string name="night_mode_end">Čas ukončení nočního režimu</string>
     <string name="night_mode_time_help">Tmavý režim je každý den zapnutý od počátečního do koncového času. Rozsah může přecházet přes půlnoc, například 22:00 až 06:00. Časy se řídí hodinami této jednotky.</string>
@@ -339,6 +341,9 @@
     <string name="listen_for_usb_attach_label">Rozpoznávat připojené telefony/AA dongly</string>
     <string name="listen_for_usb_attach_description">Android může nabídnout aplikaci Open Headunit pro zapojený telefon nebo dongl Android Auto a zapamatuje si vaši volbu. Když je vypnuto, Android ji nenabízí. Použijte tlačítko USB a pokaždé odpovězte v dialogu.</string>
     <string name="listen_for_usb_attach_summary">Android může nabídnout tuto aplikaci po zapojení telefonu nebo donglu.</string>
+    <string name="auto_request_usb_permission_label">Automaticky žádat o oprávnění USB</string>
+    <string name="auto_request_usb_permission_summary">Automaticky požádat o přístup k USB, pokud Android tuto aplikaci při připojení neotevře.</string>
+    <string name="auto_request_usb_permission_help">Nechte zapnuté u autorádií s Androidem a trvale připojených USB adaptérů, kde systém přeskočí výběr USB nebo po restartu zapomene výchozí aplikaci. Vypněte, pokud sdílíte USB zařízení s jinou aplikací a chcete pouze systémový dialog Androidu.</string>
     <string name="show_toast_messages">Zobrazovat krátká oznámení</string>
     <string name="show_toast_messages_description">Zobrazit vyskakovací zprávy o stavu při připojení, odpojení a změně režimu.</string>
     <string name="show_toast_messages_help">Zobrazuje krátké vyskakovací zprávy, když se telefon připojí nebo odpojí a když se změní režim připojení. Vypněte, aby zůstala obrazovka čistá. Zprávy o selhání nebo odmítnutí se zobrazují dál.</string>
@@ -663,6 +668,8 @@
     <string name="overlay_field_memory">Volná paměť</string>
     <string name="overlay_field_wifi_signal">Signál Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Signál sítě Wi-Fi, ke které se jednotka připojila, v dBm.</string>
+    <string name="overlay_field_bitrate">Přenosová rychlost spojení</string>
+    <string name="overlay_field_bitrate_summary">Data, která telefon posílá do této jednotky po dešifrování, v Mbps: celkem, video a zvuk.</string>
     <string name="performance_overlay_no_lines">Žádné řádky</string>
     <string name="show_performance_overlay">Zobrazit výkonnostní překryv</string>
     <string name="overlay_position">Umístění výkonnostního překryvu</string>
@@ -1239,6 +1246,7 @@
     <string name="static_bssid_enter_value">Zadejte BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Nastavte BSSID přístupového bodu ručně. Potřeba jen tam, kde jej žádný zdroj v tomto zařízení neuvádí; protokol vypíše každý dotázaný zdroj.</string>
     <string name="media_key_routing">Odesílat mediální tlačítka do Android Auto</string>
+    <string name="media_key_routing_carplay">Odesílat mediální tlačítka do CarPlay</string>
     <string name="media_key_routing_always">Vždy</string>
     <string name="media_key_routing_auto">Automaticky</string>
     <string name="media_key_routing_never">Nikdy</string>
@@ -1429,6 +1437,9 @@
     <string name="locked_gestures">Gesta při zamčení</string>
     <string name="locked_gestures_summary">Dva prsty: přejetím doleva či doprava změníte skladbu, klepnutím přehrajete/pozastavíte.</string>
     <string name="locked_gestures_help">Dokud je tato jednotka zamčená, přejeďte dvěma prsty doprava pro další skladbu, doleva pro předchozí, nebo klepněte dvěma prsty pro přehrání či pozastavení; krátké oznámení ukáže odeslané tlačítko. Gesta se do telefonu dostanou jen jako mediální tlačítka, která ovládají pouze přehrávání; dotyky se do Android Auto nikdy nedostanou. Dotyk jedním prstem jen zobrazí oznámení „Zamčeno“.</string>
+    <string name="relock_idle">Znovu zamknout při nečinnosti</string>
+    <string name="relock_idle_summary">Zamkne tuto jednotku po době bez použití. Zamčené zobrazení zůstane na obrazovce.</string>
+    <string name="relock_idle_help">Odemčená jednotka zůstává otevřená, dokud svítí obrazovka, a projekce nechává obrazovku zapnutou. Je-li zde nastaven čas, jednotka se sama zamkne, jakmile se projekce po tuto dobu nikdo nedotkl a nestiskl žádnou klávesu. Obrazovka na okamžik ztmavne a pak znovu ukáže zamčené zobrazení. Je k tomu potřeba oprávnění vypínat obrazovku a počítá se to jen tehdy, když je projekce v popředí.</string>
     <string name="audio_stream_settings">Zvukové streamy</string>
     <string name="audio_stream_settings_description">Vyberte systémový stream, na kterém hraje každý kanál Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto posílá zvuk třemi kanály: Média, Navigace a Systémové zvuky. Každý se do autorádia dostane určitým systémovým streamem a zvolený stream určuje, kterým tlačítkem hlasitosti se řídí a u řady autorádií i to, zda se pro něj vůbec zapne zesilovač. Tlačítkem reproduktoru si před uložením přehrajte na streamu zkušební tón.</string>
@@ -1590,12 +1601,16 @@
     <string name="pref_aa_exit_action_title">Akce při ukončení Android Auto</string>
     <string name="pref_aa_exit_action_summary">Akce po klepnutí na Ukončit v nabídce aplikací Android Auto.</string>
     <string name="pref_aa_exit_action_help">Určuje, co se stane po klepnutí na Ukončit v Android Auto. „Návrat do OEM spouštěče“ zobrazí vlastní domovskou obrazovku této jednotky. „Zpět na úvod aplikace“ zobrazí domovskou obrazovku této aplikace. U těchto dvou zůstane telefon připojen. „Odpojit relaci“ ukončí relaci. Pokud je tato aplikace launcherem vozidla, „Návrat do OEM spouštěče“ funguje jako „Zpět na úvod aplikace“.</string>
+    <string name="exit_stops_everything">Konec vše zastaví</string>
+    <string name="exit_stops_everything_summary">Konec a Zastavit ukončí službu aplikace, ne jen relaci.</string>
+    <string name="exit_stops_everything_help">Když je zapnuto, Konec na domovské obrazovce a Zastavit v dialogu ukončení projekce zastaví službu aplikace. Automatické spuštění ji může později znovu spustit. Když je vypnuto, Konec ukončí jen relaci, pokud je zapnuté nějaké automatické spuštění. Tlačítko Odpojit vždy ukončí jen relaci.</string>
     <string name="aa_exit_action_oem_launcher">Návrat do OEM spouštěče (minimalizovat)</string>
     <string name="aa_exit_action_app_home">Zpět na úvod aplikace</string>
     <string name="aa_exit_action_disconnect">Odpojit relaci</string>
     <string name="logs_copied_to_clipboard">Protokoly byly zkopírovány do schránky. Pokud byl protokol větší než ~250 KB, zkopíroval se jen začátek a konec kvůli limitu schránky Androidu. Celý protokol je uložen v:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Kopírování protokolů do schránky se nezdařilo</string>
     <string name="connecting_driver">Spouštění Android Auto s %s</string>
+    <string name="connecting_driver_carplay">Spouštění CarPlay s %s</string>
     <string name="connecting_driver_disconnected">Zařízení %s je odpojeno, probouzí se…</string>
     <string name="driver_device_disconnected">Odpojeno, bude probuzeno</string>
     <string name="no_usb_host_support">Tato jednotka nepodporuje režim hostitele USB, proto kabelové Android Auto není k dispozici. Použijte bezdrátové připojení.</string>

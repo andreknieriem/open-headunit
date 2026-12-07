@@ -10,7 +10,6 @@ import com.andrerinas.openheadunit.aap.VehicleIdentityPolicy
 import com.andrerinas.openheadunit.aap.GalConnectionContract
 import com.andrerinas.openheadunit.aap.GalMediaOffer
 import com.andrerinas.openheadunit.aap.applyGuidanceConfigurations
-import com.andrerinas.openheadunit.aap.VehicleTypePolicy
 import com.andrerinas.openheadunit.input.KeyCode
 import com.andrerinas.openheadunit.aap.protocol.AudioConfigs
 import com.andrerinas.openheadunit.aap.protocol.Channel
@@ -21,6 +20,7 @@ import com.andrerinas.openheadunit.aap.protocol.proto.Sensors
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiBandCapability
 import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.CarLink
 import com.andrerinas.openheadunit.utils.DisplayTargets
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.decoder.video.AuxDisplayProfilePolicy
@@ -73,8 +73,16 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
                 service.id = Channel.ID_SEN
                 service.sensorSourceService = Control.Service.SensorSourceService.newBuilder().also { sources ->
                     sources.addSensors(makeSensorType(Sensors.SensorType.DRIVING_STATUS))
-                    if (settings.useGpsForNavigation) {
+                    if (LocationSourceAnnouncementPolicy.announcesLocation(
+                            settings.useGpsForNavigation,
+                            App.provide(context).commManager.isLoopbackSession)) {
                         sources.addSensors(makeSensorType(Sensors.SensorType.LOCATION))
+                    } else if (settings.useGpsForNavigation) {
+                        // Named the way the audio-sink skip is, so a reporter reads a decision
+                        // rather than a head unit whose GPS stopped working.
+                        AppLog.i("Self Mode is projecting this device to itself, so Android Auto " +
+                                "reads this device's location directly and the head unit GPS " +
+                                "sensor is not announced - this is not a fault")
                     }
 
                     // Always announce Night sensor, as we control it via NightModeManager
@@ -379,8 +387,8 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
             // make/model/year and a hash of this id, and on a hit it stamps the stored vehicle type
             // over the one we declare. A different id misses that lookup, so our claim survives;
             // reusing one would make a changed type arrive as the old one.
-            val vehicleType = VehicleTypePolicy.vehicleType(
-                settings.vehicleType, settings.useHeadUnitMicrophone)
+            // One unit may serve two vehicles: the car's own Bluetooth says which this session is.
+            val vehicleType = CarLink.typeForSession(context, settings)
             val announcedVehicleId = VehicleIdentityPolicy.vehicleId(settings.vehicleId, vehicleType)
 
             return Control.ServiceDiscoveryResponse.newBuilder().apply {

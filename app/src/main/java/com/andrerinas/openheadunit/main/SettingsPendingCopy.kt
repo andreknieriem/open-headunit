@@ -51,6 +51,7 @@ class SettingsPendingCopy {
     var audioMatchingMode: com.andrerinas.openheadunit.decoder.audio.AudioTimeCorrectionMode? = null
     var useLibusb: Boolean? = null
     var listenForUsbDevices: Boolean? = null
+    var autoRequestUsbPermission: Boolean? = null
     var usbWirelessDongle: Boolean? = null
     var audioQueueCapacity: Int? = null
     var showToastMessages: Boolean? = null
@@ -101,8 +102,8 @@ class SettingsPendingCopy {
     var floatingButtonXPercent: Int? = null
     var floatingButtonYPercent: Int? = null
     var aaExitAction: Settings.ExitAction? = null
+    var exitStopsEverything: Boolean? = null
     var videoFitMode: Settings.VideoFitMode? = null
-    var forcedScale: Boolean? = null
     var hudMirroring: Boolean? = null
     var killOnDisconnect: Boolean? = null
     var autoKillOemApps: Boolean? = null
@@ -110,6 +111,7 @@ class SettingsPendingCopy {
     var showOverLockScreen: Boolean? = null
     var nightOverlayWhileLocked: Boolean? = null
     var lockedGestures: Boolean? = null
+    var relockIdleSeconds: Int? = null
     var insetLeft: Int? = null
     var insetTop: Int? = null
     var insetRight: Int? = null
@@ -157,6 +159,7 @@ class SettingsPendingCopy {
         audioMatchingMode = settings.audioMatchingMode
         useLibusb = settings.useLibusb
         listenForUsbDevices = settings.listenForUsbDevices
+        autoRequestUsbPermission = settings.autoRequestUsbPermission
         usbWirelessDongle = settings.usbWirelessDongle
         audioQueueCapacity = settings.audioQueueCapacity
         showToastMessages = settings.showToastMessages
@@ -207,8 +210,8 @@ class SettingsPendingCopy {
         floatingButtonXPercent = settings.floatingButtonXPercent
         floatingButtonYPercent = settings.floatingButtonYPercent
         aaExitAction = settings.rawAaExitAction
+        exitStopsEverything = settings.exitStopsEverything
         videoFitMode = settings.videoFitMode
-        forcedScale = settings.forcedScale
         hudMirroring = settings.hudMirroring
         killOnDisconnect = settings.rawKillOnDisconnect
         autoKillOemApps = settings.autoKillOemApps
@@ -216,6 +219,7 @@ class SettingsPendingCopy {
         showOverLockScreen = settings.showOverLockScreen
         nightOverlayWhileLocked = settings.nightOverlayWhileLocked
         lockedGestures = settings.lockedGestures
+        relockIdleSeconds = settings.relockIdleSeconds
         insetLeft = settings.insetLeft
         insetTop = settings.insetTop
         insetRight = settings.insetRight
@@ -269,6 +273,7 @@ class SettingsPendingCopy {
         audioMatchingMode != settings.audioMatchingMode ||
         useLibusb != settings.useLibusb ||
         listenForUsbDevices != settings.listenForUsbDevices ||
+        autoRequestUsbPermission != settings.autoRequestUsbPermission ||
         usbWirelessDongle != settings.usbWirelessDongle ||
         audioQueueCapacity != settings.audioQueueCapacity ||
         showToastMessages != settings.showToastMessages ||
@@ -319,8 +324,8 @@ class SettingsPendingCopy {
         floatingButtonXPercent != settings.floatingButtonXPercent ||
         floatingButtonYPercent != settings.floatingButtonYPercent ||
         aaExitAction != settings.rawAaExitAction ||
+        exitStopsEverything != settings.exitStopsEverything ||
         videoFitMode != settings.videoFitMode ||
-        forcedScale != settings.forcedScale ||
         hudMirroring != settings.hudMirroring ||
         killOnDisconnect != settings.rawKillOnDisconnect ||
         autoKillOemApps != settings.autoKillOemApps ||
@@ -328,6 +333,7 @@ class SettingsPendingCopy {
         showOverLockScreen != settings.showOverLockScreen ||
         nightOverlayWhileLocked != settings.nightOverlayWhileLocked ||
         lockedGestures != settings.lockedGestures ||
+        relockIdleSeconds != settings.relockIdleSeconds ||
         insetLeft != settings.insetLeft ||
         insetTop != settings.insetTop ||
         insetRight != settings.insetRight ||

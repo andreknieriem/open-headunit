@@ -435,6 +435,9 @@ class AapTransport(
      */
     private val inboundRateMonitor = InboundRateMonitor()
 
+    internal val inboundTotals: InboundRateMonitor.Totals get() = inboundRateMonitor.totals
+    internal val inboundWindowEdge: InboundRateMonitor.Totals? get() = inboundRateMonitor.windowEdge
+
     /** Which Bluetooth profiles share the radio, printed beside each quiet window. */
     private val bluetoothLinkMonitor = BluetoothLinkMonitor(context)
 
@@ -854,7 +857,11 @@ class AapTransport(
                 "useHeadUnitMicrophone=${settings.useHeadUnitMicrophone}, " +
                 "available=${micRecorder.isAvailable})")
         }
-        aapAudio = AapAudio(audioDecoder, audioManager, settings)
+        // Asked lazily: the session is still connecting here, so the endpoint that decides
+        // isLoopbackSession is not readable yet.
+        aapAudio = AapAudio(audioDecoder, audioManager, settings) {
+            App.provide(context).commManager.isLoopbackSession
+        }
         // A corrupt access unit is the one fault the phone cannot heal for us inside a GOP, and
         // hasRenderedThisSession is the gate that keeps this clear of the warm-up window
         // [WarmRelaunchKeyframePolicy] owns - the same gate VideoDecoder.notifyFrameDropped uses.

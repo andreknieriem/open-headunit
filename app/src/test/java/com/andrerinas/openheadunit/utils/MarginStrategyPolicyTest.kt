@@ -80,8 +80,8 @@ class MarginStrategyPolicyTest {
     fun `1080p on a wide panel needs no margin and no transform`() {
         for ((panelW, expectedPar) in listOf(1920 to 15000, 1440 to 11250)) {
             assertEquals(par, select(fill, panelW, 720, 1920, 1080))
-            assertEquals(1.0f, ProjectionGeometryPolicy.scaleX(fill, false, panelW, 720, 1920, 1080, 0, 0), 0.0001f)
-            assertEquals(1.0f, ProjectionGeometryPolicy.scaleY(fill, false, panelW, 720, 1920, 1080, 0, 0), 0.0001f)
+            assertEquals(1.0f, ProjectionGeometryPolicy.scaleX(fill, panelW, 720, 1920, 1080, 0, 0), 0.0001f)
+            assertEquals(1.0f, ProjectionGeometryPolicy.scaleY(fill, panelW, 720, 1920, 1080, 0, 0), 0.0001f)
             assertEquals(expectedPar, ProjectionGeometryPolicy.pixelAspectRatioE4(fill, panelW, 720, 1920, 1080, 0, 0))
         }
         assertEquals(12500, ProjectionGeometryPolicy.pixelAspectRatioE4(fill, 2400, 1080, 1920, 1080, 0, 0))

@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Ritardo traffico: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Modalità scura (Android Auto)</string>
+    <string name="night_mode_carplay">Modalità scura (CarPlay)</string>
     <string name="night_mode_help">Sceglie quando Android Auto mostra l\'aspetto scuro. L\'app comunica al telefono giorno o notte e il telefono cambia le sue schermate. Auto segue alba e tramonto. Segnale fari auto legge il segnale ILL+ sulle unità che lo forniscono. Le altre modalità funzionano come nell\'impostazione dell\'app qui sopra.</string>
     <string name="night_mode_threshold">Soglia modalità notte</string>
     <string name="enter_threshold_value">Inserisci valore soglia</string>
@@ -114,6 +115,7 @@
     <string name="car_signal_headlights_on">Accesi</string>
     <string name="car_signal_headlights_off">Spenti</string>
     <string name="car_signal_calibration_saved">Calibrazione ILL+ salvata e applicata</string>
+    <string name="theme_signal_help">Alcune autoradio conservano il tema chiaro/scuro in un\'impostazione di sistema propria e non cambiano mai la modalità notte di Android. L\'app segue allora quell\'impostazione e i colori delle barre di sistema per ogni tema cambiano con essa.</string>
     <string name="night_mode_start">Ora inizio modalità notte</string>
     <string name="night_mode_end">Ora fine modalità notte</string>
     <string name="night_mode_time_help">La modalità scura è attiva ogni giorno dall\'ora di inizio all\'ora di fine. L\'intervallo può superare la mezzanotte, ad esempio dalle 22:00 alle 06:00. Gli orari seguono l\'orologio di questa unità.</string>
@@ -370,6 +372,9 @@
     <string name="listen_for_usb_attach_label">Rileva smartphone/dongle AA collegati</string>
     <string name="listen_for_usb_attach_description">Android può proporre Open Headunit per uno smartphone o un dongle Android Auto collegato e ricorda la tua scelta. Se è disattivata, Android non lo propone. Usa il pulsante USB e rispondi a una finestra di dialogo ogni volta.</string>
     <string name="listen_for_usb_attach_summary">Android può proporre l\'app quando viene collegato uno smartphone o un dongle.</string>
+    <string name="auto_request_usb_permission_label">Richiedi automaticamente il permesso USB</string>
+    <string name="auto_request_usb_permission_summary">Richiede automaticamente l\'accesso USB se Android non apre questa app al collegamento.</string>
+    <string name="auto_request_usb_permission_help">Mantienilo attivo sulle autoradio Android e sui dongle USB sempre collegati il cui sistema salta il selettore USB o dimentica le app predefinite dopo il riavvio. Disattivalo se condividi i dispositivi USB con un\'altra app e vuoi solo la finestra di Android.</string>
     <string name="show_toast_messages">Mostra messaggi toast</string>
     <string name="show_toast_messages_description">Mostra popup di stato alla connessione, alla disconnessione e al cambio di modalità.</string>
     <string name="show_toast_messages_help">Mostra brevi messaggi a comparsa quando un telefono si connette o si disconnette e quando cambia la modalità di connessione. Disattivalo per tenere lo schermo libero. I messaggi su un errore o un rifiuto restano visibili.</string>
@@ -663,6 +668,8 @@
     <string name="overlay_field_memory">Memoria libera</string>
     <string name="overlay_field_wifi_signal">Segnale Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Segnale della rete Wi-Fi a cui l\'unità è collegata, in dBm.</string>
+    <string name="overlay_field_bitrate">Bitrate del collegamento</string>
+    <string name="overlay_field_bitrate_summary">Dati che il telefono invia a questa unità dopo la decifratura, in Mbps: totale, video e audio.</string>
     <string name="performance_overlay_no_lines">Nessuna riga</string>
     <string name="show_performance_overlay">Mostra pannello prestazioni</string>
     <string name="overlay_position">Posizione del pannello prestazioni</string>
@@ -1241,6 +1248,7 @@
     <string name="static_bssid_enter_value">Inserisci BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Imposta a mano il BSSID del punto di accesso. Serve solo se nessuna fonte su questo dispositivo ne indica uno; il log elenca ogni fonte interrogata.</string>
     <string name="media_key_routing">Invia i tasti multimediali ad Android Auto</string>
+    <string name="media_key_routing_carplay">Invia i tasti multimediali ad CarPlay</string>
     <string name="media_key_routing_always">Sempre</string>
     <string name="media_key_routing_auto">Automatico</string>
     <string name="media_key_routing_never">Mai</string>
@@ -1431,6 +1439,9 @@
     <string name="locked_gestures">Gesti con blocco attivo</string>
     <string name="locked_gestures_summary">Due dita: scorri a sinistra o a destra per cambiare brano, tocca per play/pausa.</string>
     <string name="locked_gestures_help">Finché questa unità è bloccata, scorri con due dita verso destra per il brano successivo, verso sinistra per il precedente, oppure tocca con due dita per riprodurre o mettere in pausa; un breve avviso indica il tasto inviato. I gesti arrivano al telefono solo come tasti multimediali, che controllano soltanto la riproduzione; i tocchi non arrivano mai ad Android Auto. Un tocco con un dito mostra solo l\'avviso «Bloccato».</string>
+    <string name="relock_idle">Blocca di nuovo se inattivo</string>
+    <string name="relock_idle_summary">Blocca questa unità dopo un periodo di inattività. La vista bloccata resta sullo schermo.</string>
+    <string name="relock_idle_help">Un\'unità sbloccata resta aperta finché lo schermo è acceso, e la proiezione tiene acceso lo schermo. Con un tempo impostato qui, l\'unità si blocca da sola quando la proiezione non viene toccata e nessun tasto viene premuto per quel tempo. Lo schermo si spegne per un attimo, poi mostra di nuovo la vista bloccata. Serve l\'autorizzazione a spegnere lo schermo e conta solo mentre la proiezione è in primo piano.</string>
     <string name="audio_stream_settings">Flussi audio</string>
     <string name="audio_stream_settings_description">Scegli il flusso di sistema su cui riprodurre ogni canale di Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto invia l\'audio su tre canali: Multimediale, Guida e Suoni di sistema. Ognuno raggiunge l\'autoradio su un flusso di sistema, e il flusso scelto determina il tasto del volume che segue e, su molte autoradio, se l\'amplificatore si attiva per esso. Usa il pulsante dell\'altoparlante per ascoltare un tono di prova sul flusso prima di salvare.</string>
@@ -1593,12 +1604,16 @@
     <string name="pref_aa_exit_action_title">Azione di uscita da Android Auto</string>
     <string name="pref_aa_exit_action_summary">Azione quando si tocca Esci nel menu delle app di Android Auto.</string>
     <string name="pref_aa_exit_action_help">Sceglie cosa succede quando tocchi Esci in Android Auto. Torna al launcher OEM mostra la schermata iniziale dell\'unità. Torna alla Home dell\'app mostra la schermata iniziale di questa app. Con queste due il telefono resta connesso. Disconnetti sessione termina la sessione. Se questa app è il launcher dell\'auto, Torna al launcher OEM funziona come Torna alla Home dell\'app.</string>
+    <string name="exit_stops_everything">Esci ferma tutto</string>
+    <string name="exit_stops_everything_summary">Esci e Interrompi terminano il servizio dell\'app, non solo la sessione.</string>
+    <string name="exit_stops_everything_help">Se attivo, Esci nella schermata iniziale e Interrompi nella finestra di uscita della proiezione fermano il servizio dell\'app. L\'avvio automatico può riavviarlo più tardi. Se disattivo, Esci termina solo la sessione quando è attiva un\'impostazione di avvio automatico. Il pulsante Disconnetti termina sempre solo la sessione.</string>
     <string name="aa_exit_action_oem_launcher">Torna al launcher OEM (Riduci a icona)</string>
     <string name="aa_exit_action_app_home">Torna alla Home dell\'app</string>
     <string name="aa_exit_action_disconnect">Disconnetti sessione</string>
     <string name="logs_copied_to_clipboard">Log copiati negli appunti. Se il log superava ~250 KB, sono stati copiati solo l\'inizio e la fine per rispettare il limite degli appunti di Android. Il log completo è salvato in:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Impossibile copiare i log negli appunti</string>
     <string name="connecting_driver">Avvio di Android Auto con %s</string>
+    <string name="connecting_driver_carplay">Avvio di CarPlay con %s</string>
     <string name="connecting_driver_disconnected">%s è disconnesso, riattivazione in corso...</string>
     <string name="driver_device_disconnected">Disconnesso, verrà riattivato</string>
     <string name="no_usb_host_support">Questa unità non supporta la modalità host USB; Android Auto via cavo non è disponibile. Usa una connessione wireless.</string>

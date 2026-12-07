@@ -300,6 +300,7 @@
     <string name="night_overlay_traffic_delay">Atraso de trânsito: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Modo escuro (Android Auto)</string>
+    <string name="night_mode_carplay">Modo escuro (CarPlay)</string>
     <string name="night_mode_help">Escolhe quando o Android Auto mostra o aspeto escuro. A aplicação diz ao telemóvel se é dia ou noite, e o telemóvel muda os seus ecrãs. Auto segue o nascer e o pôr do sol. Car Headlight Signal lê o sinal ILL+ nas unidades que o indicam. Os outros modos funcionam como na definição da aplicação acima.</string>
     <string name="night_mode_threshold">Limite do modo noturno</string>
     <string name="enter_threshold_value">Introduzir valor limite</string>
@@ -324,6 +325,7 @@
     <string name="car_signal_headlights_on">Ligados</string>
     <string name="car_signal_headlights_off">Desligados</string>
     <string name="car_signal_calibration_saved">Calibração ILL+ guardada e aplicada</string>
+    <string name="theme_signal_help">Algumas unidades principais guardam o tema claro/escuro numa definição própria do sistema e nunca alteram o modo noturno do Android. A aplicação segue então essa definição, e as cores das barras do sistema de cada tema mudam com ela.</string>
     <string name="night_mode_start">Hora de início do modo noturno</string>
     <string name="night_mode_end">Hora de fim do modo noturno</string>
     <string name="night_mode_time_help">O modo escuro fica ligado todos os dias da hora de início até à hora de fim. O intervalo pode passar da meia-noite, por exemplo das 22:00 às 06:00. As horas seguem o relógio desta unidade.</string>
@@ -602,6 +604,9 @@
     <string name="listen_for_usb_attach_label">Detetar telemóveis/dongles AA ligados</string>
     <string name="listen_for_usb_attach_description">O Android pode oferecer o Open Headunit para um telemóvel ou dongle Android Auto ligado e memorizar a sua escolha. Se estiver desativada, o Android não o oferece. Use o botão USB e responda a uma caixa de diálogo todas as vezes.</string>
     <string name="listen_for_usb_attach_summary">O Android pode oferecer esta app quando um telemóvel ou dongle é inserido.</string>
+    <string name="auto_request_usb_permission_label">Pedir permissão USB automaticamente</string>
+    <string name="auto_request_usb_permission_summary">Pede acesso USB automaticamente se o Android não abrir esta aplicação ao ligar.</string>
+    <string name="auto_request_usb_permission_help">Mantenha ativado em autorrádios Android e adaptadores USB ligados permanentemente cujo sistema ignora o seletor USB ou esquece as predefinições após reiniciar. Desative se partilha dispositivos USB com outra aplicação e prefere apenas o diálogo do Android.</string>
     <string name="show_toast_messages">Mostrar mensagens breves</string>
     <string name="show_toast_messages_description">Apresenta mensagens breves de estado ao ligar, desligar e alternar de modo.</string>
     <string name="show_toast_messages_help">Mostra mensagens curtas quando um telemóvel se liga ou desliga, e quando o modo de ligação muda. Desative para manter o ecrã livre. As mensagens sobre uma falha ou uma recusa continuam a aparecer.</string>
@@ -791,6 +796,9 @@
     <string name="pref_aa_exit_action_title">Ação ao sair do Android Auto</string>
     <string name="pref_aa_exit_action_summary">Ação ao tocar em Sair dentro da gaveta de aplicações do Android Auto.</string>
     <string name="pref_aa_exit_action_help">Escolhe o que acontece ao tocar em Sair no Android Auto. Regressar ao lançador de fábrica mostra o ecrã inicial da própria unidade. Regressar ao ecrã inicial da aplicação mostra o ecrã inicial desta aplicação. Com estas duas, o telemóvel continua ligado. Desligar sessão termina a sessão. Quando esta aplicação é o lançador do carro, Regressar ao lançador de fábrica funciona como Regressar ao ecrã inicial da aplicação.</string>
+    <string name="exit_stops_everything">Sair interrompe tudo</string>
+    <string name="exit_stops_everything_summary">Sair e Parar terminam o serviço da app, não só a sessão.</string>
+    <string name="exit_stops_everything_help">Quando ativado, Sair no ecrã inicial e Parar na caixa de saída da projeção param o serviço da app. O arranque automático pode iniciá-lo de novo mais tarde. Quando desativado, Sair só termina a sessão se uma definição de arranque automático estiver ativa. O botão Desligar termina sempre apenas a sessão.</string>
     <string name="aa_exit_action_oem_launcher">Regressar ao lançador de fábrica (Minimizar)</string>
     <string name="aa_exit_action_app_home">Regressar ao ecrã inicial da aplicação</string>
     <string name="aa_exit_action_disconnect">Desligar sessão</string>
@@ -810,6 +818,7 @@
     <string name="static_audio_focus_description">Informa o telemóvel de que o foco de áudio está sempre retido. Isto evita quebras de som em unidades genéricas que comunicam mal o foco. Também baixa o volume da música por software durante as indicações de voz da navegação. Deixe desativado, a menos que o som falhe.</string>
     <string name="static_audio_focus_summary">Informa o telemóvel de que o foco de áudio está sempre retido, para evitar perdas de áudio.</string>
     <string name="media_key_routing">Enviar botões multimédia para o Android Auto</string>
+    <string name="media_key_routing_carplay">Enviar botões multimédia para o CarPlay</string>
     <string name="media_key_routing_always">Sempre</string>
     <string name="media_key_routing_auto">Automático</string>
     <string name="media_key_routing_never">Nunca</string>
@@ -1185,6 +1194,8 @@
     <string name="overlay_field_memory">Memória livre</string>
     <string name="overlay_field_wifi_signal">Sinal Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Sinal da rede Wi-Fi a que esta unidade se ligou, em dBm.</string>
+    <string name="overlay_field_bitrate">Taxa de bits da ligação</string>
+    <string name="overlay_field_bitrate_summary">Dados que o telemóvel envia a esta unidade após a decifragem, em Mbps: total, vídeo e áudio.</string>
     <string name="performance_overlay_no_lines">Sem linhas</string>
     <string name="show_performance_overlay">Apresentar sobreposição de desempenho</string>
     <string name="overlay_position">Posição da sobreposição de desempenho</string>
@@ -1266,6 +1277,9 @@
     <string name="locked_gestures">Gestos com bloqueio</string>
     <string name="locked_gestures_summary">Dois dedos: deslize para a esquerda ou direita para mudar de faixa, toque para reproduzir/pausar.</string>
     <string name="locked_gestures_help">Enquanto esta unidade estiver bloqueada, deslize dois dedos para a direita para a faixa seguinte, para a esquerda para a anterior, ou toque com dois dedos para reproduzir ou pausar; um aviso curto mostra a tecla enviada. Os gestos chegam ao telemóvel apenas como teclas multimédia, que controlam somente a reprodução; os toques nunca chegam ao Android Auto. Um toque com um dedo só mostra o aviso “Bloqueado”.</string>
+    <string name="relock_idle">Bloquear novamente por inatividade</string>
+    <string name="relock_idle_summary">Bloqueia esta unidade após um tempo sem utilização. A vista bloqueada continua no ecrã.</string>
+    <string name="relock_idle_help">Uma unidade desbloqueada permanece aberta enquanto o ecrã estiver ligado, e a projeção mantém o ecrã ligado. Com um tempo definido aqui, a unidade bloqueia-se sozinha quando a projeção fica esse tempo sem ser tocada e sem nenhuma tecla premida. O ecrã escurece por um momento e depois volta a mostrar a vista bloqueada. Isto requer a permissão para desligar o ecrã e só conta enquanto a projeção está em primeiro plano.</string>
     <string name="kill_on_disconnect_warning_title">Aviso</string>
     <string name="kill_on_disconnect_warning">As seguintes definições de religação entram em conflito com o fecho da aplicação ao desligar:\n\n%1$s\n\nAs definições de ligação inicial (ligação automática, arranque automático) continuam a funcionar quando a unidade liga. No entanto, após a primeira desligação, a aplicação fecha de imediato em vez de tentar religar.\n\nNota: algumas unidades não originais nunca desligam por completo, entram em hibernação, como um telemóvel que bloqueia o ecrã mas nunca se desliga. Com esta opção ativada, a aplicação fecha após a primeira desligação e pode não reabrir automaticamente na próxima ignição.\n\nQuer desativar as definições de religação indicadas acima?</string>
     <string name="kill_on_disconnect_disable_and_enable">Desativar e ativar</string>
@@ -1698,6 +1712,7 @@
     <string name="driver_selection_auto_in">A ligar automaticamente a %2$s em %1$d s...</string>
     <string name="driver_selection_dialog_title">Escolher telemóvel do condutor</string>
     <string name="connecting_driver">A iniciar o Android Auto com %s</string>
+    <string name="connecting_driver_carplay">A iniciar o CarPlay com %s</string>
     <string name="connecting_driver_disconnected">%s está desligado. A ativá-lo...</string>
     <string name="driver_none">Nenhum</string>
     <string name="show_all_devices">Mostrar todos os dispositivos Bluetooth</string>

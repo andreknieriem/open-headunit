@@ -299,6 +299,7 @@
     <string name="night_overlay_traffic_delay">ट्रैफिक देरी: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d किमी/घं</string>
     <string name="night_mode">डार्क मोड (Android Auto)</string>
+    <string name="night_mode_carplay">डार्क मोड (CarPlay)</string>
     <string name="night_mode_help">तय करता है कि Android Auto अपना गहरा रूप कब दिखाए। ऐप फ़ोन को दिन या रात बताता है, और फ़ोन अपनी स्क्रीन बदलता है। «Auto» सूर्योदय और सूर्यास्त के अनुसार चलता है। «Car Headlight Signal» उन यूनिट पर ILL+ सिग्नल पढ़ता है जो इसे बताती हैं। बाकी मोड ऊपर की ऐप सेटिंग की तरह काम करते हैं।</string>
     <string name="night_mode_threshold">नाइट मोड थ्रेशोल्ड</string>
     <string name="enter_threshold_value">थ्रेशोल्ड मान दर्ज करें</string>
@@ -323,6 +324,7 @@
     <string name="car_signal_headlights_on">चालू</string>
     <string name="car_signal_headlights_off">बंद</string>
     <string name="car_signal_calibration_saved">ILL+ कैलिब्रेशन सहेजा गया और लागू किया गया</string>
+    <string name="theme_signal_help">कुछ हेड यूनिट अपना हल्का/गहरा थीम अपनी सिस्टम सेटिंग में रखती हैं और Android का नाइट मोड कभी नहीं बदलतीं। तब ऐप उसी सेटिंग का पालन करता है, और हर थीम के लिए सिस्टम बार के रंग उसके साथ बदलते हैं।</string>
     <string name="night_mode_start">नाइट मोड प्रारंभ समय</string>
     <string name="night_mode_end">नाइट मोड समाप्ति समय</string>
     <string name="night_mode_time_help">डार्क मोड हर दिन शुरू होने के समय से खत्म होने के समय तक चालू रहता है। सीमा आधी रात पार कर सकती है, जैसे 22:00 से 06:00। समय इस यूनिट की घड़ी के अनुसार होते हैं।</string>
@@ -601,6 +603,9 @@
     <string name="listen_for_usb_attach_label">प्लग इन किए फ़ोन/AA डोंगल पहचानें</string>
     <string name="listen_for_usb_attach_description">Android, प्लग इन किए गए फ़ोन या Android Auto डोंगल के लिए Open Headunit का विकल्प दिखा सकता है और आपकी पसंद याद रखता है। बंद होने पर Android यह विकल्प नहीं दिखाता। USB बटन का उपयोग करें और हर बार एक डायलॉग का जवाब दें।</string>
     <string name="listen_for_usb_attach_summary">फ़ोन या डोंगल प्लग इन होने पर Android इस ऐप का विकल्प दिखा सकता है।</string>
+    <string name="auto_request_usb_permission_label">USB अनुमति स्वतः मांगें</string>
+    <string name="auto_request_usb_permission_summary">यदि प्लग-इन करने पर Android यह ऐप नहीं खोलता है, तो स्वतः USB एक्सेस मांगें।</string>
+    <string name="auto_request_usb_permission_help">Android हेड यूनिट और स्थायी रूप से लगे USB डोंगल के लिए इसे चालू रखें, जहां सिस्टम USB चयनकर्ता को छोड़ देता है या रीबूट के बाद डिफ़ॉल्ट भूल जाता है। यदि आप किसी अन्य ऐप के साथ USB डिवाइस साझा करते हैं और केवल Android का संवाद चाहते हैं, तो इसे बंद करें।</string>
     <string name="show_toast_messages">टोस्ट संदेश दिखाएं</string>
     <string name="show_toast_messages_description">कनेक्ट, डिसकनेक्ट और मोड बदलने पर स्थिति वाले टोस्ट पॉपअप दिखाएं।</string>
     <string name="show_toast_messages_help">फ़ोन के जुड़ने या कटने पर, और कनेक्शन मोड बदलने पर छोटे पॉप-अप संदेश दिखाता है। स्क्रीन साफ़ रखने के लिए इसे बंद करें। विफलता या इनकार के संदेश फिर भी दिखते हैं।</string>
@@ -789,6 +794,9 @@
     <string name="pref_aa_exit_action_title">Android Auto से बाहर निकलने पर कार्रवाई</string>
     <string name="pref_aa_exit_action_summary">Android Auto ऐप ड्रॉअर में बाहर निकलें पर टैप करने पर क्या हो।</string>
     <string name="pref_aa_exit_action_help">तय करता है कि Android Auto में बाहर निकलें पर टैप करने पर क्या हो। «OEM लॉन्चर पर लौटें» इस यूनिट की अपनी होम स्क्रीन दिखाता है। «ऐप होम पर लौटें» इस ऐप की होम स्क्रीन दिखाता है। इन दोनों में फ़ोन जुड़ा रहता है। «सत्र डिसकनेक्ट करें» सत्र खत्म करता है। जब यह ऐप कार का लॉन्चर हो, तब «OEM लॉन्चर पर लौटें» «ऐप होम पर लौटें» की तरह काम करता है।</string>
+    <string name="exit_stops_everything">बाहर निकलना सब रोकता है</string>
+    <string name="exit_stops_everything_summary">बाहर निकलें और रोकें ऐप सेवा को बंद करते हैं, सिर्फ़ सत्र को नहीं।</string>
+    <string name="exit_stops_everything_help">चालू होने पर, होम स्क्रीन पर बाहर निकलें और प्रोजेक्शन निकास संवाद में रोकें ऐप सेवा को रोक देते हैं। ऑटो-स्टार्ट इसे बाद में फिर शुरू कर सकता है। बंद होने पर, बाहर निकलें केवल तब सत्र समाप्त करता है जब कोई ऑटो-स्टार्ट सेटिंग चालू हो। डिस्कनेक्ट बटन हमेशा केवल सत्र समाप्त करता है।</string>
     <string name="aa_exit_action_oem_launcher">OEM लॉन्चर पर लौटें (छोटा करें)</string>
     <string name="aa_exit_action_app_home">ऐप होम पर लौटें</string>
     <string name="aa_exit_action_disconnect">सत्र डिसकनेक्ट करें</string>
@@ -808,6 +816,7 @@
     <string name="static_audio_focus_description">फ़ोन को बताता है कि ऑडियो फ़ोकस हमेशा बना रहता है। इससे उन सामान्य यूनिट पर आवाज़ कटना रुकता है जो फ़ोकस गलत बताती हैं। यह नेविगेशन की बोलकर दी गई सूचनाओं के दौरान सॉफ़्टवेयर से म्यूज़िक की आवाज़ भी घटाता है। आवाज़ न कटे, तो इसे बंद रखें।</string>
     <string name="static_audio_focus_summary">फ़ोन को बताता है कि ऑडियो फ़ोकस हमेशा बना रहता है, ताकि आवाज़ न कटे।</string>
     <string name="media_key_routing">मीडिया बटन Android Auto को भेजें</string>
+    <string name="media_key_routing_carplay">मीडिया बटन CarPlay को भेजें</string>
     <string name="media_key_routing_always">हमेशा</string>
     <string name="media_key_routing_auto">स्वचालित</string>
     <string name="media_key_routing_never">कभी नहीं</string>
@@ -1184,6 +1193,8 @@
     <string name="overlay_field_memory">खाली मेमोरी</string>
     <string name="overlay_field_wifi_signal">वाई-फ़ाई सिग्नल</string>
     <string name="overlay_field_wifi_signal_summary">इस यूनिट के जुड़े Wi-Fi नेटवर्क का सिग्नल, dBm में।</string>
+    <string name="overlay_field_bitrate">लिंक बिट रेट</string>
+    <string name="overlay_field_bitrate_summary">डिक्रिप्शन के बाद फ़ोन इस यूनिट को जो डेटा भेजता है, Mbps में: कुल, वीडियो और ऑडियो।</string>
     <string name="performance_overlay_no_lines">कोई पंक्ति नहीं</string>
     <string name="show_performance_overlay">परफ़ॉर्मेंस ओवरले दिखाएं</string>
     <string name="overlay_position">परफ़ॉर्मेंस ओवरले की जगह</string>
@@ -1265,6 +1276,9 @@
     <string name="locked_gestures">लॉक रहने पर जेस्चर</string>
     <string name="locked_gestures_summary">दो उंगलियाँ: ट्रैक बदलने के लिए बाएँ या दाएँ स्वाइप करें, चलाने/रोकने के लिए टैप करें।</string>
     <string name="locked_gestures_help">जब यह यूनिट लॉक हो, अगले ट्रैक के लिए दो उंगलियों से दाएँ स्वाइप करें, पिछले के लिए बाएँ, या चलाने या रोकने के लिए दो उंगलियों से टैप करें; एक छोटा संदेश भेजी गई कुंजी का नाम दिखाता है। जेस्चर फ़ोन तक केवल मीडिया कुंजियों के रूप में पहुँचते हैं, जो सिर्फ़ प्लेबैक नियंत्रित करती हैं; टच कभी Android Auto तक नहीं पहुँचते। एक उंगली से टच करने पर केवल “लॉक है” संदेश दिखता है।</string>
+    <string name="relock_idle">निष्क्रिय रहने पर फिर से लॉक करें</string>
+    <string name="relock_idle_summary">कुछ समय तक उपयोग न होने पर यूनिट लॉक करता है। लॉक व्यू स्क्रीन पर रहता है।</string>
+    <string name="relock_idle_help">अनलॉक की गई यूनिट तब तक खुली रहती है जब तक उसकी स्क्रीन चालू है, और प्रोजेक्शन स्क्रीन को चालू रखता है। यहाँ समय सेट करने पर, उतने समय तक प्रोजेक्शन को न छूने और कोई कुंजी न दबाने पर यूनिट अपने आप लॉक हो जाती है। स्क्रीन एक पल के लिए अंधेरी होती है, फिर लॉक व्यू दोबारा दिखाती है। इसके लिए स्क्रीन बंद करने की अनुमति चाहिए, और समय तभी गिना जाता है जब प्रोजेक्शन सामने हो।</string>
     <string name="kill_on_disconnect_warning_title">चेतावनी</string>
     <string name="kill_on_disconnect_warning">नीचे दी गई फिर से कनेक्ट होने की सेटिंग, डिसकनेक्ट होने पर ऐप बंद करने की सेटिंग से टकराएंगी:\n\n%1$s\n\nहेड यूनिट चालू होने पर शुरुआती कनेक्शन की आपकी सेटिंग (अपने-आप कनेक्ट होना, अपने-आप शुरू होना) अब भी काम करेंगी। लेकिन पहली बार डिसकनेक्ट होने के बाद ऐप फिर से कनेक्ट होने की कोशिश करने के बजाय तुरंत बंद हो जाएगा।\n\nध्यान दें: कुछ आफ़्टरमार्केट हेड यूनिट पूरी तरह बंद नहीं होतीं, बल्कि हाइबरनेट हो जाती हैं, जैसे फ़ोन की स्क्रीन लॉक हो जाती है पर फ़ोन बंद नहीं होता। यह विकल्प चालू होने पर ऐप पहली बार डिसकनेक्ट होने के बाद बंद हो जाएगा और अगली बार इग्निशन चालू करने पर अपने-आप दोबारा नहीं खुल सकता।\n\nक्या आप ऊपर दी गई फिर से कनेक्ट होने की सेटिंग बंद करना चाहते हैं?</string>
     <string name="kill_on_disconnect_disable_and_enable">बंद करें और चालू करें</string>
@@ -1696,6 +1710,7 @@
     <string name="driver_selection_auto_in">%1$d सेकंड में %2$s से अपने-आप कनेक्ट हो रहा है...</string>
     <string name="driver_selection_dialog_title">ड्राइवर फ़ोन चुनें</string>
     <string name="connecting_driver">%s के साथ Android Auto शुरू हो रहा है</string>
+    <string name="connecting_driver_carplay">%s के साथ CarPlay शुरू हो रहा है</string>
     <string name="connecting_driver_disconnected">%s कनेक्ट नहीं है, उसे चालू किया जा रहा है...</string>
     <string name="driver_none">कोई नहीं</string>
     <string name="show_all_devices">सभी ब्लूटूथ डिवाइस दिखाएं</string>

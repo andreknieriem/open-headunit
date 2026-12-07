@@ -90,6 +90,7 @@
     <string name="night_overlay_traffic_delay">拥堵延迟：+%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">深色模式（Android Auto）</string>
+    <string name="night_mode_carplay">深色模式（CarPlay）</string>
     <string name="night_mode_help">选择 Android Auto 何时显示深色外观。应用告诉手机是白天还是夜晚，手机随之切换其界面。“Auto”跟随日出日落。“Car Headlight Signal”在会上报的设备上读取 ILL+ 信号。其他模式的工作方式与上方的应用设置相同。</string>
     <string name="night_mode_threshold">夜间模式阈值</string>
     <string name="enter_threshold_value">输入阈值</string>
@@ -113,6 +114,7 @@
     <string name="car_signal_headlights_on">开启</string>
     <string name="car_signal_headlights_off">关闭</string>
     <string name="car_signal_calibration_saved">ILL+ 校准已保存并应用</string>
+    <string name="theme_signal_help">部分车机会把浅色/深色主题保存在自己的系统设置中，而不会更改 Android 夜间模式。此时应用会跟随该设置，各主题对应的系统栏颜色也会随之切换。</string>
     <string name="night_mode_start">夜间模式开始时间</string>
     <string name="night_mode_end">夜间模式结束时间</string>
     <string name="night_mode_time_help">深色模式每天从开始时间到结束时间开启。时间范围可以跨过午夜，例如 22:00 到 06:00。时间使用本机的时钟。</string>
@@ -338,6 +340,9 @@
     <string name="listen_for_usb_attach_label">检测插入的手机/AA 适配器</string>
     <string name="listen_for_usb_attach_description">Android 会为插入的手机或 Android Auto 适配器推荐 Open Headunit，并记住你的选择。关闭后，Android 不再推荐。请使用 USB 按钮，每次都需要回应一个对话框。</string>
     <string name="listen_for_usb_attach_summary">插入手机或适配器时，Android 可推荐此应用。</string>
+    <string name="auto_request_usb_permission_label">自动请求 USB 权限</string>
+    <string name="auto_request_usb_permission_summary">如果插入设备时 Android 未打开此应用，则自动请求 USB 访问权限。</string>
+    <string name="auto_request_usb_permission_help">对于在重启后会忘记默认设置或跳过 Android USB 选择框的 Android 车机和常插 USB 适配器，请保持开启。如果您与其他应用共享 USB 设备且只希望使用 Android 自带对话框，请关闭此项。</string>
     <string name="show_toast_messages">显示 Toast 提示</string>
     <string name="show_toast_messages_description">在连接、断开连接和切换模式时显示状态提示。</string>
     <string name="show_toast_messages_help">在手机连接或断开，以及连接模式改变时，显示简短的弹出消息。关闭可保持屏幕整洁。关于失败或拒绝的消息仍会显示。</string>
@@ -660,6 +665,8 @@
     <string name="overlay_field_memory">可用内存</string>
     <string name="overlay_field_wifi_signal">Wi-Fi 信号</string>
     <string name="overlay_field_wifi_signal_summary">本机所连 Wi-Fi 网络的信号强度，单位为 dBm。</string>
+    <string name="overlay_field_bitrate">链路比特率</string>
+    <string name="overlay_field_bitrate_summary">手机解密后发送到本设备的数据量（Mbps）：总计、视频和音频。</string>
     <string name="performance_overlay_no_lines">无行</string>
     <string name="show_performance_overlay">显示性能浮层</string>
     <string name="overlay_position">性能浮层位置</string>
@@ -1235,6 +1242,7 @@
     <string name="static_bssid_enter_value">输入 BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">手动设置接入点的 BSSID。仅当本设备上没有任何来源能报告该值时才需要；日志会列出查询过的所有来源。</string>
     <string name="media_key_routing">将媒体按键发送到 Android Auto</string>
+    <string name="media_key_routing_carplay">将媒体按键发送到 CarPlay</string>
     <string name="media_key_routing_always">始终</string>
     <string name="media_key_routing_auto">自动</string>
     <string name="media_key_routing_never">从不</string>
@@ -1425,6 +1433,9 @@
     <string name="locked_gestures">锁定时的手势</string>
     <string name="locked_gestures_summary">双指：左右滑动切换曲目，轻点播放或暂停。</string>
     <string name="locked_gestures_help">此设备锁定期间，双指向右滑动切到下一首，向左滑动切到上一首，双指轻点可播放或暂停；会有简短提示显示发送的按键。手势只会以媒体键的形式传到手机，只能控制播放；触摸永远不会传到 Android Auto。单指触摸只会显示“已锁定”提示。</string>
+    <string name="relock_idle">闲置时重新锁定</string>
+    <string name="relock_idle_summary">一段时间未使用后锁定此设备。锁定视图保持显示。</string>
+    <string name="relock_idle_help">已解锁的设备在屏幕亮着时会一直保持打开状态，而投屏画面会让屏幕保持常亮。在这里设置时间后，投屏画面在这段时间内没有被触摸、也没有按键操作时，设备会自行锁定。屏幕会短暂变暗，然后重新显示锁定视图。此功能需要关闭屏幕的权限，并且仅在投屏画面位于前台时计时。</string>
     <string name="audio_stream_settings">音频流</string>
     <string name="audio_stream_settings_description">选择每个 Android Auto 通道使用哪个系统流播放。</string>
     <string name="audio_stream_settings_info">Android Auto 通过媒体、导航语音和系统提示音三个通道传送音频。每个通道都会以某个系统流交给车机，所选的流决定它跟随哪个音量键，在许多车机上还决定功放是否会为它取消静音。保存前，可点按喇叭按钮在该流上播放测试音。</string>
@@ -1587,12 +1598,16 @@
     <string name="pref_aa_exit_action_title">Android Auto 退出操作</string>
     <string name="pref_aa_exit_action_summary">在 Android Auto 应用抽屉中点按“退出”时执行的操作。</string>
     <string name="pref_aa_exit_action_help">选择在 Android Auto 中点按“退出”时的行为。“返回原厂主屏幕”显示本机自己的主屏幕。“返回应用主页”显示本应用的主屏幕。这两项都会保持手机连接。“断开连接”会结束会话。当本应用是车辆启动器时，“返回原厂主屏幕”的效果与“返回应用主页”相同。</string>
+    <string name="exit_stops_everything">退出即全部停止</string>
+    <string name="exit_stops_everything_summary">退出和停止会结束应用服务，而不只是结束会话。</string>
+    <string name="exit_stops_everything_help">开启后，主屏幕上的退出和投屏退出对话框中的停止会停止应用服务。自动启动之后可能会再次启动它。关闭时，只有开启了某项自动启动设置，退出才会结束会话。断开连接按钮始终只结束会话。</string>
     <string name="aa_exit_action_oem_launcher">返回原厂主屏幕（最小化）</string>
     <string name="aa_exit_action_app_home">返回应用主页</string>
     <string name="aa_exit_action_disconnect">断开连接</string>
     <string name="logs_copied_to_clipboard">日志已复制到剪贴板。如果日志大于约 250 KB，为了不超过 Android 剪贴板的限制，只复制了开头和结尾部分。完整日志保存在：\n%s</string>
     <string name="logs_copy_to_clipboard_failed">无法将日志复制到剪贴板</string>
     <string name="connecting_driver">正在通过 %s 启动 Android Auto</string>
+    <string name="connecting_driver_carplay">正在通过 %s 启动 CarPlay</string>
     <string name="connecting_driver_disconnected">%s 已断开连接，正在唤醒…</string>
     <string name="driver_device_disconnected">已断开连接，将被唤醒</string>
     <string name="no_usb_host_support">此车机不支持 USB 主机模式，无法使用有线 Android Auto。请改用无线连接。</string>

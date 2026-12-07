@@ -293,6 +293,7 @@
     <string name="night_overlay_traffic_delay">Retard trafic : +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Mode sombre (Android Auto)</string>
+    <string name="night_mode_carplay">Mode sombre (CarPlay)</string>
     <string name="night_mode_help">Choisit quand Android Auto affiche son apparence sombre. L\'application indique jour ou nuit au téléphone, et le téléphone change ses écrans. « Auto » suit le lever et le coucher du soleil. « Signal des phares » lit le signal ILL+ sur les appareils qui le fournissent. Les autres modes fonctionnent comme dans le réglage de l\'application ci-dessus.</string>
     <string name="night_mode_threshold">Seuil du mode nuit</string>
     <string name="enter_threshold_value">Entrer la valeur du seuil</string>
@@ -317,6 +318,7 @@
     <string name="car_signal_headlights_on">Allumés</string>
     <string name="car_signal_headlights_off">Éteints</string>
     <string name="car_signal_calibration_saved">Étalonnage ILL+ enregistré et appliqué</string>
+    <string name="theme_signal_help">Certains autoradios conservent leur thème clair/sombre dans un réglage système propre et ne changent jamais le mode nuit d\'Android. L\'application suit alors ce réglage, et les couleurs des barres système propres à chaque thème changent avec lui.</string>
     <string name="night_mode_start">Heure de début du mode nuit</string>
     <string name="night_mode_end">Heure de fin du mode nuit</string>
     <string name="night_mode_time_help">Le mode sombre est actif chaque jour de l\'heure de début à l\'heure de fin. La plage peut passer minuit, par exemple de 22:00 à 06:00. Les heures suivent l\'horloge de cet appareil.</string>
@@ -557,6 +559,9 @@
     <string name="listen_for_usb_attach_label">Détecter téléphones/dongles AA branchés</string>
     <string name="listen_for_usb_attach_description">Android peut proposer Open Headunit pour un téléphone ou un dongle Android Auto branché et mémoriser votre choix. Si l\'option est désactivée, Android ne le propose pas. Utilisez le bouton USB et répondez à une boîte de dialogue à chaque fois.</string>
     <string name="listen_for_usb_attach_summary">Android propose l\'appli au branchement d\'un téléphone ou d\'un dongle.</string>
+    <string name="auto_request_usb_permission_label">Demander automatiquement l\'autorisation USB</string>
+    <string name="auto_request_usb_permission_summary">Demande l\'accès USB automatiquement si Android n\'ouvre pas cette application au branchement.</string>
+    <string name="auto_request_usb_permission_help">Laissez cette option activée sur les autoradios Android et les dongles USB branchés en permanence dont le système ignore le sélecteur USB ou oublie les applications par défaut après redémarrage. Désactivez-la si vous partagez vos périphériques USB avec une autre application.</string>
     <string name="show_toast_messages">Afficher les messages toast</string>
     <string name="show_toast_messages_description">Afficher des messages d\'état lors de la connexion, de la déconnexion et du changement de mode.</string>
     <string name="show_toast_messages_help">Affiche de courts messages contextuels quand un téléphone se connecte ou se déconnecte, et quand le mode de connexion change. Désactivez-le pour garder l\'écran dégagé. Les messages d\'échec ou de refus restent affichés.</string>
@@ -686,6 +691,7 @@
     <string name="static_audio_focus_description">Indique au téléphone que le focus audio est toujours conservé. Cela évite les coupures de son sur les autoradios génériques qui signalent mal le focus. Cela baisse aussi le volume de la musique par logiciel pendant les consignes vocales de navigation. Laissez-le désactivé sauf si le son se coupe.</string>
     <string name="static_audio_focus_summary">Indique au téléphone que le focus audio est toujours conservé, pour éviter les coupures audio.</string>
     <string name="media_key_routing">Envoyer les boutons multimédia à Android Auto</string>
+    <string name="media_key_routing_carplay">Envoyer les boutons multimédia à CarPlay</string>
     <string name="media_key_routing_always">Toujours</string>
     <string name="media_key_routing_auto">Automatique</string>
     <string name="media_key_routing_never">Jamais</string>
@@ -988,6 +994,8 @@
     <string name="overlay_field_memory">Mémoire libre</string>
     <string name="overlay_field_wifi_signal">Signal Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Signal du réseau Wi-Fi rejoint par cet appareil, en dBm.</string>
+    <string name="overlay_field_bitrate">Débit de la liaison</string>
+    <string name="overlay_field_bitrate_summary">Données envoyées par le téléphone à cet appareil après déchiffrement, en Mbit/s : total, vidéo et audio.</string>
     <string name="performance_overlay_no_lines">Aucune ligne</string>
     <string name="show_performance_overlay">Afficher la superposition des performances</string>
     <string name="overlay_position">Position de la superposition des performances</string>
@@ -1481,6 +1489,9 @@
     <string name="locked_gestures">Gestes lorsque verrouillé</string>
     <string name="locked_gestures_summary">Deux doigts : balayez à gauche ou à droite pour changer de piste, touchez pour lecture/pause.</string>
     <string name="locked_gestures_help">Tant que cet appareil est verrouillé, balayez vers la droite avec deux doigts pour la piste suivante, vers la gauche pour la précédente, ou touchez avec deux doigts pour lire ou mettre en pause ; un court message indique la touche envoyée. Les gestes n\'atteignent le téléphone que sous forme de touches multimédia, qui ne contrôlent que la lecture ; les appuis n\'atteignent jamais Android Auto. Un appui à un doigt affiche seulement le message « Verrouillé ».</string>
+    <string name="relock_idle">Reverrouiller en cas d\'inactivité</string>
+    <string name="relock_idle_summary">Verrouille cet appareil après un délai sans utilisation. La vue verrouillée reste affichée.</string>
+    <string name="relock_idle_help">Un appareil déverrouillé reste ouvert tant que son écran est allumé, et la projection garde l\'écran allumé. Avec un délai défini ici, l\'appareil se verrouille de lui-même dès que la projection n\'a pas été touchée et qu\'aucune touche n\'a été pressée pendant ce délai. L\'écran s\'éteint un instant, puis affiche de nouveau la vue verrouillée. Cela nécessite l\'autorisation d\'éteindre l\'écran et ne compte que lorsque la projection est au premier plan.</string>
     <string name="audio_stream_settings">Flux audio</string>
     <string name="audio_stream_settings_description">Choisissez le flux système sur lequel joue chaque canal Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto envoie l\'audio sur trois canaux : Multimédia, Guidage et Sons système. Chacun parvient à l\'autoradio sur un flux système. Le flux choisi détermine la touche de volume utilisée et, sur de nombreux autoradios, si l\'amplificateur sort du mode muet pour ce canal. Utilisez le bouton haut-parleur pour écouter une tonalité de test sur le flux avant d\'enregistrer.</string>
@@ -1657,12 +1668,16 @@
     <string name="pref_aa_exit_action_title">Action pour quitter Android Auto</string>
     <string name="pref_aa_exit_action_summary">Action lors de l\'appui sur Quitter dans le tiroir d\'applications Android Auto.</string>
     <string name="pref_aa_exit_action_help">Choisit ce qui se passe quand vous touchez Quitter dans Android Auto. « Retour au lanceur OEM » affiche l\'écran d\'accueil de cet appareil. « Retour à l\'accueil de l\'application » affiche l\'accueil de cette application. Avec ces deux choix, le téléphone reste connecté. « Déconnecter la session » termine la session. Quand cette application est le lanceur du véhicule, « Retour au lanceur OEM » agit comme « Retour à l\'accueil de l\'application ».</string>
+    <string name="exit_stops_everything">Quitter arrête tout</string>
+    <string name="exit_stops_everything_summary">Quitter et Arrêter terminent le service de l\'appli, pas seulement la session.</string>
+    <string name="exit_stops_everything_help">Si activé, Quitter sur l\'écran d\'accueil et Arrêter dans le dialogue de sortie de la projection arrêtent le service de l\'appli. Le démarrage automatique peut le relancer plus tard. Si désactivé, Quitter ne termine que la session quand un réglage de démarrage automatique est actif. Le bouton Déconnecter ne termine toujours que la session.</string>
     <string name="aa_exit_action_oem_launcher">Retour au lanceur OEM (Réduire)</string>
     <string name="aa_exit_action_app_home">Retour à l\'accueil de l\'application</string>
     <string name="aa_exit_action_disconnect">Déconnecter la session</string>
     <string name="logs_copied_to_clipboard">Journaux copiés dans le presse-papiers. Si le journal dépassait environ 250 Ko, seuls le début et la fin ont été copiés pour respecter la limite d\'Android. Le journal complet est enregistré dans :\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Échec de la copie des journaux dans le presse-papiers</string>
     <string name="connecting_driver">Démarrage d\'Android Auto avec %s</string>
+    <string name="connecting_driver_carplay">Démarrage de CarPlay avec %s</string>
     <string name="connecting_driver_disconnected">%s est déconnecté, réveil en cours...</string>
     <string name="driver_device_disconnected">Déconnecté, sera réveillé</string>
     <string name="no_usb_host_support">Cet autoradio ne prend pas en charge le mode hôte USB. Android Auto filaire n\'est donc pas disponible. Utilisez une connexion sans fil.</string>

@@ -11,13 +11,18 @@ import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxAudioFormat
 object AirPlayAudioRouting {
     const val STREAM_TYPE_AUDIO = 100
     const val STREAM_TYPE_ALT_AUDIO = 101
+    const val STREAM_TYPE_MAIN_HIGH_AUDIO = 102
 
     enum class Codec { LPCM, AAC_LC, OPUS }
 
     class Format(val codec: Codec, val sampleRate: Int, val channels: Int) {
-        /** The sink format of a linear PCM stream, null for a codec stage 2 does not play. */
+        /** The sink format for LPCM and AAC-LC streams, null for codecs we do not decode. */
         val sinkFormat: CarPlayBoxAudioFormat.Format?
-            get() = if (codec == Codec.LPCM) CarPlayBoxAudioFormat.Format(sampleRate, channels) else null
+            get() = when (codec) {
+                Codec.LPCM -> CarPlayBoxAudioFormat.Format(sampleRate, channels, isAac = false)
+                Codec.AAC_LC -> CarPlayBoxAudioFormat.Format(sampleRate, channels, isAac = true)
+                Codec.OPUS -> null
+            }
     }
 
     private const val AAC_LC_44K_STEREO = 0x40_0000L
@@ -33,9 +38,9 @@ object AirPlayAudioRouting {
         0x4000L to (48_000 to 1), 0x8000L to (48_000 to 2),
     )
 
-    /** Null means the stream is not played. A type 100 stream goes to the media channel, whatever its `audioType`. */
+    /** Null means the stream is not played. Type 100 and 102 go to the media channel, type 101 to navigation. */
     fun channelFor(streamType: Int): Int? = when (streamType) {
-        STREAM_TYPE_AUDIO -> Channel.ID_AUD
+        STREAM_TYPE_AUDIO, STREAM_TYPE_MAIN_HIGH_AUDIO -> Channel.ID_AUD
         STREAM_TYPE_ALT_AUDIO -> Channel.ID_AU1
         else -> null
     }

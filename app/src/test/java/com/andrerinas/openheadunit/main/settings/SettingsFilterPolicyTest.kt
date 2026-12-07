@@ -609,6 +609,27 @@ class SettingsFilterPolicyTest {
     }
 
     @Test
+    fun `CarPlay only keeps Exit stops everything, which the CarPlay Exit reads`() {
+        val items = listOf(
+            SettingItem.CategoryHeader("automation", GENERAL),
+            entry("aaExitAction", value = "Disconnect"),
+            entry("exitStopsEverything", value = "Off"),
+        )
+        val ids = SettingsFilterPolicy.filter(
+            items = items,
+            query = "",
+            advanced = true,
+            showsUsb = true,
+            showsWifi = false,
+            basicIds = emptySet(),
+            text = titles::getValue,
+            showsAndroidAuto = false,
+            showsCarPlay = true,
+        ).map { it.stableId }
+        assertEquals(listOf("automation", "exitStopsEverything"), ids)
+    }
+
+    @Test
     fun `Both platforms show CarPlay and AA settings without duplicating CarPlay BT address`() {
         val items = listOf(
             SettingItem.CategoryHeader("general", GENERAL),

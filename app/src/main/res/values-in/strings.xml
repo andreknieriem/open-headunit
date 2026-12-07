@@ -299,6 +299,7 @@
     <string name="night_overlay_traffic_delay">Keterlambatan lalu lintas: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/j</string>
     <string name="night_mode">Mode Gelap (Android Auto)</string>
+    <string name="night_mode_carplay">Mode Gelap (CarPlay)</string>
     <string name="night_mode_help">Memilih kapan Android Auto menampilkan tampilan gelap. Aplikasi memberi tahu ponsel siang atau malam, lalu ponsel mengubah layarnya. Auto mengikuti matahari terbit dan terbenam. Car Headlight Signal membaca sinyal ILL+ pada unit yang melaporkannya. Mode lain bekerja seperti pada setelan aplikasi di atas.</string>
     <string name="night_mode_threshold">Ambang Batas Mode Malam</string>
     <string name="enter_threshold_value">Masukkan Nilai Ambang Batas</string>
@@ -323,6 +324,7 @@
     <string name="car_signal_headlights_on">Menyala</string>
     <string name="car_signal_headlights_off">Mati</string>
     <string name="car_signal_calibration_saved">Kalibrasi ILL+ disimpan dan diterapkan</string>
+    <string name="theme_signal_help">Beberapa head unit menyimpan tema terang/gelap di pengaturan sistemnya sendiri dan tidak pernah mengubah mode malam Android. Aplikasi lalu mengikuti pengaturan itu, dan warna bilah sistem per tema ikut berubah.</string>
     <string name="night_mode_start">Waktu Mulai Mode Malam</string>
     <string name="night_mode_end">Waktu Selesai Mode Malam</string>
     <string name="night_mode_time_help">Mode gelap menyala setiap hari dari waktu mulai sampai waktu selesai. Rentangnya boleh melewati tengah malam, misalnya 22:00 sampai 06:00. Waktu mengikuti jam unit ini.</string>
@@ -601,6 +603,9 @@
     <string name="listen_for_usb_attach_label">Deteksi ponsel/dongle AA yang dicolokkan</string>
     <string name="listen_for_usb_attach_description">Android dapat menawarkan Open Headunit untuk ponsel atau dongle Android Auto yang dicolokkan dan mengingat pilihan Anda. Jika nonaktif, Android tidak menawarkannya. Gunakan tombol USB dan jawab dialog setiap kali.</string>
     <string name="listen_for_usb_attach_summary">Android dapat menawarkan aplikasi ini saat ponsel atau dongle dicolokkan.</string>
+    <string name="auto_request_usb_permission_label">Minta izin USB secara otomatis</string>
+    <string name="auto_request_usb_permission_summary">Minta akses USB secara otomatis jika Android tidak membuka aplikasi ini saat tersambung.</string>
+    <string name="auto_request_usb_permission_help">Biarkan aktif untuk head unit Android dan dongle USB yang terpasang permanen jika sistem melewatkan pemilih USB Android atau melupakan default setelah restart. Matikan jika Anda berbagi perangkat USB dengan aplikasi lain dan hanya ingin dialog bawaan Android.</string>
     <string name="show_toast_messages">Tampilkan Pesan Toast</string>
     <string name="show_toast_messages_description">Tampilkan pesan toast status saat menghubungkan, memutuskan, dan berpindah mode.</string>
     <string name="show_toast_messages_help">Menampilkan pesan pop-up singkat saat ponsel tersambung atau terputus, dan saat mode koneksi berubah. Nonaktifkan agar layar tetap bersih. Pesan tentang kegagalan atau penolakan tetap muncul.</string>
@@ -790,6 +795,9 @@
     <string name="pref_aa_exit_action_title">Tindakan Keluar Android Auto</string>
     <string name="pref_aa_exit_action_summary">Tindakan saat mengetuk Keluar di dalam laci aplikasi Android Auto.</string>
     <string name="pref_aa_exit_action_help">Memilih apa yang terjadi saat Anda mengetuk Keluar di Android Auto. Kembali ke Peluncur OEM menampilkan layar utama unit ini sendiri. Kembali ke Beranda Aplikasi menampilkan layar utama aplikasi ini. Dengan dua opsi ini, ponsel tetap tersambung. Putuskan Sesi mengakhiri sesi. Jika aplikasi ini adalah launcher mobil, Kembali ke Peluncur OEM bekerja seperti Kembali ke Beranda Aplikasi.</string>
+    <string name="exit_stops_everything">Keluar menghentikan semuanya</string>
+    <string name="exit_stops_everything_summary">Keluar dan Berhenti mengakhiri layanan aplikasi, bukan hanya sesi.</string>
+    <string name="exit_stops_everything_help">Saat aktif, Keluar di layar utama dan Berhenti di dialog keluar proyeksi menghentikan layanan aplikasi. Mulai otomatis dapat menjalankannya lagi nanti. Saat nonaktif, Keluar hanya mengakhiri sesi jika ada pengaturan mulai otomatis yang aktif. Tombol Putuskan selalu hanya mengakhiri sesi.</string>
     <string name="aa_exit_action_oem_launcher">Kembali ke Peluncur OEM (Minimalkan)</string>
     <string name="aa_exit_action_app_home">Kembali ke Beranda Aplikasi</string>
     <string name="aa_exit_action_disconnect">Putuskan Sesi</string>
@@ -809,6 +817,7 @@
     <string name="static_audio_focus_description">Memberi tahu ponsel bahwa fokus audio selalu dipegang. Ini mencegah suara putus di head unit generik yang melaporkan fokus dengan salah. Ini juga menurunkan volume musik lewat perangkat lunak saat petunjuk suara navigasi. Biarkan nonaktif kecuali suara putus.</string>
     <string name="static_audio_focus_summary">Memberi tahu ponsel bahwa fokus audio selalu dipegang, untuk mencegah suara putus.</string>
     <string name="media_key_routing">Kirim Tombol Media Ke Android Auto</string>
+    <string name="media_key_routing_carplay">Kirim Tombol Media Ke CarPlay</string>
     <string name="media_key_routing_always">Selalu</string>
     <string name="media_key_routing_auto">Otomatis</string>
     <string name="media_key_routing_never">Tidak Pernah</string>
@@ -1185,6 +1194,8 @@
     <string name="overlay_field_memory">Memori kosong</string>
     <string name="overlay_field_wifi_signal">Sinyal Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Sinyal jaringan Wi-Fi yang disambungi unit ini, dalam dBm.</string>
+    <string name="overlay_field_bitrate">Bit rate tautan</string>
+    <string name="overlay_field_bitrate_summary">Data yang dikirim ponsel ke unit ini setelah didekripsi, dalam Mbps: total, video, dan audio.</string>
     <string name="performance_overlay_no_lines">Tanpa baris</string>
     <string name="show_performance_overlay">Tampilkan Overlay Performa</string>
     <string name="overlay_position">Posisi overlay performa</string>
@@ -1266,6 +1277,9 @@
     <string name="locked_gestures">Gestur saat terkunci</string>
     <string name="locked_gestures_summary">Dua jari: geser ke kiri atau kanan untuk ganti trek, ketuk untuk putar atau jeda.</string>
     <string name="locked_gestures_help">Selama unit ini terkunci, geser dua jari ke kanan untuk trek berikutnya, ke kiri untuk trek sebelumnya, atau ketuk dengan dua jari untuk memutar atau menjeda; pesan singkat menyebutkan tombol yang dikirim. Gestur hanya sampai ke ponsel sebagai tombol media, yang hanya mengontrol pemutaran; sentuhan tidak pernah sampai ke Android Auto. Sentuhan satu jari hanya menampilkan pesan “Terkunci”.</string>
+    <string name="relock_idle">Kunci lagi saat tidak aktif</string>
+    <string name="relock_idle_summary">Mengunci unit ini setelah beberapa waktu tidak digunakan. Tampilan terkunci tetap di layar.</string>
+    <string name="relock_idle_help">Unit yang tidak terkunci tetap terbuka selama layarnya menyala, dan proyeksi menjaga layar tetap menyala. Jika waktu diatur di sini, unit mengunci dirinya sendiri setelah proyeksi tidak disentuh dan tidak ada tombol yang ditekan selama waktu tersebut. Layar menjadi gelap sesaat, lalu menampilkan tampilan terkunci lagi. Ini memerlukan izin untuk mematikan layar dan hanya dihitung saat proyeksi berada di depan.</string>
     <string name="kill_on_disconnect_warning_title">Peringatan</string>
     <string name="kill_on_disconnect_warning">Setelan sambungan ulang berikut bertentangan dengan penutupan aplikasi saat koneksi terputus:\n\n%1$s\n\nSetelan koneksi awal Anda (hubungkan otomatis, mulai otomatis) tetap berfungsi saat head unit menyala. Namun, setelah koneksi pertama terputus, aplikasi langsung ditutup dan tidak mencoba menghubungkan kembali.\n\nCatatan: Beberapa head unit aftermarket tidak pernah mati sepenuhnya. Perangkat itu masuk ke mode hibernasi, seperti ponsel yang layarnya terkunci tetapi tidak pernah benar-benar mati. Jika opsi ini aktif, aplikasi ditutup setelah koneksi pertama terputus dan mungkin tidak terbuka lagi secara otomatis saat mesin dinyalakan berikutnya.\n\nNonaktifkan setelan sambungan ulang di atas?</string>
     <string name="kill_on_disconnect_disable_and_enable">Nonaktifkan dan aktifkan</string>
@@ -1698,6 +1712,7 @@
     <string name="driver_selection_auto_in">Menghubungkan otomatis ke %2$s dalam %1$d dtk...</string>
     <string name="driver_selection_dialog_title">Pilih Ponsel Pengemudi</string>
     <string name="connecting_driver">Memulai Android Auto dengan %s</string>
+    <string name="connecting_driver_carplay">Memulai CarPlay dengan %s</string>
     <string name="connecting_driver_disconnected">%s tidak terhubung, sedang diaktifkan...</string>
     <string name="driver_none">Tidak ada</string>
     <string name="show_all_devices">Tampilkan semua perangkat Bluetooth</string>

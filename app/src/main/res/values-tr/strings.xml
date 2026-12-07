@@ -92,6 +92,7 @@
     <string name="night_overlay_traffic_delay">Trafik gecikmesi: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/s</string>
     <string name="night_mode">Koyu Mod (Android Auto)</string>
+    <string name="night_mode_carplay">Koyu Mod (CarPlay)</string>
     <string name="night_mode_help">Android Auto\'nun koyu görünümü ne zaman göstereceğini seçer. Uygulama telefona gündüz veya gece bilgisini verir ve telefon ekranlarını değiştirir. Otomatik, gün doğumu ve batımını izler. Araç farı sinyali, bildiren ünitelerde ILL+ sinyalini okur. Diğer modlar yukarıdaki uygulama ayarındaki gibi çalışır.</string>
     <string name="night_mode_threshold">Gece Modu Eşiği</string>
     <string name="enter_threshold_value">Eşik Değerini Girin</string>
@@ -115,6 +116,7 @@
     <string name="car_signal_headlights_on">Açık</string>
     <string name="car_signal_headlights_off">Kapalı</string>
     <string name="car_signal_calibration_saved">ILL+ kalibrasyonu kaydedildi ve uygulandı</string>
+    <string name="theme_signal_help">Bazı ana üniteler açık/koyu temayı kendi sistem ayarında saklar ve Android gece modunu hiç değiştirmez. Uygulama bu durumda o ayarı izler ve her tema için sistem çubuğu renkleri de onunla birlikte değişir.</string>
     <string name="night_mode_start">Gece Modu Başlangıç Saati</string>
     <string name="night_mode_end">Gece Modu Bitiş Saati</string>
     <string name="night_mode_time_help">Koyu mod her gün başlangıç saatinden bitiş saatine kadar açıktır. Aralık gece yarısını geçebilir; örneğin 22:00 ile 06:00. Saatler bu ünitenin saatini kullanır.</string>
@@ -367,6 +369,9 @@
     <string name="listen_for_usb_attach_label">Takılan telefonları/AA dongle\'larını algıla</string>
     <string name="listen_for_usb_attach_description">Android, takılan telefon veya Android Auto dongle\'ı için Open Headunit\'i önerebilir ve seçiminizi hatırlar. Kapalıyken Android önermez. USB düğmesini kullanın ve her seferinde bir iletişim kutusunu yanıtlayın.</string>
     <string name="listen_for_usb_attach_summary">Telefon veya dongle takıldığında Android\'in bu uygulamayı önermesini sağlar.</string>
+    <string name="auto_request_usb_permission_label">USB iznini otomatik iste</string>
+    <string name="auto_request_usb_permission_summary">Takıldığında Android bu uygulamayı açmazsa USB erişimini otomatik olarak ister.</string>
+    <string name="auto_request_usb_permission_help">Sistemin USB seçiciyi atladığı veya yeniden başlatma sonrası varsayılanları unuttuğu Android ana üniteler ve sürekli takılı USB dongle\'lar için açık tutun. USB cihazlarını başka bir uygulamayla paylaşıyorsanız ve yalnızca Android\'in kendi iletişim kutusunu istiyorsanız kapatın.</string>
     <string name="show_toast_messages">Geçici Mesajları Göster</string>
     <string name="show_toast_messages_description">Bağlantı, bağlantı kesilmesi ve mod değiştirme sırasında kısa durum mesajları göster.</string>
     <string name="show_toast_messages_help">Bir telefon bağlandığında veya bağlantısı kesildiğinde ve bağlantı modu değiştiğinde kısa açılır mesajlar gösterir. Ekranı temiz tutmak için kapatın. Bir hata veya ret hakkındaki mesajlar yine de gösterilir.</string>
@@ -661,6 +666,8 @@
     <string name="overlay_field_memory">Boş bellek</string>
     <string name="overlay_field_wifi_signal">Wi-Fi sinyali</string>
     <string name="overlay_field_wifi_signal_summary">Ünitenin bağlandığı Wi-Fi ağının sinyali, dBm cinsinden.</string>
+    <string name="overlay_field_bitrate">Bağlantı bit hızı</string>
+    <string name="overlay_field_bitrate_summary">Telefonun şifre çözüldükten sonra bu üniteye gönderdiği veri, Mbps cinsinden: toplam, video ve ses.</string>
     <string name="performance_overlay_no_lines">Satır yok</string>
     <string name="show_performance_overlay">Performans katmanını göster</string>
     <string name="overlay_position">Performans katmanının konumu</string>
@@ -1232,6 +1239,7 @@
     <string name="static_bssid_enter_value">BSSID girin (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Erişim noktasının BSSID\'sini elle ayarlayın. Yalnızca bu cihazdaki hiçbir kaynak BSSID bildirmediğinde gerekir; günlük, sorulan her kaynağı listeler.</string>
     <string name="media_key_routing">Medya tuşlarını Android Auto\'ya gönder</string>
+    <string name="media_key_routing_carplay">Medya tuşlarını CarPlay\'ya gönder</string>
     <string name="media_key_routing_always">Her zaman</string>
     <string name="media_key_routing_auto">Otomatik</string>
     <string name="media_key_routing_never">Hiçbir zaman</string>
@@ -1422,6 +1430,9 @@
     <string name="locked_gestures">Kilitliyken hareketler</string>
     <string name="locked_gestures_summary">İki parmak: parça değiştirmek için sola veya sağa kaydırın, oynat/duraklat için dokunun.</string>
     <string name="locked_gestures_help">Bu cihaz kilitliyken, sonraki parça için iki parmakla sağa, önceki parça için sola kaydırın veya oynatmak ya da duraklatmak için iki parmakla dokunun; kısa bir bildirim gönderilen tuşu gösterir. Hareketler telefona yalnızca medya tuşları olarak ulaşır ve bunlar yalnızca oynatmayı kontrol eder; dokunmalar Android Auto\'ya asla ulaşmaz. Tek parmakla dokunmak yalnızca “Kilitli” bildirimini gösterir.</string>
+    <string name="relock_idle">Boştayken yeniden kilitle</string>
+    <string name="relock_idle_summary">Kullanılmadan geçen sürenin ardından cihazı kilitler. Kilitli görünüm ekranda kalır.</string>
+    <string name="relock_idle_help">Kilidi açılmış bir cihaz, ekranı açık olduğu sürece açık kalır ve yansıtma ekranı açık tutar. Burada bir süre ayarlanırsa, bu süre boyunca yansıtmaya dokunulmadığında ve hiçbir tuşa basılmadığında cihaz kendini kilitler. Ekran kısa bir süre kararır, ardından kilitli görünümü yeniden gösterir. Bunun için ekranı kapatma izni gerekir ve süre yalnızca yansıtma öndeyken sayılır.</string>
     <string name="audio_stream_settings">Ses akışları</string>
     <string name="audio_stream_settings_description">Her Android Auto kanalının hangi sistem akışında çalacağını seçin.</string>
     <string name="audio_stream_settings_info">Android Auto sesi üç kanaldan gönderir: Medya, Yönlendirme ve Sistem sesleri. Her biri ana üniteye bir sistem akışı üzerinden iletilir. Seçtiğiniz akış, hangi ses tuşunu izleyeceğini ve birçok ana ünitede amplifikatörün onun için hiç açılıp açılmayacağını belirler. Kaydetmeden önce akışta test tonu dinlemek için hoparlör düğmesini kullanın.</string>
@@ -1584,12 +1595,16 @@
     <string name="pref_aa_exit_action_title">Android Auto Çıkış Eylemi</string>
     <string name="pref_aa_exit_action_summary">Android Auto uygulama çekmecesinde Çıkış\'a dokunulduğunda yapılacak eylem.</string>
     <string name="pref_aa_exit_action_help">Android Auto\'da Çıkış\'a dokunduğunuzda ne olacağını seçer. OEM Başlatıcıya Dön, ünitenin kendi ana ekranını gösterir. Uygulama Ana Sayfasına Dön, bu uygulamanın ana ekranını gösterir. Bu ikisinde telefon bağlı kalır. Bağlantıyı kes, oturumu bitirir. Bu uygulama aracın başlatıcısıysa OEM Başlatıcıya Dön, Uygulama Ana Sayfasına Dön gibi çalışır.</string>
+    <string name="exit_stops_everything">Çıkış her şeyi durdurur</string>
+    <string name="exit_stops_everything_summary">Çıkış ve Durdur, yalnızca oturumu değil uygulama hizmetini de sonlandırır.</string>
+    <string name="exit_stops_everything_help">Açıkken ana ekrandaki Çıkış ve yansıtma çıkış iletişim kutusundaki Durdur, uygulama hizmetini durdurur. Otomatik başlatma onu daha sonra yeniden başlatabilir. Kapalıyken Çıkış, yalnızca bir otomatik başlatma ayarı açıksa oturumu sonlandırır. Bağlantıyı kes düğmesi her zaman yalnızca oturumu sonlandırır.</string>
     <string name="aa_exit_action_oem_launcher">OEM Başlatıcıya Dön (Küçült)</string>
     <string name="aa_exit_action_app_home">Uygulama Ana Sayfasına Dön</string>
     <string name="aa_exit_action_disconnect">Bağlantıyı kes</string>
     <string name="logs_copied_to_clipboard">Günlükler panoya kopyalandı. Günlük yaklaşık 250 KB\'tan büyükse Android pano sınırını aşmamak için yalnızca başı ve sonu kopyalandı; tam günlük şuraya kaydedildi:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Günlükler panoya kopyalanamadı</string>
     <string name="connecting_driver">%s ile Android Auto başlatılıyor</string>
+    <string name="connecting_driver_carplay">%s ile CarPlay başlatılıyor</string>
     <string name="connecting_driver_disconnected">%s bağlantısı kesildi, uyandırılıyor...</string>
     <string name="driver_device_disconnected">Bağlantı kesildi, uyandırılacak</string>
     <string name="no_usb_host_support">Bu ana ünite USB ana bilgisayar modunu desteklemiyor, bu nedenle kablolu Android Auto kullanılamaz. Lütfen kablosuz bağlantı kullanın.</string>

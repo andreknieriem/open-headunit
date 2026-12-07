@@ -1,6 +1,7 @@
 package selflaunch
 
 import com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession
+import com.andrerinas.openheadunit.utils.CarLink
 
 import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
 import com.andrerinas.openheadunit.connection.wifi.modes.WifiLauncherNative
@@ -74,7 +75,7 @@ class CommManager {
         object StartingTransport : ConnectionState()
         object HandshakeComplete : ConnectionState()
         object TransportStarted : ConnectionState()
-        data class Error(val message: String) : ConnectionState()
+        class Error(val message: String) : ConnectionState() { override fun toString() = "Error(message=$message)" }
     }
     private val transportLifecycleLock = Any()
     private var settingsUsbRestartInFlight: ConnectionState.Disconnected? = null
@@ -209,6 +210,9 @@ object SessionStateIntent {
 }
 object StationStandDown { fun onSessionLive(service: Any, held: Long?) {} }
 object Esp32RelaySession { fun shouldNotifyProjection(service: Any) = false; fun notifyProjection(up: Boolean) {} }
+object ToastUtils { fun showToast(context: Any, text: String, length: Int) {} }
+object Toast { const val LENGTH_LONG = 1 }
+object R { object string { const val failed_aa_not_installed = 1 } }
 object SystemClock { fun elapsedRealtime() = 0L }
 class Service(private var hasEverConnected: Boolean = true, val commManager: CommManager = CommManager()) : AutoCloseable {
     private class ReconnectTimer { fun onStateChanged() {} }
@@ -225,6 +229,7 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     private var unprojectedEndsInARow = 0
     private var sessionEndedByHand = false
     private val packageName = "fixture"
+    fun getString(id: Int) = "fixture"
     private val ACTION_REQUEST_NIGHT_MODE_UPDATE = "night"
     var isDestroying = false
     var connectedCallbacks = 0
@@ -243,6 +248,7 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     private fun sendBroadcast(intent: Intent) {}
     // XYAUTO
     private fun maybeAutoResumePlaybackOnReconnect() {}
+    private fun syncCarMode(state: CommManager.ConnectionState) {}
     // SELF_END_POLICY
     // OBSERVER
     val network = ConnectivityManager()

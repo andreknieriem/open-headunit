@@ -329,6 +329,7 @@
     <string name="night_overlay_traffic_delay">Traffic delay: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Dark Mode (Android Auto)</string>
+    <string name="night_mode_carplay">Dark Mode (CarPlay)</string>
     <string name="night_mode_help">Chooses when Android Auto shows its dark look. The app tells the phone day or night, and the phone changes its screens. Auto follows sunrise and sunset. Car Headlight Signal reads the ILL+ signal on units that report it. The other modes work as in the app setting above.</string>
     <string name="night_mode_threshold">Night Mode Threshold</string>
     <string name="enter_threshold_value">Enter Threshold Value</string>
@@ -660,6 +661,9 @@
     <string name="listen_for_usb_attach_label">Detect plugged-in phones/AA dongles</string>
     <string name="listen_for_usb_attach_description">Lets Android offer Open Headunit for a plugged-in phone or Android Auto dongle and remember your choice. When off, Android does not offer it. Use the USB button and answer a dialog each time.</string>
     <string name="listen_for_usb_attach_summary">Lets Android offer this app when a phone or dongle is plugged in.</string>
+    <string name="auto_request_usb_permission_label">Automatically request USB permission</string>
+    <string name="auto_request_usb_permission_summary">Request USB access automatically if Android does not open this app on plug-in.</string>
+    <string name="auto_request_usb_permission_help">Keep this on for Android head units and permanently plugged-in USB dongles whose system skips Android\'s USB chooser or forgets defaults after reboot. Turn it off if you share USB devices with another app and want only Android\'s own dialog to ask.</string>
     <string name="usb_wireless_dongle_label">Wireless USB dongle</string>
     <string name="usb_wireless_dongle_summary">Show wireless labels on the home screen instead of cable for USB connections.</string>
     <string name="usb_wireless_dongle_help">Turn this on if you connect via a wireless USB adapter such as AAWireless or Carlinkit. Open Headunit cannot tell a dongle apart from a direct cable, so this changes the home screen labels from cable to wireless.</string>
@@ -856,6 +860,9 @@
     <string name="pref_aa_exit_action_title">Android Auto Exit Action</string>
     <string name="pref_aa_exit_action_summary">Action when tapping Exit inside the Android Auto app drawer.</string>
     <string name="pref_aa_exit_action_help">Chooses what happens when you tap Exit in Android Auto. Return to OEM Launcher shows this unit\'s own home screen. Return to App Home shows this app\'s home screen. With these two, the phone stays connected. Disconnect Session ends the session. When this app is the car launcher, Return to OEM Launcher acts as Return to App Home.</string>
+    <string name="exit_stops_everything">Exit stops everything</string>
+    <string name="exit_stops_everything_summary">Exit and Stop end the app service, not only the session.</string>
+    <string name="exit_stops_everything_help">When on, Exit on the home screen and Stop in the projection exit dialog stop the app service. Auto-start can start it again later. When off, Exit only ends the session if an auto-start setting is on. The Disconnect button always only ends the session.</string>
     <string name="aa_exit_action_oem_launcher">Return to OEM Launcher (Minimize)</string>
     <string name="aa_exit_action_app_home">Return to App Home</string>
     <string name="aa_exit_action_disconnect">Disconnect Session</string>
@@ -876,10 +883,11 @@
     <string name="static_audio_focus_description">Tells the phone that audio focus is always held. This stops the sound dropping out on generic head units that report focus wrongly. It also lowers the music volume by software during spoken navigation. Leave it off unless the sound drops out.</string>
     <string name="static_audio_focus_summary">Tell the phone audio focus is always held, to stop audio routing losses.</string>
     <string name="media_key_routing">Send Media Buttons To Android Auto</string>
+    <string name="media_key_routing_carplay">Send Media Buttons To CarPlay</string>
     <string name="media_key_routing_always">Always</string>
     <string name="media_key_routing_auto">Automatic</string>
     <string name="media_key_routing_never">Never</string>
-    <string name="media_key_routing_help">Always: Next, previous and play/pause are always sent to Android Auto. Use this unless one press skips two tracks.\n\nAutomatic: Stops sending them while this headunit has a Bluetooth media connection to the phone, because that connection already performs the action. Choose this if one press skips two tracks and your phone is paired to this headunit.\n\nNever: Never sends them, leaving the buttons to Bluetooth. Choose this if one press skips two tracks and your phone is paired to the car\'s own system rather than to this headunit — Automatic cannot detect that connection.</string>
+    <string name="media_key_routing_help">Always: Next, previous and play/pause are always sent to Android Auto. Use this unless one press skips two tracks. In Self Mode they are left to the player running on this headunit instead, so they work whatever is on screen.\n\nAutomatic: Stops sending them while this headunit has a Bluetooth media connection to the phone, because that connection already performs the action. Choose this if one press skips two tracks and your phone is paired to this headunit.\n\nNever: Never sends them, leaving the buttons to Bluetooth. Choose this if one press skips two tracks and your phone is paired to the car\'s own system rather than to this headunit — Automatic cannot detect that connection.</string>
     <string name="media_key_routing_hint_common">Only the media buttons are affected. Rotary controllers, D-pad, Back and Enter always reach Android Auto.</string>
     <string name="volume_keys_to_phone">Send Volume Buttons To The Phone</string>
     <string name="volume_keys_to_phone_summary">Volume buttons change the phone\'s volume, not this unit\'s.</string>
@@ -1319,6 +1327,8 @@
     <string name="overlay_field_memory">Free memory</string>
     <string name="overlay_field_wifi_signal">WiFi signal</string>
     <string name="overlay_field_wifi_signal_summary">Signal of the Wi-Fi network this unit joined, in dBm.</string>
+    <string name="overlay_field_bitrate">Link bit rate</string>
+    <string name="overlay_field_bitrate_summary">Data the phone sends after decryption, in Mbps: total, video and audio.</string>
     <string name="performance_overlay_no_lines">No lines</string>
     <string name="show_performance_overlay">Show Performance Overlay</string>
     <string name="overlay_position">Performance overlay position</string>
@@ -1411,6 +1421,9 @@
     <string name="locked_gestures">Gestures while locked</string>
     <string name="locked_gestures_summary">Two fingers: swipe left or right to change track, tap to play or pause.</string>
     <string name="locked_gestures_help">While this unit is locked, swipe right with two fingers for the next track, left for the previous one, or tap with two fingers to play or pause; a short note names the key sent. The gestures reach the phone only as media keys, which control playback and nothing else; touches never reach Android Auto. A one-finger touch only shows the \"Locked\" note.</string>
+    <string name="relock_idle">Lock again when idle</string>
+    <string name="relock_idle_summary">Locks this unit after a time without use. The locked view stays on screen.</string>
+    <string name="relock_idle_help">An unlocked unit stays open as long as its screen is on, and the projection keeps the screen on. With a time set here, the unit locks itself once the projection has not been touched and no key pressed for that long. The screen goes dark for a moment, then shows the locked view again. This needs the permission to turn the screen off, and it only counts while the projection is in front.</string>
     <string name="kill_on_disconnect_warning_title">Warning</string>
     <string name="kill_on_disconnect_warning">The following reconnection settings will conflict with closing the app on disconnect:\n\n%1$s\n\nYour initial connection settings (auto-connect, auto-start) will still work when the headunit turns on. However, after the first disconnection the app will close immediately instead of trying to reconnect.\n\nNote: Some aftermarket head units never fully shut down — they hibernate instead, similar to a phone that locks its screen but never actually powers off. With this option enabled, the app will close after the first disconnection and may not reopen automatically on the next ignition cycle.\n\nWould you like to disable the reconnection settings listed above?</string>
     <string name="kill_on_disconnect_disable_and_enable">Disable and enable</string>
@@ -1452,6 +1465,10 @@
     <string name="vehicle_type_truck">Truck</string>
     <string name="vehicle_type_motorcycle">Motorcycle</string>
     <string name="vehicle_type_forced_by_microphone">Head unit microphone is off, so the phone uses its own. Android Auto will see a motorcycle.</string>
+    <string name="vehicle_car_bt_label">Car\'s Bluetooth</string>
+    <string name="vehicle_car_bt_pick">Select the car\'s own Bluetooth (its stereo, not the phone)</string>
+    <string name="vehicle_car_bt_note">While the car\'s Bluetooth is connected, Android Auto sees a car, whatever the type above says. Without it the type above is used, so one unit can serve a car and a two-wheeler. If the car connects after a session has started, the session starts again as a car.</string>
+    <string name="vehicle_car_bt_unavailable">Turn Bluetooth on and allow it for this app to choose a device.</string>
     <string name="vehicle_id_description">Internal identifier only. Changing this will cause your phone to treat this as a different vehicle, resetting your Android Auto preferences for this car.</string>
     <string name="vehicle_id_help">Android Auto uses this ID, with the make, model and year, to know this car again. A new ID makes the phone treat this unit as a new car and reset its Android Auto settings for it. Truck and Motorcycle add their own ending to the ID, so each type counts as a different car.</string>
     <string name="head_unit_make_label">Make</string>
@@ -1883,6 +1900,7 @@
     <string name="driver_selection_auto_in">Auto-connecting to %2$s in %1$ds...</string>
     <string name="driver_selection_dialog_title">Select Driver Phone</string>
     <string name="connecting_driver">Starting Android Auto with %s</string>
+    <string name="connecting_driver_carplay">Starting CarPlay with %s</string>
     <string name="connecting_driver_disconnected">%s is disconnected, waking it...</string>
     <string name="driver_none">None</string>
     <string name="show_all_devices">Show all Bluetooth devices</string>

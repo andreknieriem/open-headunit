@@ -12,6 +12,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
+import com.andrerinas.openheadunit.main.ExitActionPolicy
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.andrerinas.openheadunit.App
@@ -156,10 +157,13 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
         }
         val builder = com.google.android.material.dialog.MaterialAlertDialogBuilder(dialogContext, R.style.DarkAlertDialog)
         val dialogInflater = android.view.LayoutInflater.from(builder.context)
-        val options = listOf(
-            ExitOption(R.string.exit_dialog_stop, R.drawable.ic_stop, android.graphics.Color.RED),
-            ExitOption(R.string.exit_dialog_background, R.drawable.ic_home, android.graphics.Color.LTGRAY),
-        )
+        val options = buildList {
+            add(ExitOption(R.string.exit_dialog_stop, R.drawable.ic_stop, android.graphics.Color.RED))
+            if (usingWireless && settings.showsWifi()) {
+                add(ExitOption(R.string.switch_driver, R.drawable.ic_phone, android.graphics.Color.LTGRAY))
+            }
+            add(ExitOption(R.string.exit_dialog_background, R.drawable.ic_home, android.graphics.Color.LTGRAY))
+        }
         val adapter = object : android.widget.BaseAdapter() {
             override fun getCount(): Int = options.size
             override fun getItem(position: Int): Any = options[position]
@@ -185,6 +189,18 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
                         } else {
                             wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
                         }
+                        if (ExitActionPolicy.dialogStop(settings.exitStopsEverything) == ExitActionPolicy.Action.STOP_SERVICE) {
+                            ContextCompat.startForegroundService(this, Intent(this, AapService::class.java).apply {
+                                action = AapService.ACTION_STOP_SERVICE
+                            })
+                        }
+                        finish()
+                    }
+                    R.string.switch_driver -> {
+                        val switchIntent = Intent(this, AapService::class.java).apply {
+                            action = AapService.ACTION_NATIVE_AA_SWITCH_DEVICE
+                        }
+                        androidx.core.content.ContextCompat.startForegroundService(this, switchIntent)
                         finish()
                     }
                     R.string.exit_dialog_background -> {

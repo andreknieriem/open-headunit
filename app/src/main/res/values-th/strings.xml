@@ -299,6 +299,7 @@
     <string name="night_overlay_traffic_delay">รถติดล่าช้า: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d กม./ชม.</string>
     <string name="night_mode">โหมดมืด (Android Auto)</string>
+    <string name="night_mode_carplay">โหมดมืด (CarPlay)</string>
     <string name="night_mode_help">เลือกว่า Android Auto จะแสดงหน้าตามืดเมื่อใด แอปบอกโทรศัพท์ว่าเป็นกลางวันหรือกลางคืน แล้วโทรศัพท์จะเปลี่ยนหน้าจอของตัวเอง Auto จะทำตามเวลาพระอาทิตย์ขึ้นและตก Car Headlight Signal อ่านสัญญาณ ILL+ ในอุปกรณ์ที่รายงานค่านี้ โหมดอื่นทำงานเหมือนการตั้งค่าของแอปด้านบน</string>
     <string name="night_mode_threshold">เกณฑ์โหมดกลางคืน</string>
     <string name="enter_threshold_value">ป้อนค่าเกณฑ์</string>
@@ -323,6 +324,7 @@
     <string name="car_signal_headlights_on">เปิด</string>
     <string name="car_signal_headlights_off">ปิด</string>
     <string name="car_signal_calibration_saved">บันทึกและนำการปรับเทียบ ILL+ ไปใช้แล้ว</string>
+    <string name="theme_signal_help">หัวเครื่องบางรุ่นเก็บธีมสว่าง/มืดไว้ในการตั้งค่าระบบของตัวเองและไม่เปลี่ยนโหมดกลางคืนของ Android แอปจะทำตามการตั้งค่านั้น และสีแถบระบบของแต่ละธีมจะเปลี่ยนตามไปด้วย</string>
     <string name="night_mode_start">เวลาเริ่มต้นโหมดกลางคืน</string>
     <string name="night_mode_end">เวลาสิ้นสุดโหมดกลางคืน</string>
     <string name="night_mode_time_help">โหมดมืดเปิดทุกวันตั้งแต่เวลาเริ่มจนถึงเวลาสิ้นสุด ช่วงเวลาอาจข้ามเที่ยงคืนได้ เช่น 22:00 ถึง 06:00 เวลาใช้นาฬิกาของอุปกรณ์นี้</string>
@@ -601,6 +603,9 @@
     <string name="listen_for_usb_attach_label">ตรวจหาโทรศัพท์หรือดองเกิล AA ที่เสียบอยู่</string>
     <string name="listen_for_usb_attach_description">Android เสนอ Open Headunit สำหรับโทรศัพท์หรือดองเกิล Android Auto ที่เสียบอยู่ และจดจำตัวเลือกของคุณ เมื่อปิดอยู่ Android จะไม่เสนอ ใช้ปุ่ม USB และตอบกล่องโต้ตอบทุกครั้ง</string>
     <string name="listen_for_usb_attach_summary">Android เสนอแอปนี้ได้เมื่อเสียบโทรศัพท์หรือดองเกิล</string>
+    <string name="auto_request_usb_permission_label">ขอสิทธิ์ USB โดยอัตโนมัติ</string>
+    <string name="auto_request_usb_permission_summary">ขอสิทธิ์เข้าถึง USB โดยอัตโนมัติหาก Android ไม่เปิดแอปนี้เมื่อเสียบอุปกรณ์</string>
+    <string name="auto_request_usb_permission_help">เปิดไว้สำหรับวิทยุติดรถยนต์ Android และดองเกิล USB ที่เสียบค้างไว้ซึ่งระบบข้ามหน้าต่างเลือก USB หรือลืมค่าเริ่มต้นหลังรีสตาร์ท ปิดหากคุณใช้อุปกรณ์ USB ร่วมกับแอปอื่นและต้องการให้แสดงเฉพาะหน้าต่างของ Android</string>
     <string name="show_toast_messages">แสดงข้อความแจ้งเตือน Toast</string>
     <string name="show_toast_messages_description">แสดงป๊อปอัปสถานะเมื่อเชื่อมต่อ ตัดการเชื่อมต่อ และเปลี่ยนโหมด</string>
     <string name="show_toast_messages_help">แสดงข้อความป๊อปอัปสั้นๆ เมื่อโทรศัพท์เชื่อมต่อหรือตัดการเชื่อมต่อ และเมื่อโหมดการเชื่อมต่อเปลี่ยน ปิดเพื่อให้หน้าจอไม่รก ข้อความเกี่ยวกับความล้มเหลวหรือการปฏิเสธยังคงแสดง</string>
@@ -790,6 +795,9 @@
     <string name="pref_aa_exit_action_title">การกระทำเมื่อออกจาก Android Auto</string>
     <string name="pref_aa_exit_action_summary">การกระทำเมื่อแตะ ออก ภายในหน้ารวมแอปของ Android Auto</string>
     <string name="pref_aa_exit_action_help">เลือกสิ่งที่เกิดขึ้นเมื่อคุณแตะออกใน Android Auto กลับสู่ลอนเชอร์ติดรถ จะแสดงหน้าจอหลักของอุปกรณ์เอง กลับสู่หน้าแรกของแอปจะแสดงหน้าจอหลักของแอปนี้ ทั้งสองแบบโทรศัพท์ยังคงเชื่อมต่ออยู่ ยกเลิกการเชื่อมต่อเซสชันจะจบเซสชัน เมื่อแอปนี้เป็นตัวเปิดแอปของรถ กลับสู่ลอนเชอร์ติดรถ จะทำงานเหมือนกลับสู่หน้าแรกของแอป</string>
+    <string name="exit_stops_everything">ออกแล้วหยุดทั้งหมด</string>
+    <string name="exit_stops_everything_summary">ออกและหยุดจะปิดบริการของแอป ไม่ใช่แค่เซสชัน</string>
+    <string name="exit_stops_everything_help">เมื่อเปิด ปุ่มออกบนหน้าหลักและปุ่มหยุดในกล่องโต้ตอบออกจากการฉายจะหยุดบริการของแอป การเริ่มอัตโนมัติอาจเริ่มบริการอีกครั้งภายหลัง เมื่อปิด ปุ่มออกจะจบเฉพาะเซสชัน และเมื่อเปิดการตั้งค่าเริ่มอัตโนมัติอย่างใดอย่างหนึ่งเท่านั้น ปุ่มตัดการเชื่อมต่อจะจบเฉพาะเซสชันเสมอ</string>
     <string name="aa_exit_action_oem_launcher">กลับสู่ลอนเชอร์ติดรถ (ย่อขนาด)</string>
     <string name="aa_exit_action_app_home">กลับสู่หน้าแรกของแอป</string>
     <string name="aa_exit_action_disconnect">ยกเลิกการเชื่อมต่อเซสชัน</string>
@@ -809,6 +817,7 @@
     <string name="static_audio_focus_description">แจ้งโทรศัพท์ว่าโฟกัสเสียงถูกถือไว้ตลอด ช่วยป้องกันเสียงขาดหายบนเฮดยูนิตทั่วไปที่รายงานโฟกัสผิด และลดระดับเสียงเพลงด้วยซอฟต์แวร์ขณะมีเสียงนำทาง ปิดไว้หากเสียงไม่ขาดหาย</string>
     <string name="static_audio_focus_summary">แจ้งโทรศัพท์ว่าโฟกัสเสียงถูกถือไว้ตลอด เพื่อป้องกันเสียงขาดหาย</string>
     <string name="media_key_routing">ส่งปุ่มสื่อไปยัง Android Auto</string>
+    <string name="media_key_routing_carplay">ส่งปุ่มสื่อไปยัง CarPlay</string>
     <string name="media_key_routing_always">เสมอ</string>
     <string name="media_key_routing_auto">อัตโนมัติ</string>
     <string name="media_key_routing_never">ไม่เคย</string>
@@ -1185,6 +1194,8 @@
     <string name="overlay_field_memory">หน่วยความจำว่าง</string>
     <string name="overlay_field_wifi_signal">สัญญาณ Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">สัญญาณของเครือข่าย Wi-Fi ที่อุปกรณ์เชื่อมต่อ หน่วย dBm</string>
+    <string name="overlay_field_bitrate">บิตเรตของลิงก์</string>
+    <string name="overlay_field_bitrate_summary">ข้อมูลที่โทรศัพท์ส่งมายังอุปกรณ์นี้หลังถอดรหัส หน่วย Mbps: รวม วิดีโอ และเสียง</string>
     <string name="performance_overlay_no_lines">ไม่มีบรรทัด</string>
     <string name="show_performance_overlay">แสดงข้อมูลประสิทธิภาพ</string>
     <string name="overlay_position">ตำแหน่งข้อมูลประสิทธิภาพ</string>
@@ -1266,6 +1277,9 @@
     <string name="locked_gestures">ท่าทางสัมผัสขณะล็อก</string>
     <string name="locked_gestures_summary">สองนิ้ว: ปัดซ้ายหรือขวาเพื่อเปลี่ยนเพลง แตะเพื่อเล่นหรือหยุดชั่วคราว</string>
     <string name="locked_gestures_help">ขณะที่อุปกรณ์นี้ล็อกอยู่ ให้ปัดสองนิ้วไปทางขวาเพื่อเล่นเพลงถัดไป ปัดไปทางซ้ายเพื่อเล่นเพลงก่อนหน้า หรือแตะด้วยสองนิ้วเพื่อเล่นหรือหยุดชั่วคราว ข้อความสั้นๆ จะบอกปุ่มที่ส่งไป ท่าทางจะไปถึงโทรศัพท์ในรูปแบบปุ่มสื่อเท่านั้น ซึ่งควบคุมได้เพียงการเล่น การแตะจะไม่ไปถึง Android Auto เลย การแตะด้วยนิ้วเดียวจะแสดงเพียงข้อความ “ล็อกอยู่”</string>
+    <string name="relock_idle">ล็อกอีกครั้งเมื่อไม่ได้ใช้งาน</string>
+    <string name="relock_idle_summary">ล็อกอุปกรณ์นี้หลังจากไม่ได้ใช้งานระยะหนึ่ง มุมมองขณะล็อกยังคงแสดงอยู่</string>
+    <string name="relock_idle_help">อุปกรณ์ที่ปลดล็อกแล้วจะเปิดค้างอยู่ตราบเท่าที่หน้าจอยังเปิดอยู่ และหน้าจอฉายภาพจะทำให้หน้าจอเปิดค้างไว้ เมื่อตั้งเวลาไว้ที่นี่ อุปกรณ์จะล็อกตัวเองเมื่อไม่มีการแตะหน้าจอฉายภาพและไม่มีการกดปุ่มตามเวลาที่กำหนด หน้าจอจะมืดลงครู่หนึ่ง แล้วแสดงมุมมองขณะล็อกอีกครั้ง ฟีเจอร์นี้ต้องใช้สิทธิ์ปิดหน้าจอ และนับเวลาเฉพาะเมื่อหน้าจอฉายภาพอยู่ด้านหน้าเท่านั้น</string>
     <string name="kill_on_disconnect_warning_title">คำเตือน</string>
     <string name="kill_on_disconnect_warning">การตั้งค่าการเชื่อมต่อใหม่ต่อไปนี้ขัดแย้งกับการปิดแอปเมื่อยกเลิกการเชื่อมต่อ:\n\n%1$s\n\nการตั้งค่าการเชื่อมต่อครั้งแรก (เชื่อมต่ออัตโนมัติ, เริ่มอัตโนมัติ) ยังใช้งานได้เมื่อเฮดยูนิตเปิดขึ้น แต่หลังจากยกเลิกการเชื่อมต่อครั้งแรก แอปจะปิดทันทีแทนที่จะพยายามเชื่อมต่อใหม่\n\nหมายเหตุ: เฮดยูนิตหลังการขายบางรุ่นไม่เคยปิดเครื่องจริง แต่เข้าสู่โหมดไฮเบอร์เนตแทน คล้ายโทรศัพท์ที่ล็อกหน้าจอแต่ไม่เคยดับเครื่อง เมื่อเปิดใช้ตัวเลือกนี้ แอปจะปิดหลังยกเลิกการเชื่อมต่อครั้งแรก และอาจไม่เปิดเองในรอบสตาร์ทเครื่องถัดไป\n\nต้องการปิดการตั้งค่าการเชื่อมต่อใหม่ที่ระบุไว้ข้างต้นหรือไม่?</string>
     <string name="kill_on_disconnect_disable_and_enable">ปิดตัวเลือกที่ขัดแย้งและเปิดใช้งาน</string>
@@ -1696,6 +1710,7 @@
     <string name="driver_selection_auto_in">เชื่อมต่ออัตโนมัติกับ %2$s ในอีก %1$d วินาที...</string>
     <string name="driver_selection_dialog_title">เลือกโทรศัพท์คนขับ</string>
     <string name="connecting_driver">กำลังเริ่ม Android Auto ด้วย %s</string>
+    <string name="connecting_driver_carplay">กำลังเริ่ม CarPlay ด้วย %s</string>
     <string name="connecting_driver_disconnected">%s ถูกตัดการเชื่อมต่อ กำลังปลุก...</string>
     <string name="driver_none">ไม่มี</string>
     <string name="show_all_devices">แสดงอุปกรณ์บลูทูธทั้งหมด</string>

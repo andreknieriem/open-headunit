@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Întârziere trafic: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Mod întunecat (Android Auto)</string>
+    <string name="night_mode_carplay">Mod întunecat (CarPlay)</string>
     <string name="night_mode_help">Alege când arată Android Auto aspectul întunecat. Aplicația spune telefonului zi sau noapte, iar telefonul își schimbă ecranele. Auto urmează răsăritul și apusul. Semnal faruri auto citește semnalul ILL+ pe unitățile care îl raportează. Celelalte moduri funcționează ca în setarea aplicației de mai sus.</string>
     <string name="night_mode_threshold">Prag mod de noapte</string>
     <string name="enter_threshold_value">Introdu valoarea pragului</string>
@@ -114,6 +115,7 @@
     <string name="car_signal_headlights_on">Aprinse</string>
     <string name="car_signal_headlights_off">Stinse</string>
     <string name="car_signal_calibration_saved">Calibrarea ILL+ a fost salvată și aplicată</string>
+    <string name="theme_signal_help">Unele unități principale păstrează tema luminoasă/întunecată într-o setare de sistem proprie și nu schimbă niciodată modul de noapte Android. Aplicația urmează atunci acea setare, iar culorile barelor de sistem pentru fiecare temă se schimbă odată cu ea.</string>
     <string name="night_mode_start">Oră început mod de noapte</string>
     <string name="night_mode_end">Oră sfârșit mod de noapte</string>
     <string name="night_mode_time_help">Modul întunecat este activ în fiecare zi de la ora de început până la ora de sfârșit. Intervalul poate trece de miezul nopții, de exemplu 22:00 până la 06:00. Orele folosesc ceasul acestei unități.</string>
@@ -365,6 +367,9 @@
     <string name="listen_for_usb_attach_label">Detectează telefoanele/dongle-urile AA conectate</string>
     <string name="listen_for_usb_attach_description">Android poate oferi Open Headunit pentru un telefon sau un dongle Android Auto conectat și reține alegerea ta. Când este dezactivată, Android nu îl oferă. Folosește butonul USB și răspunde de fiecare dată la o casetă de dialog.</string>
     <string name="listen_for_usb_attach_summary">Android poate oferi aplicația când este branșat un telefon sau un dongle.</string>
+    <string name="auto_request_usb_permission_label">Solicită automat permisiunea USB</string>
+    <string name="auto_request_usb_permission_summary">Solicită automat acces USB dacă Android nu deschide această aplicație la conectare.</string>
+    <string name="auto_request_usb_permission_help">Păstrează activat pe unitățile Android și dongle-urile USB conectate permanent al căror sistem omite selectorul USB sau uită aplicațiile implicite după repornire. Dezactivează dacă împarți dispozitive USB cu altă aplicație și vrei doar dialogul Android.</string>
     <string name="show_toast_messages">Afișează mesaje Toast</string>
     <string name="show_toast_messages_description">Afișează mesaje pop-up de stare la conectare, deconectare și schimbarea modului.</string>
     <string name="show_toast_messages_help">Arată mesaje scurte când un telefon se conectează sau se deconectează și când se schimbă modul de conexiune. Dezactiveaz-o ca să păstrezi ecranul curat. Mesajele despre o eroare sau o refuzare apar în continuare.</string>
@@ -661,6 +666,8 @@
     <string name="overlay_field_memory">Memorie liberă</string>
     <string name="overlay_field_wifi_signal">Semnal Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Semnalul rețelei Wi-Fi la care s-a conectat unitatea, în dBm.</string>
+    <string name="overlay_field_bitrate">Rata de biți a legăturii</string>
+    <string name="overlay_field_bitrate_summary">Datele trimise de telefon către această unitate după decriptare, în Mbps: total, video și audio.</string>
     <string name="performance_overlay_no_lines">Fără linii</string>
     <string name="show_performance_overlay">Afișează suprapunerea de performanță</string>
     <string name="overlay_position">Poziția suprapunerii de performanță</string>
@@ -1235,6 +1242,7 @@
     <string name="static_bssid_enter_value">Introdu BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Setează manual BSSID-ul punctului de acces. Necesar doar când nicio sursă de pe acest dispozitiv nu raportează unul; jurnalul indică fiecare sursă interogată.</string>
     <string name="media_key_routing">Trimite butoanele media către Android Auto</string>
+    <string name="media_key_routing_carplay">Trimite butoanele media către CarPlay</string>
     <string name="media_key_routing_always">Întotdeauna</string>
     <string name="media_key_routing_auto">Automat</string>
     <string name="media_key_routing_never">Niciodată</string>
@@ -1425,6 +1433,9 @@
     <string name="locked_gestures">Gesturi când este blocat</string>
     <string name="locked_gestures_summary">Două degete: glisați la stânga sau la dreapta pentru altă piesă, atingeți pentru redare/pauză.</string>
     <string name="locked_gestures_help">Cât timp această unitate este blocată, glisați cu două degete spre dreapta pentru piesa următoare, spre stânga pentru cea anterioară sau atingeți cu două degete pentru redare sau pauză; un mesaj scurt numește tasta trimisă. Gesturile ajung la telefon doar ca taste media, care controlează numai redarea; atingerile nu ajung niciodată la Android Auto. O atingere cu un deget afișează doar mesajul „Blocat”.</string>
+    <string name="relock_idle">Blochează din nou la inactivitate</string>
+    <string name="relock_idle_summary">Blochează unitatea după un timp fără utilizare. Vizualizarea blocată rămâne pe ecran.</string>
+    <string name="relock_idle_help">O unitate deblocată rămâne deschisă cât timp ecranul este aprins, iar proiecția ține ecranul aprins. Cu un timp setat aici, unitatea se blochează singură după ce proiecția nu a fost atinsă și nicio tastă nu a fost apăsată atât timp. Ecranul se întunecă pentru o clipă, apoi afișează din nou vizualizarea blocată. Este necesară permisiunea de a stinge ecranul și contează doar cât timp proiecția este în prim-plan.</string>
     <string name="audio_stream_settings">Fluxuri audio</string>
     <string name="audio_stream_settings_description">Alege fluxul de sistem pe care se redă fiecare canal Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto trimite sunetul pe trei canale: Media, Ghidare și Sunete de sistem. Fiecare ajunge la unitatea auto pe un flux de sistem, iar fluxul ales stabilește ce tastă de volum urmează și, pe multe unități, dacă amplificatorul se activează pentru el. Folosește butonul difuzorului pentru a auzi un ton de test pe flux înainte de salvare.</string>
@@ -1587,12 +1598,16 @@
     <string name="pref_aa_exit_action_title">Acțiune la ieșirea din Android Auto</string>
     <string name="pref_aa_exit_action_summary">Acțiune la apăsarea pe Ieșire din meniul Android Auto.</string>
     <string name="pref_aa_exit_action_help">Alege ce se întâmplă când atingi Ieșire în Android Auto. Revenire la lansatorul OEM arată ecranul principal al unității. Revenire la ecranul principal al aplicației arată ecranul principal al acestei aplicații. Cu aceste două, telefonul rămâne conectat. Deconectează sesiunea încheie sesiunea. Când această aplicație este launcherul mașinii, Revenire la lansatorul OEM acționează ca Revenire la ecranul principal al aplicației.</string>
+    <string name="exit_stops_everything">Ieșirea oprește tot</string>
+    <string name="exit_stops_everything_summary">Ieșire și Oprire încheie serviciul aplicației, nu doar sesiunea.</string>
+    <string name="exit_stops_everything_help">Când este activat, Ieșire pe ecranul principal și Oprire în dialogul de ieșire din proiecție opresc serviciul aplicației. Pornirea automată îl poate porni din nou mai târziu. Când este dezactivat, Ieșire încheie doar sesiunea dacă o setare de pornire automată este activă. Butonul Deconectare încheie întotdeauna doar sesiunea.</string>
     <string name="aa_exit_action_oem_launcher">Revenire la lansatorul OEM (Minimizare)</string>
     <string name="aa_exit_action_app_home">Revenire la ecranul principal al aplicației</string>
     <string name="aa_exit_action_disconnect">Deconectează sesiunea</string>
     <string name="logs_copied_to_clipboard">Jurnalele au fost copiate în clipboard. Dacă jurnalul a depășit ~250 KB, s-au copiat doar începutul și sfârșitul, pentru a respecta limita clipboardului Android. Jurnalul complet este salvat în:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Nu s-au putut copia jurnalele în clipboard</string>
     <string name="connecting_driver">Se pornește Android Auto cu %s</string>
+    <string name="connecting_driver_carplay">Se pornește CarPlay cu %s</string>
     <string name="connecting_driver_disconnected">%s este deconectat, se reactivează...</string>
     <string name="driver_device_disconnected">Deconectat, va fi reactivat</string>
     <string name="no_usb_host_support">Această unitate nu acceptă modul gazdă USB, deci Android Auto prin cablu nu este disponibil. Folosește o conexiune wireless.</string>

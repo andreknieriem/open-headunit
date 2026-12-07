@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">Затримка трафіку: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d км/год</string>
     <string name="night_mode">Темний режим (Android Auto)</string>
+    <string name="night_mode_carplay">Темний режим (CarPlay)</string>
     <string name="night_mode_help">Вибирає, коли Android Auto показує темне оформлення. Додаток повідомляє телефону «день» або «ніч», і телефон змінює свої екрани. «Авто» дотримується сходу й заходу сонця. «Сигнал фар» зчитує сигнал ILL+ на пристроях, які його передають. Інші режими працюють як у налаштуванні додатка вище.</string>
     <string name="night_mode_threshold">Поріг нічного режиму</string>
     <string name="enter_threshold_value">Введіть порогове значення</string>
@@ -367,6 +368,9 @@
     <string name="listen_for_usb_attach_label">Виявляти підключені телефони/адаптери AA</string>
     <string name="listen_for_usb_attach_description">Android може запропонувати Open Headunit для підключеного телефона або адаптера Android Auto і запам\'ятати ваш вибір. Якщо вимкнено, Android не пропонує застосунок. Скористайтеся кнопкою USB і щоразу відповідайте в діалоговому вікні.</string>
     <string name="listen_for_usb_attach_summary">Android може запропонувати цей застосунок, коли підключено телефон чи адаптер.</string>
+    <string name="auto_request_usb_permission_label">Автоматично запитувати дозвіл USB</string>
+    <string name="auto_request_usb_permission_summary">Автоматично запитує доступ до USB, якщо Android не відкриває цей застосунок під час підключення.</string>
+    <string name="auto_request_usb_permission_help">Залиште увімкненим для головних пристроїв Android і постійно підключених USB-адаптерів, якщо система пропускає вибір USB або забуває типові налаштування після перезавантаження. Вимкніть, якщо ділите USB-пристрої з іншим застосунком.</string>
     <string name="show_toast_messages">Показувати спливні повідомлення</string>
     <string name="show_toast_messages_description">Показувати спливні повідомлення про стан під час підключення, відключення та зміни режиму.</string>
     <string name="show_toast_messages_help">Показує короткі спливні повідомлення, коли телефон підключається чи відключається і коли змінюється режим підключення. Вимкніть, щоб екран залишався чистим. Повідомлення про збій або відмову все одно показуються.</string>
@@ -689,6 +693,8 @@
     <string name="overlay_field_memory">Вільна пам\'ять</string>
     <string name="overlay_field_wifi_signal">Сигнал Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Рівень сигналу мережі Wi-Fi, до якої підключено пристрій, у дБм.</string>
+    <string name="overlay_field_bitrate">Швидкість каналу</string>
+    <string name="overlay_field_bitrate_summary">Дані, які телефон надсилає цьому пристрою після розшифрування, у Мбіт/с: загалом, відео й аудіо.</string>
     <string name="performance_overlay_no_lines">Немає рядків</string>
     <string name="show_performance_overlay">Показувати панель продуктивності</string>
     <string name="overlay_position">Положення панелі продуктивності</string>
@@ -1268,6 +1274,7 @@
     <string name="static_bssid_enter_value">Введіть BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Задайте BSSID точки доступу вручну. Потрібно лише там, де жодне джерело на цьому пристрої його не повідомляє. У журналі вказано всі опитані джерела.</string>
     <string name="media_key_routing">Надсилати медіакнопки в Android Auto</string>
+    <string name="media_key_routing_carplay">Надсилати медіакнопки в CarPlay</string>
     <string name="media_key_routing_always">Завжди</string>
     <string name="media_key_routing_auto">Автоматично</string>
     <string name="media_key_routing_never">Ніколи</string>
@@ -1458,6 +1465,9 @@
     <string name="locked_gestures">Жести під час блокування</string>
     <string name="locked_gestures_summary">Два пальці: свайп ліворуч або праворуч змінює трек, дотик — відтворення/пауза.</string>
     <string name="locked_gestures_help">Поки цей пристрій заблоковано, проведіть двома пальцями праворуч для наступного треку, ліворуч для попереднього або торкніться двома пальцями для відтворення чи паузи; коротке повідомлення називає надіслану клавішу. Жести доходять до телефона лише як медіаклавіші, що керують тільки відтворенням; дотики ніколи не потрапляють до Android Auto. Дотик одним пальцем лише показує повідомлення «Заблоковано».</string>
+    <string name="relock_idle">Блокувати знову в разі бездіяльності</string>
+    <string name="relock_idle_summary">Блокує пристрій після часу без використання. Вигляд блокування залишається на екрані.</string>
+    <string name="relock_idle_help">Розблокований пристрій залишається відкритим, доки ввімкнено екран, а проєкція не дає екрану згаснути. Якщо тут задано час, пристрій сам блокується, коли протягом цього часу проєкції не торкалися й не натискали клавіш. Екран ненадовго гасне, а потім знову показує вигляд блокування. Для цього потрібен дозвіл на вимкнення екрана, і час рахується лише тоді, коли проєкція на передньому плані.</string>
     <string name="audio_stream_settings">Аудіопотоки</string>
     <string name="audio_stream_settings_description">Виберіть системний потік, через який відтворюється кожен канал Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto передає звук трьома каналами: «Мультимедіа», «Підказки» та «Системні звуки». Кожен потрапляє до магнітоли через системний потік, і вибраний потік визначає, якій кнопці гучності він підпорядковується та, на багатьох магнітолах, чи ввімкнеться для нього підсилювач узагалі. Натисніть кнопку динаміка, щоб почути тестовий сигнал на потоці перед збереженням.</string>
@@ -1620,12 +1630,16 @@
     <string name="pref_aa_exit_action_title">Дія при виході з Android Auto</string>
     <string name="pref_aa_exit_action_summary">Дія при натисканні «Вихід» у списку програм Android Auto.</string>
     <string name="pref_aa_exit_action_help">Вибирає, що відбувається, коли торкнутися «Вихід» в Android Auto. «Повернутися до штатного лаунчера» показує власний головний екран пристрою. «Повернутися на головний екран програми» показує головний екран цього додатка. У цих двох випадках телефон залишається підключеним. «Відключити сеанс» завершує сеанс. Якщо цей додаток є лаунчером автомобіля, «Повернутися до штатного лаунчера» діє як «Повернутися на головний екран програми».</string>
+    <string name="exit_stops_everything">Вихід зупиняє все</string>
+    <string name="exit_stops_everything_summary">Вихід і Зупинити завершують службу застосунку, а не лише сеанс.</string>
+    <string name="exit_stops_everything_help">Якщо ввімкнено, Вихід на головному екрані та Зупинити в діалозі виходу з проєкції зупиняють службу застосунку. Автозапуск може пізніше запустити її знову. Якщо вимкнено, Вихід завершує лише сеанс, і то коли ввімкнено одне з налаштувань автозапуску. Кнопка Від\'єднати завжди завершує лише сеанс.</string>
     <string name="aa_exit_action_oem_launcher">Повернутися до штатного лаунчера (згорнути)</string>
     <string name="aa_exit_action_app_home">Повернутися на головний екран програми</string>
     <string name="aa_exit_action_disconnect">Відключити сеанс</string>
     <string name="logs_copied_to_clipboard">Журнал скопійовано в буфер обміну. Якщо журнал перевищував ~250 КБ, скопійовано лише його початок і кінець, щоб не перевищити обмеження буфера обміну Android. Повний журнал збережено в:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Не вдалося скопіювати журнали в буфер обміну</string>
     <string name="connecting_driver">Запуск Android Auto з пристроєм %s</string>
+    <string name="connecting_driver_carplay">Запуск CarPlay з пристроєм %s</string>
     <string name="connecting_driver_disconnected">Пристрій %s роз\'єднано, виконується активація...</string>
     <string name="driver_device_disconnected">Роз\'єднано, буде активовано</string>
     <string name="no_usb_host_support">Цей головний блок не підтримує режим USB-хоста, тому дротовий Android Auto на ньому недоступний. Використовуйте бездротове підключення.</string>

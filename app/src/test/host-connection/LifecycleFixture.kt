@@ -11,6 +11,7 @@ import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
 import com.andrerinas.openheadunit.connection.wifi.modes.WifiLauncherNative
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.CarLink
 import com.andrerinas.openheadunit.utils.Settings
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -26,7 +27,7 @@ private sealed class ConnectionState {
     object StartingTransport : ConnectionState()
     object HandshakeComplete : ConnectionState()
     object TransportStarted : ConnectionState()
-    data class Error(val message: String) : ConnectionState()
+    class Error(val message: String) : ConnectionState() { override fun toString() = "Error(message=$message)" }
     // PRODUCTION DISCONNECTED_STATE
 
 }
@@ -185,6 +186,8 @@ private class ObserverFixture(
     private var isDestroying = false
     // PRODUCTION XYAUTO
     private fun maybeAutoResumePlaybackOnReconnect() {}
+    val carModeCalls = mutableListOf<ConnectionState>()
+    private fun syncCarMode(state: ConnectionState) { carModeCalls.add(state) }
     private fun stopDummyVpn(reason: DummyVpnPolicy.Reason) {}
     fun start() { observeConnectionState() }
     fun connected() { transition(ConnectionState.Connected) }
@@ -216,6 +219,7 @@ private fun scanControlObserverRegression() {
                     try {
                         observer.start()
                         check(WifiScanControl.calls.single() == WifiScanControl.Call(observer))
+                        check(observer.carModeCalls.single() is ConnectionState.Disconnected) { "Car Mode sync skipped the initial state" }
                         observer.transition(firstLive)
                         val xyExpected = if (firstLive == ConnectionState.HandshakeComplete ||
                             firstLive == ConnectionState.TransportStarted) accepted else null
@@ -223,6 +227,7 @@ private fun scanControlObserverRegression() {
                         check(WifiScanControl.calls.last() == WifiScanControl.Call(observer, accepted,
                             strategy == NativeStrategy.HOTSPOT)) { "scan start missing: SDK=$sdk phase=$firstLive" }
                         observer.disconnected()
+                        check(observer.carModeCalls.last() is ConnectionState.Disconnected) { "Car Mode sync missed the end" }
                         check(XyAutoMediaSession.calls.last().session == null)
                         check(WifiScanControl.calls.last() == WifiScanControl.Call(observer))
                         val replacement = Any()

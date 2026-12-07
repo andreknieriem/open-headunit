@@ -93,6 +93,7 @@
     <string name="night_overlay_traffic_delay">Verkehrsverzögerung: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/h</string>
     <string name="night_mode">Dunkelmodus (Android Auto)</string>
+    <string name="night_mode_carplay">Dunkelmodus (CarPlay)</string>
     <string name="night_mode_help">Legt fest, wann Android Auto sein dunkles Design zeigt. Die App meldet dem Smartphone Tag oder Nacht, und das Smartphone wechselt seine Bildschirme. „Auto“ folgt Sonnenauf- und -untergang. „Autoscheinwerfer-Signal“ liest das ILL+-Signal bei Geräten, die es melden. Die anderen Modi funktionieren wie in der App-Einstellung oben.</string>
     <string name="night_mode_threshold">Schwellenwert für Nachtmodus</string>
     <string name="enter_threshold_value">Schwellenwert eingeben</string>
@@ -116,6 +117,7 @@
     <string name="car_signal_headlights_on">Ein</string>
     <string name="car_signal_headlights_off">Aus</string>
     <string name="car_signal_calibration_saved">ILL+-Kalibrierung gespeichert und angewendet</string>
+    <string name="theme_signal_help">Manche Autoradios speichern ihr helles/dunkles Design in einer eigenen Systemeinstellung und ändern nie den Android-Nachtmodus. Die App folgt dann dieser Einstellung, und die Farben der Systemleisten je Design wechseln mit.</string>
     <string name="night_mode_start">Startzeit des Nachtmodus</string>
     <string name="night_mode_end">Endzeit des Nachtmodus</string>
     <string name="night_mode_time_help">Der Dunkelmodus ist täglich von der Startzeit bis zur Endzeit an. Der Zeitraum kann über Mitternacht gehen, zum Beispiel 22:00 bis 06:00. Die Zeiten richten sich nach der Uhr dieses Geräts.</string>
@@ -400,6 +402,9 @@
     <string name="listen_for_usb_attach_label">Angeschlossene Smartphones/AA-Dongles erkennen</string>
     <string name="listen_for_usb_attach_description">Android kann Open Headunit für ein angeschlossenes Smartphone oder einen Android-Auto-Dongle anbieten und merkt sich deine Wahl. Ist die Option aus, bietet Android die App nicht an. Nutze die USB-Taste und beantworte jedes Mal eine Abfrage.</string>
     <string name="listen_for_usb_attach_summary">Android bietet die App beim Anschließen eines Smartphones oder Dongles an.</string>
+    <string name="auto_request_usb_permission_label">USB-Berechtigung automatisch anfordern</string>
+    <string name="auto_request_usb_permission_summary">USB-Zugriff automatisch anfordern, wenn Android die App beim Einstecken nicht öffnet.</string>
+    <string name="auto_request_usb_permission_help">Lass diese Option für Android-Autoradios und dauerhaft eingesteckte USB-Dongles aktiv, wenn das System den USB-Auswahldialog überspringt oder Standard-Apps nach dem Neustart vergisst. Schalte sie aus, wenn du USB-Geräte mit einer anderen App teilst und nur Androids eigenen Dialog nutzen möchtest.</string>
     <string name="blacklisted">Blockiert (Blacklist)</string>
     <string name="usb_blacklist_one_mode">Dieses Gerät übermittelt keinen Namen. Die Blacklist gilt deshalb für seine USB-ID: für jedes Gerät mit dieser ID und nur in diesem USB-Modus. Im Android-Auto-Modus kann es sich weiterhin verbinden.</string>
     <string name="usb_blacklist_android_asks">Android fragt beim Anschließen dieses Geräts möglicherweise trotzdem nach. Wähle die passende App und aktiviere das Kontrollkästchen, um sie immer zu verwenden. Dann fragt Android nicht mehr nach.</string>
@@ -723,6 +728,8 @@
     <string name="overlay_field_memory">Freier Speicher</string>
     <string name="overlay_field_wifi_signal">WLAN-Signal</string>
     <string name="overlay_field_wifi_signal_summary">Signal des WLANs, dem dieses Gerät beigetreten ist, in dBm.</string>
+    <string name="overlay_field_bitrate">Link-Datenrate</string>
+    <string name="overlay_field_bitrate_summary">Daten, die das Smartphone nach der Entschlüsselung an dieses Gerät sendet, in Mbit/s: gesamt, Video und Audio.</string>
     <string name="performance_overlay_no_lines">Keine Zeilen</string>
     <string name="show_performance_overlay">Leistungsanzeige einblenden</string>
     <string name="overlay_position">Position der Leistungsanzeige</string>
@@ -1253,6 +1260,7 @@
     <string name="hide_exit_button_help">Bittet Android Auto, den Zurück-zum-Auto-Pfeil ganz oben in der Leiste nicht anzuzeigen (GAL 5.0+). Gilt ab der nächsten Verbindung.</string>
     <string name="might_broken_on_newer_aa_versions">Diese Funktion funktioniert mit neueren Versionen von Android Auto möglicherweise nicht</string>
 <string name="media_key_routing">Medientasten an Android Auto senden</string>
+<string name="media_key_routing_carplay">Medientasten an CarPlay senden</string>
     <string name="media_key_routing_always">Immer</string>
     <string name="media_key_routing_auto">Automatisch</string>
     <string name="media_key_routing_never">Nie</string>
@@ -1455,6 +1463,9 @@
     <string name="locked_gestures">Gesten im gesperrten Zustand</string>
     <string name="locked_gestures_summary">Zwei Finger: nach links oder rechts wischen wechselt den Titel, Tippen spielt/pausiert.</string>
     <string name="locked_gestures_help">Solange dieses Gerät gesperrt ist: mit zwei Fingern nach rechts wischen für den nächsten Titel, nach links für den vorherigen, oder mit zwei Fingern tippen für Wiedergabe oder Pause; ein kurzer Hinweis nennt die gesendete Taste. Die Gesten erreichen das Smartphone nur als Medientasten, die allein die Wiedergabe steuern; Berührungen erreichen Android Auto nie. Eine Berührung mit einem Finger zeigt nur den Hinweis „Gesperrt“.</string>
+    <string name="relock_idle">Bei Inaktivität wieder sperren</string>
+    <string name="relock_idle_summary">Sperrt dieses Gerät nach einer Zeit ohne Nutzung. Die gesperrte Ansicht bleibt sichtbar.</string>
+    <string name="relock_idle_help">Ein entsperrtes Gerät bleibt offen, solange der Bildschirm an ist, und die Projektion hält den Bildschirm an. Ist hier eine Zeit eingestellt, sperrt sich das Gerät selbst, sobald die Projektion so lange nicht berührt und keine Taste gedrückt wurde. Der Bildschirm wird kurz dunkel und zeigt dann wieder die gesperrte Ansicht. Dafür ist die Berechtigung zum Ausschalten des Bildschirms nötig, und es zählt nur, solange die Projektion im Vordergrund ist.</string>
     <string name="audio_stream_settings">Audio-Streams</string>
     <string name="audio_stream_settings_description">Lege fest, über welchen Systemstream jeder Android-Auto-Kanal wiedergegeben wird.</string>
     <string name="audio_stream_settings_info">Android Auto sendet Audio über drei Kanäle: Medien, Ansagen und Systemtöne. Jeder Kanal erreicht die Headunit über einen Systemstream. Der gewählte Stream bestimmt, welcher Lautstärketaste der Kanal folgt und bei vielen Headunits, ob der Verstärker dafür überhaupt eingeschaltet wird. Mit der Lautsprechertaste kannst du vor dem Speichern einen Testton auf dem Stream abspielen.</string>
@@ -1643,6 +1654,9 @@
     <string name="pref_aa_exit_action_title">Aktion beim Beenden von Android Auto</string>
     <string name="pref_aa_exit_action_summary">Aktion beim Antippen von „Beenden“ in der App-Übersicht von Android Auto.</string>
     <string name="pref_aa_exit_action_help">Legt fest, was passiert, wenn du in Android Auto auf „Beenden“ tippst. „Zurück zum OEM-Launcher“ zeigt den eigenen Startbildschirm dieses Geräts. „Zurück zum App-Hauptmenü“ zeigt die Startseite dieser App. Bei diesen beiden bleibt das Smartphone verbunden. „Verbindung trennen“ beendet die Sitzung. Ist diese App der Fahrzeug-Launcher, wirkt „Zurück zum OEM-Launcher“ wie „Zurück zum App-Hauptmenü“.</string>
+    <string name="exit_stops_everything">Beenden stoppt alles</string>
+    <string name="exit_stops_everything_summary">Beenden und Stopp beenden den App-Dienst, nicht nur die Sitzung.</string>
+    <string name="exit_stops_everything_help">Wenn aktiv, stoppen „Beenden“ auf dem Startbildschirm und „Stopp“ im Beenden-Dialog der Projektion den App-Dienst. Der Autostart kann ihn später wieder starten. Wenn aus, beendet „Beenden“ nur die Sitzung, sofern eine Autostart-Einstellung aktiv ist. Die Schaltfläche „Trennen“ beendet immer nur die Sitzung.</string>
     <string name="aa_exit_action_oem_launcher">Zurück zum OEM-Launcher (Minimieren)</string>
     <string name="aa_exit_action_app_home">Zurück zum App-Hauptmenü</string>
     <string name="aa_exit_action_disconnect">Verbindung trennen</string>
@@ -1653,6 +1667,7 @@
 
     <!-- Driver & USB Host -->
     <string name="connecting_driver">Android Auto wird mit %s gestartet</string>
+    <string name="connecting_driver_carplay">CarPlay wird mit %s gestartet</string>
     <string name="connecting_driver_disconnected">%s ist nicht verbunden und wird geweckt…</string>
     <string name="driver_device_disconnected">Nicht verbunden, wird geweckt</string>
     <string name="no_usb_host_support">Dieses Gerät unterstützt keinen USB-Host-Modus, daher ist kabelgebundenes Android Auto hier nicht verfügbar. Nutze stattdessen eine kabellose Verbindung.</string>

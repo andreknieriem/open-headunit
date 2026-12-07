@@ -90,6 +90,7 @@
     <string name="night_overlay_traffic_delay">Verkeersvertraging: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d km/u</string>
     <string name="night_mode">Donkere modus (Android Auto)</string>
+    <string name="night_mode_carplay">Donkere modus (CarPlay)</string>
     <string name="night_mode_help">Bepaalt wanneer Android Auto zijn donkere uiterlijk toont. De app geeft de telefoon door of het dag of nacht is, en de telefoon past zijn schermen aan. Auto volgt zonsopgang en zonsondergang. Koplampsignaal auto leest het ILL+-signaal op units die dat doorgeven. De andere modi werken zoals bij de app-instelling hierboven.</string>
     <string name="night_mode_threshold">Drempelwaarde nachtmodus</string>
     <string name="enter_threshold_value">Voer drempelwaarde in</string>
@@ -113,6 +114,7 @@
     <string name="car_signal_headlights_on">Aan</string>
     <string name="car_signal_headlights_off">Uit</string>
     <string name="car_signal_calibration_saved">ILL+-kalibratie opgeslagen en toegepast</string>
+    <string name="theme_signal_help">Sommige autoradio\'s bewaren hun lichte/donkere thema in een eigen systeeminstelling en wijzigen nooit de nachtmodus van Android. De app volgt dan die instelling, en de kleuren van de systeembalken per thema veranderen mee.</string>
     <string name="night_mode_start">Starttijd nachtmodus</string>
     <string name="night_mode_end">Eindtijd nachtmodus</string>
     <string name="night_mode_time_help">De donkere modus staat elke dag aan van de starttijd tot de eindtijd. Het bereik mag over middernacht gaan, bijvoorbeeld 22:00 tot 06:00. De tijden volgen de klok van deze unit.</string>
@@ -338,6 +340,9 @@
     <string name="listen_for_usb_attach_label">Aangesloten telefoons/AA-dongles detecteren</string>
     <string name="listen_for_usb_attach_description">Android kan Open Headunit aanbieden voor een aangesloten telefoon of Android Auto-dongle en onthoudt je keuze. Als dit uit staat, biedt Android de app niet aan. Gebruik de USB-knop en beantwoord elke keer een dialoogvenster.</string>
     <string name="listen_for_usb_attach_summary">Android kan deze app aanbieden als je een telefoon of dongle aansluit.</string>
+    <string name="auto_request_usb_permission_label">USB-toestemming automatisch aanvragen</string>
+    <string name="auto_request_usb_permission_summary">Vraagt automatisch USB-toegang aan als Android deze app bij aansluiten niet opent.</string>
+    <string name="auto_request_usb_permission_help">Laat dit aan voor Android-autoradio\'s en vast aangesloten USB-dongles waarbij het systeem de USB-kiezer overslaat of standaarden na herstart vergeet. Zet het uit als je USB-apparaten deelt met een andere app en alleen Androids eigen dialoog wilt.</string>
     <string name="show_toast_messages">Toastberichten tonen</string>
     <string name="show_toast_messages_description">Statuspop-ups tonen bij verbinden, verbreken en moduswissel.</string>
     <string name="show_toast_messages_help">Toont korte pop-upberichten als een telefoon verbinding maakt of verbreekt, en als de verbindingsmodus wijzigt. Zet dit uit om het scherm vrij te houden. Berichten over een fout of een weigering blijven zichtbaar.</string>
@@ -660,6 +665,8 @@
     <string name="overlay_field_memory">Vrij geheugen</string>
     <string name="overlay_field_wifi_signal">Wifi-signaal</string>
     <string name="overlay_field_wifi_signal_summary">Signaal van het wifi-netwerk waarmee deze unit verbonden is, in dBm.</string>
+    <string name="overlay_field_bitrate">Linkbitrate</string>
+    <string name="overlay_field_bitrate_summary">Gegevens die de telefoon na ontsleuteling naar dit toestel stuurt, in Mbps: totaal, video en audio.</string>
     <string name="performance_overlay_no_lines">Geen regels</string>
     <string name="show_performance_overlay">Prestatie-overlay tonen</string>
     <string name="overlay_position">Positie van prestatie-overlay</string>
@@ -1237,6 +1244,7 @@
     <string name="static_bssid_enter_value">BSSID invoeren (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">Stel de BSSID van het toegangspunt handmatig in. Alleen nodig als niets op dit apparaat er een doorgeeft; het logboek noemt elke bron die is gevraagd.</string>
     <string name="media_key_routing">Mediatoetsen naar Android Auto sturen</string>
+    <string name="media_key_routing_carplay">Mediatoetsen naar CarPlay sturen</string>
     <string name="media_key_routing_always">Altijd</string>
     <string name="media_key_routing_auto">Automatisch</string>
     <string name="media_key_routing_never">Nooit</string>
@@ -1429,6 +1437,9 @@
     <string name="locked_gestures">Gebaren bij vergrendeling</string>
     <string name="locked_gestures_summary">Twee vingers: veeg naar links of rechts voor een ander nummer, tik voor afspelen/pauze.</string>
     <string name="locked_gestures_help">Zolang dit apparaat vergrendeld is, veeg je met twee vingers naar rechts voor het volgende nummer, naar links voor het vorige, of tik je met twee vingers om af te spelen of te pauzeren; een korte melding noemt de verzonden toets. De gebaren bereiken de telefoon alleen als mediatoetsen, die alleen het afspelen bedienen; aanrakingen bereiken Android Auto nooit. Een aanraking met één vinger toont alleen de melding ‘Vergrendeld’.</string>
+    <string name="relock_idle">Opnieuw vergrendelen bij inactiviteit</string>
+    <string name="relock_idle_summary">Vergrendelt dit apparaat na een tijd zonder gebruik. De vergrendelde weergave blijft in beeld.</string>
+    <string name="relock_idle_help">Een ontgrendeld apparaat blijft open zolang het scherm aan is, en de projectie houdt het scherm aan. Met een hier ingestelde tijd vergrendelt het apparaat zichzelf zodra de projectie zo lang niet is aangeraakt en er geen toets is ingedrukt. Het scherm wordt even donker en toont daarna weer de vergrendelde weergave. Hiervoor is de toestemming nodig om het scherm uit te schakelen, en het telt alleen terwijl de projectie op de voorgrond staat.</string>
     <string name="audio_stream_settings">Audiostreams</string>
     <string name="audio_stream_settings_description">Kies via welke systeemstream elk Android Auto-kanaal wordt afgespeeld.</string>
     <string name="audio_stream_settings_info">Android Auto verstuurt audio via drie kanalen: Media, Navigatiestem en Systeemgeluiden. Elk kanaal bereikt de headunit via een systeemstream. De gekozen stream bepaalt welke volumetoets erbij hoort en, op veel headunits, of de versterker er wel voor wordt aangezet. Gebruik de luidsprekerknop om vóór het opslaan een testtoon op de stream te horen.</string>
@@ -1591,12 +1602,16 @@
     <string name="pref_aa_exit_action_title">Actie bij afsluiten Android Auto</string>
     <string name="pref_aa_exit_action_summary">Actie bij tikken op Afsluiten in het app-overzicht van Android Auto.</string>
     <string name="pref_aa_exit_action_help">Bepaalt wat er gebeurt als je in Android Auto op Afsluiten tikt. Terug naar OEM-launcher toont het eigen startscherm van deze unit. Terug naar startscherm van de app toont het startscherm van deze app. Bij deze twee blijft de telefoon verbonden. Verbinding verbreken beëindigt de sessie. Is deze app de launcher van de auto, dan werkt Terug naar OEM-launcher als Terug naar startscherm van de app.</string>
+    <string name="exit_stops_everything">Afsluiten stopt alles</string>
+    <string name="exit_stops_everything_summary">Afsluiten en Stoppen beëindigen de appservice, niet alleen de sessie.</string>
+    <string name="exit_stops_everything_help">Als dit aan staat, stoppen Afsluiten op het startscherm en Stoppen in het afsluitdialoogvenster van de projectie de appservice. Automatisch starten kan hem later weer starten. Als dit uit staat, beëindigt Afsluiten alleen de sessie wanneer een instelling voor automatisch starten aan staat. De knop Verbinding verbreken beëindigt altijd alleen de sessie.</string>
     <string name="aa_exit_action_oem_launcher">Terug naar OEM-launcher (minimaliseren)</string>
     <string name="aa_exit_action_app_home">Terug naar startscherm van de app</string>
     <string name="aa_exit_action_disconnect">Verbinding verbreken</string>
     <string name="logs_copied_to_clipboard">Logs gekopieerd naar het klembord. Was de log groter dan ~250 KB, dan zijn alleen het begin en het einde gekopieerd om binnen de klembordlimiet van Android te blijven. De volledige log staat in:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Kopiëren van logs naar klembord mislukt</string>
     <string name="connecting_driver">Android Auto starten met %s</string>
+    <string name="connecting_driver_carplay">CarPlay starten met %s</string>
     <string name="connecting_driver_disconnected">%s is niet verbonden, wordt gewekt...</string>
     <string name="driver_device_disconnected">Verbinding verbroken, wordt gewekt</string>
     <string name="no_usb_host_support">Deze headunit ondersteunt de USB-hostmodus niet, dus bekabeld Android Auto is niet beschikbaar. Gebruik een draadloze verbinding.</string>

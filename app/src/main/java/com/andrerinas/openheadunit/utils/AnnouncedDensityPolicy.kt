@@ -97,7 +97,7 @@ object AnnouncedDensityPolicy {
         val (w, h) = if ((panelH > panelW) == (resH > resW)) resW to resH else resH to resW
         if (panelW <= 0 || panelH <= 0 || w <= 0 || h <= 0) return w to h
         if (MarginStrategyPolicy.select(mode, panelW, panelH, w, h) == MarginStrategyPolicy.Strategy.PAR) return w to h
-        val scale = ProjectionGeometryPolicy.fit(panelW, panelH, w, h).scaleFactor
+        val scale = ProjectionGeometryPolicy.marginScaleFactor(mode, panelW, panelH, w, h)
         return (w - ProjectionGeometryPolicy.widthMargin(w, panelW, scale)) to
             (h - ProjectionGeometryPolicy.heightMargin(h, panelH, scale))
     }

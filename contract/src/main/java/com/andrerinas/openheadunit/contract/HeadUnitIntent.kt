@@ -58,11 +58,16 @@ class ProjectionActivityRequest: Intent(action) {
 
 /**
  * Broadcast sent when Open Headunit receives navigation updates from Android Auto
- * (from any nav app: Google Maps, Yandex Maps, etc.). Do not setPackage() — implicit broadcast
- * so any app can receive by registering for [action] with RECEIVER_EXPORTED.
+ * (from any nav app: Google Maps, Yandex Maps, etc.).
  *
- * Other apps: registerReceiver(receiver, IntentFilter(NavigationUpdateIntent.action), RECEIVER_EXPORTED)
- * No special permission required.
+ * Two delivery paths exist:
+ * 1. **Guarded implicit broadcast (all builds):** sent with `sendBroadcast(intent, BROADCAST_PERMISSION)`
+ *    and no `setPackage()`. Receivers must be signed with the same key and request
+ *    [BROADCAST_PERMISSION] (`<uses-permission>`).
+ * 2. **Per-package opt-in copies (GitHub build only):** apps explicitly selected by the user under
+ *    Settings → Navigation → "Share navigation with apps" each receive an explicit `setPackage()`
+ *    copy without [BROADCAST_PERMISSION]; those apps only need to register for [action] with
+ *    `RECEIVER_EXPORTED`.
  *
  * @param nextEventType **Deprecated (legacy):** wire values for AA `NextTurnDetail.NextEvent` (see [EXTRA_NEXT_EVENT_TYPE]).
  *   Mapped from instrument-cluster `NavigationManeuver` when the old message is absent; scheduled for removal — migrate

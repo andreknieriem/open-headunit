@@ -128,6 +128,29 @@ class InfoPlistTest {
     }
 
     @Test
+    fun wirelessMediaAudioAdvertisesType102AacAndWirelessModes() {
+        val cfg = Config(
+            deviceName = "Unit", deviceId = "AA:BB:CC:DD:EE:FF", btMac = "11:22:33:44:55:66", sourceVersion = "320.17",
+            model = "Unit", manufacturer = "Maker", hevc = false, main = Display(1280, 720, viewArea = Insets()),
+            entertainmentSampleRate = 48000, disableAudioOutput = false, oemLabel = "App", rightHandDrive = false,
+            appearanceSetting = 1, offerMainHighMedia = true, offerOpus = false, wirelessMediaAudio = true,
+        )
+        val info = InfoPlist.build(cfg)
+        assertEquals(PlistValue.Integer(InfoPlist.WIRELESS_FEATURES), info["features"])
+        assertEquals(PlistValue.Bool(false), info["keepAliveLowPower"])
+        val formats = (info["audioFormats"] as PlistValue.Items).items.map { it as PlistValue.Dict }
+        val media = formats.single { it["type"] == PlistValue.Integer(102) }
+        assertEquals(PlistValue.Text("media"), media["audioType"])
+        assertEquals(PlistValue.Integer(0xC0_0000L), media["audioOutputFormats"])
+        val latencies = (info["audioLatencies"] as PlistValue.Items).items.map { it as PlistValue.Dict }
+        val mediaLatency = latencies.single { it["type"] == PlistValue.Integer(102) }
+        assertEquals(PlistValue.Text("media"), mediaLatency["audioType"])
+        assertEquals(PlistValue.Integer(80_000L), mediaLatency["outputLatencyMicros"])
+        val resources = ((info["modes"] as PlistValue.Dict)["resources"] as PlistValue.Items).items.map { it as PlistValue.Dict }
+        assertEquals(listOf(PlistValue.Integer(2), PlistValue.Integer(2)), resources.map { it["transferType"] })
+    }
+
+    @Test
     fun aDisplayOfUnknownSizeGrowsWithItsPixels() {
         fun size(config: Config): Pair<PlistValue?, PlistValue?> {
             val main = (InfoPlist.build(config)["displays"] as PlistValue.Items).items[0] as PlistValue.Dict

@@ -91,6 +91,7 @@
     <string name="night_overlay_traffic_delay">საცობის დაყოვნება: +%1$s</string>
     <string name="night_overlay_speed_value">%1$d კმ/სთ</string>
     <string name="night_mode">მუქი რეჟიმი (Android Auto)</string>
+    <string name="night_mode_carplay">მუქი რეჟიმი (CarPlay)</string>
     <string name="night_mode_help">ირჩევს, როდის აჩვენებს Android Auto ბნელ იერს. აპი ტელეფონს ატყობინებს დღეა თუ ღამე, ტელეფონი კი თავის ეკრანებს ცვლის. „ავტო“ მზის ამოსვლა-ჩასვლას მისდევს. „ავტომობილის ფარების სიგნალი“ კითხულობს ILL+ სიგნალს იმ მოწყობილობებზე, რომლებიც მას გადასცემს. დანარჩენი რეჟიმები ისე მუშაობს, როგორც ზემოთ აპის პარამეტრში.</string>
     <string name="night_mode_threshold">მუქი რეჟიმის ზღვარი</string>
     <string name="enter_threshold_value">შეიყვანეთ ზღვრული მნიშვნელობა</string>
@@ -115,6 +116,7 @@
     <string name="car_signal_headlights_on">ჩართულია</string>
     <string name="car_signal_headlights_off">გამორთულია</string>
     <string name="car_signal_calibration_saved">ILL+ კალიბრაცია შენახულია და გამოყენებულია</string>
+    <string name="theme_signal_help">ზოგი ჰედიუნიტი ღია/მუქ თემას საკუთარ სისტემურ პარამეტრში ინახავს და Android-ის ღამის რეჟიმს არასდროს ცვლის. აპლიკაცია მაშინ ამ პარამეტრს მისდევს და სისტემური პანელების ფერებიც თემის მიხედვით მასთან ერთად იცვლება.</string>
     <string name="night_mode_start">მუქი რეჟიმის დაწყების დრო</string>
     <string name="night_mode_end">მუქი რეჟიმის დასრულების დრო</string>
     <string name="night_mode_time_help">ბნელი რეჟიმი ყოველდღე ჩართულია დაწყების დროიდან დასრულების დრომდე. შუალედმა შეიძლება შუაღამე გადაკვეთოს, მაგალითად 22:00-დან 06:00-მდე. დრო ამ მოწყობილობის საათს ეყრდნობა.</string>
@@ -362,6 +364,9 @@
     <string name="listen_for_usb_attach_label">მიერთებული ტელეფონების/AA დონგლების აღმოჩენა</string>
     <string name="listen_for_usb_attach_description">Android-ს შეუძლია შემოგთავაზოთ Open Headunit მიერთებული ტელეფონისთვის ან Android Auto დონგლისთვის და დაიმახსოვროს თქვენი არჩევანი. გამორთვისას Android ამას არ შემოგთავაზებს. გამოიყენეთ USB ღილაკი და ყოველ ჯერზე უპასუხეთ დიალოგს.</string>
     <string name="listen_for_usb_attach_summary">Android-ს შეუძლია შემოგთავაზოთ ეს აპი ტელეფონის ან დონგლის მიერთებისას.</string>
+    <string name="auto_request_usb_permission_label">USB ნებართვის ავტომატური მოთხოვნა</string>
+    <string name="auto_request_usb_permission_summary">ავტომატურად მოითხოვს USB წვდომას, თუ Android შეერთებისას ამ აპს არ ხსნის.</string>
+    <string name="auto_request_usb_permission_help">დატოვეთ ჩართული Android მაგნიტოლებზე და მუდმივად შეერთებულ USB დონგლებზე, სადაც სისტემა გამოტოვებს USB არჩევის ფანჯარას ან გადატვირთვის შემდეგ ივიწყებს ნაგულისხმევ აპს. გამორთეთ, თუ USB მოწყობილობას სხვა აპთან იზიარებთ.</string>
     <string name="show_toast_messages">მოკლე შეტყობინებების ჩვენება</string>
     <string name="show_toast_messages_description">სტატუსის შეტყობინებების ჩვენება დაკავშირების, გათიშვის და რეჟიმის შეცვლისას.</string>
     <string name="show_toast_messages_help">აჩვენებს მოკლე შეტყობინებებს, როცა ტელეფონი უკავშირდება ან ითიშება და როცა კავშირის რეჟიმი იცვლება. გამორთეთ ეკრანის სუფთა დასატოვებლად. შეტყობინებები შეცდომის ან უარყოფის შესახებ მაინც გამოჩნდება.</string>
@@ -720,6 +725,8 @@
     <string name="overlay_field_memory">თავისუფალი მეხსიერება</string>
     <string name="overlay_field_wifi_signal">Wi-Fi სიგნალი</string>
     <string name="overlay_field_wifi_signal_summary">იმ Wi-Fi ქსელის სიგნალი, რომელსაც ეს მოწყობილობა დაუკავშირდა, dBm-ში.</string>
+    <string name="overlay_field_bitrate">კავშირის ბიტრეიტი</string>
+    <string name="overlay_field_bitrate_summary">მონაცემები, რომელსაც ტელეფონი გაშიფვრის შემდეგ ამ მოწყობილობას უგზავნის, Mbps-ში: ჯამური, ვიდეო და აუდიო.</string>
     <string name="show_performance_overlay">წარმადობის ინდიკატორის ჩვენება</string>
     <string name="overlay_position">წარმადობის ინდიკატორის მდებარეობა</string>
     <string name="overlay_position_help">აჩვენებს ჩვენებების ველს გამოსახულების ზედა მარცხენა ან ზედა მარჯვენა კუთხეში. გადაიტანეთ, თუ ამ მოწყობილობის ეკრანზე რომელიმე ზოლი ამ კუთხეს ფარავს.</string>
@@ -1160,6 +1167,7 @@
     <string name="static_bssid_enter_value">შეიყვანეთ BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="static_bssid_desc">მიუთითეთ წვდომის წერტილის BSSID ხელით. საჭიროა მხოლოდ მაშინ, როცა ამ მოწყობილობაზე არცერთი წყარო მას არ აბრუნებს; ჟურნალში ჩამოთვლილია ყველა გამოკითხული წყარო.</string>
     <string name="media_key_routing">მედია ღილაკების გაგზავნა Android Auto-ში</string>
+    <string name="media_key_routing_carplay">მედია ღილაკების გაგზავნა CarPlay-ში</string>
     <string name="media_key_routing_always">ყოველთვის</string>
     <string name="media_key_routing_auto">ავტომატურად</string>
     <string name="media_key_routing_never">არასოდეს</string>
@@ -1410,6 +1418,9 @@
     <string name="locked_gestures">ჟესტები ჩაკეტვისას</string>
     <string name="locked_gestures_summary">ორი თითი: გადაფურცლეთ მარცხნივ ან მარჯვნივ ტრეკის შესაცვლელად, შეეხეთ დაკვრა/პაუზისთვის.</string>
     <string name="locked_gestures_help">სანამ ეს მოწყობილობა ჩაკეტილია, ორი თითით მარჯვნივ გადაფურცვლა ჩართავს შემდეგ ტრეკს, მარცხნივ — წინას, ხოლო ორი თითით შეხება დაკრავს ან დააპაუზებს; მოკლე შეტყობინება აჩვენებს გაგზავნილ ღილაკს. ჟესტები ტელეფონამდე მხოლოდ მედიაღილაკების სახით აღწევს, რომლებიც მხოლოდ დაკვრას მართავს; შეხებები Android Auto-მდე არასოდეს აღწევს. ერთი თითით შეხება მხოლოდ „ჩაკეტილია“ შეტყობინებას აჩვენებს.</string>
+    <string name="relock_idle">ხელახლა ჩაკეტვა უმოქმედობისას</string>
+    <string name="relock_idle_summary">ჩაკეტავს მოწყობილობას გამოუყენებლად გასული დროის შემდეგ. ჩაკეტილი ხედი ეკრანზე რჩება.</string>
+    <string name="relock_idle_help">განბლოკილი მოწყობილობა ღია რჩება, სანამ ეკრანი ჩართულია, ხოლო პროექცია ეკრანს ჩართულს ტოვებს. თუ აქ დრო მითითებულია, მოწყობილობა თავად ჩაიკეტება, როცა ამ დროის განმავლობაში პროექციას არავინ შეხებია და არც ღილაკი დაუჭერია. ეკრანი წამით ბნელდება, შემდეგ კი ისევ ჩაკეტილ ხედს აჩვენებს. ამისთვის საჭიროა ეკრანის გამორთვის ნებართვა და დრო მხოლოდ მაშინ ითვლება, როცა პროექცია წინა პლანზეა.</string>
     <string name="audio_stream_settings">აუდიონაკადები</string>
     <string name="audio_stream_settings_description">აირჩიეთ სისტემური ნაკადი, რომელზეც უკრავს Android Auto-ს თითოეული არხი.</string>
     <string name="audio_stream_settings_info">Android Auto ხმას სამ არხზე აგზავნის: მედია, სავიგაციო მითითებები და სისტემური ხმები. თითოეული სისტემური ნაკადით აღწევს მაგნიტოლამდე და არჩეული ნაკადი განსაზღვრავს, ხმის რომელ ღილაკს დაემორჩილება და, ბევრ მაგნიტოლაზე, ჩაირთვება თუ არა მისთვის გამაძლიერებელი. დინამიკის ღილაკით შენახვამდე მოისმინეთ სატესტო სიგნალი ამ ნაკადზე.</string>
@@ -1572,12 +1583,16 @@
     <string name="pref_aa_exit_action_title">Android Auto-დან გასვლის მოქმედება</string>
     <string name="pref_aa_exit_action_summary">მოქმედება Android Auto-ს მენიუში გასვლაზე დაჭერისას.</string>
     <string name="pref_aa_exit_action_help">ირჩევს, რა მოხდეს, როცა Android Auto-ში „გასვლას“ შეეხებით. „სისტემურ ლაუნჩერზე დაბრუნება“ აჩვენებს ამ მოწყობილობის საკუთარ მთავარ ეკრანს. „აპლიკაციის მთავარზე დაბრუნება“ აჩვენებს ამ აპის მთავარ ეკრანს. ამ ორით ტელეფონი დაკავშირებული რჩება. „სესიის კავშირის გაწყვეტა“ სესიას ასრულებს. როცა ეს აპი ავტომობილის ლაუნჩერია, „სისტემურ ლაუნჩერზე დაბრუნება“ „აპლიკაციის მთავარზე დაბრუნების“ მსგავსად მუშაობს.</string>
+    <string name="exit_stops_everything">გასვლა ყველაფერს აჩერებს</string>
+    <string name="exit_stops_everything_summary">გასვლა და გაჩერება აპის სერვისს ასრულებს და არა მხოლოდ სესიას.</string>
+    <string name="exit_stops_everything_help">ჩართვისას საწყის ეკრანზე გასვლა და პროექციის გასვლის დიალოგში გაჩერება აპის სერვისს აჩერებს. ავტომატურმა გაშვებამ შეიძლება მოგვიანებით ისევ გაუშვას. გამორთვისას გასვლა მხოლოდ სესიას ასრულებს, თუ რომელიმე ავტომატური გაშვების პარამეტრი ჩართულია. გათიშვის ღილაკი ყოველთვის მხოლოდ სესიას ასრულებს.</string>
     <string name="aa_exit_action_oem_launcher">სისტემურ ლაუნჩერზე დაბრუნება (ჩაკეცვა)</string>
     <string name="aa_exit_action_app_home">აპლიკაციის მთავარზე დაბრუნება</string>
     <string name="aa_exit_action_disconnect">სესიის კავშირის გაწყვეტა</string>
     <string name="logs_copied_to_clipboard">ჟურნალი დაკოპირდა ბუფერში. თუ ის ~250 KB-ზე დიდი იყო, Android-ის ბუფერის ლიმიტის გამო დაკოპირდა მხოლოდ დასაწყისი და დასასრული. სრული ჟურნალი შენახულია აქ:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">ჟურნალის ბუფერში კოპირება ვერ მოხერხდა</string>
     <string name="connecting_driver">Android Auto-ს გაშვება %s-ით</string>
+    <string name="connecting_driver_carplay">CarPlay-ს გაშვება %s-ით</string>
     <string name="connecting_driver_disconnected">%s გათიშულია, ხდება გამოღვიძება...</string>
     <string name="driver_device_disconnected">გათიშულია, გაიღვიძებს</string>
     <string name="no_usb_host_support">ამ მოწყობილობას USB ჰოსტის რეჟიმი არ აქვს, ამიტომ სადენიანი Android Auto მიუწვდომელია. გამოიყენეთ უსადენო კავშირი.</string>

@@ -1097,13 +1097,14 @@ class DarkModeFragment : Fragment(), SensorEventListener {
         // App theme contextual sub-options (Location has its own group below)
         if (pendingAppTheme == Settings.AppTheme.AUTO_SUNRISE) addSunriseReference(items, "app")
 
-        // --- Android Auto Night Mode ---
-        items.add(SettingItem.CategoryHeader("aaNightMode", R.string.night_mode))
+        val nightModeLabelRes = if (settings.showsAndroidAuto()) R.string.night_mode else R.string.night_mode_carplay
+        // --- Projection Night Mode ---
+        items.add(SettingItem.CategoryHeader("aaNightMode", nightModeLabelRes))
 
-        // Night Mode (Android Auto)
+        // Night Mode (Android Auto / CarPlay)
         items.add(SettingItem.SettingEntry(
             stableId = "nightMode",
-            nameResId = R.string.night_mode,
+            nameResId = nightModeLabelRes,
             helpResId = R.string.night_mode_help,
             value = run {
                 val base = resources.getStringArray(R.array.night_mode)[pendingNightMode!!.value]
@@ -1118,7 +1119,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                 val nightModeTitles = resources.getStringArray(R.array.night_mode)
 
                 MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
-                    .setTitle(R.string.night_mode)
+                    .setTitle(nightModeLabelRes)
                     .setSingleChoiceItems(nightModeTitles, pendingNightMode!!.value) { dialog, which ->
                         pendingNightMode = Settings.NightMode.fromInt(which)!!
                         if (pendingNightMode != Settings.NightMode.LOCATION) restoreNightMode = pendingNightMode!!

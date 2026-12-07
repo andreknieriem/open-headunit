@@ -101,7 +101,9 @@ object SetupNegotiation {
         val connection = dict["streamConnectionID"]
         return when (type) {
             InfoPlist.STREAM_TYPE_MAIN_SCREEN -> Stream.Screen(StreamKeys.connectionIdText(connection))
-            AirPlayAudioRouting.STREAM_TYPE_AUDIO.toLong(), AirPlayAudioRouting.STREAM_TYPE_ALT_AUDIO.toLong() -> Stream.Audio(
+            AirPlayAudioRouting.STREAM_TYPE_AUDIO.toLong(),
+            AirPlayAudioRouting.STREAM_TYPE_ALT_AUDIO.toLong(),
+            AirPlayAudioRouting.STREAM_TYPE_MAIN_HIGH_AUDIO.toLong() -> Stream.Audio(
                 type = type.toInt(),
                 audioType = dict["audioType"]?.asText ?: "media",
                 formatBits = dict["audioFormat"]?.asLong ?: 0L,

@@ -57,4 +57,14 @@ class SecondScreenOutputPolicyTest {
         assertNull(SecondScreenOutputPolicy.rtpPushTarget(false, 1))
         assertEquals(Target(1280, 720, 213), SecondScreenOutputPolicy.rtpPushTarget(true, 1))
     }
+
+    @Test
+    fun `a network receiver can name the part of the frame it shows`() {
+        assertEquals(Target(340, 480, 160), SecondScreenOutputPolicy.networkPictureTarget(0, 340, 480))
+        // Unset, too small to lay a map out in, or larger than the frame: the whole frame.
+        assertEquals(Target(800, 480, 160), SecondScreenOutputPolicy.networkPictureTarget(0, 0, 0))
+        assertEquals(Target(800, 480, 160), SecondScreenOutputPolicy.networkPictureTarget(0, 100, 480))
+        assertEquals(Target(800, 480, 160), SecondScreenOutputPolicy.networkPictureTarget(0, 340, 481))
+        assertEquals(Target(1280, 720, 213), SecondScreenOutputPolicy.networkPictureTarget(1, 1281, 720))
+    }
 }

@@ -1467,6 +1467,18 @@ class Settings(private val context: Context) {
         get() = prefs.getInt("aux-network-size", 0)
         set(value) { prefs.edit().putInt("aux-network-size", value).apply() }
 
+    /**
+     * The part of the network stream's frame a receiver shows, for a panel that is not a standard
+     * shape; 0 is the whole frame. See [SecondScreenOutputPolicy.networkPictureTarget].
+     */
+    var auxNetworkPictureWidth: Int
+        get() = prefs.getInt("aux-network-picture-width", 0)
+        set(value) { prefs.edit().putInt("aux-network-picture-width", value).apply() }
+
+    var auxNetworkPictureHeight: Int
+        get() = prefs.getInt("aux-network-picture-height", 0)
+        set(value) { prefs.edit().putInt("aux-network-picture-height", value).apply() }
+
     /** The TCP port the network stream listens on. */
     var auxNetworkPort: Int
         get() = NetworkStreamPolicy.portOrDefault(prefs.getInt("aux-network-port", NetworkStreamPolicy.DEFAULT_PORT))

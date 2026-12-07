@@ -3014,7 +3014,8 @@ class SettingsFragment : Fragment() {
             PerformanceOverlayField.FRAME to getString(R.string.overlay_field_frame_age),
             PerformanceOverlayField.BATTERY to getString(R.string.overlay_field_battery),
             PerformanceOverlayField.MEMORY to getString(R.string.overlay_field_memory),
-            PerformanceOverlayField.WIFI to getString(R.string.overlay_field_wifi_signal)
+            PerformanceOverlayField.WIFI to getString(R.string.overlay_field_wifi_signal),
+            PerformanceOverlayField.BITRATE to getString(R.string.overlay_field_bitrate)
         )
         items.add(SettingItem.SettingEntry(
             stableId = "performanceOverlay",
@@ -3025,12 +3026,13 @@ class SettingsFragment : Fragment() {
                 overlayLabels,
                 getString(R.string.appearance_off),
                 getString(R.string.performance_overlay_no_lines),
-                getString(if (settings.overlayPosition == Settings.OverlayPosition.RIGHT) R.string.margin_right else R.string.margin_left).lowercase()
+                getString(if (settings.overlayPosition == Settings.OverlayPosition.RIGHT) R.string.margin_right else R.string.margin_left).lowercase(),
+                settings.overlayOrder
             ),
             searchKeywords = kw(
                 R.string.overlay_field_fps, R.string.overlay_field_cpu, R.string.overlay_field_temperature,
                 R.string.overlay_field_frame_age, R.string.overlay_field_battery, R.string.overlay_field_memory,
-                R.string.overlay_field_wifi_signal, R.string.overlay_position
+                R.string.overlay_field_wifi_signal, R.string.overlay_field_bitrate, R.string.overlay_position
             ),
             onClick = {
                 findNavController().navigate(R.id.action_settingsFragment_to_performanceOverlaySettingsFragment)

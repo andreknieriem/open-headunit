@@ -665,6 +665,8 @@
     <string name="overlay_field_memory">Wolna pamięć</string>
     <string name="overlay_field_wifi_signal">Sygnał Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Sygnał sieci Wi-Fi, z którą połączyła się stacja, w dBm.</string>
+    <string name="overlay_field_bitrate">Przepływność łącza</string>
+    <string name="overlay_field_bitrate_summary">Dane wysyłane przez telefon do tego urządzenia po odszyfrowaniu, w Mb/s: łącznie, wideo i dźwięk.</string>
     <string name="performance_overlay_no_lines">Brak wierszy</string>
     <string name="show_performance_overlay">Pokaż nakładkę wydajności</string>
     <string name="overlay_position">Pozycja nakładki wydajności</string>

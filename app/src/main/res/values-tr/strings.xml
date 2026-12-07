@@ -665,6 +665,8 @@
     <string name="overlay_field_memory">Boş bellek</string>
     <string name="overlay_field_wifi_signal">Wi-Fi sinyali</string>
     <string name="overlay_field_wifi_signal_summary">Ünitenin bağlandığı Wi-Fi ağının sinyali, dBm cinsinden.</string>
+    <string name="overlay_field_bitrate">Bağlantı bit hızı</string>
+    <string name="overlay_field_bitrate_summary">Telefonun şifre çözüldükten sonra bu üniteye gönderdiği veri, Mbps cinsinden: toplam, video ve ses.</string>
     <string name="performance_overlay_no_lines">Satır yok</string>
     <string name="show_performance_overlay">Performans katmanını göster</string>
     <string name="overlay_position">Performans katmanının konumu</string>

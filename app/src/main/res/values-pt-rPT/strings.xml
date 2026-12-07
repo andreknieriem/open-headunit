@@ -1193,6 +1193,8 @@
     <string name="overlay_field_memory">Memória livre</string>
     <string name="overlay_field_wifi_signal">Sinal Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Sinal da rede Wi-Fi a que esta unidade se ligou, em dBm.</string>
+    <string name="overlay_field_bitrate">Taxa de bits da ligação</string>
+    <string name="overlay_field_bitrate_summary">Dados que o telemóvel envia a esta unidade após a decifragem, em Mbps: total, vídeo e áudio.</string>
     <string name="performance_overlay_no_lines">Sem linhas</string>
     <string name="show_performance_overlay">Apresentar sobreposição de desempenho</string>
     <string name="overlay_position">Posição da sobreposição de desempenho</string>

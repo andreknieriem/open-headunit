@@ -8,6 +8,7 @@ import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.aap.AapSslContext
 import com.andrerinas.openheadunit.aap.DimState
 import com.andrerinas.openheadunit.aap.AaPresentationSession
+import com.andrerinas.openheadunit.aap.InboundRateMonitor
 import com.andrerinas.openheadunit.aap.AapTransport
 import com.andrerinas.openheadunit.aap.NarrowBandProfilePolicy
 import com.andrerinas.openheadunit.input.InputAction
@@ -388,6 +389,12 @@ class CommManager(
      */
     val lastAapMessageMs: Long
         get() = _transport?.lastMessageReceivedMs ?: 0L
+
+    /** Running inbound payload totals for the overlay's Link line, or null without a transport. */
+    val inboundTotals: InboundRateMonitor.Totals? get() = _transport?.inboundTotals
+
+    /** The totals at the last inbound window close; see [InboundRateMonitor.windowEdge]. */
+    val inboundWindowEdge: InboundRateMonitor.Totals? get() = _transport?.inboundWindowEdge
 
     internal fun usbIdleProbeTimedOut(): Boolean = _transport?.usbIdleProbeTimedOut() == true
 

@@ -741,6 +741,8 @@
     <string name="overlay_field_memory">여유 메모리</string>
     <string name="overlay_field_wifi_signal">Wi-Fi 신호</string>
     <string name="overlay_field_wifi_signal_summary">이 기기가 연결된 Wi-Fi 네트워크의 신호 강도(dBm)입니다.</string>
+    <string name="overlay_field_bitrate">링크 비트레이트</string>
+    <string name="overlay_field_bitrate_summary">복호화 후 휴대폰이 이 기기로 보내는 데이터(Mbps): 합계, 영상, 오디오.</string>
     <string name="performance_overlay_no_lines">표시 안 함</string>
     <string name="show_performance_overlay">성능 오버레이 표시</string>
     <string name="overlay_position">성능 오버레이 위치</string>

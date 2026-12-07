@@ -667,6 +667,8 @@
     <string name="overlay_field_memory">الذاكرة الحرة</string>
     <string name="overlay_field_wifi_signal">إشارة Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">إشارة شبكة Wi-Fi التي انضمت إليها هذه الوحدة، بوحدة dBm.</string>
+    <string name="overlay_field_bitrate">معدل بيانات الرابط</string>
+    <string name="overlay_field_bitrate_summary">البيانات التي يرسلها الهاتف إلى هذا الجهاز بعد فك التشفير، بوحدة Mbps: الإجمالي والفيديو والصوت.</string>
     <string name="performance_overlay_no_lines">بدون أسطر</string>
     <string name="show_performance_overlay">إظهار لوحة الأداء</string>
     <string name="overlay_position">موضع لوحة الأداء</string>

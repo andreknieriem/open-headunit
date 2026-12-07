@@ -108,6 +108,7 @@ class SelfLauncherManager(private val service: Service, private val wifiLauncher
     private var settingsLaunchOwner: CommManager.ConnectionState.Disconnected? = null
     private var retiredSettingsTerminal: CommManager.ConnectionState.Disconnected? = null
     private var selfModeVpnWatchdog: Job? = null
+    private fun logAaCdmReads(service: Service) {}
     private fun installedPath(service: Service) = if (service.modern) SelfLaunchPath.HEADUNIT_SERVER else SelfLaunchPath.LEGACY
     private val VPN_TIMEOUT_MS = 120_000L
     // ADOPT_VPN

@@ -28,6 +28,8 @@ import com.andrerinas.openheadunit.utils.ConnectionIssues
 import com.andrerinas.openheadunit.main.BackgroundNotification
 import com.andrerinas.openheadunit.ssl.SingleKeyKeyManager
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.connection.self.SelfLaunchRoutePolicy
+import com.andrerinas.openheadunit.connection.self.SelfLauncherManager
 import com.andrerinas.openheadunit.utils.HeadUnitScreenConfig
 import com.andrerinas.openheadunit.utils.ProjectionHealthPolicy
 import com.andrerinas.openheadunit.utils.ProjectionHealthRecorder
@@ -1131,6 +1133,7 @@ class CommManager(
                         silentPeerFailures = 0
                         // The peer answered, which is what the deaf-server record claims it cannot.
                         ConnectionIssues.clear(context, ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING)
+                        noteSelfModeSessionFormed()
                         settleSessionClaim(formed = true)
                         _connectionState.value = ConnectionState.HandshakeComplete
                     }
@@ -1180,32 +1183,58 @@ class CommManager(
             else { action(); true }
         }
 
+    /** A loopback 5277 session formed: the role record is disproved, and the install is remembered. */
+    private fun noteSelfModeSessionFormed() {
+        if (!isLoopbackSession || lastAttemptedEndpoint?.endsWith(":5277") != true) return
+        ConnectionIssues.clear(context, ConnectionIssue.AA_LACKS_PROJECTION_ROLE)
+        val reads = SelfLauncherManager.aaRoleReads(context) ?: return
+        if (settings.selfModeFormedAaUpdateTime == reads.aaUpdateTime &&
+            settings.selfModeFormedSdk == Build.VERSION.SDK_INT) return
+        settings.selfModeFormedAaUpdateTime = reads.aaUpdateTime
+        settings.selfModeFormedSdk = Build.VERSION.SDK_INT
+        AppLog.i("CommManager: Self Mode formed a session; remembering Android Auto update " +
+            "${reads.aaUpdateTime} on API ${Build.VERSION.SDK_INT}")
+    }
+
     /**
      * Updates [silentPeerFailures] after a failed handshake, and explains the situation once when
      * the streak reaches the point where the retry cadence drops.
      */
     private fun noteHandshakeOutcome(silent: Boolean) {
+        val endpoint = lastAttemptedEndpoint
         if (!silent) {
             // Any other failure means this is not the deaf-peer case, so the streak — and the
             // backoff resting on it — starts over.
             silentPeerFailures = 0
-            return
+        } else {
+            silentPeerFailures =
+                UnresponsivePeerPolicy.countAfterSilentFailure(silentPeerFailures, silentPeerEndpoint, endpoint)
+            silentPeerEndpoint = endpoint
         }
-        val endpoint = lastAttemptedEndpoint
-        silentPeerFailures =
-            UnresponsivePeerPolicy.countAfterSilentFailure(silentPeerFailures, silentPeerEndpoint, endpoint)
-        silentPeerEndpoint = endpoint
+        val loopback = isLoopbackSession
+        val reads = if (loopback && endpoint?.endsWith(":5277") == true) SelfLauncherManager.aaRoleReads(context) else null
+        val lacksRole = SelfLaunchRoutePolicy.lacksProjectionRole(Build.VERSION.SDK_INT, reads)
+        val formed = SelfLaunchRoutePolicy.formedBefore(
+            reads, Build.VERSION.SDK_INT, settings.selfModeFormedAaUpdateTime, settings.selfModeFormedSdk)
+        val record = SelfLaunchRoutePolicy.failureRecord(endpoint, loopback, silent, lacksRole, formed)
+        if (record == ConnectionIssue.AA_LACKS_PROJECTION_ROLE && reads != null) {
+            AppLog.i("CommManager: Self Mode failed on $endpoint while Android Auto lacks the car projection role " +
+                "(profile=${SelfLauncherManager.grantName(reads.profileGranted)} " +
+                "selfManaged=${SelfLauncherManager.grantName(reads.selfManagedGranted)}), and no session formed here before. " +
+                "Raising AA_LACKS_PROJECTION_ROLE.")
+        }
         // Only Android Auto's head unit server — the peer on 5277, so the discovery path and Self
         // Mode — is something the user can restart. The phone dialling our own server on 5288 and
         // the Nearby helper can both reach this branch, and sending their users off to force stop
         // Android Auto after a switch they never turned on would be worse than saying nothing.
-        if (endpoint?.endsWith(":5277") == true) {
+        if (record != null) {
             // On the first one, not on the third the log explanation waits for: the record is
             // cleared the moment a handshake succeeds, so a premature banner self-heals, while a
             // missing one leaves the user a failed connection and no remedy.
-            ConnectionIssues.raise(context, ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING)
+            ConnectionIssues.raise(context, record)
         }
-        if (UnresponsivePeerPolicy.shouldExplain(silentPeerFailures) && endpoint?.endsWith(":5277") == true) {
+        if (record == ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING &&
+            UnresponsivePeerPolicy.shouldExplain(silentPeerFailures)) {
             AppLog.e(
                 "CommManager: $endpoint has accepted $silentPeerFailures connections in a row " +
                     "without answering any of them. Slowing discovery to one attempt every " +

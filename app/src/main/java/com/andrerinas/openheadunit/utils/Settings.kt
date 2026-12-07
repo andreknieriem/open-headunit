@@ -3112,6 +3112,15 @@ class Settings(private val context: Context) {
         get() = prefs.getLong("connection-issue-aa-projection-role", 0L)
         set(value) = prefs.edit().putLong("connection-issue-aa-projection-role", value).apply()
 
+    /** Keyed to the Android Auto install and API level, so an update or upgrade forgets it. */
+    var selfModeFormedAaUpdateTime: Long
+        get() = prefs.getLong("self-mode-formed-aa-update-time", 0L)
+        set(value) = prefs.edit().putLong("self-mode-formed-aa-update-time", value).apply()
+
+    var selfModeFormedSdk: Int
+        get() = prefs.getInt("self-mode-formed-sdk", 0)
+        set(value) = prefs.edit().putInt("self-mode-formed-sdk", value).apply()
+
     /** Another device held this unit's hands-free link, so the woken phone could not have it. */
     var connectionIssueHandsFreeHeldAtEpochMs: Long
         get() = prefs.getLong("connection-issue-hands-free-held", 0L)

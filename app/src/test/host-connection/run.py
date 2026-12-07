@@ -93,6 +93,7 @@ class CommManager {
  private var btMediaLinkCheckedAt:Long?=null
  private fun dropOwedScans(){}
  private fun noteHandshakeOutcome(silent:Boolean){}
+ private fun noteSelfModeSessionFormed(){}
  private fun settleSessionClaim(formed:Boolean){}
  @Volatile private var sessionLink:Pair<ProjectionConnection,VideoStarvationPolicy.Link>?=null
  val linkReads=mutableListOf<ProjectionConnection>()

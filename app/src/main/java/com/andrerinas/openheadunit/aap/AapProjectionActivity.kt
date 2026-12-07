@@ -36,6 +36,8 @@ import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.contract.KeyIntent
 import com.andrerinas.openheadunit.decoder.video.WarmRelaunchKeyframePolicy
 import com.andrerinas.openheadunit.input.GestureOutcomePolicy
+import com.andrerinas.openheadunit.input.MediaKeyReclaimPolicy
+import com.andrerinas.openheadunit.utils.SystemProperties
 import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
 import com.andrerinas.openheadunit.input.RemoteTouchPolicy
 import com.andrerinas.openheadunit.input.TouchCoordinateMapper
@@ -461,6 +463,32 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     }
 
     private var resumedAtMs = 0L
+    private var reclaimAtMs = 0L
+    private val appIdReadbackRunnable = object : Runnable {
+        override fun run() {
+            val left = MediaKeyReclaimPolicy.remainingMs(reclaimAtMs, SystemClock.elapsedRealtime(),
+                MediaKeyReclaimPolicy.APP_ID_READBACK_MS)
+            if (left > 0) { watchdogHandler.postDelayed(this, left); return }
+            AppLog.i("AapProjectionActivity: media key reclaim sys.app_id after=" +
+                MediaKeyReclaimPolicy.appIdLabel(SystemProperties.get("sys.app_id")))
+        }
+    }
+    // One request per return, after the front has settled; the mixers do the work on their threads.
+    private val mediaKeyReclaimRunnable = object : Runnable {
+        override fun run() {
+            val now = SystemClock.elapsedRealtime()
+            val left = MediaKeyReclaimPolicy.remainingMs(resumedAtMs, now, MediaKeyReclaimPolicy.FRONT_SETTLE_MS)
+            if (left > 0) { watchdogHandler.postDelayed(this, left); return }
+            if (!isForeground) return
+            val before = MediaKeyReclaimPolicy.appIdLabel(SystemProperties.get("sys.app_id"))
+            val outputs = commManager.requestMediaKeyReclaim()
+            if (outputs <= 0) return
+            AppLog.i("AapProjectionActivity: media key reclaim outputs=$outputs sys.app_id=$before")
+            reclaimAtMs = now
+            watchdogHandler.removeCallbacks(appIdReadbackRunnable)
+            watchdogHandler.postDelayed(appIdReadbackRunnable, MediaKeyReclaimPolicy.APP_ID_READBACK_MS)
+        }
+    }
     // The unit forgets the ask at every call end, so it repeats while the projection is in front.
     private val fytCallScreenRunnable = object : Runnable {
         override fun run() {
@@ -1472,6 +1500,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         watchdogHandler.removeCallbacks(reconnectingWatchdog)
         watchdogHandler.removeCallbacks(exitRunnable)
         watchdogHandler.removeCallbacks(fytCallScreenRunnable)
+        watchdogHandler.removeCallbacks(mediaKeyReclaimRunnable)
+        watchdogHandler.removeCallbacks(appIdReadbackRunnable)
         FytCallScreen.restore(this)
         TsMainUiAudioChannel.cancel()
         if (isOrientationReceiverRegistered) {
@@ -1554,6 +1584,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             commManager.retakeVideoFocusForKeyframe()
         }
         resumedAtMs = SystemClock.elapsedRealtime()
+        watchdogHandler.removeCallbacks(mediaKeyReclaimRunnable)
+        watchdogHandler.postDelayed(mediaKeyReclaimRunnable, MediaKeyReclaimPolicy.FRONT_SETTLE_MS)
         watchdogHandler.removeCallbacks(returnRearmRunnable)
         watchdogHandler.postDelayed(returnRearmRunnable, RETURN_REARM_DELAY_MS)
         watchdogHandler.postDelayed(watchdogRunnable, 2000)

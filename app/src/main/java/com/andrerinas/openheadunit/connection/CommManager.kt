@@ -1704,6 +1704,12 @@ class CommManager(
         }
     }
 
+    /** Same guard as [retakeVideoFocusForKeyframe]: only a started transport has live outputs. */
+    fun requestMediaKeyReclaim(): Int {
+        if (_connectionState.value !is ConnectionState.TransportStarted) return 0
+        return _transport?.aapAudio?.requestMediaKeyReclaim() ?: 0
+    }
+
     fun pauseForSleep() {
         _transport?.pauseForSleep()
     }

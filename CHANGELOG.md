@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.0-beta2
+- Performance overlay: add an optional live Link bit-rate line (`Link: X.X Mbps (V … / A …)`, off by default) and let users reorder the overlay lines (#1402), thanks to @o-jcardenass
 - USB: add "Automatically request USB permission" setting under General (enabled by default, across all 26 locales) so Android head units and permanently plugged-in USB dongles reconnect automatically after reboot without waiting indefinitely for Android's USB chooser (#1399, fixes #1388)
 - Navigation: declare `com.andrerinas.headunitrevived.permission.NAVIGATION_UPDATE` in the manifest to match `NavigationUpdateIntent.BROADCAST_PERMISSION` so signature-guarded navigation broadcasts are delivered (#1398, fixes #1397), thanks to @BoroBro
 - Vehicle type: allow selecting the car's own Bluetooth link under Vehicle Info so a session reports as a car while connected to it (#1387), thanks to @mark-alexander-hub

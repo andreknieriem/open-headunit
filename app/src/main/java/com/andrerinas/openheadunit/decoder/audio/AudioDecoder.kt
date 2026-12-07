@@ -100,6 +100,19 @@ class AudioDecoder {
         releaseMixer()
     }
 
+    @Synchronized internal fun liveOutputCount(session: PlaybackSession): Int =
+        if (accepts(session)) audioTracks.values.count { it.isOutputOwnerAlive() } else 0
+
+    /** Static focus shares one mixer across channels: ask each mixer once, or it plays and logs twice. */
+    internal fun requestMediaKeyReclaim(session: PlaybackSession): Int {
+        val mixers = synchronized(this) {
+            if (accepts(session)) audioTracks.values.filter { it.isOutputOwnerAlive() }.map { it.mixer }.distinct()
+            else emptyList()
+        }
+        mixers.forEach { it.requestMediaKeyReclaim() }
+        return mixers.size
+    }
+
     /** Park a channel the phone stopped, keeping its track. See [AudioTrackWrapper.pauseForIdle]. */
     fun pause(chan: Int, session: PlaybackSession = activeSession) {
         val track = synchronized(this) { if (accepts(session)) audioTracks[chan] else null }

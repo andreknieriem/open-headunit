@@ -113,4 +113,54 @@ class MixerOutputLifecycleTest {
         buffer.reset()
         assertTrue(buffer.isIdle())
     }
+
+    @Test fun `a playing output is reclaimed with a plain play`() {
+        for (keep in listOf(false, true)) {
+            val lifecycle = MixerOutputLifecycle(keep)
+            assertEquals(START, lifecycle.update(0, false, false, true, 40))
+            assertEquals(MixerOutputLifecycle.Reclaim.PLAY, lifecycle.mediaKeyReclaim(true, false))
+            assertEquals(WRITE, lifecycle.update(10, false, false, true, 40))
+            assertEquals(MixerOutputLifecycle.Reclaim.PLAY, lifecycle.mediaKeyReclaim(true, false))
+        }
+    }
+
+    @Test fun `a drained output is reclaimed with play then pause`() {
+        val lifecycle = MixerOutputLifecycle(false)
+        assertEquals(START, lifecycle.update(0, false, false, true, 40))
+        assertEquals(WRITE, lifecycle.update(100, true, false, true, 40))
+        assertEquals(PAUSE, lifecycle.update(200, true, false, true, 40))
+        assertEquals(MixerOutputLifecycle.Reclaim.PLAY_THEN_PAUSE, lifecycle.mediaKeyReclaim(true, false))
+    }
+
+    @Test fun `an output with no open AudioTrack is skipped`() {
+        val lifecycle = MixerOutputLifecycle(false)
+        assertEquals(WAIT, lifecycle.update(0, true, false, false, 40))
+        assertEquals(MixerOutputLifecycle.Reclaim.SKIP, lifecycle.mediaKeyReclaim(false, false))
+        assertEquals(START, lifecycle.update(10, false, false, true, 40))
+        assertEquals(MixerOutputLifecycle.Reclaim.SKIP, lifecycle.mediaKeyReclaim(false, false))
+        lifecycle.update(100, true, false, true, 40)
+        assertEquals(PAUSE, lifecycle.update(200, true, false, true, 40))
+        assertEquals(MixerOutputLifecycle.Reclaim.SKIP, lifecycle.mediaKeyReclaim(false, false))
+    }
+
+    @Test fun `a terminal output is skipped`() {
+        val lifecycle = MixerOutputLifecycle(false)
+        assertEquals(START, lifecycle.update(0, false, false, true, 40))
+        assertEquals(MixerOutputLifecycle.Reclaim.SKIP, lifecycle.mediaKeyReclaim(true, true))
+        lifecycle.update(100, true, false, true, 40)
+        assertEquals(PAUSE, lifecycle.update(200, true, false, true, 40))
+        assertEquals(MixerOutputLifecycle.Reclaim.SKIP, lifecycle.mediaKeyReclaim(true, true))
+    }
+
+    @Test fun `the reclaim query does not move the lifecycle`() {
+        val asked = MixerOutputLifecycle(false)
+        val control = MixerOutputLifecycle(false)
+        val steps = listOf(
+            Triple(0L, false, true), Triple(10L, true, true), Triple(100L, true, true),
+            Triple(200L, true, true), Triple(210L, false, true), Triple(220L, false, true))
+        for ((now, idle, audio) in steps) {
+            asked.mediaKeyReclaim(true, false)
+            assertEquals(control.update(now, idle, false, audio, 40), asked.update(now, idle, false, audio, 40))
+        }
+    }
 }

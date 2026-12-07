@@ -1,16 +1,5 @@
 # Changelog
 ### 4.2.0-beta2
-- Native AA: gate WPP TCP endpoint advertisement on real channel availability and remembered channel refusals (`NO_SUPPORTED_WIFI_CHANNELS`), with 2.4 GHz Bluetooth capability fallback on pre-Android 10 devices (#1351), thanks to @benzntech
-- Performance overlay: add an optional live Link bit-rate line (`Link: X.X Mbps (V … / A …)`, off by default) and let users reorder the overlay lines (#1402), thanks to @o-jcardenass
-- USB: add "Automatically request USB permission" setting under General (enabled by default, across all 26 locales) so Android head units and permanently plugged-in USB dongles reconnect automatically after reboot without waiting indefinitely for Android's USB chooser (#1399, fixes #1388)
-- Navigation: declare `com.andrerinas.headunitrevived.permission.NAVIGATION_UPDATE` in the manifest to match `NavigationUpdateIntent.BROADCAST_PERMISSION` so signature-guarded navigation broadcasts are delivered (#1398, fixes #1397), thanks to @BoroBro
-- Vehicle type: allow selecting the car's own Bluetooth link under Vehicle Info so a session reports as a car while connected to it (#1387), thanks to @mark-alexander-hub
-- Apple CarPlay: request Android Audio Focus (API 16–35) and apply per-channel volume offsets in `AudioDecoderBoxSink` so OEM head units (e.g. Geely/Neusoft, Topway, FYT) route CarPlay audio to the speakers (#1396)
-- Car Mode & Exit: hold Android Car Mode only while a projection session is live (instead of the whole service lifetime), and add an "Exit stops everything" setting under Automation across all 26 locales (#1394), thanks to @o-jcardenass
-- Self Mode: leave the local media player, audio focus, and device GPS untouched in loopback sessions, and report clearly when Android Auto is not installed (#1336), thanks to @o-jcardenass
-- Apple CarPlay Box: prevent a retiring reader thread from ending a newly started session
-
-### 4.2.0-beta1
 - Apple CarPlay: enable Wireless CarPlay media audio via stream type 102 (AAC-LC 44.1/48 kHz) with wireless `/info` capabilities, RTSP `RECORD`/`/feedback` responses, and `AudioDecoder` AAC passthrough so audio routes to the head unit instead of the iPhone speaker (#1391)
 - Video: remove the legacy Forced Scale toggle and SurfaceView bypass path (superseded by Video Fit Mode), while keeping one-time migration of existing `forced_scale` preferences (#1390)
 - Locked unit: add "Lock again when idle" timeout (15 s to 5 min) under Settings → Automation when "Show over lock screen" is enabled, and fix the device-admin grant row so a single Remove updates it immediately (#1375), thanks to @DukeShank
@@ -23,6 +12,15 @@
 - Topway / Audio & Media Keys: only ask `com.ts.MainUI` to switch audio to Android when Audio Sink is enabled (preventing unwanted AUX/radio switching on OEM Bluetooth setups like BMW iDrive and Mercedes NTG5.2), and preserve media key passthrough when Media Key Routing is set to Never or Auto with an active Bluetooth link (#1381, fixes #1379, #1380)
 - Home: simplify USB wireless dongle wording on the primary card so "Connect wirelessly" is shown once instead of repeating wireless labels (#1383)
 - Build: enable R8 optimization (`proguard-android-optimize.txt`) for release builds
+- Native AA: gate WPP TCP endpoint advertisement on real channel availability and remembered channel refusals (`NO_SUPPORTED_WIFI_CHANNELS`), with 2.4 GHz Bluetooth capability fallback on pre-Android 10 devices (#1351), thanks to @benzntech
+- Performance overlay: add an optional live Link bit-rate line (`Link: X.X Mbps (V … / A …)`, off by default) and let users reorder the overlay lines (#1402), thanks to @o-jcardenass
+- USB: add "Automatically request USB permission" setting under General (enabled by default, across all 26 locales) so Android head units and permanently plugged-in USB dongles reconnect automatically after reboot without waiting indefinitely for Android's USB chooser (#1399, fixes #1388)
+- Navigation: declare `com.andrerinas.headunitrevived.permission.NAVIGATION_UPDATE` in the manifest to match `NavigationUpdateIntent.BROADCAST_PERMISSION` so signature-guarded navigation broadcasts are delivered (#1398, fixes #1397), thanks to @BoroBro
+- Vehicle type: allow selecting the car's own Bluetooth link under Vehicle Info so a session reports as a car while connected to it (#1387), thanks to @mark-alexander-hub
+- Apple CarPlay: request Android Audio Focus (API 16–35) and apply per-channel volume offsets in `AudioDecoderBoxSink` so OEM head units (e.g. Geely/Neusoft, Topway, FYT) route CarPlay audio to the speakers (#1396)
+- Car Mode & Exit: hold Android Car Mode only while a projection session is live (instead of the whole service lifetime), and add an "Exit stops everything" setting under Automation across all 26 locales (#1394), thanks to @o-jcardenass
+- Self Mode: leave the local media player, audio focus, and device GPS untouched in loopback sessions, and report clearly when Android Auto is not installed (#1336), thanks to @o-jcardenass
+- Apple CarPlay Box: prevent a retiring reader thread from ending a newly started session
 
 ### 4.1.0
 - USB: probe an idle USB link with a GAL control ping before showing "Connection lost" during paused full-screen media (#1372), thanks to @emotionbug

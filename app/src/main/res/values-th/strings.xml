@@ -1498,6 +1498,7 @@
     <string name="connection_issue_banner_video_link_too_slow">ลิงก์ Wi-Fi ช้าเกินไปสำหรับวิดีโอ แอปจึงขอ 720p ที่ 30 FPS สูงสุดจากโทรศัพท์ แตะเพื่อตั้งความละเอียดที่ต่ำลงเอง เครือข่าย 5 GHz ก็ช่วยได้เช่นกัน</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">ยูนิตนี้ไม่ใช้ช่องสัญญาณ 5 GHz ที่คุณเลือก และไปเลือกช่องที่โทรศัพท์บางรุ่นมองไม่เห็น แตะเพื่อเปลี่ยน Wi-Fi Direct เป็น 2.4 GHz ซึ่งใช้ได้กับทุกรุ่น</string>
     <string name="connection_issue_banner_headunit_server_deaf">เซิร์ฟเวอร์เฮดยูนิตของ Android Auto บนโทรศัพท์ของคุณหยุดตอบสนอง ให้หยุดแล้วเริ่มใหม่ในการตั้งค่านักพัฒนาซอฟต์แวร์ของ Android Auto บนโทรศัพท์</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto บนอุปกรณ์นี้ไม่มีบทบาทการแสดงผลบนรถยนต์ที่ Android 13 ขึ้นไปต้องใช้ จึงหยุดทำงานเมื่อโหมดตนเองเชื่อมต่อ โหมดตนเองใช้ได้เฉพาะเมื่อ Android Auto เป็นแอประบบที่มีบทบาทนี้</string>
     <string name="connection_issue_banner_stale_endpoint">โทรศัพท์ของคุณกำลังใช้ที่อยู่เครือข่ายเก่าของยูนิตนี้ หากเชื่อมต่อไม่ได้ ให้ลบยูนิตนี้ออกใน Android Auto บนโทรศัพท์ แล้วเชื่อมต่อใหม่</string>
     <string name="connection_issue_banner_hands_free_held">มีอุปกรณ์อื่นใช้การเชื่อมต่อแฮนด์ฟรีของยูนิตนี้อยู่ ซึ่ง Android Auto ต้องใช้ ให้ยกเลิกการเชื่อมต่ออุปกรณ์นั้น แล้วยูนิตนี้จะลองอีกครั้ง</string>
     <string name="connection_issue_banner_hands_free_record_refused">บลูทูธของยูนิตนี้ปฏิเสธการตั้งค่าแฮนด์ฟรีที่ Android Auto ต้องใช้ ระบบไร้สายจึงอาจไม่เริ่มทำงาน หากใช้สายเคเบิลหรือโหมดไร้สายอื่นจะไม่ต้องใช้การตั้งค่านี้</string>

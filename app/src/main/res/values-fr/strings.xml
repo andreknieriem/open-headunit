@@ -1429,6 +1429,7 @@
     <string name="connection_issue_banner_video_link_too_slow">La liaison Wi-Fi était trop lente pour la vidéo : l\'application demande donc au téléphone 720p à 30 i/s au maximum. Appuyez pour régler vous-même une résolution plus basse. Un réseau 5 GHz peut aussi aider.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Cet appareil a refusé d\'utiliser le canal 5 GHz que vous avez choisi et en a pris un que certains téléphones ne voient pas. Appuyez pour passer le Wi-Fi Direct en 2,4 GHz, qui fonctionne partout.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Le serveur autoradio d\'Android Auto sur votre téléphone ne répond plus. Sur le téléphone, arrêtez-le puis redémarrez-le dans les options pour les développeurs d\'Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto n\'a pas, sur cet appareil, le rôle de projection automobile qu\'exige Android 13 ou version ultérieure. Il s\'arrête donc quand le mode autonome se connecte. Le mode autonome ne fonctionne que si Android Auto est une application système dotée de ce rôle.</string>
     <string name="connection_issue_banner_hands_free_held">Un autre appareil utilise la connexion mains libres de cet autoradio, dont Android Auto a besoin. Déconnectez l\'autre appareil : cet autoradio fera une nouvelle tentative.</string>
     <string name="connection_issue_banner_dismiss">Ignorer</string>
     <string name="auto_connect_pill_cancel">Arrêter la connexion</string>

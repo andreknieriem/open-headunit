@@ -1370,6 +1370,7 @@
     <string name="connection_issue_banner_video_link_too_slow">Wi-Fi bağlantısı video için çok yavaştı, bu yüzden uygulama telefondan en fazla 720p ve 30 FPS\'ye kadar istiyor. Daha düşük bir çözünürlüğü kendiniz ayarlamak için dokunun. 5 GHz\'lik bir ağ da yardımcı olur.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Bu ünite seçtiğiniz 5 GHz kanalını kullanmak istemedi ve bazı telefonların göremediği bir kanal seçti. Wi-Fi Direct\'i her yerde çalışan 2,4 GHz\'e geçirmek için dokunun.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Telefonunuzdaki Android Auto ana ünite sunucusu yanıt vermeyi bıraktı. Telefonda, Android Auto geliştirici ayarlarından sunucuyu durdurup yeniden başlatın.</string>
+    <string name="connection_issue_banner_aa_projection_role">Bu cihazdaki Android Auto, Android 13 ve sonrasının gerektirdiği araç yansıtma rolüne sahip değil; bu yüzden Bağımsız Mod bağlandığında durur. Bağımsız Mod yalnızca Android Auto\'nun bu role sahip bir sistem uygulaması olduğu cihazlarda çalışır.</string>
     <string name="connection_issue_banner_hands_free_held">Başka bir cihaz, Android Auto\'nun ihtiyaç duyduğu eller serbest bağlantısını kullanıyor. O cihazın bağlantısını kesin, bu ünite tekrar deneyecek.</string>
     <string name="connection_issue_banner_dismiss">Kapat</string>
     <string name="auto_connect_pill_cancel">Bağlanmayı durdur</string>

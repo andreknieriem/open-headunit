@@ -1450,6 +1450,8 @@ class MainActivity : BaseActivity() {
                     R.string.connection_issue_banner_five_ghz_channel_refused
                 ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING ->
                     R.string.connection_issue_banner_headunit_server_deaf
+                ConnectionIssue.AA_LACKS_PROJECTION_ROLE ->
+                    R.string.connection_issue_banner_aa_projection_role
                 ConnectionIssue.HANDS_FREE_HELD_ELSEWHERE ->
                     R.string.connection_issue_banner_hands_free_held
                 ConnectionIssue.HANDS_FREE_RECORD_REFUSED ->
@@ -1526,6 +1528,8 @@ class MainActivity : BaseActivity() {
         val query = when (issue) {
             // The remedy is on the phone, so there is no row here to send anyone to.
             ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING -> return
+            // No setting here reaches Android Auto's role.
+            ConnectionIssue.AA_LACKS_PROJECTION_ROLE -> return
             // The remedy is the cable.
             ConnectionIssue.STALE_USB_ACCESSORY -> return
             // The remedy is the other device's Bluetooth connection, which no setting here reaches.

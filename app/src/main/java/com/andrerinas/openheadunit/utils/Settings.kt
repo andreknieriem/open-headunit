@@ -3108,6 +3108,10 @@ class Settings(private val context: Context) {
         get() = prefs.getLong("connection-issue-headunit-server-deaf", 0L)
         set(value) = prefs.edit().putLong("connection-issue-headunit-server-deaf", value).apply()
 
+    var connectionIssueAaProjectionRoleAtEpochMs: Long
+        get() = prefs.getLong("connection-issue-aa-projection-role", 0L)
+        set(value) = prefs.edit().putLong("connection-issue-aa-projection-role", value).apply()
+
     /** Another device held this unit's hands-free link, so the woken phone could not have it. */
     var connectionIssueHandsFreeHeldAtEpochMs: Long
         get() = prefs.getLong("connection-issue-hands-free-held", 0L)

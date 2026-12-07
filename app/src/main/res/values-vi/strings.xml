@@ -1377,6 +1377,7 @@
     <string name="connection_issue_banner_video_link_too_slow">Đường truyền WiFi quá chậm đối với video, nên ứng dụng yêu cầu điện thoại tối đa 720p ở 30 FPS. Nhấn để tự đặt độ phân giải thấp hơn. Mạng 5 GHz cũng hữu ích.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Thiết bị này không dùng kênh 5 GHz bạn đã chọn mà chọn một kênh một số điện thoại không thấy được. Nhấn để chuyển WiFi Direct sang 2,4 GHz, hoạt động ở mọi nơi.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Máy chủ head unit của Android Auto trên điện thoại của bạn đã ngừng phản hồi. Trên điện thoại, hãy dừng rồi khởi động lại trong cài đặt nhà phát triển của Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto trên thiết bị này không có vai trò chiếu lên ô tô mà Android 13 trở lên yêu cầu, nên ứng dụng dừng khi Chế độ độc lập kết nối. Chế độ độc lập chỉ hoạt động khi Android Auto là ứng dụng hệ thống có vai trò này.</string>
     <string name="connection_issue_banner_hands_free_held">Một thiết bị khác đang dùng kết nối rảnh tay của thiết bị này, thứ mà Android Auto cần. Hãy ngắt kết nối thiết bị đó và thiết bị này sẽ thử lại.</string>
     <string name="connection_issue_banner_dismiss">Bỏ qua</string>
     <string name="auto_connect_pill_cancel">Dừng kết nối</string>

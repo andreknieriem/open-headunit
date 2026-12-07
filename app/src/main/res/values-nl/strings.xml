@@ -1377,6 +1377,7 @@
     <string name="connection_issue_banner_video_link_too_slow">De wifi-verbinding was te traag voor video, dus vraagt de app de telefoon om maximaal 720p bij 30 FPS. Tik om zelf een lagere resolutie in te stellen. Een 5GHz-netwerk helpt ook.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Dit apparaat wilde het door jou gekozen 5GHz-kanaal niet gebruiken en koos er een dat sommige telefoons niet zien. Tik om Wi-Fi Direct naar 2,4 GHz te zetten, wat overal werkt.</string>
     <string name="connection_issue_banner_headunit_server_deaf">De headunitserver van Android Auto op je telefoon reageert niet meer. Stop de server op je telefoon en start hem opnieuw in de ontwikkelaarsinstellingen van Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto op dit apparaat heeft de rol voor autoprojectie niet die Android 13 en hoger vereisen, dus het stopt zodra de zelfstandige modus verbinding maakt. De zelfstandige modus werkt alleen als Android Auto een systeem-app met deze rol is.</string>
     <string name="connection_issue_banner_hands_free_held">Een ander apparaat gebruikt de handsfreeverbinding van dit apparaat, die Android Auto nodig heeft. Koppel dat apparaat los en dit apparaat probeert het opnieuw.</string>
     <string name="connection_issue_banner_dismiss">Sluiten</string>
     <string name="auto_connect_pill_cancel">Verbinden stoppen</string>

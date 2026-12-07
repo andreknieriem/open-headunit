@@ -1373,6 +1373,7 @@
     <string name="connection_issue_banner_video_link_too_slow">A Wi-Fi-kapcsolat túl lassú volt a videóhoz, ezért az alkalmazás legfeljebb 720p-t és 30 FPS-t kér a telefontól. Érintse meg az alacsonyabb felbontás kézi beállításához. Az 5 GHz-es hálózat is segít.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Az egység nem használta a kiválasztott 5 GHz-es csatornát, és olyat választott, amelyet egyes telefonok nem látnak. Érintse meg, hogy a Wi-Fi Direct 2,4 GHz-re álljon át, amely mindenhol működik.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Az Android Auto fejegység-kiszolgálója a telefonon nem válaszol többé. A telefonon állítsa le, majd indítsa el újra az Android Auto fejlesztői beállításaiban.</string>
+    <string name="connection_issue_banner_aa_projection_role">Az Android Auto ezen az eszközön nem rendelkezik az autós kivetítés szerepkörével, amelyet az Android 13 és újabb verziók megkövetelnek, ezért leáll, amikor az Önálló mód csatlakozik. Az Önálló mód csak ott működik, ahol az Android Auto ezzel a szereppel rendelkező rendszeralkalmazás.</string>
     <string name="connection_issue_banner_hands_free_held">Egy másik eszköz használja az egység kihangosító kapcsolatát, amelyre az Android Autónak szüksége van. Válassza le azt az eszközt, és az egység újra megpróbálja.</string>
     <string name="connection_issue_banner_dismiss">Elvetés</string>
     <string name="auto_connect_pill_cancel">Csatlakozás leállítása</string>

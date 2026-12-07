@@ -89,7 +89,8 @@ data class ThemeSignalProfile(
 
         /** Light/dark from the system wallpaper's hints; the fallback for a value no profile knows. */
         fun wallpaperIsDark(context: Context): Boolean? {
-            if (android.os.Build.VERSION.SDK_INT < 27) return null
+            // WallpaperColors.getColorHints() only exists from API 31.
+            if (android.os.Build.VERSION.SDK_INT < 31) return null
             return try {
                 val wm = android.app.WallpaperManager.getInstance(context)
                 val colors = wm.getWallpaperColors(android.app.WallpaperManager.FLAG_SYSTEM) ?: return null

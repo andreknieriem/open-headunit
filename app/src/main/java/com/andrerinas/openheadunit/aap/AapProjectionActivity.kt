@@ -1174,7 +1174,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == "com.andrerinas.openheadunit.ACTION_FINISH_ACTIVITIES") {
                 AppLog.i("AapProjectionActivity: Received finish request. Closing.")
-                finish()
+                if (ExitActionPolicy.removeFromRecents(settings.exitStopsEverything) &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    finishAndRemoveTask()
+                } else {
+                    finish()
+                }
             }
         }
     }

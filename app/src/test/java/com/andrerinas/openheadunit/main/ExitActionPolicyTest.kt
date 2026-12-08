@@ -28,4 +28,9 @@ class ExitActionPolicyTest {
         assertEquals(Action.STOP_SERVICE, ExitActionPolicy.dialogStop(true))
         assertEquals(Action.DISCONNECT, ExitActionPolicy.dialogStop(false))
     }
+
+    @Test fun `remove from recents follows exit stops everything`() {
+        assertEquals(true, ExitActionPolicy.removeFromRecents(true))
+        assertEquals(false, ExitActionPolicy.removeFromRecents(false))
+    }
 }

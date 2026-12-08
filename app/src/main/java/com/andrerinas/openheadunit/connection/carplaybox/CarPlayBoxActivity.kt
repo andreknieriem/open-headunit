@@ -64,11 +64,41 @@ class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
         container.setOnTouchListener { _, event -> onTouch(event) }
         projectionView.addCallback(this)
 
+        val startUiRequests = box.hostUiRequests.value
         lifecycleScope.launch {
             box.state.collect { if (it is CarPlayBoxLinkSession.Phase.Ended) finish() }
         }
         lifecycleScope.launch {
+            box.hostUiRequests.collect { if (it > startUiRequests) handleOemReturn() }
+        }
+        lifecycleScope.launch {
             box.videoSize.collect { size -> if (size != null) fitView(size.first, size.second) }
+        }
+    }
+
+    private fun handleOemReturn() {
+        when (settings.aaExitAction) {
+            com.andrerinas.openheadunit.utils.Settings.ExitAction.OEM_LAUNCHER -> {
+                try {
+                    startActivity(
+                        Intent(Intent.ACTION_MAIN)
+                            .addCategory(Intent.CATEGORY_HOME)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                } catch (_: Exception) {
+                    moveTaskToBack(true)
+                }
+            }
+            com.andrerinas.openheadunit.utils.Settings.ExitAction.APP_HOME -> {
+                startActivity(
+                    Intent(this, com.andrerinas.openheadunit.main.MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                )
+            }
+            com.andrerinas.openheadunit.utils.Settings.ExitAction.DISCONNECT -> {
+                manager?.stop("oem exit")
+                finish()
+            }
         }
     }
 

@@ -12,6 +12,7 @@ object CarPlayBoxLinkSession {
     const val KEYFRAME_MIN_MS = 1000L
     const val NO_SCREEN_MS = 16000L
 
+    const val BOX_CMD_REQUEST_HOST_UI = 3
     const val BOX_CMD_MIC_ON = 7
     const val BOX_CMD_MIC_OFF = 8
 
@@ -56,6 +57,7 @@ object CarPlayBoxLinkSession {
         object SendKeyframeRequest : Action()
         object MicOn : Action()
         object MicOff : Action()
+        object RequestHostUi : Action()
         data class End(val reason: String) : Action()
         data class Log(val line: String) : Action()
     }
@@ -96,6 +98,7 @@ object CarPlayBoxLinkSession {
             Event.SurfaceReady -> keyframe(state.copy(surfaceReady = true), nowMs)
             Event.DecoderAskedKeyframe -> keyframe(state, nowMs)
             is Event.BoxCommand -> when (event.n) {
+                BOX_CMD_REQUEST_HOST_UI -> Result(state, listOf(Action.RequestHostUi))
                 BOX_CMD_MIC_ON -> Result(state, listOf(Action.MicOn))
                 BOX_CMD_MIC_OFF -> Result(state, listOf(Action.MicOff))
                 else -> Result(state, emptyList())

@@ -23,24 +23,33 @@ data class CarPlayNativeOptions(
     val disableAudioOutput: Boolean = false,
     val fps: Int = DEFAULT_FPS,
     val overrideDpi: Int = 0,
+    val showOemIcon: Boolean = true,
+    val oemIcons: List<InfoPlist.Icon> = emptyList(),
 ) {
     companion object {
         const val DEFAULT_FPS = 60
         const val MIN_FPS = 15
         const val MAX_FPS = 60
 
-        fun fromSettings(settings: Settings, systemNightNow: Boolean): CarPlayNativeOptions {
+        fun fromSettings(
+            settings: Settings,
+            systemNightNow: Boolean,
+            oemIcons: List<InfoPlist.Icon> = emptyList(),
+        ): CarPlayNativeOptions {
             val night = when (settings.nightMode) {
                 Settings.NightMode.NIGHT -> true
                 Settings.NightMode.DAY -> false
                 else -> systemNightNow
             }
+            val showOem = !settings.hideExitButton
             return CarPlayNativeOptions(
                 rightHandDrive = settings.rightHandDrive,
                 nightMode = night,
                 disableAudioOutput = !settings.enableAudioSink,
                 fps = settings.fpsLimit,
                 overrideDpi = settings.dpiPixelDensity,
+                showOemIcon = showOem,
+                oemIcons = if (showOem) oemIcons else emptyList(),
             )
         }
     }
@@ -85,6 +94,7 @@ object CarPlayNativeInfo {
             entertainmentSampleRate = ENTERTAINMENT_SAMPLE_RATE,
             disableAudioOutput = options.disableAudioOutput,
             oemLabel = product.name,
+            icons = if (options.showOemIcon) options.oemIcons else emptyList(),
             rightHandDrive = options.rightHandDrive,
             appearanceSetting = 1,
             offerMainHighMedia = wireless,

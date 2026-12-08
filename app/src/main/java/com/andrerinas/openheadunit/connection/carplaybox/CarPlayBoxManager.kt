@@ -55,6 +55,9 @@ class CarPlayBoxManager(
     val state: StateFlow<Phase> get() = phaseFlow
     private val videoSizeFlow = MutableStateFlow<Pair<Int, Int>?>(null)
     val videoSize: StateFlow<Pair<Int, Int>?> get() = videoSizeFlow
+    private val hostUiRequestsFlow = MutableStateFlow(0)
+    /** Incremented when the user taps the OEM "Return to Car" icon inside CarPlay on the dongle. */
+    val hostUiRequests: StateFlow<Int> get() = hostUiRequestsFlow
 
     val isLive: Boolean get() = live
 
@@ -277,6 +280,10 @@ class CarPlayBoxManager(
                 micOn = false
                 AppLog.i("CarPlayBox: microphone off")
                 mic.stop()
+            }
+            Action.RequestHostUi -> {
+                AppLog.i("CarPlayBox: box requested host UI (OEM icon tapped)")
+                hostUiRequestsFlow.value = hostUiRequestsFlow.value + 1
             }
             is Action.End -> stop(action.reason)
             is Action.Log -> AppLog.i("CarPlayBox: ${action.line}")

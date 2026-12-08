@@ -92,6 +92,7 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
         usingWireless = wired?.isLive != true && wireless?.isLive == true
         // Read before the live check, so an end between the two still moves the counter past this value.
         val startEnds = if (usingWireless) wireless?.ends?.value ?: 0 else wired?.ends?.value ?: 0
+        val startUiRequests = if (usingWireless) wireless?.hostUiRequests?.value ?: 0 else wired?.hostUiRequests?.value ?: 0
         val live = if (usingWireless) wireless?.isLive == true else wired?.isLive == true
         if (!live) {
             AppLog.i("CarPlayNativeActivity: no live native session, closing")
@@ -117,6 +118,9 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
                 wireless.ends.collect { if (CarPlayNativeScreenPolicy.finishOnEnds(startEnds, it)) finish() }
             }
             lifecycleScope.launch {
+                wireless.hostUiRequests.collect { if (it > startUiRequests) handleOemReturn() }
+            }
+            lifecycleScope.launch {
                 wireless.videoSize.collect { size ->
                     if (size != null) {
                         fitView(size.first, size.second)
@@ -132,6 +136,9 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
                 wired.ends.collect { if (CarPlayNativeScreenPolicy.finishOnEnds(startEnds, it)) finish() }
             }
             lifecycleScope.launch {
+                wired.hostUiRequests.collect { if (it > startUiRequests) handleOemReturn() }
+            }
+            lifecycleScope.launch {
                 wired.videoSize.collect { size ->
                     if (size != null) {
                         fitView(size.first, size.second)
@@ -143,6 +150,35 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
     }
 
     private data class ExitOption(val titleResId: Int, val iconResId: Int, val iconColor: Int)
+
+    private fun handleOemReturn() {
+        when (settings.aaExitAction) {
+            com.andrerinas.openheadunit.utils.Settings.ExitAction.OEM_LAUNCHER -> {
+                AppLog.i("CarPlayNativeActivity: OEM return -> OEM launcher (keeping CarPlay alive)")
+                try {
+                    startActivity(
+                        Intent(Intent.ACTION_MAIN)
+                            .addCategory(Intent.CATEGORY_HOME)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                } catch (_: Exception) {
+                    moveTaskToBack(true)
+                }
+            }
+            com.andrerinas.openheadunit.utils.Settings.ExitAction.APP_HOME -> {
+                AppLog.i("CarPlayNativeActivity: OEM return -> Open Headunit home (keeping CarPlay alive)")
+                startActivity(
+                    Intent(this, com.andrerinas.openheadunit.main.MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                )
+            }
+            com.andrerinas.openheadunit.utils.Settings.ExitAction.DISCONNECT -> {
+                AppLog.i("CarPlayNativeActivity: OEM return -> disconnecting CarPlay session")
+                if (usingWireless) wirelessManager?.stopSession("oem exit") else wiredManager?.stop("oem exit")
+                finish()
+            }
+        }
+    }
 
     private fun showExitDialog() {
         val exitScale = settings.uiScaleExitDialogPercent / 100f

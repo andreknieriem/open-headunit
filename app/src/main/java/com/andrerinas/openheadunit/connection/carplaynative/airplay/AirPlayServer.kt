@@ -60,6 +60,9 @@ class AirPlayServer(
         /** The first frame went to the decoder. */
         fun onStreaming()
 
+        /** The user tapped the OEM "Return to Car" icon in CarPlay (`POST /command` with `type = "requestUI"`). */
+        fun onRequestUi() = Unit
+
         /** The session ended on its own: a teardown, a silent phone or a lost channel after SETUP. Never called by [close]. */
         fun onEnded(reason: String)
 
@@ -291,7 +294,12 @@ class AirPlayServer(
             Route.Record -> Rtsp.Response(headers = listOf("Audio-Latency" to "0"))
             Route.Teardown -> teardown(request)
             Route.Command -> {
-                (decode(request.body) as? PlistValue.Dict)?.get("type")?.asText?.let { AppLog.d("CarPlayNative: phone command $it") }
+                val type = (decode(request.body) as? PlistValue.Dict)?.get("type")?.asText
+                if (type != null) AppLog.d("CarPlayNative: phone command $type")
+                if (type == "requestUI") {
+                    AppLog.i("CarPlayNative: phone requested host UI (OEM icon tapped)")
+                    listener.onRequestUi()
+                }
                 Rtsp.Response()
             }
             Route.Feedback -> Rtsp.Response(

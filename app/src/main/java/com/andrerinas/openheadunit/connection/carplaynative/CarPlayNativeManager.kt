@@ -159,6 +159,10 @@ class CarPlayNativeManager(
 
     /** Goes up by one each time an attempt's close ends. Unlike [phase], two ends can never merge into one value. */
     val ends: StateFlow<Int> get() = endsFlow
+    private val hostUiRequestsFlow = MutableStateFlow(0)
+
+    /** Incremented when the user taps the OEM "Return to Car" icon inside CarPlay (`requestUI`). */
+    val hostUiRequests: StateFlow<Int> get() = hostUiRequestsFlow
     private val videoSizeFlow = MutableStateFlow<Pair<Int, Int>?>(null)
 
     /** The size of the picture. Touch is given in pixels of it. */
@@ -545,6 +549,9 @@ class CarPlayNativeManager(
         override fun onControlConnection(peer: String) = owner.post(Event.AirPlayConnected)
         override fun onVideoSize(width: Int, height: Int) { if (session === owner) videoSizeFlow.value = width to height }
         override fun onStreaming() = owner.post(Event.Streaming)
+        override fun onRequestUi() {
+            hostUiRequestsFlow.value = hostUiRequestsFlow.value + 1
+        }
         override fun onEnded(reason: String) = owner.post(Event.Fail("AirPlay: $reason"))
         override fun onEndedBeforeSetup(reason: String) = owner.post(Event.AirPlayEndedBeforeSetup)
     }

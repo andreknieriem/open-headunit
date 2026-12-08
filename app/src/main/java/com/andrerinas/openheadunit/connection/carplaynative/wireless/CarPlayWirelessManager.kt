@@ -85,6 +85,10 @@ class CarPlayWirelessManager(
     private val endsFlow = MutableStateFlow(0)
     val ends: StateFlow<Int> = endsFlow.asStateFlow()
 
+    private val hostUiRequestsFlow = MutableStateFlow(0)
+    /** Incremented when the user taps the OEM "Return to Car" icon inside CarPlay (`requestUI`). */
+    val hostUiRequests: StateFlow<Int> = hostUiRequestsFlow.asStateFlow()
+
     private val videoSizeFlow = MutableStateFlow<Pair<Int, Int>?>(null)
     val videoSize: StateFlow<Pair<Int, Int>?> = videoSizeFlow.asStateFlow()
 
@@ -393,6 +397,10 @@ class CarPlayWirelessManager(
         override fun onStreaming() {
             AppLog.i("CarPlayWireless: streaming live!")
             phaseFlow.value = Phase.Streaming
+        }
+
+        override fun onRequestUi() {
+            hostUiRequestsFlow.value = hostUiRequestsFlow.value + 1
         }
 
         override fun onEnded(reason: String) {

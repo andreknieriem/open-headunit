@@ -128,6 +128,7 @@ Open Headunit supports three ways to run CarPlay:
 
 ## Changelog
 ### 4.2.0
+- Second screen: keep the auxiliary video-focus keyframe cycle floored at 5 s to eliminate ~1.2 s flicker/stalls on RTP push, and store the refresh interval in milliseconds with a 0.1 s option and automatic migration (#1412, fixes #1410), thanks to @Shalva77
 - Exit: remove Open Headunit from Android's Recent Apps overview (`finishAndRemoveTask()` on API 21+) when "Exit stops everything" is enabled (#1411, fixes #1409), thanks to @FasteryXD
 - App theme: add "System theme signal" that follows a head unit's own light/dark setting when it never changes the Android night mode, with a ready-made BAIC BJ30 / BJ30E profile (`key_c52x_skin`), a custom key/values profile that can be detected by switching the unit's theme or picked from a list of its settings, and an offer to use it when the key is found; system bar colors per theme follow it, including on the projection screen (#1405), thanks to @V-Ad
 

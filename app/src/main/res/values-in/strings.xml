@@ -324,6 +324,7 @@
     <string name="car_signal_headlights_on">Menyala</string>
     <string name="car_signal_headlights_off">Mati</string>
     <string name="car_signal_calibration_saved">Kalibrasi ILL+ disimpan dan diterapkan</string>
+    <string name="theme_signal_help">Beberapa head unit menyimpan tema terang/gelap di pengaturan sistemnya sendiri dan tidak pernah mengubah mode malam Android. Aplikasi lalu mengikuti pengaturan itu, dan warna bilah sistem per tema ikut berubah.</string>
     <string name="night_mode_start">Waktu Mulai Mode Malam</string>
     <string name="night_mode_end">Waktu Selesai Mode Malam</string>
     <string name="night_mode_time_help">Mode gelap menyala setiap hari dari waktu mulai sampai waktu selesai. Rentangnya boleh melewati tengah malam, misalnya 22:00 sampai 06:00. Waktu mengikuti jam unit ini.</string>

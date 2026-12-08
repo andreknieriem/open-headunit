@@ -115,6 +115,7 @@
     <string name="car_signal_headlights_on">Be</string>
     <string name="car_signal_headlights_off">Ki</string>
     <string name="car_signal_calibration_saved">Az ILL+ kalibrálás mentve és alkalmazva</string>
+    <string name="theme_signal_help">Egyes fejegységek a világos/sötét témát saját rendszerbeállításban tárolják, és soha nem váltják át az Android éjszakai módját. Az alkalmazás ilyenkor ezt a beállítást követi, és a témánkénti rendszersáv-színek is vele együtt változnak.</string>
     <string name="night_mode_start">Éjszakai mód kezdete</string>
     <string name="night_mode_end">Éjszakai mód vége</string>
     <string name="night_mode_time_help">A sötét mód naponta a kezdési időtől a befejezési időig be van kapcsolva. Az időtartam átnyúlhat éjfélen, például 22:00-tól 06:00-ig. Az időpontok az egység óráját követik.</string>

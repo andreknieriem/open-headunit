@@ -23,6 +23,7 @@
         <item>Car Headlight Signal (ILL+)</item>
     
         <item>Location (by area)</item>
+        <item>System theme signal</item>
     </string-array>
 
     <string-array name="screen_orientation">

@@ -115,6 +115,7 @@
     <string name="car_signal_headlights_on">تشغيل</string>
     <string name="car_signal_headlights_off">إيقاف</string>
     <string name="car_signal_calibration_saved">تم حفظ معايرة ILL+ وتطبيقها</string>
+    <string name="theme_signal_help">تحتفظ بعض الوحدات الرئيسية بالسمة الفاتحة/الداكنة في إعداد نظام خاص بها ولا تغيّر وضع الليل في أندرويد. يتبع التطبيق حينها هذا الإعداد، وتتغير معه ألوان أشرطة النظام لكل سمة.</string>
     <string name="night_mode_start">وقت بدء الوضع الليلي</string>
     <string name="night_mode_end">وقت انتهاء الوضع الليلي</string>
     <string name="night_mode_time_help">يعمل الوضع الداكن كل يوم من وقت البدء إلى وقت الانتهاء. يمكن أن يتجاوز النطاق منتصف الليل، مثل 22:00 إلى 06:00. تتبع الأوقات ساعة هذه الوحدة.</string>

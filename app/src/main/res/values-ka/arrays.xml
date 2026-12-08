@@ -23,6 +23,7 @@
         <item>ეკრანის სიკაშკაშე</item>
         <item>ავტომობილის ფარების სიგნალი (ILL+)</item>
         <item>მდებარეობა (არეალის მიხედვით)</item>
+        <item>System theme signal</item>
     </string-array>
 
     <string-array name="screen_orientation">

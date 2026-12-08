@@ -115,6 +115,7 @@
     <string name="car_signal_headlights_on">Zapnuto</string>
     <string name="car_signal_headlights_off">Vypnuto</string>
     <string name="car_signal_calibration_saved">Kalibrace ILL+ byla uložena a použita</string>
+    <string name="theme_signal_help">Některé hlavní jednotky ukládají světlý/tmavý motiv do vlastního systémového nastavení a nikdy nemění noční režim Androidu. Aplikace pak toto nastavení sleduje a barvy systémových lišt pro jednotlivé motivy se mění spolu s ním.</string>
     <string name="night_mode_start">Čas zahájení nočního režimu</string>
     <string name="night_mode_end">Čas ukončení nočního režimu</string>
     <string name="night_mode_time_help">Tmavý režim je každý den zapnutý od počátečního do koncového času. Rozsah může přecházet přes půlnoc, například 22:00 až 06:00. Časy se řídí hodinami této jednotky.</string>

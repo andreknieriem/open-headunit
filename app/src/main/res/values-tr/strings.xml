@@ -116,6 +116,7 @@
     <string name="car_signal_headlights_on">Açık</string>
     <string name="car_signal_headlights_off">Kapalı</string>
     <string name="car_signal_calibration_saved">ILL+ kalibrasyonu kaydedildi ve uygulandı</string>
+    <string name="theme_signal_help">Bazı ana üniteler açık/koyu temayı kendi sistem ayarında saklar ve Android gece modunu hiç değiştirmez. Uygulama bu durumda o ayarı izler ve her tema için sistem çubuğu renkleri de onunla birlikte değişir.</string>
     <string name="night_mode_start">Gece Modu Başlangıç Saati</string>
     <string name="night_mode_end">Gece Modu Bitiş Saati</string>
     <string name="night_mode_time_help">Koyu mod her gün başlangıç saatinden bitiş saatine kadar açıktır. Aralık gece yarısını geçebilir; örneğin 22:00 ile 06:00. Saatler bu ünitenin saatini kullanır.</string>

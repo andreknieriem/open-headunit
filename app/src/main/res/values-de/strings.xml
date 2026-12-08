@@ -117,6 +117,7 @@
     <string name="car_signal_headlights_on">Ein</string>
     <string name="car_signal_headlights_off">Aus</string>
     <string name="car_signal_calibration_saved">ILL+-Kalibrierung gespeichert und angewendet</string>
+    <string name="theme_signal_help">Manche Autoradios speichern ihr helles/dunkles Design in einer eigenen Systemeinstellung und ändern nie den Android-Nachtmodus. Die App folgt dann dieser Einstellung, und die Farben der Systemleisten je Design wechseln mit.</string>
     <string name="night_mode_start">Startzeit des Nachtmodus</string>
     <string name="night_mode_end">Endzeit des Nachtmodus</string>
     <string name="night_mode_time_help">Der Dunkelmodus ist täglich von der Startzeit bis zur Endzeit an. Der Zeitraum kann über Mitternacht gehen, zum Beispiel 22:00 bis 06:00. Die Zeiten richten sich nach der Uhr dieses Geräts.</string>

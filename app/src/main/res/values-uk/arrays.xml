@@ -21,6 +21,7 @@
         <item>Яскравість екрану</item>
         <item>Сигнал фар авто (ILL+)</item>
         <item>Місцезнаходження (за регіоном)</item>
+        <item>Системний сигнал теми (профіль)</item>
 </string-array>
 
     <string-array name="screen_orientation">

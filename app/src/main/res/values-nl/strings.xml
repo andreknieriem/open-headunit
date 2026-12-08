@@ -114,6 +114,7 @@
     <string name="car_signal_headlights_on">Aan</string>
     <string name="car_signal_headlights_off">Uit</string>
     <string name="car_signal_calibration_saved">ILL+-kalibratie opgeslagen en toegepast</string>
+    <string name="theme_signal_help">Sommige autoradio\'s bewaren hun lichte/donkere thema in een eigen systeeminstelling en wijzigen nooit de nachtmodus van Android. De app volgt dan die instelling, en de kleuren van de systeembalken per thema veranderen mee.</string>
     <string name="night_mode_start">Starttijd nachtmodus</string>
     <string name="night_mode_end">Eindtijd nachtmodus</string>
     <string name="night_mode_time_help">De donkere modus staat elke dag aan van de starttijd tot de eindtijd. Het bereik mag over middernacht gaan, bijvoorbeeld 22:00 tot 06:00. De tijden volgen de klok van deze unit.</string>

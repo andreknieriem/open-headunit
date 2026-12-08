@@ -115,6 +115,7 @@
     <string name="car_signal_headlights_on">Accesi</string>
     <string name="car_signal_headlights_off">Spenti</string>
     <string name="car_signal_calibration_saved">Calibrazione ILL+ salvata e applicata</string>
+    <string name="theme_signal_help">Alcune autoradio conservano il tema chiaro/scuro in un\'impostazione di sistema propria e non cambiano mai la modalità notte di Android. L\'app segue allora quell\'impostazione e i colori delle barre di sistema per ogni tema cambiano con essa.</string>
     <string name="night_mode_start">Ora inizio modalità notte</string>
     <string name="night_mode_end">Ora fine modalità notte</string>
     <string name="night_mode_time_help">La modalità scura è attiva ogni giorno dall\'ora di inizio all\'ora di fine. L\'intervallo può superare la mezzanotte, ad esempio dalle 22:00 alle 06:00. Gli orari seguono l\'orologio di questa unità.</string>

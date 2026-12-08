@@ -119,6 +119,7 @@
     <string name="car_signal_headlights_on">켜짐</string>
     <string name="car_signal_headlights_off">꺼짐</string>
     <string name="car_signal_calibration_saved">ILL+ 보정이 저장되어 적용되었습니다</string>
+    <string name="theme_signal_help">일부 헤드유닛은 라이트/다크 테마를 자체 시스템 설정에 저장하며 Android 야간 모드는 변경하지 않습니다. 이 경우 앱이 해당 설정을 따르고, 테마별 시스템 바 색상도 함께 바뀝니다.</string>
     <string name="current_brightness_reading">현재 밝기: %d / 255</string>
     <string name="night_mode_start">다크 모드 시작 시간</string>
     <string name="night_mode_end">다크 모드 종료 시간</string>

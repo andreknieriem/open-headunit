@@ -115,6 +115,7 @@
     <string name="car_signal_headlights_on">Włączone</string>
     <string name="car_signal_headlights_off">Wyłączone</string>
     <string name="car_signal_calibration_saved">Kalibracja ILL+ została zapisana i zastosowana</string>
+    <string name="theme_signal_help">Niektóre jednostki główne zapisują jasny/ciemny motyw we własnym ustawieniu systemowym i nigdy nie zmieniają trybu nocnego Androida. Aplikacja podąża wtedy za tym ustawieniem, a kolory pasków systemowych dla każdego motywu zmieniają się razem z nim.</string>
     <string name="night_mode_start">Czas rozpoczęcia trybu nocnego</string>
     <string name="night_mode_end">Czas zakończenia trybu nocnego</string>
     <string name="night_mode_time_help">Tryb ciemny jest włączony codziennie od godziny początkowej do końcowej. Przedział może obejmować północ, na przykład od 22:00 do 06:00. Godziny wynikają z zegara tej stacji.</string>

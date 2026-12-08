@@ -116,6 +116,7 @@
     <string name="car_signal_headlights_on">ჩართულია</string>
     <string name="car_signal_headlights_off">გამორთულია</string>
     <string name="car_signal_calibration_saved">ILL+ კალიბრაცია შენახულია და გამოყენებულია</string>
+    <string name="theme_signal_help">ზოგი ჰედიუნიტი ღია/მუქ თემას საკუთარ სისტემურ პარამეტრში ინახავს და Android-ის ღამის რეჟიმს არასდროს ცვლის. აპლიკაცია მაშინ ამ პარამეტრს მისდევს და სისტემური პანელების ფერებიც თემის მიხედვით მასთან ერთად იცვლება.</string>
     <string name="night_mode_start">მუქი რეჟიმის დაწყების დრო</string>
     <string name="night_mode_end">მუქი რეჟიმის დასრულების დრო</string>
     <string name="night_mode_time_help">ბნელი რეჟიმი ყოველდღე ჩართულია დაწყების დროიდან დასრულების დრომდე. შუალედმა შეიძლება შუაღამე გადაკვეთოს, მაგალითად 22:00-დან 06:00-მდე. დრო ამ მოწყობილობის საათს ეყრდნობა.</string>

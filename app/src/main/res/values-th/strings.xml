@@ -324,6 +324,7 @@
     <string name="car_signal_headlights_on">เปิด</string>
     <string name="car_signal_headlights_off">ปิด</string>
     <string name="car_signal_calibration_saved">บันทึกและนำการปรับเทียบ ILL+ ไปใช้แล้ว</string>
+    <string name="theme_signal_help">หัวเครื่องบางรุ่นเก็บธีมสว่าง/มืดไว้ในการตั้งค่าระบบของตัวเองและไม่เปลี่ยนโหมดกลางคืนของ Android แอปจะทำตามการตั้งค่านั้น และสีแถบระบบของแต่ละธีมจะเปลี่ยนตามไปด้วย</string>
     <string name="night_mode_start">เวลาเริ่มต้นโหมดกลางคืน</string>
     <string name="night_mode_end">เวลาสิ้นสุดโหมดกลางคืน</string>
     <string name="night_mode_time_help">โหมดมืดเปิดทุกวันตั้งแต่เวลาเริ่มจนถึงเวลาสิ้นสุด ช่วงเวลาอาจข้ามเที่ยงคืนได้ เช่น 22:00 ถึง 06:00 เวลาใช้นาฬิกาของอุปกรณ์นี้</string>

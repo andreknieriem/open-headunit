@@ -325,6 +325,7 @@
     <string name="car_signal_headlights_on">Ligados</string>
     <string name="car_signal_headlights_off">Desligados</string>
     <string name="car_signal_calibration_saved">Calibração ILL+ guardada e aplicada</string>
+    <string name="theme_signal_help">Algumas unidades principais guardam o tema claro/escuro numa definição própria do sistema e nunca alteram o modo noturno do Android. A aplicação segue então essa definição, e as cores das barras do sistema de cada tema mudam com ela.</string>
     <string name="night_mode_start">Hora de início do modo noturno</string>
     <string name="night_mode_end">Hora de fim do modo noturno</string>
     <string name="night_mode_time_help">O modo escuro fica ligado todos os dias da hora de início até à hora de fim. O intervalo pode passar da meia-noite, por exemplo das 22:00 às 06:00. As horas seguem o relógio desta unidade.</string>

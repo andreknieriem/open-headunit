@@ -318,6 +318,7 @@
     <string name="car_signal_headlights_on">Allumés</string>
     <string name="car_signal_headlights_off">Éteints</string>
     <string name="car_signal_calibration_saved">Étalonnage ILL+ enregistré et appliqué</string>
+    <string name="theme_signal_help">Certains autoradios conservent leur thème clair/sombre dans un réglage système propre et ne changent jamais le mode nuit d\'Android. L\'application suit alors ce réglage, et les couleurs des barres système propres à chaque thème changent avec lui.</string>
     <string name="night_mode_start">Heure de début du mode nuit</string>
     <string name="night_mode_end">Heure de fin du mode nuit</string>
     <string name="night_mode_time_help">Le mode sombre est actif chaque jour de l\'heure de début à l\'heure de fin. La plage peut passer minuit, par exemple de 22:00 à 06:00. Les heures suivent l\'horloge de cet appareil.</string>

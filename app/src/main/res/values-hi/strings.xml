@@ -324,6 +324,7 @@
     <string name="car_signal_headlights_on">चालू</string>
     <string name="car_signal_headlights_off">बंद</string>
     <string name="car_signal_calibration_saved">ILL+ कैलिब्रेशन सहेजा गया और लागू किया गया</string>
+    <string name="theme_signal_help">कुछ हेड यूनिट अपना हल्का/गहरा थीम अपनी सिस्टम सेटिंग में रखती हैं और Android का नाइट मोड कभी नहीं बदलतीं। तब ऐप उसी सेटिंग का पालन करता है, और हर थीम के लिए सिस्टम बार के रंग उसके साथ बदलते हैं।</string>
     <string name="night_mode_start">नाइट मोड प्रारंभ समय</string>
     <string name="night_mode_end">नाइट मोड समाप्ति समय</string>
     <string name="night_mode_time_help">डार्क मोड हर दिन शुरू होने के समय से खत्म होने के समय तक चालू रहता है। सीमा आधी रात पार कर सकती है, जैसे 22:00 से 06:00। समय इस यूनिट की घड़ी के अनुसार होते हैं।</string>

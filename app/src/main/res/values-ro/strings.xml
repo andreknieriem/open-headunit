@@ -115,6 +115,7 @@
     <string name="car_signal_headlights_on">Aprinse</string>
     <string name="car_signal_headlights_off">Stinse</string>
     <string name="car_signal_calibration_saved">Calibrarea ILL+ a fost salvată și aplicată</string>
+    <string name="theme_signal_help">Unele unități principale păstrează tema luminoasă/întunecată într-o setare de sistem proprie și nu schimbă niciodată modul de noapte Android. Aplicația urmează atunci acea setare, iar culorile barelor de sistem pentru fiecare temă se schimbă odată cu ea.</string>
     <string name="night_mode_start">Oră început mod de noapte</string>
     <string name="night_mode_end">Oră sfârșit mod de noapte</string>
     <string name="night_mode_time_help">Modul întunecat este activ în fiecare zi de la ora de început până la ora de sfârșit. Intervalul poate trece de miezul nopții, de exemplu 22:00 până la 06:00. Orele folosesc ceasul acestei unități.</string>

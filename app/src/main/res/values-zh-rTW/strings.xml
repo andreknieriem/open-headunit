@@ -114,6 +114,7 @@
     <string name="car_signal_headlights_on">開啟</string>
     <string name="car_signal_headlights_off">關閉</string>
     <string name="car_signal_calibration_saved">ILL+ 校準已儲存並套用</string>
+    <string name="theme_signal_help">部分車機會把淺色/深色主題儲存在自己的系統設定中，而不會變更 Android 夜間模式。此時應用程式會跟隨該設定，各主題對應的系統列顏色也會隨之切換。</string>
     <string name="night_mode_start">夜間模式開始時間</string>
     <string name="night_mode_end">夜間模式結束時間</string>
     <string name="night_mode_time_help">深色模式每天從開始時間到結束時間開啟。時間範圍可以跨過午夜，例如 22:00 到 06:00。時間使用本裝置的時鐘。</string>

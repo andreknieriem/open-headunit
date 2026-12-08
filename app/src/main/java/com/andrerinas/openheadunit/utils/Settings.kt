@@ -406,6 +406,42 @@ class Settings(private val context: Context) {
             prefs.edit().putBoolean("car-signal-invert", value).apply()
         }
 
+    /** Which [ThemeSignalProfile] the "System theme signal" app theme reads: a preset id or custom. */
+    var themeSignalProfileId: String
+        get() = prefs.getString("theme-signal-profile", ThemeSignalProfile.BAIC_BJ30_ID) ?: ThemeSignalProfile.BAIC_BJ30_ID
+        set(value) { prefs.edit().putString("theme-signal-profile", value).apply() }
+
+    var themeSignalCustomKey: String
+        get() = prefs.getString("theme-signal-custom-key", "") ?: ""
+        set(value) { prefs.edit().putString("theme-signal-custom-key", value.trim()).apply() }
+
+    var themeSignalCustomNamespace: ThemeSignalProfile.Namespace
+        get() = ThemeSignalProfile.Namespace.fromInt(prefs.getInt("theme-signal-custom-namespace", 0))
+        set(value) { prefs.edit().putInt("theme-signal-custom-namespace", value.value).apply() }
+
+    var themeSignalCustomDark: Int
+        get() = prefs.getInt("theme-signal-custom-dark", 1)
+        set(value) { prefs.edit().putInt("theme-signal-custom-dark", value).apply() }
+
+    var themeSignalCustomLight: Int
+        get() = prefs.getInt("theme-signal-custom-light", 0)
+        set(value) { prefs.edit().putInt("theme-signal-custom-light", value).apply() }
+
+    /** The profile in use: the chosen preset, or the custom one (null while its key is empty). */
+    val themeSignalProfile: ThemeSignalProfile?
+        get() {
+            ThemeSignalProfile.preset(themeSignalProfileId)?.let { return it }
+            val key = themeSignalCustomKey
+            if (key.isEmpty()) return null
+            return ThemeSignalProfile(
+                id = ThemeSignalProfile.CUSTOM_ID,
+                key = key,
+                namespace = themeSignalCustomNamespace,
+                darkValues = setOf(themeSignalCustomDark),
+                lightValues = setOf(themeSignalCustomLight)
+            )
+        }
+
     fun resolveCarSignalNight(carMode: Int): Boolean {
         val defaultNight = carMode != 0
         return if (carSignalInvert) !defaultNight else defaultNight
@@ -2852,7 +2888,8 @@ class Settings(private val context: Context) {
         LIGHT_SENSOR(6),
         SCREEN_BRIGHTNESS(7),
         CAR_SIGNAL(8),
-        LOCATION(9);
+        LOCATION(9),
+        SYSTEM_SIGNAL(10);
 
         companion object {
             private val map = values().associateBy(AppTheme::value)
@@ -2896,10 +2933,34 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("use-gradient-background", false)
         set(value) { prefs.edit().putBoolean("use-gradient-background", value).apply() }
 
-    /** Own solid color for the system bars (status and navigation), as opaque ARGB. 0 is not set. */
+    /**
+     * Own solid color for the system bars (status and navigation) as opaque ARGB, 0 is not set:
+     * the one color of the single mode, and the light theme's color of the per-theme mode.
+     */
     var systemBarColor: Int
         get() = prefs.getInt("system-bar-color", 0)
         set(value) { prefs.edit().putInt("system-bar-color", value).apply() }
+
+    private val systemBarColorNightOrNull: Int?
+        get() = if (prefs.contains("system-bar-color-night")) prefs.getInt("system-bar-color-night", 0) else null
+
+    /** The dark theme's color of the per-theme mode. Follows [systemBarColor] until it has been set once. */
+    var systemBarColorNight: Int
+        get() = systemBarColorNightOrNull ?: systemBarColor
+        set(value) { prefs.edit().putInt("system-bar-color-night", value).apply() }
+
+    /** How the system bar color is chosen; see [SystemBarColorPolicy]. */
+    var systemBarColorMode: SystemBarColorPolicy.Mode
+        get() = SystemBarColorPolicy.mode(
+            if (prefs.contains("system-bar-color-mode")) prefs.getInt("system-bar-color-mode", 0) else null,
+            systemBarColor,
+            systemBarColorNightOrNull != null
+        )
+        set(value) { prefs.edit().putInt("system-bar-color-mode", value.value).apply() }
+
+    /** The own system bar color to paint for the theme that is showing, 0 when there is none. */
+    fun systemBarColorFor(isNight: Boolean): Int =
+        SystemBarColorPolicy.resolve(systemBarColorMode, isNight, systemBarColor, systemBarColorNightOrNull)
 
     var aaMonochromeEnabled: Boolean
         get() = prefs.getBoolean("aa-monochrome-enabled", false)

@@ -21,6 +21,7 @@
         <item>螢幕亮度</item>
         <item>車輛大燈訊號 (ILL+)</item>
         <item>位置（依區域）</item>
+        <item>System theme signal</item>
 </string-array>
 
     <string-array name="screen_orientation">

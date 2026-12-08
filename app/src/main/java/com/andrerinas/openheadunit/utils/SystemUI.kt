@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.utils
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
 import android.os.Looper
@@ -145,7 +146,7 @@ object SystemUI {
                 window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
                 if (Build.VERSION.SDK_INT < 35) {
                     // Paints the bars and sets their icons to match the own color, when there is one.
-                    val barColor = Settings(window.context).systemBarColor
+                    val barColor = Settings(window.context).systemBarColorFor(isNightUi(window.context))
                     applyBarColors(window, barColor, mode)
                     if (barColor != 0) return
                 }
@@ -168,17 +169,42 @@ object SystemUI {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && Build.VERSION.SDK_INT < 35 &&
             mode != Settings.FullscreenMode.IMMERSIVE && mode != Settings.FullscreenMode.IMMERSIVE_WITH_NOTCH
 
+    /** Whether [context] is showing the dark theme, by the same rule the rest of the app uses. */
+    fun isNightUi(context: Context): Boolean =
+        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    /** The bar colors and icon looks of a window as they were before an own color first painted them. */
+    private class BarLook(val status: Int, val navigation: Int, val lightStatus: Boolean, val lightNavigation: Boolean)
+
+    private val barLooks = java.util.WeakHashMap<Window, BarLook>()
+
     /**
      * Paints the bars with the own [color] and sets their icons to be readable on it: dark icons
-     * on a light color, light icons otherwise. 0 is no own color and leaves the bars as the theme
-     * and the screen set them. The home launcher of some head units takes its own bottom panel
-     * from the navigation bar color, so this is what colors that panel.
+     * on a light color, light icons otherwise. 0 is no own color: the bars are left as the theme
+     * and the screen set them, and an own color painted on this window earlier, by the other theme
+     * or the picker's live preview, is taken off. The home launcher of some head units takes its
+     * own bottom panel from the navigation bar color, so this is what colors that panel.
      */
     fun applyBarColors(window: Window, color: Int, mode: Settings.FullscreenMode) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return
-        if (color == 0 || !paintsBarColors(mode)) return
-        val darkIcons = HomeUiHelper.readableOn(color) != Color.WHITE
+        if (!paintsBarColors(mode)) return
         val controller = WindowInsetsControllerCompat(window, window.decorView)
+        if (color == 0) {
+            barLooks.remove(window)?.let {
+                window.statusBarColor = it.status
+                window.navigationBarColor = it.navigation
+                controller.isAppearanceLightStatusBars = it.lightStatus
+                controller.isAppearanceLightNavigationBars = it.lightNavigation
+            }
+            return
+        }
+        if (!barLooks.containsKey(window)) {
+            barLooks[window] = BarLook(
+                window.statusBarColor, window.navigationBarColor,
+                controller.isAppearanceLightStatusBars, controller.isAppearanceLightNavigationBars
+            )
+        }
+        val darkIcons = HomeUiHelper.readableOn(color) != Color.WHITE
         window.statusBarColor = color
         controller.isAppearanceLightStatusBars = darkIcons
         if (mode == Settings.FullscreenMode.NONE || mode == Settings.FullscreenMode.STATUS_ONLY) {

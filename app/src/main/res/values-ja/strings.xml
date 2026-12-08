@@ -115,6 +115,7 @@
     <string name="car_signal_headlights_on">オン</string>
     <string name="car_signal_headlights_off">オフ</string>
     <string name="car_signal_calibration_saved">ILL+ キャリブレーションを保存して適用しました</string>
+    <string name="theme_signal_help">一部のヘッドユニットは、ライト/ダークテーマを独自のシステム設定に保存し、Android のナイトモードを変更しません。その場合、アプリはその設定に従い、テーマごとのシステムバーの色もそれに合わせて切り替わります。</string>
     <string name="night_mode_start">ナイトモードの開始時間</string>
     <string name="night_mode_end">ナイトモードの終了時間</string>
     <string name="night_mode_time_help">開始時刻から終了時刻まで、毎日ダークモードがオンになります。範囲は 22:00 から 06:00 のように、深夜をまたいでもかまいません。時刻はこの機器の時計に従います。</string>

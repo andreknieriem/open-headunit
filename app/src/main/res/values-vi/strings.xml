@@ -116,6 +116,7 @@
     <string name="car_signal_headlights_on">Bật</string>
     <string name="car_signal_headlights_off">Tắt</string>
     <string name="car_signal_calibration_saved">Hiệu chỉnh ILL+ đã được lưu và áp dụng</string>
+    <string name="theme_signal_help">Một số đầu máy lưu giao diện sáng/tối trong cài đặt hệ thống riêng và không bao giờ đổi chế độ ban đêm của Android. Khi đó ứng dụng sẽ theo cài đặt đó, và màu thanh hệ thống theo từng giao diện cũng đổi theo.</string>
     <string name="night_mode_start">Giờ bắt đầu chế độ tối</string>
     <string name="night_mode_end">Giờ kết thúc chế độ tối</string>
     <string name="night_mode_time_help">Chế độ tối bật mỗi ngày từ giờ bắt đầu đến giờ kết thúc. Khoảng này có thể qua nửa đêm, ví dụ từ 22:00 đến 06:00. Giờ lấy theo đồng hồ của thiết bị này.</string>

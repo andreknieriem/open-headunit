@@ -127,8 +127,11 @@ Open Headunit supports three ways to run CarPlay:
 - CarPlay testing, stabilization & Wireless CarPlay UI integration
 
 ## Changelog
+### 4.2.0
+- Exit: remove Open Headunit from Android's Recent Apps overview (`finishAndRemoveTask()` on API 21+) when "Exit stops everything" is enabled (#1411, fixes #1409), thanks to @FasteryXD
+- App theme: add "System theme signal" that follows a head unit's own light/dark setting when it never changes the Android night mode, with a ready-made BAIC BJ30 / BJ30E profile (`key_c52x_skin`), a custom key/values profile that can be detected by switching the unit's theme or picked from a list of its settings, and an offer to use it when the key is found; system bar colors per theme follow it, including on the projection screen (#1405), thanks to @V-Ad
+
 ### 4.2.0-beta2
-- App theme: add "System theme signal" that follows a head unit's own light/dark setting when it never changes the Android night mode, with a ready-made BAIC BJ30 / BJ30E profile (`key_c52x_skin`), a custom key/values profile that can be detected by switching the unit's theme or picked from a list of its settings, and an offer to use it when the key is found; system bar colors per theme follow it, including on the projection screen
 - Apple CarPlay: enable Wireless CarPlay media audio via stream type 102 (AAC-LC 44.1/48 kHz) with wireless `/info` capabilities, RTSP `RECORD`/`/feedback` responses, and `AudioDecoder` AAC passthrough so audio routes to the head unit instead of the iPhone speaker (#1391)
 - Video: remove the legacy Forced Scale toggle and SurfaceView bypass path (superseded by Video Fit Mode), while keeping one-time migration of existing `forced_scale` preferences (#1390)
 - Locked unit: add "Lock again when idle" timeout (15 s to 5 min) under Settings → Automation when "Show over lock screen" is enabled, and fix the device-admin grant row so a single Remove updates it immediately (#1375), thanks to @DukeShank

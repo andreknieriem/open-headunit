@@ -236,9 +236,9 @@ class DisplaysSettingsFragment : Fragment() {
                 }
             }
         ))
-        val refreshes = RtpRefreshPolicy.INTERVALS_S
+        val refreshes = RtpRefreshPolicy.INTERVALS_MS
         val refreshLabels = DisplaysChoices.rtpRefreshLabels(requireContext())
-        val refreshIndex = refreshes.indexOf(settings.auxRtpRefreshSeconds).coerceAtLeast(0)
+        val refreshIndex = refreshes.indexOf(settings.auxRtpRefreshMs).coerceAtLeast(0)
         items.add(SettingItem.SettingEntry(
             stableId = "auxRtpRefresh",
             nameResId = R.string.aux_rtp_refresh,
@@ -249,7 +249,7 @@ class DisplaysSettingsFragment : Fragment() {
                 MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
                     .setTitle(R.string.aux_rtp_refresh)
                     .setSingleChoiceItems(refreshLabels.toTypedArray(), refreshIndex) { dialog, which ->
-                        if (refreshes[which] != settings.auxRtpRefreshSeconds) settings.auxRtpRefreshSeconds = refreshes[which]
+                        if (refreshes[which] != settings.auxRtpRefreshMs) settings.auxRtpRefreshMs = refreshes[which]
                         settings.commit()
                         dialog.dismiss()
                         render()

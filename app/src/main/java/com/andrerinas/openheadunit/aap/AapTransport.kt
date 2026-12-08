@@ -1173,7 +1173,7 @@ class AapTransport(
         // Opened here because only this session's service discovery says which output to open.
         // Only the RTP push's own timed ask may cycle faster than the 5 s floor.
         val askFloorMs = if (output == SecondScreenOutputPolicy.Output.RTP_PUSH) {
-            SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(settings.auxRtpRefreshSeconds * 1000L)
+            SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(settings.auxRtpRefreshMs)
         } else SecondaryVideoFocusPolicy.AUX_CYCLE_MIN_INTERVAL_MS
         SecondScreenHub.open(context, settings) { requestAuxKeyframe("the second screen asked for one", askFloorMs) }
         // Recovery cycles focus on this channel alone, so the main picture never pays for it.

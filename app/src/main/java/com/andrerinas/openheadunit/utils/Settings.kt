@@ -1482,10 +1482,22 @@ class Settings(private val context: Context) {
         get() = RtpDestinationPolicy.portOrDefault(prefs.getInt("aux-rtp-port", RtpDestinationPolicy.DEFAULT_PORT))
         set(value) { prefs.edit().putInt("aux-rtp-port", value).apply() }
 
-    /** Seconds between the RTP push's keyframe requests while none arrives; 0 is off. */
-    var auxRtpRefreshSeconds: Int
-        get() = RtpRefreshPolicy.intervalOrDefault(prefs.getInt("aux-rtp-refresh-seconds", RtpRefreshPolicy.DEFAULT_INTERVAL_S))
-        set(value) { prefs.edit().putInt("aux-rtp-refresh-seconds", value).apply() }
+    /** Seconds between the RTP push's keyframe requests while none arrives; 0 is off.
+     * Stored in milliseconds; the pre-4.2 seconds value is migrated once. */
+    var auxRtpRefreshMs: Long
+        get() = RtpRefreshPolicy.intervalOrDefault(migratedRtpRefreshMs())
+        set(value) { prefs.edit().putLong("aux-rtp-refresh-ms", value).apply() }
+
+    private fun migratedRtpRefreshMs(): Long {
+        if (prefs.contains("aux-rtp-refresh-ms")) return prefs.getLong("aux-rtp-refresh-ms", RtpRefreshPolicy.DEFAULT_INTERVAL_MS)
+        val oldSeconds = prefs.getInt("aux-rtp-refresh-seconds", -1)
+        if (oldSeconds >= 0) {
+            val ms = RtpRefreshPolicy.intervalOrDefault(oldSeconds * 1000L)
+            prefs.edit().putLong("aux-rtp-refresh-ms", ms).remove("aux-rtp-refresh-seconds").apply()
+            return ms
+        }
+        return RtpRefreshPolicy.DEFAULT_INTERVAL_MS
+    }
 
     /** The stream's own profile and parameter sets for the settings SDP; empty until a session ran. */
     var auxRtpStreamParameters: String

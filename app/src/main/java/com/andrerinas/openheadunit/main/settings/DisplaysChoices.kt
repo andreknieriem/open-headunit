@@ -90,8 +90,10 @@ object DisplaysChoices {
 
     fun streamSizeLabels(): List<String> = SecondScreenOutputPolicy.NETWORK_SIZES.map { "${it.widthPx}x${it.heightPx}" }
 
-    fun rtpRefreshLabels(context: Context): List<String> = RtpRefreshPolicy.INTERVALS_S.map {
-        if (it == 0) context.getString(R.string.aux_display_off) else context.getString(R.string.aux_rtp_refresh_seconds, it)
+    fun rtpRefreshLabels(context: Context): List<String> = RtpRefreshPolicy.INTERVALS_MS.map { ms ->
+        if (ms == 0L) context.getString(R.string.aux_display_off)
+        else if (ms >= 1000) context.getString(R.string.aux_rtp_refresh_seconds, ms / 1000)
+        else context.getString(R.string.aux_rtp_refresh_fraction, ms / 100)
     }
 
     val MS912X_MODES: List<Ms912xMode> = Ms912xMode.values().toList()

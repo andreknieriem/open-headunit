@@ -174,7 +174,11 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
             }
             com.andrerinas.openheadunit.utils.Settings.ExitAction.DISCONNECT -> {
                 AppLog.i("CarPlayNativeActivity: OEM return -> disconnecting CarPlay session")
-                if (usingWireless) wirelessManager?.stopSession("oem exit") else wiredManager?.stop("oem exit")
+                if (usingWireless) {
+                    wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
+                } else {
+                    wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
+                }
                 finish()
             }
         }

@@ -1977,7 +1977,12 @@ class HomeFragment : Fragment() {
             }
             ContextCompat.startForegroundService(requireContext(), stopServiceIntent)
         }
-        requireActivity().finishAffinity()
+        if (ExitActionPolicy.removeFromRecents(appSettings.exitStopsEverything) &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            requireActivity().finishAndRemoveTask()
+        } else {
+            requireActivity().finishAffinity()
+        }
     }
 
     private fun onSelfModeClicked() {

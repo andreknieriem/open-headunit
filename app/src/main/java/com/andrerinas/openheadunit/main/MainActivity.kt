@@ -106,7 +106,12 @@ class MainActivity : BaseActivity() {
         override fun onReceive(context: android.content.Context, intent: Intent) {
             if (intent.action == "com.andrerinas.openheadunit.ACTION_FINISH_ACTIVITIES") {
                 AppLog.i("MainActivity: Received finish request. Closing.")
-                finishAffinity()
+                if (ExitActionPolicy.removeFromRecents(App.provide(this@MainActivity).settings.exitStopsEverything) &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    finishAndRemoveTask()
+                } else {
+                    finishAffinity()
+                }
             }
         }
     }

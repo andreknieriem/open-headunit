@@ -589,7 +589,7 @@ class MainActivity : BaseActivity() {
     private fun applyPillTitle(stage: ConnectionStage?): StatusPillPolicy.Title {
         val title = stage?.let {
             StatusPillPolicy.title(it, autoConnectInProgress, hasCustomText = autoConnectStatusText != null)
-        } ?: StatusPillPolicy.Title.STARTING
+        } ?: if (autoConnectStatusText != null) StatusPillPolicy.Title.CUSTOM else StatusPillPolicy.Title.STARTING
         val startingFallback = if (App.provide(this).settings.showsAndroidAuto()) {
             R.string.android_auto_starting
         } else {

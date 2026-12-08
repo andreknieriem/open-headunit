@@ -609,9 +609,10 @@ class SettingsFilterPolicyTest {
     }
 
     @Test
-    fun `CarPlay only keeps Exit stops everything, which the CarPlay Exit reads`() {
+    fun `CarPlay only keeps Exit stops everything and Exit action for the OEM Return icon`() {
         val items = listOf(
             SettingItem.CategoryHeader("automation", GENERAL),
+            entry("autoConnectSettings", value = "Auto"),
             entry("aaExitAction", value = "Disconnect"),
             entry("exitStopsEverything", value = "Off"),
         )
@@ -626,7 +627,7 @@ class SettingsFilterPolicyTest {
             showsAndroidAuto = false,
             showsCarPlay = true,
         ).map { it.stableId }
-        assertEquals(listOf("automation", "exitStopsEverything"), ids)
+        assertEquals(listOf("automation", "aaExitAction", "exitStopsEverything"), ids)
     }
 
     @Test

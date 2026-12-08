@@ -85,6 +85,10 @@ class CarPlayWirelessManager(
     private val endsFlow = MutableStateFlow(0)
     val ends: StateFlow<Int> = endsFlow.asStateFlow()
 
+    private val hostUiRequestsFlow = MutableStateFlow(0)
+    /** Incremented when the user taps the OEM "Return to Car" icon inside CarPlay (`requestUI`). */
+    val hostUiRequests: StateFlow<Int> = hostUiRequestsFlow.asStateFlow()
+
     private val videoSizeFlow = MutableStateFlow<Pair<Int, Int>?>(null)
     val videoSize: StateFlow<Pair<Int, Int>?> = videoSizeFlow.asStateFlow()
 
@@ -149,6 +153,7 @@ class CarPlayWirelessManager(
         if (!running.get()) {
             if (!start()) return false
         } else {
+            ensureWifiDirectApReady()
             nudgeReconnect()
         }
         val adapter = BluetoothAdapter.getDefaultAdapter() ?: return true
@@ -395,6 +400,10 @@ class CarPlayWirelessManager(
             phaseFlow.value = Phase.Streaming
         }
 
+        override fun onRequestUi() {
+            hostUiRequestsFlow.value = hostUiRequestsFlow.value + 1
+        }
+
         override fun onEnded(reason: String) {
             stopSession(reason)
         }
@@ -412,8 +421,24 @@ class CarPlayWirelessManager(
         val channel: Int,
     )
 
+    /**
+     * Re-creates the Wi-Fi Direct AP if the P2P group was torn down externally (for example when
+     * the Settings screen stopped the wireless stack) while [CarPlayWirelessManager] stayed armed.
+     */
+    private fun ensureWifiDirectApReady() {
+        val current = resolveWifiNetwork()
+        if (current != null && !current.passphrase.isNullOrEmpty()) return
+        AppLog.i("CarPlayWireless: Wi-Fi Direct AP missing (current ssid='${current?.ssid ?: "none"}', wpa=${current?.passphrase != null}); recreating group before dialing")
+        hotspotSsid = null
+        hotspotPassphrase = null
+        startLocalHotspotIfSupported()
+        waitForWifiNetwork()
+    }
+
     @SuppressLint("MissingPermission")
     private fun startLocalHotspotIfSupported() {
+        hotspotSsid = null
+        hotspotPassphrase = null
         val mgr = appContext.getSystemService(Context.WIFI_P2P_SERVICE) as? WifiP2pManager ?: return
         val ch = mgr.initialize(appContext, Looper.getMainLooper(), null) ?: return
         p2pManager = mgr

@@ -20,7 +20,8 @@ object SecondaryVideoFocusPolicy {
     /** A dropped frame leaves a live picture, so its cycle waits longer: a cycle costs about 1.3 s of picture. */
     const val AUX_DROP_CYCLE_MIN_INTERVAL_MS = 15_000L
 
-    /** The shortest refresh floor: a cycle takes [AUX_CYCLE_GAP_MS], so a shorter one would overlap. */
+    /** The shortest floor for a refresh-triggered focus cycle: the phone needs to rebuild the
+     * second stream after a cycle, so a cycle much under a second would never deliver a picture. */
     const val AUX_REFRESH_MIN_INTERVAL_MS = 1_000L
 
     fun onFocusRequest(channel: Int, mode: Media.VideoFocusMode): Answer = when {
@@ -47,8 +48,11 @@ object SecondaryVideoFocusPolicy {
         minIntervalMs: Long = AUX_CYCLE_MIN_INTERVAL_MS,
     ): Boolean = sinkConfigured && (lastCycleMs == 0L || nowMs - lastCycleMs >= minIntervalMs)
 
-    /** The floor for a timed refresh ask: its own interval from 1 s up to 4999 ms, else the 5 s floor. */
+    /**
+     * The floor for a refresh-triggered focus cycle. A cycle costs the phone a full rebuild of the
+     * second stream (~1.3 s) and the receiver needs a settled picture in between, so any refresh
+     * faster than the 5 s cycle floor is raised to it. Off (0) uses the same floor.
+     */
     fun refreshCycleMinIntervalMs(refreshIntervalMs: Long): Long =
-        if (refreshIntervalMs in AUX_REFRESH_MIN_INTERVAL_MS until AUX_CYCLE_MIN_INTERVAL_MS) refreshIntervalMs
-        else AUX_CYCLE_MIN_INTERVAL_MS
+        if (refreshIntervalMs >= AUX_CYCLE_MIN_INTERVAL_MS) refreshIntervalMs else AUX_CYCLE_MIN_INTERVAL_MS
 }

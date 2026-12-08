@@ -65,14 +65,15 @@ class SecondaryVideoFocusPolicyTest {
     }
 
     @Test
-    fun `the refresh floor is the interval only from 1000 to 4999 ms`() {
+    fun `the refresh floor never drops below 5000 ms`() {
         val five = SecondaryVideoFocusPolicy.AUX_CYCLE_MIN_INTERVAL_MS
         assertEquals(five, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(0))
+        assertEquals(five, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(100))
         assertEquals(five, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(999))
-        assertEquals(1_000L, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(1_000))
-        assertEquals(2_000L, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(2_000))
-        assertEquals(4_999L, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(4_999))
+        assertEquals(five, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(1_000))
+        assertEquals(five, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(2_000))
+        assertEquals(five, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(4_999))
         assertEquals(five, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(5_000))
-        assertEquals(five, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(10_000))
+        assertEquals(10_000L, SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(10_000))
     }
 }

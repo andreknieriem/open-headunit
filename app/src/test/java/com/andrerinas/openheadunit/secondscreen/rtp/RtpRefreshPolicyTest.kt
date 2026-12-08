@@ -22,17 +22,18 @@ class RtpRefreshPolicyTest {
 
     @Test
     fun `a stored value outside the choices falls back to the default`() {
-        assertEquals(10, RtpRefreshPolicy.DEFAULT_INTERVAL_S)
-        for (s in RtpRefreshPolicy.INTERVALS_S) assertEquals(s, RtpRefreshPolicy.intervalOrDefault(s))
-        assertEquals(10, RtpRefreshPolicy.intervalOrDefault(7))
-        assertEquals(10, RtpRefreshPolicy.intervalOrDefault(-1))
+        assertEquals(10_000L, RtpRefreshPolicy.DEFAULT_INTERVAL_MS)
+        for (ms in RtpRefreshPolicy.INTERVALS_MS) assertEquals(ms, RtpRefreshPolicy.intervalOrDefault(ms))
+        assertEquals(10_000L, RtpRefreshPolicy.intervalOrDefault(7_000L))
+        assertEquals(10_000L, RtpRefreshPolicy.intervalOrDefault(-1L))
     }
 
     @Test
-    fun `one and two seconds are accepted and three falls back`() {
-        assertEquals(1, RtpRefreshPolicy.intervalOrDefault(1))
-        assertEquals(2, RtpRefreshPolicy.intervalOrDefault(2))
-        assertEquals(10, RtpRefreshPolicy.intervalOrDefault(3))
+    fun `sub-second, one and two seconds are accepted and three falls back`() {
+        assertEquals(100L, RtpRefreshPolicy.intervalOrDefault(100L))
+        assertEquals(1_000L, RtpRefreshPolicy.intervalOrDefault(1_000L))
+        assertEquals(2_000L, RtpRefreshPolicy.intervalOrDefault(2_000L))
+        assertEquals(10_000L, RtpRefreshPolicy.intervalOrDefault(3_000L))
     }
 
     @Test

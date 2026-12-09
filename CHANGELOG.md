@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.0
+- Media keys: reclaim steering-wheel media keys for Android Auto after returning from the head unit's radio or music app (#1416, refs #1171), thanks to @o-jcardenass
 - Video: answer the phone's `VideoFocusRequest(PROJECTED)` on the main display when projection is in front and has a valid surface (#1415), thanks to @andreanicoletto
 - Apple CarPlay: enable the OEM "Return to Car" app icon in CarPlay (wired/wireless `requestUI` and USB dongle command 3) respecting "Hide the Exit Button" and "Exit Button Action", recreate the Wi-Fi Direct AP before dialing after closing Settings, show the CarPlay status text in the connection pill, and prevent auto-reconnect after OEM disconnect (#1414)
 - Second screen: keep the auxiliary video-focus keyframe cycle floored at 5 s to eliminate ~1.2 s flicker/stalls on RTP push, and store the refresh interval in milliseconds with a 0.1 s option and automatic migration (#1412, fixes #1410), thanks to @Shalva77

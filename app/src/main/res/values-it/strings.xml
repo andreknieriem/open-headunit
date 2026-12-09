@@ -1588,6 +1588,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Metti in pausa la proiezione Android Auto in retromarcia</string>
     <string name="device_specific_pause_projection_reverse_summary">Mette in pausa Android Auto in retromarcia.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto resta dietro la telecamera posteriore finché l\'auto è in retromarcia e torna dopo. La correzione richiede il servizio MainUI dell\'autoradio.</string>
     <string name="device_specific_pause_projection_reverse_help">Quando l\'auto è in retromarcia, l\'app rilascia il focus video di Android Auto, così si può vedere la telecamera posteriore. Finita la retromarcia, la proiezione torna. L\'app legge la marcia dall\'MCU dell\'unità, quindi la correzione funziona solo dove l\'app raggiunge l\'MCU.</string>
     <string name="pref_enable_floating_button_title">Pulsante mobile di avvio</string>
     <string name="pref_enable_floating_button_summary">Mostra un pulsante per tornare a Open Headunit.</string>
@@ -2024,6 +2025,9 @@
     <string name="hide_exit_button_summary">Chiedi ad Android Auto di nascondere la freccia di ritorno all\'auto.</string>
     <string name="hide_exit_button_help">Chiede ad Android Auto di non mostrare il pulsante con la freccia di ritorno all\'auto in cima alla barra (GAL 5.0+). Si applica alla prossima connessione.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Verifica dell\'accesso a MainUI…</string>
+    <string name="device_specific_mainui_unavailable">L\'accesso a MainUI non è disponibile. La funzione della telecamera di retromarcia è disattivata su questo dispositivo.</string>
     <string name="device_specific_lynk_co_wifi">Correggi il Wi-Fi per questa autoradio</string>
     <string name="device_specific_lynk_co_wifi_summary">Consente all\'app di utilizzare il Wi-Fi interno dell\'autoradio.</string>
     <string name="device_specific_lynk_co_wifi_help">Testato solo su Lynk &amp; Co 09.</string>

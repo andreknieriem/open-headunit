@@ -2,10 +2,15 @@ package com.andrerinas.openheadunit.app
 
 import android.app.Activity
 import android.os.Build
+import android.os.SystemClock
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.CoverVerdict
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.Trigger
+import com.andrerinas.openheadunit.device.DeviceProfiles
+import com.andrerinas.openheadunit.device.DeviceSpecificHeadUnitSettings
+import com.andrerinas.openheadunit.device.ReverseCameraHold
+import com.andrerinas.openheadunit.device.TengshiReverseCameraHack
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.ScreenPower
 
@@ -54,6 +59,12 @@ object ProjectionRaiseGate {
     }
 
     fun allows(trigger: Trigger, opensProjection: Boolean): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        val hold = ReverseCameraHold.process
+        val configured = App.instance?.let {
+            DeviceProfiles.isHackOn(DeviceSpecificHeadUnitSettings(it), TengshiReverseCameraHack.ID)
+        } == true
+        val reverseHeld = hold.holds(now) || hold.heldBeforeArm(configured, now)
         val verdict = SelfModeCallRaisePolicy.coverVerdict(
             userLeft = false,
             selfMode = true,
@@ -63,8 +74,13 @@ object ProjectionRaiseGate {
             episodeOpen = false,
             trigger = trigger,
             covered = coveredBy != null,
+            reverseHeld = reverseHeld,
         )
-        if (verdict == CoverVerdict.OPEN) return true
+        if (verdict == CoverVerdict.OPEN) {
+            if (opensProjection) hold.noteAutoRaise(now)
+            return true
+        }
+        if (verdict == CoverVerdict.REVERSE) hold.markOwed(opensProjection, bluetooth = trigger == Trigger.BLUETOOTH)
         val what = if (opensProjection) "the projection" else "the home screen"
         AppLog.i("ProjectionRaiseGate: not raising $what ($trigger) - ${verdict.reason}")
         return false

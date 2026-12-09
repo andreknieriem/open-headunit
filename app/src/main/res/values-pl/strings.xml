@@ -1587,6 +1587,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Wstrzymuj projekcję Android Auto na biegu wstecznym</string>
     <string name="device_specific_pause_projection_reverse_summary">Wstrzymuje Android Auto na biegu wstecznym.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto pozostaje za obrazem kamery cofania, dopóki auto jedzie na biegu wstecznym, a potem wraca. Poprawka wymaga usługi MainUI stacji.</string>
     <string name="device_specific_pause_projection_reverse_help">Gdy auto jedzie na biegu wstecznym, aplikacja zwalnia fokus wideo Android Auto, aby mogła się pokazać kamera cofania. Po zakończeniu cofania projekcja wraca. Aplikacja odczytuje bieg z MCU stacji, więc poprawka działa tylko tam, gdzie aplikacja ma dostęp do MCU.</string>
     <string name="pref_enable_floating_button_title">Pływający przycisk launchera</string>
     <string name="pref_enable_floating_button_summary">Pokazuje przycisk powrotu do Open Headunit.</string>
@@ -2023,6 +2024,9 @@
     <string name="hide_exit_button_summary">Poproś Android Auto o ukrycie strzałki powrotu do auta na pasku stanu.</string>
     <string name="hide_exit_button_help">Prosi Android Auto o niepokazywanie przycisku strzałki powrotu do auta na górze paska (GAL 5.0+). Zacznie działać przy następnym połączeniu.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Sprawdzanie dostępu do MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Brak dostępu do MainUI. Funkcja kamery cofania jest wyłączona na tym urządzeniu.</string>
     <string name="device_specific_lynk_co_wifi">Napraw Wi-Fi dla tej jednostki</string>
     <string name="device_specific_lynk_co_wifi_summary">Pozwala aplikacji korzystać z wbudowanego Wi-Fi jednostki.</string>
     <string name="device_specific_lynk_co_wifi_help">Przetestowano tylko na Lynk &amp; Co 09.</string>

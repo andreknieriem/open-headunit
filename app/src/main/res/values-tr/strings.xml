@@ -1579,6 +1579,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Geri viteste Android Auto yansıtmasını duraklat</string>
     <string name="device_specific_pause_projection_reverse_summary">Araç geri viteste iken Android Auto\'yu duraklat.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Araç geri vitesteyken Android Auto arka kameranın arkasında kalır ve sonrasında geri gelir. Bu düzeltme ana ünitenin MainUI hizmetini gerektirir.</string>
     <string name="device_specific_pause_projection_reverse_help">Araç geri viteste olduğu sürece uygulama, arka kamera görünebilsin diye Android Auto video odağını bırakır. Geri vites bitince yansıtma geri gelir. Uygulama vitesi ünitenin MCU\'sundan okur; bu yüzden düzeltme yalnızca uygulamanın MCU\'ya erişebildiği yerlerde çalışır.</string>
     <string name="pref_enable_floating_button_title">Kayan Başlatıcı Düğmesi</string>
     <string name="pref_enable_floating_button_summary">Open Headunit\'e dönmek için bir düğme gösterir.</string>
@@ -2017,6 +2018,9 @@
     <string name="hide_exit_button_summary">Android Auto\'dan durum çubuğundaki araca dönüş okunu gizlemesini iste.</string>
     <string name="hide_exit_button_help">Android Auto\'dan çubuğun üstündeki araca dönüş ok düğmesini göstermemesini ister (GAL 5.0+). Sonraki bağlantıda geçerli olur.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI erişimi denetleniyor…</string>
+    <string name="device_specific_mainui_unavailable">MainUI erişimi kullanılamıyor. Geri görüş kamerası işlevi bu cihazda devre dışı.</string>
     <string name="device_specific_lynk_co_wifi">Bu ana ünite için Wi-Fi\'ı düzelt</string>
     <string name="device_specific_lynk_co_wifi_summary">Bu uygulamanın ana ünitenin dahili Wi-Fi\'ı ile çalışmasını sağlar.</string>
     <string name="device_specific_lynk_co_wifi_help">Yalnızca Lynk &amp; Co 09 üzerinde test edildi.</string>

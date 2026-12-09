@@ -770,6 +770,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Pausar a projeção do Android Auto em marcha-atrás</string>
     <string name="device_specific_pause_projection_reverse_summary">Pausa o Android Auto com o carro em marcha-atrás.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">O Android Auto fica atrás da câmara traseira enquanto o carro está em marcha-atrás e volta depois. A correção precisa do serviço MainUI da unidade.</string>
     <string name="device_specific_pause_projection_reverse_help">Enquanto o carro está em marcha-atrás, a aplicação liberta o foco de vídeo do Android Auto para a câmara traseira poder aparecer. Quando a marcha-atrás termina, a projeção volta. A aplicação lê a mudança na MCU da unidade, por isso a correção só funciona onde a aplicação acede à MCU.</string>
     <string name="pref_enable_car_launcher_title">Utilizar como Car Launcher</string>
     <string name="pref_enable_car_launcher_summary">Abre a aplicação pelo botão Início.</string>
@@ -2070,6 +2071,9 @@
     <string name="hide_exit_button_summary">Pedir ao Android Auto para ocultar a seta de regresso ao carro.</string>
     <string name="hide_exit_button_help">Pede ao Android Auto para não mostrar o botão de seta de regresso ao carro no topo da barra (GAL 5.0+). Aplica-se na próxima ligação.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">A verificar o acesso ao MainUI…</string>
+    <string name="device_specific_mainui_unavailable">O acesso ao MainUI não está disponível. A função da câmara de marcha-atrás está desativada neste dispositivo.</string>
     <string name="device_specific_lynk_co_wifi">Corrigir Wi-Fi para esta unidade</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que a aplicação utilize o Wi-Fi interno da unidade.</string>
     <string name="device_specific_lynk_co_wifi_help">Testado apenas no Lynk &amp; Co 09.</string>

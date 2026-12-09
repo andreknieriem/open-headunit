@@ -1957,6 +1957,7 @@
     <string name="wifi_scan_summary_wifi_off">يجب إيقاف Wi-Fi العادي عند استخدام نقطة الاتصال</string>
     <string name="wifi_scan_title">إيقاف البحث التلقائي عن Wi-Fi مؤقتًا (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">فتح إعدادات Wi-Fi</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">يبقى Android Auto خلف الكاميرا الخلفية أثناء وجود السيارة في وضع الرجوع للخلف ويعود بعدها. يحتاج هذا الإصلاح إلى خدمة MainUI في الوحدة.</string>
     <string name="device_specific_pause_projection_reverse_help">عندما تكون السيارة في وضع الرجوع للخلف، يحرر التطبيق تركيز الفيديو في Android Auto لتظهر كاميرا الرجوع. وعند انتهاء الرجوع تعود الشاشة المعروضة. يقرأ التطبيق ناقل الحركة من MCU الوحدة، لذا لا يعمل الإصلاح إلا حيث يصل التطبيق إلى MCU.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2023,6 +2024,9 @@
     <string name="hide_exit_button_summary">اطلب من Android Auto إخفاء سهم العودة إلى السيارة في شريط الحالة.</string>
     <string name="hide_exit_button_help">يطلب من Android Auto عدم إظهار زر سهم العودة إلى السيارة في أعلى الشريط (GAL 5.0+). يطبّق عند الاتصال التالي.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">جارٍ التحقق من الوصول إلى MainUI…</string>
+    <string name="device_specific_mainui_unavailable">الوصول إلى MainUI غير متاح. وظيفة كاميرا الرجوع معطلة على هذا الجهاز.</string>
     <string name="device_specific_lynk_co_wifi">إصلاح Wi-Fi لهذه الوحدة الرئيسية</string>
     <string name="device_specific_lynk_co_wifi_summary">يتيح لهذا التطبيق العمل مع شبكة Wi-Fi الداخلية للوحدة.</string>
     <string name="device_specific_lynk_co_wifi_help">تم اختباره على Lynk &amp; Co 09 فقط.</string>

@@ -1586,6 +1586,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Tạm dừng trình chiếu Android Auto khi vào số lùi</string>
     <string name="device_specific_pause_projection_reverse_summary">Tạm dừng Android Auto khi xe đang số lùi.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto nằm sau camera lùi khi xe đang số lùi và quay lại sau đó. Bản sửa này cần dịch vụ MainUI của thiết bị.</string>
     <string name="device_specific_pause_projection_reverse_help">Khi xe đang số lùi, ứng dụng nhả tiêu điểm video của Android Auto để camera lùi hiển thị. Khi hết số lùi, hình chiếu quay lại. Ứng dụng đọc số xe từ MCU của thiết bị, nên bản sửa này chỉ hoạt động ở nơi ứng dụng truy cập được MCU.</string>
     <string name="pref_enable_floating_button_title">Nút khởi chạy nổi</string>
     <string name="pref_enable_floating_button_summary">Hiện một nút để quay lại Open Headunit.</string>
@@ -2024,6 +2025,9 @@
     <string name="hide_exit_button_summary">Yêu cầu Android Auto ẩn mũi tên quay lại xe trên thanh trạng thái.</string>
     <string name="hide_exit_button_help">Yêu cầu Android Auto không hiển thị nút mũi tên quay lại xe ở đầu thanh (GAL 5.0+). Áp dụng cho lần kết nối tiếp theo.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Đang kiểm tra quyền truy cập MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Không thể truy cập MainUI. Chức năng camera lùi bị tắt trên thiết bị này.</string>
     <string name="device_specific_lynk_co_wifi">Sửa Wi-Fi cho đầu phát này</string>
     <string name="device_specific_lynk_co_wifi_summary">Cho phép ứng dụng hoạt động với Wi-Fi tích hợp của đầu phát.</string>
     <string name="device_specific_lynk_co_wifi_help">Chỉ mới thử nghiệm trên Lynk &amp; Co 09.</string>

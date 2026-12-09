@@ -1956,6 +1956,7 @@
     <string name="wifi_scan_summary_wifi_off">Při použití hotspotu musí být běžné Wi-Fi vypnuté</string>
     <string name="wifi_scan_title">Pozastavit automatické vyhledávání Wi-Fi (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">Otevřít nastavení Wi-Fi</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto zůstane za zadní kamerou, dokud vozidlo couvá, a pak se vrátí. Oprava vyžaduje službu MainUI autorádia.</string>
     <string name="device_specific_pause_projection_reverse_help">Dokud vozidlo couvá, aplikace uvolní video fokus Android Auto, aby se mohla zobrazit zadní kamera. Po skončení couvání se projekce vrátí. Aplikace čte zařazený rychlostní stupeň z MCU jednotky, takže oprava funguje jen tam, kde se aplikace k MCU dostane.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2022,6 +2023,9 @@
     <string name="hide_exit_button_summary">Požádat Android Auto o skrytí šipky návratu do auta ve stavovém řádku.</string>
     <string name="hide_exit_button_help">Požádá Android Auto, aby nezobrazovalo tlačítko se šipkou návratu do auta v horní části lišty (GAL 5.0+). Platí od příštího připojení.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Kontrola přístupu k MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Přístup k MainUI není k dispozici. Funkce zadní kamery je na tomto zařízení vypnutá.</string>
     <string name="device_specific_lynk_co_wifi">Opravit Wi-Fi pro tuto jednotku</string>
     <string name="device_specific_lynk_co_wifi_summary">Umožní aplikaci pracovat s interní Wi-Fi této jednotky.</string>
     <string name="device_specific_lynk_co_wifi_help">Testováno pouze na Lynk &amp; Co 09.</string>

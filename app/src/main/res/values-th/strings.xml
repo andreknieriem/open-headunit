@@ -769,6 +769,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">หยุดการฉายภาพ Android Auto ชั่วคราวเมื่อเข้าเกียร์ถอยหลัง</string>
     <string name="device_specific_pause_projection_reverse_summary">หยุด Android Auto ชั่วคราวขณะรถอยู่ในเกียร์ถอย</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto จะอยู่หลังภาพกล้องหลังขณะที่รถอยู่ในเกียร์ถอย และกลับมาเมื่อเลิกถอย การแก้ไขนี้ต้องใช้บริการ MainUI ของอุปกรณ์</string>
     <string name="device_specific_pause_projection_reverse_help">ขณะที่รถอยู่ในเกียร์ถอย แอปจะปล่อยโฟกัสวิดีโอของ Android Auto เพื่อให้แสดงภาพกล้องหลังได้ เมื่อเลิกถอย การฉายภาพจะกลับมา แอปอ่านเกียร์จาก MCU ของอุปกรณ์ จึงใช้การแก้ไขนี้ได้เฉพาะที่แอปเข้าถึง MCU ได้</string>
     <string name="pref_enable_car_launcher_title">ใช้เป็น Car Launcher</string>
     <string name="pref_enable_car_launcher_summary">เปิดแอปด้วยปุ่มหน้าหลัก</string>
@@ -2071,6 +2072,9 @@
     <string name="hide_exit_button_summary">ขอให้ Android Auto ซ่อนลูกศรกลับไปยังรถในแถบสถานะ</string>
     <string name="hide_exit_button_help">ขอให้ Android Auto ไม่แสดงปุ่มลูกศรกลับไปยังรถที่ด้านบนของแถบ (GAL 5.0+) มีผลในการเชื่อมต่อครั้งถัดไป</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">กำลังตรวจสอบการเข้าถึง MainUI…</string>
+    <string name="device_specific_mainui_unavailable">ไม่สามารถเข้าถึง MainUI ได้ ฟังก์ชันกล้องถอยหลังถูกปิดใช้งานบนอุปกรณ์นี้</string>
     <string name="device_specific_lynk_co_wifi">แก้ไข Wi-Fi สำหรับเฮดยูนิตนี้</string>
     <string name="device_specific_lynk_co_wifi_summary">อนุญาตให้แอปนี้ใช้งาน Wi-Fi ภายในของเฮดยูนิต</string>
     <string name="device_specific_lynk_co_wifi_help">ทดสอบบน Lynk &amp; Co 09 เท่านั้น</string>

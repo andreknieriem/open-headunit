@@ -1991,6 +1991,7 @@
     <string name="wifi_scan_summary_wifi_off">Normales WLAN muss beim Hotspot aus sein</string>
     <string name="wifi_scan_title">Automatische WLAN-Suchen pausieren (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">WLAN-Einstellungen öffnen</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto bleibt hinter der Rückfahrkamera, solange das Fahrzeug im Rückwärtsgang ist, und kommt danach zurück. Die Korrektur benötigt den MainUI-Dienst der Headunit.</string>
     <string name="device_specific_pause_projection_reverse_help">Solange das Fahrzeug im Rückwärtsgang ist, gibt die App den Videofokus von Android Auto frei, damit die Rückfahrkamera erscheinen kann. Endet der Rückwärtsgang, kommt die Projektion zurück. Die App liest den Gang aus der MCU des Geräts. Die Korrektur funktioniert daher nur, wo die App die MCU erreicht.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2049,6 +2050,9 @@
     <string name="home_wifi_hotspot_hint">Ist der Hotspot des Handys an?</string>
     <string name="home_wifi_off_hint">Zum Verbinden einschalten</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI-Zugriff wird geprüft…</string>
+    <string name="device_specific_mainui_unavailable">Kein Zugriff auf MainUI. Die Rückfahrkamera-Funktion ist auf diesem Gerät deaktiviert.</string>
     <string name="device_specific_lynk_co_wifi">WLAN für diese Headunit beheben</string>
     <string name="device_specific_lynk_co_wifi_summary">Ermöglicht der App die Nutzung des internen WLANs der Headunit.</string>
     <string name="device_specific_lynk_co_wifi_help">Nur auf Lynk &amp; Co 09 getestet.</string>

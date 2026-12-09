@@ -107,7 +107,8 @@ class DeviceSpecificSettingsFragment : Fragment() {
         profile.hacks.forEach { hack ->
             if (hack.id in availability || !checking.add(hack.id)) return@forEach
             viewLifecycleOwner.lifecycleScope.launch {
-                val available = withContext(Dispatchers.IO) { hack.isAvailable() }
+                val appContext = requireContext().applicationContext
+                val available = withContext(Dispatchers.IO) { hack.isAvailable(appContext) }
                 if (generation != checkGeneration ||
                     DeviceProfiles.selected(deviceSettings).id != profile.id
                 ) return@launch

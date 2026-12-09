@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.device
 
+import com.andrerinas.openheadunit.utils.AppLog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -182,6 +183,308 @@ class DeviceHackTest {
         assertEquals(1, gears.stops)
         assertFalse(video.suppressed.value)
         assertEquals(listOf(true, false, true, false), changes)
+    }
+
+    private val t = 10_000L
+    private var tengshiHold = ReverseCameraHold()
+    private lateinit var reverse: FakeReverse
+    private val replays = mutableListOf<Pair<ReverseCameraHold.Owed, String>>()
+    private var inFront = false
+    private val suppressChanges = mutableListOf<Boolean>()
+
+    private fun tengshi(): TengshiReverseCameraHack {
+        tengshiHold = ReverseCameraHold()
+        reverse = FakeReverse()
+        replays.clear()
+        suppressChanges.clear()
+        inFront = false
+        tengshiHold.onRaiseOwed = { owed, cause -> replays.add(owed to cause) }
+        tengshiHold.projectionInFront = { inFront }
+        val video = ProjectionVideoSuppression(suppressChanges::add)
+        return TengshiReverseCameraHack(video, reverse, tengshiHold) { t }.also { it.start() }
+    }
+
+    @Test
+    fun `Tengshi holds while the first reading is pending`() {
+        tengshi()
+        assertTrue(tengshiHold.holds(t + 1999))
+        reverse.emit(null, t + 500)
+        assertTrue(tengshiHold.holds(t + 1000))
+        tengshiHold.markOwed(false)
+        reverse.emit(0, t + 800)
+        assertFalse(tengshiHold.holds(t + 800))
+        assertEquals(listOf(ReverseCameraHold.Owed.HOME to "reverse read 0"), replays)
+    }
+
+    @Test
+    fun `Tengshi reads a silent MainUI as unknown after the pending limit`() {
+        tengshi()
+        tengshiHold.markOwed(true)
+        reverse.emit(null, t + 1750)
+        assertTrue(replays.isEmpty())
+        reverse.emit(null, t + 2000)
+        assertFalse(tengshiHold.holds(t + 2000))
+        assertEquals(1, replays.size)
+        assertEquals(ReverseCameraHold.Owed.PROJECTION, replays.single().first)
+        reverse.emit(null, t + 2250)
+        assertEquals(1, replays.size)
+    }
+
+    @Test
+    fun `Tengshi reverse engages the hold and suppresses video while covered`() {
+        tengshi()
+        reverse.emit(1, t + 100)
+        assertTrue(tengshiHold.holds(t + 100))
+        assertEquals(listOf(true), suppressChanges)
+    }
+
+    @Test
+    fun `Tengshi lets the projection show when it comes back in reverse`() {
+        tengshi()
+        reverse.emit(1, t + 100)
+        inFront = true
+        reverse.emit(1, t + 350)
+        reverse.emit(1, t + 600)
+        assertTrue(tengshiHold.holds(t + 600))
+        assertEquals(listOf(true, false), suppressChanges)
+    }
+
+    private fun returnLines(block: (List<String>) -> Unit): List<String> {
+        val lines = mutableListOf<String>()
+        val previous = AppLog.LOGGER
+        AppLog.LOGGER = object : AppLog.Logger {
+            override fun println(priority: Int, tag: String, msg: String) {
+                if ("came back while reverse" in msg) lines.add(msg)
+            }
+        }
+        try { block(lines) } finally { AppLog.LOGGER = previous }
+        return lines
+    }
+
+    @Test
+    fun `Tengshi logs a return only after the projection left the front`() {
+        tengshi()
+        inFront = true
+        val lines = returnLines { seen ->
+            reverse.emit(1, t)
+            assertTrue(seen.isEmpty())
+            inFront = false
+            reverse.emit(1, t + 250)
+            inFront = true
+            reverse.emit(1, t + 500)
+            reverse.emit(1, t + 750)
+        }
+        assertEquals(1, lines.size)
+    }
+
+    @Test
+    fun `Tengshi does not log a return when the projection never left the front`() {
+        tengshi()
+        inFront = true
+        val lines = returnLines { _ ->
+            for (at in 0L..750L step 250L) reverse.emit(1, t + at)
+        }
+        assertTrue(lines.isEmpty())
+    }
+
+    @Test
+    fun `Tengshi logs each return within one reverse`() {
+        tengshi()
+        val lines = returnLines { _ ->
+            reverse.emit(1, t)
+            inFront = true
+            reverse.emit(1, t + 250)
+            inFront = false
+            reverse.emit(1, t + 500)
+            inFront = true
+            reverse.emit(1, t + 750)
+            reverse.emit(1, t + 900)
+        }
+        assertEquals(2, lines.size)
+    }
+
+    @Test
+    fun `Tengshi names who brought the projection back`() {
+        val hold = ReverseCameraHold()
+        assertEquals(ReverseCameraHold.ReturnCause.UNIT, hold.returnCause(t))
+        hold.noteStart(t)
+        assertEquals(ReverseCameraHold.ReturnCause.USER, hold.returnCause(t + 1000))
+        hold.noteAutoRaise(t)
+        assertEquals(ReverseCameraHold.ReturnCause.OURS, hold.returnCause(t + 1000))
+        assertEquals(ReverseCameraHold.ReturnCause.UNIT, hold.returnCause(t + 2001))
+    }
+
+    @Test
+    fun `Tengshi waits for reverse to settle before it lets go`() {
+        tengshi()
+        reverse.emit(1, t)
+        reverse.emit(0, t + 250)
+        assertTrue(tengshiHold.holds(t + 250 + 999))
+        assertFalse(tengshiHold.holds(t + 250 + 1000))
+    }
+
+    @Test
+    fun `Tengshi replays once, only what was held`() {
+        tengshi()
+        reverse.emit(1, t)
+        reverse.emit(0, t + 250)
+        reverse.emit(0, t + 1250)
+        assertTrue(replays.isEmpty())
+        reverse.emit(1, t + 2000)
+        tengshiHold.markOwed(true)
+        reverse.emit(0, t + 2250)
+        reverse.emit(0, t + 3250)
+        reverse.emit(0, t + 3500)
+        assertEquals(listOf(ReverseCameraHold.Owed.PROJECTION to "reverse read 0"), replays)
+    }
+
+    @Test
+    fun `Tengshi drops a stale reverse reading`() {
+        tengshi()
+        reverse.emit(1, t)
+        assertTrue(tengshiHold.holds(t + 999))
+        assertFalse(tengshiHold.holds(t + 1000))
+    }
+
+    @Test
+    fun `Tengshi rides out a missed answer in reverse`() {
+        tengshi()
+        tengshiHold.markOwed(true)
+        reverse.emit(1, t)
+        reverse.emit(null, t + 250)
+        assertTrue(tengshiHold.holds(t + 250))
+        reverse.emit(1, t + 500)
+        assertTrue(tengshiHold.holds(t + 500))
+        assertEquals(listOf(true), suppressChanges)
+        assertTrue(replays.isEmpty())
+    }
+
+    @Test
+    fun `Tengshi reads a silent MainUI in reverse as unknown`() {
+        tengshi()
+        tengshiHold.markOwed(true)
+        reverse.emit(1, t)
+        for (at in 250L..750L step 250L) reverse.emit(null, t + at)
+        assertTrue(tengshiHold.holds(t + 999))
+        assertTrue(replays.isEmpty())
+        reverse.emit(null, t + 1000)
+        assertFalse(tengshiHold.holds(t + 1000))
+        assertEquals(listOf(true, false), suppressChanges)
+        assertEquals(listOf(ReverseCameraHold.Owed.PROJECTION to "MainUI silent for 1 s"), replays)
+    }
+
+    @Test
+    fun `Tengshi picks what to bring back`() {
+        val replay = ReverseCameraHold.Companion::replayFor
+        assertEquals(ReverseCameraHold.Owed.PROJECTION, replay(ReverseCameraHold.Owed.HOME, true, false))
+        assertEquals(ReverseCameraHold.Owed.PROJECTION, replay(ReverseCameraHold.Owed.PROJECTION, true, false))
+        assertEquals(ReverseCameraHold.Owed.NONE, replay(ReverseCameraHold.Owed.PROJECTION, true, true))
+        assertEquals(ReverseCameraHold.Owed.HOME, replay(ReverseCameraHold.Owed.HOME, false, false))
+        assertEquals(ReverseCameraHold.Owed.NONE, replay(ReverseCameraHold.Owed.PROJECTION, false, false))
+    }
+
+    @Test
+    fun `Tengshi brings back a held Bluetooth start as one`() {
+        val hold = ReverseCameraHold()
+        hold.markOwed(false, bluetooth = true)
+        assertEquals(ReverseCameraHold.Owed.BLUETOOTH_HOME, hold.owed)
+        hold.markOwed(false)
+        assertEquals(ReverseCameraHold.Owed.BLUETOOTH_HOME, hold.owed)
+        hold.markOwed(true)
+        assertEquals(ReverseCameraHold.Owed.PROJECTION, hold.owed)
+        val fresh = ReverseCameraHold()
+        fresh.markOwed(false)
+        fresh.markOwed(false, bluetooth = true)
+        assertEquals(ReverseCameraHold.Owed.BLUETOOTH_HOME, fresh.owed)
+        val replay = ReverseCameraHold.Companion::replayFor
+        val home = ReverseCameraHold.Owed.BLUETOOTH_HOME
+        assertEquals(home, replay(home, false, false))
+        assertEquals(ReverseCameraHold.Owed.PROJECTION, replay(home, true, false))
+        assertEquals(ReverseCameraHold.Owed.NONE, replay(home, true, true))
+    }
+
+    @Test
+    fun `Tengshi keeps a raise held before it started`() {
+        val hold = ReverseCameraHold()
+        hold.markOwed(false)
+        hold.arm(t)
+        assertEquals(ReverseCameraHold.Owed.HOME, hold.owed)
+    }
+
+    @Test
+    fun `Tengshi drops a raise held long before it started`() {
+        val late = ReverseCameraHold()
+        assertTrue(late.heldBeforeArm(true, t))
+        late.markOwed(false)
+        late.arm(t + 3_600_000)
+        assertEquals(ReverseCameraHold.Owed.NONE, late.owed)
+        val inTime = ReverseCameraHold()
+        assertTrue(inTime.heldBeforeArm(true, t))
+        inTime.markOwed(false)
+        inTime.arm(t + 4_999)
+        assertEquals(ReverseCameraHold.Owed.HOME, inTime.owed)
+        val renewed = ReverseCameraHold()
+        assertTrue(renewed.heldBeforeArm(true, t))
+        assertTrue(renewed.heldBeforeArm(true, t + 4_000))
+        renewed.markOwed(false)
+        renewed.arm(t + 6_000)
+        assertEquals(ReverseCameraHold.Owed.HOME, renewed.owed)
+    }
+
+    @Test
+    fun `Tengshi holds before it arms only for a short while`() {
+        val hold = ReverseCameraHold()
+        assertTrue(hold.heldBeforeArm(true, t))
+        assertTrue(hold.heldBeforeArm(true, t + 4999))
+        assertFalse(hold.heldBeforeArm(true, t + 5000))
+        assertFalse(hold.heldBeforeArm(true, t + 5001))
+        assertFalse(hold.heldBeforeArm(false, t))
+        hold.arm(t + 6000)
+        hold.disarm()
+        assertTrue(hold.heldBeforeArm(true, t + 7000))
+        assertTrue(hold.heldBeforeArm(true, t + 11999))
+        assertFalse(hold.heldBeforeArm(true, t + 12000))
+    }
+
+    @Test
+    fun `Tengshi whose source fails to start does not hold raises for long`() {
+        val hold = ReverseCameraHold()
+        val manager = DeviceHackManager(ProjectionVideoSuppression {})
+        val spec = DeviceHackSpec(TengshiReverseCameraHack.ID) { video ->
+            TengshiReverseCameraHack(video, object : TengshiReverseSource {
+                override fun start(onReading: (Int?, Long) -> Unit) = throw IllegalStateException("no bind")
+                override fun stop() {}
+            }, hold) { t }
+        }
+        assertThrows(IllegalStateException::class.java) { manager.reconcile(listOf(spec)) }
+        assertFalse(hold.armed)
+        assertTrue(hold.heldBeforeArm(true, t))
+        assertFalse(hold.heldBeforeArm(true, t + 5000))
+    }
+
+    @Test
+    fun `Tengshi stop clears the hold and ignores late readings`() {
+        val hack = tengshi()
+        tengshiHold.markOwed(true)
+        reverse.emit(1, t)
+        hack.stop()
+        assertFalse(tengshiHold.armed)
+        assertEquals(ReverseCameraHold.Owed.NONE, tengshiHold.owed)
+        assertEquals(listOf(true, false), suppressChanges)
+        reverse.emit(1, t + 100)
+        reverse.emit(0, t + 200)
+        hack.stop()
+        assertFalse(tengshiHold.armed)
+        assertTrue(replays.isEmpty())
+        assertEquals(listOf(true, false), suppressChanges)
+        assertThrows(IllegalStateException::class.java) { hack.start() }
+    }
+
+    private class FakeReverse : TengshiReverseSource {
+        private var listener: ((Int?, Long) -> Unit)? = null
+        override fun start(onReading: (Int?, Long) -> Unit) { listener = onReading }
+        override fun stop() {}
+        fun emit(value: Int?, at: Long) = listener!!(value, at)
     }
 
     private class FakeHack(override val id: String) : DeviceHack {

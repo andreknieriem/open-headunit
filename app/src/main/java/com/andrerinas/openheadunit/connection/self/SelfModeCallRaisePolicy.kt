@@ -87,12 +87,14 @@ object SelfModeCallRaisePolicy {
         ALREADY_OPEN("already watching this cover"),
 
         FOREIGN_COVER("another app covered our screen without the user"),
+
+        REVERSE("the reverse camera owns the screen"),
     }
 
     /** Which start asks the gate. [COVER] is the call episode's own check. */
     enum class Trigger {
         COVER, CALL_RAISE, AUTOMATION, SSL, RAISE_RETRY, SINK_SETUP, HOME_SCREEN, SCREEN_ON,
-        TURN_SCREEN_ON, BOOT, WAKE, USB_REOPEN, WIFI_AUTO_START, BLUETOOTH,
+        TURN_SCREEN_ON, BOOT, WAKE, USB_REOPEN, WIFI_AUTO_START, BLUETOOTH, AFTER_REVERSE,
     }
 
     /**
@@ -111,8 +113,10 @@ object SelfModeCallRaisePolicy {
         episodeOpen: Boolean,
         trigger: Trigger = Trigger.COVER,
         covered: Boolean = false,
+        reverseHeld: Boolean = false,
     ): CoverVerdict = when {
         trigger != Trigger.COVER -> when {
+            reverseHeld -> CoverVerdict.REVERSE
             trigger == Trigger.CALL_RAISE || trigger == Trigger.AUTOMATION -> CoverVerdict.OPEN
             covered -> CoverVerdict.FOREIGN_COVER
             else -> CoverVerdict.OPEN

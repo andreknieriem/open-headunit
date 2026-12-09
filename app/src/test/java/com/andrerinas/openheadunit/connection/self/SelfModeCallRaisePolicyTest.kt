@@ -377,6 +377,21 @@ class SelfModeCallRaisePolicyTest {
         assertFalse(foreignCover(changingConfigurations = true))
     }
 
+    @Test
+    fun `a reverse hold stops every raise, the call raise included`() {
+        Trigger.values().filter { it != Trigger.COVER }.forEach {
+            assertEquals(it.name, CoverVerdict.REVERSE, coverVerdict(trigger = it, reverseHeld = true))
+            assertEquals(it.name, CoverVerdict.REVERSE, coverVerdict(trigger = it, reverseHeld = true, covered = true))
+        }
+    }
+
+    @Test
+    fun `the call episode's own check ignores a reverse hold`() {
+        assertEquals(CoverVerdict.OPEN, coverVerdict(reverseHeld = true))
+        assertEquals(CoverVerdict.USER_LEFT, coverVerdict(userLeft = true, reverseHeld = true))
+        assertEquals(CoverVerdict.ALREADY_OPEN, coverVerdict(episodeOpen = true, reverseHeld = true))
+    }
+
     private fun foreignCover(
         userLeft: Boolean = false,
         interactive: Boolean? = true,
@@ -397,6 +412,7 @@ class SelfModeCallRaisePolicyTest {
         episodeOpen: Boolean = false,
         trigger: Trigger = Trigger.COVER,
         covered: Boolean = false,
+        reverseHeld: Boolean = false,
     ): CoverVerdict = SelfModeCallRaisePolicy.coverVerdict(
         userLeft = userLeft,
         selfMode = selfMode,
@@ -406,5 +422,6 @@ class SelfModeCallRaisePolicyTest {
         episodeOpen = episodeOpen,
         trigger = trigger,
         covered = covered,
+        reverseHeld = reverseHeld,
     )
 }

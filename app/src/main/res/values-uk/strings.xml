@@ -1614,6 +1614,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Призупиняти проєкцію Android Auto на задній передачі</string>
     <string name="device_specific_pause_projection_reverse_summary">Призупиняти Android Auto під час руху заднім ходом.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto залишається за зображенням камери, поки автомобіль їде заднім ходом, і повертається після цього. Для цього виправлення потрібна служба MainUI пристрою.</string>
     <string name="device_specific_pause_projection_reverse_help">Поки автомобіль їде заднім ходом, додаток звільняє відеофокус Android Auto, щоб показати камеру заднього виду. Коли задній хід закінчується, проєкція повертається. Додаток зчитує передачу з MCU пристрою, тому виправлення працює лише там, де додаток має доступ до MCU.</string>
     <string name="pref_enable_floating_button_title">Плаваюча кнопка запуску</string>
     <string name="pref_enable_floating_button_summary">Показує кнопку для повернення до Open Headunit.</string>
@@ -2052,6 +2053,9 @@
     <string name="hide_exit_button_summary">Попросити Android Auto сховати стрілку повернення до авто.</string>
     <string name="hide_exit_button_help">Просить Android Auto не показувати кнопку зі стрілкою повернення до системи авто вгорі панелі (GAL 5.0+). Застосується під час наступного підключення.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Перевірка доступу до MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Немає доступу до MainUI. Функцію камери заднього виду на цьому пристрої вимкнено.</string>
     <string name="device_specific_lynk_co_wifi">Виправити Wi-Fi для цього головного пристрою</string>
     <string name="device_specific_lynk_co_wifi_summary">Дозволяє додатку працювати із вбудованим Wi-Fi пристрою.</string>
     <string name="device_specific_lynk_co_wifi_help">Перевірено лише на Lynk &amp; Co 09.</string>

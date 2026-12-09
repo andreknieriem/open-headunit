@@ -1963,6 +1963,7 @@
     <string name="wifi_scan_summary_wifi_off">El Wi-Fi normal debe estar apagado al usar el punto de acceso</string>
     <string name="wifi_scan_title">Pausar búsquedas automáticas de Wi-Fi (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">Abrir ajustes de Wi-Fi</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto queda detrás de la cámara trasera mientras el vehículo está en reversa y vuelve después. La corrección necesita el servicio MainUI de la unidad.</string>
     <string name="device_specific_pause_projection_reverse_help">Mientras el vehículo está en reversa, la app libera el foco de video de Android Auto para que se vea la cámara trasera. Cuando termina la reversa, la proyección vuelve. La app lee la marcha desde la MCU de la unidad, así que la corrección solo funciona donde la app llega a la MCU.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2029,6 +2030,9 @@
     <string name="hide_exit_button_summary">Pedir a Android Auto que oculte la flecha para volver al coche.</string>
     <string name="hide_exit_button_help">Pide a Android Auto que no muestre el botón de flecha para volver al coche en la parte superior de la barra (GAL 5.0+). Se aplica en la próxima conexión.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Comprobando el acceso a MainUI…</string>
+    <string name="device_specific_mainui_unavailable">El acceso a MainUI no está disponible. La función de la cámara de reversa está desactivada en este dispositivo.</string>
     <string name="device_specific_lynk_co_wifi">Corregir Wi-Fi para esta unidad</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que la app use el Wi-Fi interno de la unidad principal.</string>
     <string name="device_specific_lynk_co_wifi_help">Probado solo en Lynk &amp; Co 09.</string>

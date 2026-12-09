@@ -40,6 +40,7 @@ import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.BuildConfig
 import com.andrerinas.openheadunit.device.DeviceHackManager
 import com.andrerinas.openheadunit.device.DeviceProfiles
+import com.andrerinas.openheadunit.device.ReverseCameraHold
 import com.andrerinas.openheadunit.device.DeviceSpecificHeadUnitSettings
 import com.andrerinas.openheadunit.app.AccPowerState
 import com.andrerinas.openheadunit.app.ActivityLaunchPolicy
@@ -353,6 +354,20 @@ class AapService : Service() {
         SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
             serviceScope.launch { refreshDeviceHacks() }
         }
+
+    /** Reverse ended: brings back the screen the hold withheld, if it is still wanted. */
+    private fun replayAfterReverse(owed: ReverseCameraHold.Owed, cause: String) {
+        AppLog.i("AapService: reverse ended ($cause), bringing back $owed")
+        val sessionLive = commManager.isConnected
+        when (ReverseCameraHold.replayFor(owed, sessionLive, AapProjectionActivity.isForeground)) {
+            ReverseCameraHold.Owed.PROJECTION ->
+                armProjectionRaiseDeadline(launchAapProjectionActivity(SelfModeCallRaisePolicy.Trigger.AFTER_REVERSE))
+            ReverseCameraHold.Owed.HOME -> launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.AFTER_REVERSE)
+            ReverseCameraHold.Owed.NONE ->
+                AppLog.i("AapService: reverse ended, nothing to bring back (session=$sessionLive, " +
+                    "projection in front=${AapProjectionActivity.isForeground})")
+        }
+    }
 
     private fun refreshDeviceHacks() {
         deviceHackManager?.reconcile(
@@ -1441,6 +1456,10 @@ class AapService : Service() {
             prefs.registerOnSharedPreferenceChangeListener(settingsPreferenceListener)
             prefs.registerOnSharedPreferenceChangeListener(deviceHackPreferenceListener)
         }
+        ReverseCameraHold.process.onRaiseOwed = { owed, cause ->
+            serviceScope.launch(Dispatchers.Main) { replayAfterReverse(owed, cause) }
+        }
+        ReverseCameraHold.process.projectionInFront = { AapProjectionActivity.isForeground }
         deviceHackManager = DeviceHackManager(commManager.deviceVideoControl) { id, started ->
             AppLog.i("DeviceHack: $id ${if (started) "started" else "stopped"}")
         }
@@ -3850,6 +3869,8 @@ class AapService : Service() {
         AppLog.i("AapService destroying... (wakeLock held=${bootWakeLock?.isHeld == true})")
         FloatingButtonManager.removeOverlay(this)
         stopForegroundForShutdown()
+        ReverseCameraHold.process.onRaiseOwed = null
+        ReverseCameraHold.process.projectionInFront = null
         deviceHackManager?.stop()
         deviceHackManager = null
         com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession.close(this)

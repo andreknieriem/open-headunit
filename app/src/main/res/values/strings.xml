@@ -830,11 +830,15 @@
     <string name="device_specific_model_none">Not selected</string>
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Checking MainUI access…</string>
+    <string name="device_specific_mainui_unavailable">MainUI access is unavailable. The reverse camera function is disabled on this device.</string>
     <string name="device_specific_lynk_co_wifi">Fix Wi-Fi for this head unit</string>
     <string name="device_specific_lynk_co_wifi_summary">Allows this app to work with headunit\'s internal WiFi.</string>
     <string name="device_specific_lynk_co_wifi_help">Tested on Lynk &amp; Co 09 only.</string>
     <string name="device_specific_pause_projection_reverse">Pause Android Auto projection on Reverse gear</string>
     <string name="device_specific_pause_projection_reverse_summary">Pause Android Auto while the car is in Reverse.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto stays behind the rear camera while the car is in Reverse and comes back after it. The fix needs the unit\'s MainUI service.</string>
     <string name="device_specific_pause_projection_reverse_help">While the car is in Reverse, the app releases Android Auto video focus so the rear camera can show. When Reverse ends, the projection comes back. The app reads the gear from the unit\'s MCU, so the fix works only where the app can reach the MCU.</string>
     <string name="pref_enable_car_launcher_title">Use as Car Launcher</string>
     <string name="pref_enable_car_launcher_summary">Open the app from the Home button.</string>

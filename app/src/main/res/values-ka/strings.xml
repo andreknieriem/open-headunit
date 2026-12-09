@@ -1567,6 +1567,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Android Auto-ს პროექციის შეჩერება უკუსვლისას</string>
     <string name="device_specific_pause_projection_reverse_summary">აჩერებს Android Auto-ს, სანამ ავტომობილი უკანა სვლაზეა.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">სანამ ავტომობილი უკანა სვლაზეა, Android Auto უკანა კამერის უკან რჩება და შემდეგ ბრუნდება. ამ გასწორებას მოწყობილობის MainUI სერვისი სჭირდება.</string>
     <string name="device_specific_pause_projection_reverse_help">სანამ ავტომობილი უკანა სვლაზეა, აპი უშვებს Android Auto-ს ვიდეოფოკუსს, რათა უკანა კამერამ გამოჩენა შეძლოს. უკანა სვლის დასრულებისას პროექცია ბრუნდება. აპი სვლას მოწყობილობის MCU-დან კითხულობს, ამიტომ გამოსწორება მხოლოდ იქ მუშაობს, სადაც აპს MCU-სთან წვდომა აქვს.</string>
     <string name="pref_enable_floating_button_title">მცურავი ღილაკი</string>
     <string name="pref_enable_floating_button_summary">აჩვენებს ღილაკს Open Headunit-ზე დასაბრუნებლად.</string>
@@ -2003,6 +2004,9 @@
     <string name="hide_exit_button_summary">სთხოვეთ Android Auto-ს დამალოს მანქანაში დაბრუნების ისარი.</string>
     <string name="hide_exit_button_help">სთხოვს Android Auto-ს არ აჩვენოს მანქანაში დაბრუნების ისრის ღილაკი პანელის ზედა ნაწილში (GAL 5.0+). ამოქმედდება შემდეგი დაკავშირებისას.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">მიმდინარეობს MainUI-ზე წვდომის შემოწმება…</string>
+    <string name="device_specific_mainui_unavailable">MainUI-ზე წვდომა შეუძლებელია. უკანა ხედვის კამერის ფუნქცია ამ მოწყობილობაზე გამორთულია.</string>
     <string name="device_specific_lynk_co_wifi">Wi-Fi-ს გასწორება ამ მოწყობილობისთვის</string>
     <string name="device_specific_lynk_co_wifi_summary">აპლიკაციას საშუალებას აძლევს გამოიყენოს მოწყობილობის შიდა Wi-Fi.</string>
     <string name="device_specific_lynk_co_wifi_help">შემოწმებულია მხოლოდ Lynk &amp; Co 09-ზე.</string>

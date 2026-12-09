@@ -1609,11 +1609,15 @@ Open Headunit предоставляется «как есть» без каки
     <string name="device_specific_model_none">Не выбрана</string>
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Проверка доступа к MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Нет доступа к MainUI. Функция камеры заднего вида на этом устройстве отключена.</string>
     <string name="device_specific_lynk_co_wifi">Исправить Wi-Fi для этого головного устройства</string>
     <string name="device_specific_lynk_co_wifi_summary">Позволяет этому приложению работать со встроенным в ГУ Wi-Fi.</string>
     <string name="device_specific_lynk_co_wifi_help">Проверено только на Lynk &amp; Co 09</string>
     <string name="device_specific_pause_projection_reverse">Приостанавливать проекцию Android Auto на задней передаче</string>
     <string name="device_specific_pause_projection_reverse_summary">Приостанавливать Android Auto при движении задним ходом.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto остаётся за изображением камеры, пока автомобиль едет задним ходом, и возвращается после. Для этого исправления нужна служба MainUI в ГУ.</string>
     <string name="device_specific_pause_projection_reverse_help">Пока автомобиль едет задним ходом, приложение освобождает видеофокус Android Auto, чтобы показать камеру заднего вида. Когда задний ход заканчивается, проекция возвращается. Приложение считывает передачу с MCU устройства, поэтому исправление работает только там, где у приложения есть доступ к MCU.</string>
     <string name="pref_enable_floating_button_title">Плавающая кнопка запуска</string>
     <string name="pref_enable_floating_button_summary">Показывает кнопку для возврата в Open Headunit.</string>

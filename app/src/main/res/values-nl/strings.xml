@@ -1586,6 +1586,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Android Auto-projectie pauzeren in de achteruitversnelling</string>
     <string name="device_specific_pause_projection_reverse_summary">Pauzeer Android Auto als de auto in de achteruit staat.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto blijft achter de camera zolang de auto in de achteruit staat en komt daarna terug. De oplossing heeft de MainUI-service van de headunit nodig.</string>
     <string name="device_specific_pause_projection_reverse_help">Als de auto in de achteruit staat, geeft de app de videofocus van Android Auto vrij, zodat de achteruitrijcamera kan tonen. Als je niet meer achteruit rijdt, komt de projectie terug. De app leest de versnelling uit de MCU van de unit. De oplossing werkt dus alleen waar de app bij de MCU kan.</string>
     <string name="pref_enable_floating_button_title">Zwevende startknop</string>
     <string name="pref_enable_floating_button_summary">Toont een knop om terug te keren naar Open Headunit.</string>
@@ -2022,6 +2023,9 @@
     <string name="hide_exit_button_summary">Vraag Android Auto om de terug-naar-auto-pijl in de statusbalk te verbergen.</string>
     <string name="hide_exit_button_help">Vraagt Android Auto om de terug-naar-auto-pijlknop bovenaan de balk niet te tonen (GAL 5.0+). Wordt bij de volgende verbinding toegepast.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI-toegang controleren…</string>
+    <string name="device_specific_mainui_unavailable">MainUI-toegang is niet beschikbaar. De achteruitrijcamerafunctie is uitgeschakeld op dit apparaat.</string>
     <string name="device_specific_lynk_co_wifi">Wi-Fi voor deze headunit herstellen</string>
     <string name="device_specific_lynk_co_wifi_summary">Laat deze app werken met de interne Wi-Fi van de headunit.</string>
     <string name="device_specific_lynk_co_wifi_help">Alleen getest op Lynk &amp; Co 09.</string>

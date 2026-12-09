@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.app
 
+import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -86,6 +87,7 @@ class AutoStartReceiver : BroadcastReceiver() {
                 }
 
                 if (uiHeld) return
+                if (!ProjectionRaiseGate.allows(SelfModeCallRaisePolicy.Trigger.BLUETOOTH, opensProjection = false)) return
 
                 // Also attempt to start the UI (might be blocked on Android 10+ without special permission)
                 val launchIntent = Intent(context, MainActivity::class.java).apply {

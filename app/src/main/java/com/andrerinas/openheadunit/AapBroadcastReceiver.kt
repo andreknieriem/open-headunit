@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit
 
+import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
+import com.andrerinas.openheadunit.app.ProjectionRaiseGate
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -75,7 +77,9 @@ class AapBroadcastReceiver : BroadcastReceiver() {
                 com.andrerinas.openheadunit.utils.AppLog.i("AapBroadcastReceiver: not raising the projection, this session was asked for with no_ui")
             }
             if (com.andrerinas.openheadunit.aap.ScreenlessSessionPolicy.followsProjectionRequest(
-                    screenless, component.commManager.connectionState.value is CommManager.ConnectionState.TransportStarted)) {
+                    screenless, component.commManager.connectionState.value is CommManager.ConnectionState.TransportStarted) &&
+                ProjectionRaiseGate.allows(SelfModeCallRaisePolicy.Trigger.SINK_SETUP, opensProjection = true)
+            ) {
                 val aapIntent = Intent(context, AapProjectionActivity::class.java)
                 aapIntent.putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
                 aapIntent.flags = FLAG_ACTIVITY_NEW_TASK

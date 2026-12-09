@@ -73,6 +73,13 @@ internal class AapControlMedia(
                 } else if (answer == SecondaryVideoFocusPolicy.Answer.GRANT_ON_CHANNEL) {
                     AppLog.i("Granting video focus on %s", Channel.name(message.channel))
                     aapTransport.send(VideoFocusEvent(gain = true, unsolicited = false, channel = message.channel))
+                } else if (answer == SecondaryVideoFocusPolicy.Answer.NONE && focusRequest.mode == Media.VideoFocusMode.VIDEO_FOCUS_PROJECTED) {
+                    if (MainVideoFocusRequestPolicy.shouldGrant(AapProjectionActivity.isForeground, aapTransport.videoDecoderHasSurface())) {
+                        AppLog.i("Video focus PROJECTED granted on request")
+                        aapTransport.send(VideoFocusEvent(gain = true, unsolicited = false))
+                    } else {
+                        AppLog.i("Video focus PROJECTED requested while the projection is not showing; it will be granted when the surface is ready")
+                    }
                 } else if (answer == SecondaryVideoFocusPolicy.Answer.RUN_EXIT_ACTION) {
                     AppLog.i("Video Focus NATIVE received. User clicked Exit in Android Auto.")
                     val ctx = aapTransport.context

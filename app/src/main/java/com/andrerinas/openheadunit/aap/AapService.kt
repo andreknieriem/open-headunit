@@ -1059,7 +1059,7 @@ class AapService : Service() {
 
         val settings = App.provide(this).settings
 
-        if (BootScreenPolicy.opensScreen(settings.autoStartOnBoot, settings.autoStartOnBootInBackground)) {
+        if (BootScreenPolicy.opensScreen(settings.autoStartOnBoot, settings.autoStartOnBootInBackground, sessionActive = false)) {
             AppLog.i("WakeDetect: launching UI (trigger=$trigger)")
             launchMainActivityOnBoot()
         } else if (settings.autoStartOnBoot) {
@@ -4139,8 +4139,11 @@ class AapService : Service() {
             // Mark wake as handled so the dynamic wakeDetectReceiver doesn't double-trigger
             lastWakeHandledTimestamp = SystemClock.elapsedRealtime()
             val settings = App.provide(this).settings
-            if (BootScreenPolicy.opensScreen(settings.autoStartOnBoot, settings.autoStartOnBootInBackground)) {
+            val sessionLive = commManager.isConnected
+            if (BootScreenPolicy.opensScreen(settings.autoStartOnBoot, settings.autoStartOnBootInBackground, sessionLive)) {
                 launchMainActivityOnBoot()
+            } else if (sessionLive && settings.autoStartOnBoot && !settings.autoStartOnBootInBackground) {
+                AppLog.i("Boot auto-start: a session is live, leaving the screen as it is")
             } else {
                 AppLog.i("Boot auto-start: waiting in the background, the screen opens when a phone connects")
             }

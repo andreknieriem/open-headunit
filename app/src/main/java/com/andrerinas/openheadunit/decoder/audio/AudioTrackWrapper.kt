@@ -22,7 +22,7 @@ class AudioTrackWrapper(
     gain: Float,
     audioLatencyMultiplier: Int = AudioJitterBufferPolicy.DEFAULT_MULTIPLIER,
     private val audioQueueCapacity: Int = 0,
-    private val mixer: AudioMixer,
+    internal val mixer: AudioMixer,
     private val channelId: Int = -1,
     isMediaSink: Boolean = false,
     private val ownsMixer: Boolean = false,

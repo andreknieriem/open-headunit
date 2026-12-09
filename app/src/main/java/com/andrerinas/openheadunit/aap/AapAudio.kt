@@ -19,6 +19,7 @@ import com.andrerinas.openheadunit.decoder.audio.AudioSinkSetupPolicy
 import com.andrerinas.openheadunit.decoder.audio.AudioStreamCatalog
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusLease
+import com.andrerinas.openheadunit.input.MediaKeyReclaimPolicy
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import java.util.concurrent.ConcurrentHashMap
@@ -248,6 +249,12 @@ internal class AapAudio(
         }
         return honour
     }
+
+    /** Returns how many outputs were asked to reclaim the media keys. */
+    fun requestMediaKeyReclaim(): Int =
+        if (MediaKeyReclaimPolicy.shouldReclaim(Build.VERSION.SDK_INT, sessionConfig.enabled,
+                audioDecoder.liveOutputCount(decoderSession), isLoopbackSession()))
+            audioDecoder.requestMediaKeyReclaim(decoderSession) else 0
 
     /** AapControl replies synchronously; system focus, including static startup, runs on main. */
     fun postProtocolFocusChange(stream: Int, focusRequest: Int, callback: AudioManager.OnAudioFocusChangeListener) {

@@ -96,6 +96,7 @@ class AudioMixer(
     private val running = AtomicBoolean(false)
     private val hasReceivedAudio = AtomicBoolean(false)
     private val feedSignal = Semaphore(0)
+    private val mediaKeyReclaimRequested = AtomicBoolean(false)
     private var mixThread: Thread? = null
     private var bankRecoveryAnnounced = false // Output-owner thread only.
     @Volatile private var output: RecoveringPcmOutput? = null
@@ -110,8 +111,15 @@ class AudioMixer(
     private val limiter = MixerSoftClipper()
     private val ducking = MixerDuckingEnvelope(OUTPUT_SAMPLE_RATE)
 
+    /** Ask the mixer thread to re-enter STARTED on its output, so the media keys come back to us. */
+    internal fun requestMediaKeyReclaim() {
+        mediaKeyReclaimRequested.set(true)
+        if (feedSignal.availablePermits() == 0) feedSignal.release()
+    }
+
     fun start() {
         if (!running.compareAndSet(false, true)) return
+        mediaKeyReclaimRequested.set(false)
         try {
             val createOutput = { AudioOutputFactory.create(stream, attachHwDspEqualizer, preferAAudio) }
             output = RecoveringPcmOutput(null, createOutput, SystemClock::elapsedRealtime) {
@@ -536,6 +544,19 @@ class AudioMixer(
             val now = SystemClock.elapsedRealtime()
             if (lastCycleMs >= 0) loopGapMaxMs = maxOf(loopGapMaxMs, now - lastCycleMs)
             lastCycleMs = now
+            if (mediaKeyReclaimRequested.getAndSet(false)) {
+                val action = lifecycle.mediaKeyReclaim(device.liveName == AudioTrackPcmOutput.NAME, device.isTerminal)
+                when (action) {
+                    MixerOutputLifecycle.Reclaim.PLAY -> device.start()
+                    MixerOutputLifecycle.Reclaim.PLAY_THEN_PAUSE -> { device.start(); device.pause() }
+                    MixerOutputLifecycle.Reclaim.SKIP -> {}
+                }
+                AppLog.i("AudioMixer: media key reclaim id=$stream action=" + when (action) {
+                    MixerOutputLifecycle.Reclaim.PLAY -> "play"
+                    MixerOutputLifecycle.Reclaim.PLAY_THEN_PAUSE -> "play-then-pause"
+                    MixerOutputLifecycle.Reclaim.SKIP -> "skip"
+                })
+            }
             if (now >= nextPcmDiagnosticMs) {
                 for ((id, state) in channels) {
                     state.buffer.takeStarvation()?.let { event ->

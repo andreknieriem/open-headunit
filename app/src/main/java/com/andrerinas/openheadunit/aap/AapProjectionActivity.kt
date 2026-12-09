@@ -31,6 +31,7 @@ import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.protocol.messages.TouchEvent
 import com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent
+import com.andrerinas.openheadunit.app.ProjectionRaiseGate
 import com.andrerinas.openheadunit.app.SurfaceActivity
 import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.contract.KeyIntent
@@ -1534,6 +1535,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
         // After the removeCallbacks above, never before: the tick posts on the same handler.
         maybeOpenCallRaiseEpisode()
+        ProjectionRaiseGate.onPaused(this, "AapProjectionActivity", userLeftDeliberately)
     }
 
     /**
@@ -1568,6 +1570,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     override fun onResume() {
         super.onResume()
+        ProjectionRaiseGate.noteOurScreenInFront()
         isForeground = true
         userLeftDeliberately = false
         // Again here: the setting may have changed in the settings screen.
@@ -3339,6 +3342,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         stopCustomLoadingMedia()
         performanceOverlay.release()
         AppLog.i("AapProjectionActivity.onDestroy called. isFinishing=$isFinishing")
+        if (isFinishing) ProjectionRaiseGate.noteGone("AapProjectionActivity")
         App.isPiPActive = false
         // On a singleTask relaunch the new instance's onCreate runs before this old instance's
         // onDestroy, so it has already registered its own view callback and decoder listeners.

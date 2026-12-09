@@ -11,6 +11,7 @@ import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.MAX_A
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.POST_CALL_SETTLE_MS
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.RETRY_INTERVAL_MS
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.TICK_MS
+import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.Trigger
 import android.media.AudioManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -332,6 +333,61 @@ class SelfModeCallRaisePolicyTest {
         )
     }
 
+    private val automaticTriggers = Trigger.values().filter {
+        it != Trigger.COVER && it != Trigger.CALL_RAISE && it != Trigger.AUTOMATION
+    }
+
+    @Test
+    fun `an automatic raise waits behind a foreign cover`() {
+        automaticTriggers.forEach {
+            assertEquals(it.name, CoverVerdict.FOREIGN_COVER, coverVerdict(trigger = it, covered = true))
+        }
+    }
+
+    @Test
+    fun `an automatic raise goes ahead with nothing in the way`() {
+        automaticTriggers.forEach {
+            assertEquals(it.name, CoverVerdict.OPEN, coverVerdict(trigger = it, covered = false))
+        }
+    }
+
+    @Test
+    fun `the call raise keeps its behaviour behind a foreign cover`() {
+        assertEquals(CoverVerdict.OPEN, coverVerdict(trigger = Trigger.CALL_RAISE, covered = true))
+        assertEquals(CoverVerdict.OPEN, coverVerdict(trigger = Trigger.AUTOMATION, covered = true))
+    }
+
+    @Test
+    fun `the call episode's own check ignores the cover fact`() {
+        assertEquals(CoverVerdict.OPEN, coverVerdict(covered = true))
+        assertEquals(CoverVerdict.USER_LEFT, coverVerdict(userLeft = true, covered = true))
+        assertEquals(CoverVerdict.ALREADY_OPEN, coverVerdict(episodeOpen = true, covered = true))
+    }
+
+    @Test
+    fun `only a pause no one explains is a foreign cover`() {
+        assertTrue(foreignCover())
+        assertFalse(foreignCover(userLeft = true))
+        assertFalse(foreignCover(interactive = false))
+        assertFalse(foreignCover(interactive = null))
+        assertFalse(foreignCover(keyguardLocked = true))
+        assertFalse(foreignCover(keyguardLocked = null))
+        assertFalse(foreignCover(pipOrMultiWindow = true))
+        assertFalse(foreignCover(finishing = true))
+        assertFalse(foreignCover(changingConfigurations = true))
+    }
+
+    private fun foreignCover(
+        userLeft: Boolean = false,
+        interactive: Boolean? = true,
+        keyguardLocked: Boolean? = false,
+        pipOrMultiWindow: Boolean = false,
+        finishing: Boolean = false,
+        changingConfigurations: Boolean = false,
+    ) = SelfModeCallRaisePolicy.isForeignCover(
+        userLeft, interactive, keyguardLocked, pipOrMultiWindow, finishing, changingConfigurations
+    )
+
     private fun coverVerdict(
         userLeft: Boolean = false,
         selfMode: Boolean = true,
@@ -339,6 +395,8 @@ class SelfModeCallRaisePolicyTest {
         pipActive: Boolean = false,
         enabled: Boolean = true,
         episodeOpen: Boolean = false,
+        trigger: Trigger = Trigger.COVER,
+        covered: Boolean = false,
     ): CoverVerdict = SelfModeCallRaisePolicy.coverVerdict(
         userLeft = userLeft,
         selfMode = selfMode,
@@ -346,5 +404,7 @@ class SelfModeCallRaisePolicyTest {
         pipActive = pipActive,
         enabled = enabled,
         episodeOpen = episodeOpen,
+        trigger = trigger,
+        covered = covered,
     )
 }

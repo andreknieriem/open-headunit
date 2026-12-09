@@ -15,6 +15,9 @@ import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.app.BaseActivity
+import com.andrerinas.openheadunit.app.ProjectionRaiseGate
+import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
+import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.SystemUI
 
@@ -24,6 +27,8 @@ class SettingsActivity : BaseActivity() {
     // not completion: releasing the connection hold there can raise AA over a permission prompt.
     private var externalSetupPending = false
     private var externalSetupGeneration = 0L
+    // The leave hint comes right before the pause it explains; that pause takes it.
+    private var userLeftDeliberately = false
     private val visibilityOwner = Any()
     // The external activity does not deliver our onUserLeaveHint when Home is pressed.
     // Listen for system Home/task-switcher/screen-off while this visit exists, including while stopped.
@@ -172,6 +177,30 @@ class SettingsActivity : BaseActivity() {
         AapService.instance?.onSettingsScreenChanged(inForeground = true)
     }
 
+    override fun onUserLeaveHint() {
+        userLeftDeliberately = true
+        super.onUserLeaveHint()
+    }
+
+    /** Reads and clears the leave hint, then decides whether this pause raises the projection. */
+    internal fun takePauseRaise(
+        sessionConnected: Boolean,
+        selfMode: Boolean,
+        callRaiseEnabled: Boolean,
+        coverPause: (userLeft: Boolean) -> Boolean,
+    ): Boolean {
+        val userLeft = userLeftDeliberately
+        userLeftDeliberately = false
+        val covered = coverPause(userLeft)
+        val raises = SelfModeCallRaisePolicy.raisesAfterSettingsPause(
+            sessionConnected, covered, selfMode, callRaiseEnabled
+        )
+        if (sessionConnected && !raises) {
+            AppLog.i("SettingsActivity: covered by another app without a user leave, not raising the projection")
+        }
+        return raises
+    }
+
     override fun onPause() {
         super.onPause()
         if ((!externalSetupPending || isFinishing) && currentVisibilityOwner === visibilityOwner) {
@@ -179,9 +208,16 @@ class SettingsActivity : BaseActivity() {
             isForeground = false
             // After the flag: launchAapProjectionActivity() reads it before raising projection.
             AapService.instance?.onSettingsScreenChanged(inForeground = false)
-            if (App.provide(this).commManager.isConnected) {
+            val raise = takePauseRaise(
+                sessionConnected = App.provide(this).commManager.isConnected,
+                selfMode = AapService.instance?.isSelfModeActive() == true,
+                callRaiseEnabled = Settings(this).raiseProjectionDuringCall,
+            ) { ProjectionRaiseGate.isCoverPause(this, it) }
+            if (raise) {
                 sendBroadcast(Intent(AapService.ACTION_RAISE_PROJECTION).apply { setPackage(packageName) })
             }
+        } else {
+            userLeftDeliberately = false
         }
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
         currentFocus?.let { v ->

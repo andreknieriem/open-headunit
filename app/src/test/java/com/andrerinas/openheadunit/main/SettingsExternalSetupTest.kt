@@ -93,6 +93,22 @@ class SettingsExternalSetupTest {
         reply()
         assertFalse(pending(activity))
     }
+    private fun userLeft(activity: SettingsActivity, value: Boolean) =
+        SettingsActivity::class.java.getDeclaredField("userLeftDeliberately").let {
+            it.isAccessible = true
+            it.setBoolean(activity, value)
+        }
+
+    @Test fun `a leave hint explains one pause only`() {
+        val activity = activity()
+        userLeft(activity, true)
+        var seen: Boolean? = null
+        assertTrue(activity.takePauseRaise(true, false, true) { left -> seen = left; !left })
+        assertEquals(true, seen)
+        assertFalse(activity.takePauseRaise(true, false, true) { left -> seen = left; !left })
+        assertEquals(false, seen)
+    }
+
     private fun visible(activity: SettingsActivity) {
         val token = Any()
         for ((name, value) in listOf("visibilityOwner" to token, "currentVisibilityOwner" to token)) {

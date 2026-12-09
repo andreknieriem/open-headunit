@@ -38,6 +38,8 @@ import com.andrerinas.openheadunit.aap.NativeTransport
 import com.andrerinas.openheadunit.aap.ProjectionWatchdogPolicy
 import com.andrerinas.openheadunit.app.BaseActivity
 import com.andrerinas.openheadunit.app.BtAutoStartRearmPolicy
+import com.andrerinas.openheadunit.app.ProjectionRaiseGate
+import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
 import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.connection.ConnectionNetworkDetail
 import com.andrerinas.openheadunit.connection.ConnectionNetworkDetailPolicy
@@ -156,9 +158,12 @@ class MainActivity : BaseActivity() {
         }
     }
 
+    private var userLeftDeliberately = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         requestedOrientation = Settings(this).screenOrientation.androidOrientation
         super.onCreate(savedInstanceState)
+        ProjectionRaiseGate.noteOurScreenInFront()
 
         applyTurnScreenOn(intent)
         logLaunchSource()
@@ -1333,6 +1338,8 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        ProjectionRaiseGate.noteOurScreenInFront()
+        userLeftDeliberately = false
         SettingsActivity.onMainScreenResumed()
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
         window.peekDecorView()?.let { v ->
@@ -1582,6 +1589,7 @@ class MainActivity : BaseActivity() {
      * gate exists for.
      */
     private fun bringProjectionToFront() {
+        if (!ProjectionRaiseGate.allows(SelfModeCallRaisePolicy.Trigger.HOME_SCREEN, opensProjection = true)) return
         val aapIntent = AapProjectionActivity.intent(this).apply {
             putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
             addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -1626,8 +1634,15 @@ class MainActivity : BaseActivity() {
         decor.postDelayed(deferredServiceStart, ServiceStartPolicy.FALLBACK_MS)
     }
 
+    /** The next onPause is the user's own doing: not a foreign cover. */
+    override fun onUserLeaveHint() {
+        userLeftDeliberately = true
+        super.onUserLeaveHint()
+    }
+
     override fun onPause() {
         super.onPause()
+        ProjectionRaiseGate.onPaused(this, "MainActivity", userLeftDeliberately)
         runDeferredServiceStart()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setTurnScreenOn(false)
         if (isOrientationReceiverRegistered) {
@@ -1677,6 +1692,7 @@ class MainActivity : BaseActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (isFinishing) ProjectionRaiseGate.noteGone("MainActivity")
         window.decorView.removeCallbacks(deferredServiceStart)
         runDeferredServiceStart()
         ActivityState.release(this, findViewById(R.id.auto_connect_loading_custom_image))

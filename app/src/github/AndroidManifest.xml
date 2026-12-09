@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- GitHub builds only (Google Play restricts it). A session that starts while no screen of the app
+         is in front (auto-start at boot, an automation command with no_ui) gets no location from
+         Android 10 on without it, so "Use this unit's GPS in Android Auto" does nothing in that session. The app does not
+         ask for it: the user picks "Allow all the time" under the app's location permission. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
     <application>
         <service
             android:name=".aap.DummyVpnService"

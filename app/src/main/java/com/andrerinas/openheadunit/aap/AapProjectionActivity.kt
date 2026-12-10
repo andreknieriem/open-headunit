@@ -499,11 +499,15 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             val now = SystemClock.elapsedRealtime()
             val left = MediaKeyReclaimPolicy.remainingMs(resumedAtMs, now, MediaKeyReclaimPolicy.FRONT_SETTLE_MS)
             if (left > 0) { watchdogHandler.postDelayed(this, left); return }
-            if (!isForeground) return
-            val before = MediaKeyReclaimPolicy.appIdLabel(SystemProperties.get("sys.app_id"))
-            val outputs = commManager.requestMediaKeyReclaim()
-            if (outputs <= 0) return
-            AppLog.i("AapProjectionActivity: media key reclaim outputs=$outputs sys.app_id=$before")
+            val raw = SystemProperties.get("sys.app_id")
+            val before = MediaKeyReclaimPolicy.appIdLabel(raw)
+            val skip = if (!isForeground) MediaKeyReclaimPolicy.Skip.NOT_IN_FRONT else null
+            val outcome = if (skip == null) commManager.requestMediaKeyReclaim(raw) else MediaKeyReclaimPolicy.Outcome(0, skip)
+            outcome.skip?.let {
+                AppLog.i("AapProjectionActivity: media key reclaim skipped reason=${it.label} sys.app_id=$before")
+                return
+            }
+            AppLog.i("AapProjectionActivity: media key reclaim outputs=${outcome.outputs} sys.app_id=$before")
             reclaimAtMs = now
             watchdogHandler.removeCallbacks(appIdReadbackRunnable)
             watchdogHandler.postDelayed(appIdReadbackRunnable, MediaKeyReclaimPolicy.APP_ID_READBACK_MS)

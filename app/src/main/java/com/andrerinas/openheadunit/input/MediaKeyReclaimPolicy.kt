@@ -14,8 +14,28 @@ object MediaKeyReclaimPolicy {
     fun remainingMs(sinceMs: Long, nowMs: Long, waitMs: Long): Long =
         (waitMs - (nowMs - sinceMs)).coerceIn(0L, waitMs)
 
-    fun shouldReclaim(sdk: Int, sinkEnabled: Boolean, outputCount: Int, selfMode: Boolean): Boolean =
-        sdk >= 26 && sinkEnabled && outputCount > 0 && !selfMode
+    enum class Skip(val label: String) {
+        NO_TRANSPORT("no-transport"), NOT_IN_FRONT("not-in-front"), BELOW_API_26("below-api-26"),
+        SINK_OFF("sink-off"), SELF_MODE("self-mode"), NO_OUTPUT("no-output")
+    }
+
+    /** The count of outputs asked and the reason none was, from the audio path to the activity. */
+    data class Outcome(val outputs: Int, val skip: Skip?)
+
+    /** Null when the reclaim runs. */
+    fun skipReason(sdk: Int, sinkEnabled: Boolean, outputCount: Int, selfMode: Boolean): Skip? = when {
+        sdk < 26 -> Skip.BELOW_API_26
+        !sinkEnabled -> Skip.SINK_OFF
+        selfMode -> Skip.SELF_MODE
+        outputCount <= 0 -> Skip.NO_OUTPUT
+        else -> null
+    }
+
+    /** The FYT app id for a third-party app in front. */
+    private const val THIRD_PARTY_APP_ID = "10"
+
+    /** Open an output only where the firmware names an app id and it is not ours. */
+    fun mayOpenOutput(rawAppId: String?): Boolean = !rawAppId.isNullOrEmpty() && rawAppId != THIRD_PARTY_APP_ID
 
     /** The platform returns "" for an absent or denied property. */
     fun appIdLabel(raw: String?): String = if (raw.isNullOrEmpty()) UNREADABLE else raw

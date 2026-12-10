@@ -2,14 +2,16 @@ package com.andrerinas.openheadunit.input
 
 import com.andrerinas.openheadunit.input.MediaKeyReclaimPolicy.APP_ID_READBACK_MS
 import com.andrerinas.openheadunit.input.MediaKeyReclaimPolicy.FRONT_SETTLE_MS
+import com.andrerinas.openheadunit.input.MediaKeyReclaimPolicy.Skip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MediaKeyReclaimPolicyTest {
     private fun reclaim(sdk: Int = 34, sink: Boolean = true, outputs: Int = 1, self: Boolean = false) =
-        MediaKeyReclaimPolicy.shouldReclaim(sdk, sink, outputs, self)
+        MediaKeyReclaimPolicy.skipReason(sdk, sink, outputs, self)
 
     @Test fun `waits the full settle time right after the return`() {
         assertEquals(1000L, MediaKeyReclaimPolicy.remainingMs(5000, 5000, FRONT_SETTLE_MS))
@@ -33,25 +35,44 @@ class MediaKeyReclaimPolicyTest {
     }
 
     @Test fun `reclaims on API 26 and later with the sink on, an output and no Self Mode`() {
-        assertTrue(reclaim(sdk = 26))
-        assertTrue(reclaim(sdk = 34))
+        assertNull(reclaim(sdk = 26))
+        assertNull(reclaim(sdk = 34))
     }
 
     @Test fun `never reclaims below API 26`() {
-        assertFalse(reclaim(sdk = 25))
-        assertFalse(reclaim(sdk = 19))
+        assertEquals(Skip.BELOW_API_26, reclaim(sdk = 25))
+        assertEquals(Skip.BELOW_API_26, reclaim(sdk = 19))
     }
 
     @Test fun `never reclaims with the sink off, even with an output`() {
-        assertFalse(reclaim(sink = false, outputs = 1))
+        assertEquals(Skip.SINK_OFF, reclaim(sink = false, outputs = 1))
     }
 
     @Test fun `never reclaims without an output`() {
-        assertFalse(reclaim(outputs = 0))
+        assertEquals(Skip.NO_OUTPUT, reclaim(outputs = 0))
     }
 
     @Test fun `never reclaims in Self Mode`() {
-        assertFalse(reclaim(self = true))
+        assertEquals(Skip.SELF_MODE, reclaim(self = true))
+    }
+
+    @Test fun `names the first reason when several hold`() {
+        assertEquals(Skip.BELOW_API_26, reclaim(sdk = 25, sink = false))
+        assertEquals(Skip.SINK_OFF, reclaim(sink = false, outputs = 0, self = true))
+    }
+
+    @Test fun `every skip label is one distinct token`() {
+        val labels = Skip.values().map { it.label }
+        assertEquals(labels.size, labels.toSet().size)
+        labels.forEach { assertFalse(it.contains(' ')) }
+    }
+
+    @Test fun `opens an output only for a readable app id that is not ours`() {
+        assertFalse(MediaKeyReclaimPolicy.mayOpenOutput(null))
+        assertFalse(MediaKeyReclaimPolicy.mayOpenOutput(""))
+        assertFalse(MediaKeyReclaimPolicy.mayOpenOutput("10"))
+        assertTrue(MediaKeyReclaimPolicy.mayOpenOutput("0"))
+        assertTrue(MediaKeyReclaimPolicy.mayOpenOutput("8"))
     }
 
     @Test fun `labels a missing app id as unreadable`() {

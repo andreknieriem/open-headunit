@@ -322,6 +322,16 @@ class Settings(private val context: Context) {
         }
 
     /**
+     * Keep this unit's own hands-free client off the phone during a session, so calls stay on the
+     * phone. Call sound then comes from the phone, not the car speakers.
+     */
+    var keepCallsOnPhone: Boolean
+        get() = prefs.getBoolean("keep-calls-on-phone", false)
+        set(value) {
+            prefs.edit().putBoolean("keep-calls-on-phone", value).apply()
+        }
+
+    /**
      * Show the projection over the lock screen. While the unit is locked nothing reaches the phone:
      * touches, keys and scroll are held back (see [com.andrerinas.openheadunit.input.LockedInputPolicy]),
      * so the map and directions can be read but nothing can be opened. Off by default.

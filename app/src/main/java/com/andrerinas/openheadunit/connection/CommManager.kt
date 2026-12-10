@@ -365,6 +365,15 @@ class CommManager(
 
     private val _backgroundNotification = BackgroundNotification(context)
 
+    /** Counts each Connected, so a collector that missed a whole session can still tell it ended. */
+    @Volatile var connectedSerial = 0L
+        private set
+
+    private fun markConnected() {
+        connectedSerial++
+        _connectionState.value = ConnectionState.Connected
+    }
+
     /** Public read-only view of [_connectionState]. */
     val connectionState = _connectionState.asStateFlow()
 
@@ -685,7 +694,7 @@ class CommManager(
                     settings.saveLastConnection(type = Settings.CONNECTION_TYPE_USB, usbDevice = UsbDeviceCompat.getUniqueName(currentDevice))
                     if (publishIfOwned {
                         physicalConnectionReached = true
-                        _connectionState.value = ConnectionState.Connected
+                        markConnected()
                     }) return@synchronized
                 }
                 disconnect(sendByeBye = false, isUserExit = false, honorKillOnDisconnect = false, settingsRetryOwner = expectedState)
@@ -789,7 +798,7 @@ class CommManager(
                         physicalConnectionReached = true
                         disconnectRequested = false
                         _connection = candidate
-                        _connectionState.value = ConnectionState.Connected
+                        markConnected()
                         true
                     }
                 },
@@ -872,7 +881,7 @@ class CommManager(
                     if (socket !is NearbySocket) {
                         settings.saveLastConnection(type = Settings.CONNECTION_TYPE_WIFI, ip = socket.inetAddress?.hostAddress ?: "")
                     }
-                    _connectionState.value = ConnectionState.Connected
+                    markConnected()
                 } else {
                     disconnect(sendByeBye = false, isUserExit = false, honorKillOnDisconnect = false)
                 }
@@ -967,7 +976,7 @@ class CommManager(
                 if (opened) {
                     physicalConnectionReached = true
                     settings.saveLastConnection(type = Settings.CONNECTION_TYPE_WIFI, ip = ip)
-                    _connectionState.value = ConnectionState.Connected
+                    markConnected()
                 } else {
                     disconnect(sendByeBye = false, isUserExit = false, honorKillOnDisconnect = false)
                 }

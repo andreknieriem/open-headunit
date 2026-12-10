@@ -634,6 +634,15 @@ object BluetoothHelper {
         return bluetoothServices.distinct()
     }
 
+    /** The raw binder a [android.os.ServiceManager] service name holds, or null. */
+    fun serviceBinder(serviceName: String): IBinder? = try {
+        val getServiceMethod = Class.forName("android.os.ServiceManager").getMethod("getService", String::class.java)
+        getServiceMethod.invoke(null, serviceName) as? IBinder
+    } catch (e: Exception) {
+        AppLog.d("BluetoothHelper: serviceBinder($serviceName) failed: ${e.message}")
+        null
+    }
+
     fun getAdapterDescription(context: Context, serviceName: String): String {
         if (serviceName == "bluetooth_manager") {
             val adapter = getDefaultAdapter(context)

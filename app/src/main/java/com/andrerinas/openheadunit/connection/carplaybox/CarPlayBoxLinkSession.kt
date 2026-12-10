@@ -64,6 +64,17 @@ object CarPlayBoxLinkSession {
 
     data class Result(val state: State, val actions: List<Action>)
 
+    /**
+     * Whether the projection activity should close. Besides the box link ending, unplugging the
+     * phone from a still-plugged box transitions `Linked(true)` -> `Linked(false)` (`PhoneGone`),
+     * which would otherwise leave the last decoded frame frozen on screen.
+     */
+    fun shouldFinishScreen(phase: Phase, sawPhoneConnected: Boolean): Boolean = when (phase) {
+        is Phase.Ended -> true
+        is Phase.Linked -> !phase.phoneConnected && sawPhoneConnected
+        else -> false
+    }
+
     fun reduce(state: State, event: Event, nowMs: Long): Result {
         if (state.phase is Phase.Ended) return Result(state, emptyList())
         if (state.phase is Phase.Idle && event != Event.Started) return Result(state, emptyList())

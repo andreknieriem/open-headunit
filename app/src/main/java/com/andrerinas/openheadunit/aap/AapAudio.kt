@@ -254,11 +254,15 @@ internal class AapAudio(
         return honour
     }
 
-    /** Returns how many outputs were asked to reclaim the media keys. */
-    fun requestMediaKeyReclaim(): Int =
-        if (MediaKeyReclaimPolicy.shouldReclaim(Build.VERSION.SDK_INT, sessionConfig.enabled,
-                audioDecoder.liveOutputCount(decoderSession), isLoopbackSession()))
-            audioDecoder.requestMediaKeyReclaim(decoderSession) else 0
+    /** Returns how many outputs were asked to reclaim the media keys, or why none was. */
+    fun requestMediaKeyReclaim(appId: String?): MediaKeyReclaimPolicy.Outcome {
+        val skip = MediaKeyReclaimPolicy.skipReason(Build.VERSION.SDK_INT, sessionConfig.enabled,
+            audioDecoder.liveOutputCount(decoderSession), isLoopbackSession())
+        if (skip != null) return MediaKeyReclaimPolicy.Outcome(0, skip)
+        val asked = audioDecoder.requestMediaKeyReclaim(decoderSession, MediaKeyReclaimPolicy.mayOpenOutput(appId))
+        return MediaKeyReclaimPolicy.Outcome(asked,
+            if (asked > 0) null else MediaKeyReclaimPolicy.Skip.NO_OUTPUT)
+    }
 
     /** AapControl replies synchronously; system focus, including static startup, runs on main. */
     fun postProtocolFocusChange(stream: Int, focusRequest: Int, callback: AudioManager.OnAudioFocusChangeListener) {

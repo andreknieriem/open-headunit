@@ -53,7 +53,8 @@ object SecondScreenHub {
 
     private fun availability(context: Context, settings: Settings, output: Output) = when (output) {
         Output.ANDROID_DISPLAY -> SecondScreenOutputPolicy.Availability(androidDisplay = androidDisplayTarget(context, settings))
-        Output.NETWORK -> SecondScreenOutputPolicy.Availability(network = SecondScreenOutputPolicy.networkTarget(settings.auxNetworkSize))
+        Output.NETWORK -> SecondScreenOutputPolicy.Availability(network = SecondScreenOutputPolicy.networkPictureTarget(
+            settings.auxNetworkSize, settings.auxNetworkPictureWidth, settings.auxNetworkPictureHeight))
         Output.MS912X -> SecondScreenOutputPolicy.Availability(ms912x = ms912xTarget(context, settings))
         Output.USB_DISPLAY -> SecondScreenOutputPolicy.Availability(usbDisplay = usbDisplayTarget(context, settings))
         Output.RTP_PUSH -> SecondScreenOutputPolicy.Availability(rtpPush = SecondScreenOutputPolicy.rtpPushTarget(

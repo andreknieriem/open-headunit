@@ -128,6 +128,10 @@ Open Headunit supports three ways to run CarPlay:
 
 ## Changelog
 ### 4.2.0
+- Second screen (network output): allow receivers with non-standard panel shapes to specify the visible picture size (`aux-network-picture-width` / `aux-network-picture-height`) so Android Auto centers the map inside that sub-frame (#1419), thanks to @andreanicoletto
+- Calls: raise the projection screen during calls on any connected session (not just Self Mode / FYT), add a "Keep calls on the phone" switch (off by default, via silent HFP hold), and integrate the hzbhd / Boda AC8257 vendor Bluetooth service (`SET_AA_DEVICE`, `DISABLE_HFP`) with automatic fallback (#1417), thanks to @o-jcardenass
+- GPS / Location (GitHub builds only): declare `ACCESS_BACKGROUND_LOCATION` in the GitHub flavor manifest (never requested automatically) so users can grant "Allow all the time" for sessions started in the background (#1420), thanks to @andreanicoletto
+- Apple CarPlay Box: close the projection screen cleanly instead of freezing on the last frame when an iPhone is unplugged from the USB dongle (#1427, fixes #1401)
 - Media keys: reclaim steering-wheel media keys for Android Auto after returning from the head unit's radio or music app (#1416, refs #1171), thanks to @o-jcardenass
 - Video: answer the phone's `VideoFocusRequest(PROJECTED)` on the main display when projection is in front and has a valid surface (#1415), thanks to @andreanicoletto
 - Apple CarPlay: enable the OEM "Return to Car" app icon in CarPlay (wired/wireless `requestUI` and USB dongle command 3) respecting "Hide the Exit Button" and "Exit Button Action", recreate the Wi-Fi Direct AP before dialing after closing Settings, show the CarPlay status text in the connection pill, and prevent auto-reconnect after OEM disconnect (#1414)

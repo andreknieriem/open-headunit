@@ -84,6 +84,7 @@ object SettingsBackupManager {
         "night-overlay-show-track" to ValueType.BOOLEAN,
         "night-overlay-background" to ValueType.INT,
         "keep-dummy-vpn-during-session" to ValueType.BOOLEAN,
+        "keep-calls-on-phone" to ValueType.BOOLEAN,
         "stand-down-station-mode" to ValueType.INT,
         "wifi-direct-stable-identity" to ValueType.BOOLEAN,
         "hide-battery-level" to ValueType.BOOLEAN,
@@ -234,6 +235,9 @@ object SettingsBackupManager {
         "use-native-ssl" to ValueType.BOOLEAN,
         "auto-start-self-mode" to ValueType.BOOLEAN,
         "auto-connect-delay-seconds" to ValueType.INT,
+        // Not edited on the settings screen, so a settings file or ACTION_SET_SETTINGS is how they are set.
+        "aux-network-picture-width" to ValueType.INT,
+        "aux-network-picture-height" to ValueType.INT,
         "auto-start-on-usb" to ValueType.BOOLEAN,
         "usb-connect-on-plug-in" to ValueType.BOOLEAN,
         "auto-start-on-boot" to ValueType.BOOLEAN,

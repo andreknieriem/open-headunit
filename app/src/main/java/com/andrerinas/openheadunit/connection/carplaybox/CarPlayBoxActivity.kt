@@ -65,8 +65,16 @@ class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
         projectionView.addCallback(this)
 
         val startUiRequests = box.hostUiRequests.value
+        var sawPhoneConnected = (box.state.value as? CarPlayBoxLinkSession.Phase.Linked)?.phoneConnected == true
         lifecycleScope.launch {
-            box.state.collect { if (it is CarPlayBoxLinkSession.Phase.Ended) finish() }
+            box.state.collect { phase ->
+                if ((phase as? CarPlayBoxLinkSession.Phase.Linked)?.phoneConnected == true) {
+                    sawPhoneConnected = true
+                }
+                if (CarPlayBoxLinkSession.shouldFinishScreen(phase, sawPhoneConnected)) {
+                    finish()
+                }
+            }
         }
         lifecycleScope.launch {
             box.hostUiRequests.collect { if (it > startUiRequests) handleOemReturn() }

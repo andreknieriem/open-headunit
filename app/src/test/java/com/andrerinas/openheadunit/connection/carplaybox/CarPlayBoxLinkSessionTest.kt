@@ -120,6 +120,15 @@ class CarPlayBoxLinkSessionTest {
     }
 
     @Test
+    fun `screen finishes when phone is unplugged from a linked box`() {
+        assertEquals(false, CarPlayBoxLinkSession.shouldFinishScreen(Phase.Opening, sawPhoneConnected = false))
+        assertEquals(false, CarPlayBoxLinkSession.shouldFinishScreen(Phase.Linked(false), sawPhoneConnected = false))
+        assertEquals(false, CarPlayBoxLinkSession.shouldFinishScreen(Phase.Linked(true), sawPhoneConnected = true))
+        assertEquals(true, CarPlayBoxLinkSession.shouldFinishScreen(Phase.Linked(false), sawPhoneConnected = true))
+        assertEquals(true, CarPlayBoxLinkSession.shouldFinishScreen(Phase.Ended("unplugged"), sawPhoneConnected = false))
+    }
+
+    @Test
     fun `phone gone returns to linked without a phone and never ends`() {
         val run = started()
         run.step(Event.OpenEchoed, 10)

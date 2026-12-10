@@ -322,6 +322,16 @@ class Settings(private val context: Context) {
         }
 
     /**
+     * Keep this unit's own hands-free client off the phone during a session, so calls stay on the
+     * phone. Call sound then comes from the phone, not the car speakers.
+     */
+    var keepCallsOnPhone: Boolean
+        get() = prefs.getBoolean("keep-calls-on-phone", false)
+        set(value) {
+            prefs.edit().putBoolean("keep-calls-on-phone", value).apply()
+        }
+
+    /**
      * Show the projection over the lock screen. While the unit is locked nothing reaches the phone:
      * touches, keys and scroll are held back (see [com.andrerinas.openheadunit.input.LockedInputPolicy]),
      * so the map and directions can be read but nothing can be opened. Off by default.
@@ -1466,6 +1476,18 @@ class Settings(private val context: Context) {
     var auxNetworkSize: Int
         get() = prefs.getInt("aux-network-size", 0)
         set(value) { prefs.edit().putInt("aux-network-size", value).apply() }
+
+    /**
+     * The part of the network stream's frame a receiver shows, for a panel that is not a standard
+     * shape; 0 is the whole frame. See [SecondScreenOutputPolicy.networkPictureTarget].
+     */
+    var auxNetworkPictureWidth: Int
+        get() = prefs.getInt("aux-network-picture-width", 0)
+        set(value) { prefs.edit().putInt("aux-network-picture-width", value).apply() }
+
+    var auxNetworkPictureHeight: Int
+        get() = prefs.getInt("aux-network-picture-height", 0)
+        set(value) { prefs.edit().putInt("aux-network-picture-height", value).apply() }
 
     /** The TCP port the network stream listens on. */
     var auxNetworkPort: Int

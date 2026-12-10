@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.decoder.audio
 
+import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.utils.AppLog
 import java.util.concurrent.ConcurrentHashMap
 
@@ -104,12 +105,17 @@ class AudioDecoder {
         if (accepts(session)) audioTracks.values.count { it.isOutputOwnerAlive() } else 0
 
     /** Static focus shares one mixer across channels: ask each mixer once, or it plays and logs twice. */
-    internal fun requestMediaKeyReclaim(session: PlaybackSession): Int {
+    internal fun requestMediaKeyReclaim(session: PlaybackSession, openIfNone: Boolean = false): Int {
+        var opener: AudioMixer? = null
         val mixers = synchronized(this) {
-            if (accepts(session)) audioTracks.values.filter { it.isOutputOwnerAlive() }.map { it.mixer }.distinct()
-            else emptyList()
+            if (accepts(session)) {
+                val live = audioTracks.values.filter { it.isOutputOwnerAlive() }.map { it.mixer }.distinct()
+                if (openIfNone && live.none { it.hasOpenOutput() })
+                    opener = audioTracks[Channel.ID_AUD]?.takeIf { it.isOutputOwnerAlive() }?.mixer
+                live
+            } else emptyList()
         }
-        mixers.forEach { it.requestMediaKeyReclaim() }
+        mixers.forEach { it.requestMediaKeyReclaim(openIfClosed = it === opener) }
         return mixers.size
     }
 

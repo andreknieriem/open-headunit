@@ -69,6 +69,46 @@ class RecoveringPcmOutputTest {
         assertEquals(pcm.toList(), device.accepted)
     }
 
+    @Test fun `a reclaim open makes a live device without starting it`() {
+        var opens = 0
+        val device = Device()
+        val output = RecoveringPcmOutput(null, { opens++; device }, { 0L }, {})
+        assertTrue(output.openForReclaim())
+        assertEquals("AudioTrack", output.liveName)
+        assertEquals(1, opens)
+        assertEquals(0, device.starts)
+        output.start()
+        assertEquals(1, device.starts)
+    }
+
+    @Test fun `a reclaim open keeps a live device`() {
+        var opens = 0
+        val output = RecoveringPcmOutput(Device(), { opens++; Device() }, { 0L }, {})
+        assertTrue(output.openForReclaim())
+        assertEquals(0, opens)
+    }
+
+    @Test fun `a reclaim open does nothing on a parked output or inside the reopen backoff`() {
+        var now = 0L
+        var opens = 0
+        val output = RecoveringPcmOutput(null, { opens++; error("no route") }, { now }, {})
+        assertFalse(output.openForReclaim())
+        assertEquals(1, opens)
+        assertFalse(output.openForReclaim())
+        assertEquals(1, opens)
+        val pcm = ShortArray(960)
+        var guard = 0
+        while (!output.isTerminal && guard++ < 20) { output.write(pcm, 0, pcm.size); now += 250 }
+        assertTrue(output.isTerminal)
+        val before = opens
+        assertFalse(output.openForReclaim())
+        assertEquals(before, opens)
+        now += 60_000
+        assertTrue(output.retryReady)
+        assertFalse(output.openForReclaim())
+        assertEquals(before, opens)
+    }
+
     @Test fun `permanently unavailable output backs off instead of reopening each mixer tick`() {
         var now = 0L
         var opens = 0

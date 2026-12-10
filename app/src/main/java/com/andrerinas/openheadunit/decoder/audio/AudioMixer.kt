@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.decoder.audio
 
 import android.media.AudioManager
+import android.os.Build
 import android.os.Process
 import android.os.SystemClock
 import com.andrerinas.openheadunit.utils.AppLog
@@ -99,6 +100,7 @@ class AudioMixer(
     private val hasReceivedAudio = AtomicBoolean(false)
     private val feedSignal = Semaphore(0)
     private val mediaKeyReclaimRequested = AtomicBoolean(false)
+    private val mediaKeyReclaimOpen = AtomicBoolean(false)
     private var mixThread: Thread? = null
     private var bankRecoveryAnnounced = false // Output-owner thread only.
     @Volatile private var output: RecoveringPcmOutput? = null
@@ -114,14 +116,18 @@ class AudioMixer(
     private val ducking = MixerDuckingEnvelope(OUTPUT_SAMPLE_RATE)
 
     /** Ask the mixer thread to re-enter STARTED on its output, so the media keys come back to us. */
-    internal fun requestMediaKeyReclaim() {
+    internal fun requestMediaKeyReclaim(openIfClosed: Boolean = false) {
+        mediaKeyReclaimOpen.set(openIfClosed)
         mediaKeyReclaimRequested.set(true)
         if (feedSignal.availablePermits() == 0) feedSignal.release()
     }
 
+    internal fun hasOpenOutput(): Boolean = output?.liveName != null
+
     fun start() {
         if (!running.compareAndSet(false, true)) return
         mediaKeyReclaimRequested.set(false)
+        mediaKeyReclaimOpen.set(false)
         try {
             val createOutput = { AudioOutputFactory.create(stream, attachHwDspEqualizer, preferAAudio, carUsage) }
             output = RecoveringPcmOutput(null, createOutput, SystemClock::elapsedRealtime) {
@@ -547,17 +553,20 @@ class AudioMixer(
             if (lastCycleMs >= 0) loopGapMaxMs = maxOf(loopGapMaxMs, now - lastCycleMs)
             lastCycleMs = now
             if (mediaKeyReclaimRequested.getAndSet(false)) {
-                val action = lifecycle.mediaKeyReclaim(device.liveName == AudioTrackPcmOutput.NAME, device.isTerminal)
+                val asked = mediaKeyReclaimOpen.getAndSet(false)
+                val aaudio = AudioOutputPolicy.useAAudio(Build.VERSION.SDK_INT, stream, attachHwDspEqualizer, preferAAudio)
+                val opened = MixerOutputLifecycle.openForReclaim(asked, device.liveName != null, device.isTerminal, aaudio) &&
+                    device.openForReclaim()
+                val action = lifecycle.mediaKeyReclaim(device.liveName != null,
+                    device.liveName == AudioTrackPcmOutput.NAME, device.isTerminal)
                 when (action) {
                     MixerOutputLifecycle.Reclaim.PLAY -> device.start()
                     MixerOutputLifecycle.Reclaim.PLAY_THEN_PAUSE -> { device.start(); device.pause() }
-                    MixerOutputLifecycle.Reclaim.SKIP -> {}
+                    else -> {}
                 }
-                AppLog.i("AudioMixer: media key reclaim id=$stream action=" + when (action) {
-                    MixerOutputLifecycle.Reclaim.PLAY -> "play"
-                    MixerOutputLifecycle.Reclaim.PLAY_THEN_PAUSE -> "play-then-pause"
-                    MixerOutputLifecycle.Reclaim.SKIP -> "skip"
-                })
+                AppLog.i("AudioMixer: media key reclaim id=$diagnosticId stream=$stream " +
+                    "channels=${channels.keys.sorted().joinToString(",")}" +
+                    (if (opened) " opened=${device.liveName}" else "") + " action=${action.log}")
             }
             if (now >= nextPcmDiagnosticMs) {
                 for ((id, state) in channels) {

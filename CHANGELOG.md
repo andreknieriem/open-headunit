@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.0
+- Second screen (network output): allow receivers with non-standard panel shapes to specify the visible picture size (`aux-network-picture-width` / `aux-network-picture-height`) so Android Auto centers the map inside that sub-frame (#1419), thanks to @andreanicoletto
 - Calls: raise the projection screen during calls on any connected session (not just Self Mode / FYT), add a "Keep calls on the phone" switch (off by default, via silent HFP hold), and integrate the hzbhd / Boda AC8257 vendor Bluetooth service (`SET_AA_DEVICE`, `DISABLE_HFP`) with automatic fallback (#1417), thanks to @o-jcardenass
 - GPS / Location (GitHub builds only): declare `ACCESS_BACKGROUND_LOCATION` in the GitHub flavor manifest (never requested automatically) so users can grant "Allow all the time" for sessions started in the background (#1420), thanks to @andreanicoletto
 - Apple CarPlay Box: close the projection screen cleanly instead of freezing on the last frame when an iPhone is unplugged from the USB dongle (#1427, fixes #1401)

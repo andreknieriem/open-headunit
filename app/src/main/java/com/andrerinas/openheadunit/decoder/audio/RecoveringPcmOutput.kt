@@ -8,7 +8,7 @@ internal class RecoveringPcmOutput(
     private val nowMs: () -> Long,
     private val report: (String) -> Unit
 ) : PcmOutput {
-    private var delegate: PcmOutput? = initial
+    @Volatile private var delegate: PcmOutput? = initial
     private var metadata = PcmOutputMetadata(initial)
     private val pending = PendingPcm()
     private var watchdog = OutputWriteWatchdog()
@@ -59,6 +59,12 @@ internal class RecoveringPcmOutput(
             recover("buffer configuration: $result", watchdog.onFailure())
         } catch (e: Exception) { recover("buffer configuration: ${e.message}", watchdog.onFailure()) }
         return bufferFrames
+    }
+
+    /** Opens through the recovery path, so a failure spends the same budget. */
+    fun openForReclaim(): Boolean {
+        if (delegate == null && !terminal && nowMs() >= retryAtMs) reopenOutput()
+        return delegate != null
     }
 
     override fun start() {

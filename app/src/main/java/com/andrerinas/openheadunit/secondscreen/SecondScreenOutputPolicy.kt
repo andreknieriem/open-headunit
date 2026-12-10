@@ -60,6 +60,21 @@ object SecondScreenOutputPolicy {
 
     fun networkTarget(index: Int): Target = NETWORK_SIZES.getOrElse(index) { NETWORK_SIZES.first() }
 
+    /** Below this a side is too small for Android Auto to lay a map out in. */
+    const val MIN_PICTURE_PX = 160
+
+    /**
+     * A receiver whose panel is not one of the standard shapes names the part of the frame it shows.
+     * The stream keeps a standard size, the phone draws into that part, in the middle, and the rest
+     * goes out as margin. A part that does not fit inside the chosen size, or 0 for unset, leaves
+     * the whole frame as the picture.
+     */
+    fun networkPictureTarget(index: Int, pictureWidthPx: Int, pictureHeightPx: Int): Target {
+        val size = networkTarget(index)
+        val fits = pictureWidthPx in MIN_PICTURE_PX..size.widthPx && pictureHeightPx in MIN_PICTURE_PX..size.heightPx
+        return if (fits) Target(pictureWidthPx, pictureHeightPx, size.densityDpi) else size
+    }
+
     /** The RTP push is announced only once an address is stored, so a blank setting costs nothing. */
     fun rtpPushTarget(hasDestination: Boolean, sizeIndex: Int): Target? =
         if (hasDestination) networkTarget(sizeIndex) else null

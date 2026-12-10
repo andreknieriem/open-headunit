@@ -90,13 +90,15 @@ class NavigationUpdateIntent(
     totalDistanceMeters: Int? = null,
     totalTimeSeconds: Long? = null,
     estimatedArrival: String? = null,
-    currentRoad: String = ""
+    currentRoad: String = "",
+    destination: String = ""
 ) : Intent(action) {
     init {
         putExtra(EXTRA_DISTANCE_METERS, distanceMeters?.takeIf { it >= 0 } ?: -1)
         putExtra(EXTRA_TIME_SECONDS, timeSeconds?.takeIf { it >= 0 } ?: -1)
         putExtra(EXTRA_ROAD, road.ifBlank { "" })
         putExtra(EXTRA_CURRENT_ROAD, currentRoad.ifBlank { "" })
+        putExtra(EXTRA_DESTINATION, destination.ifBlank { "" })
         putExtra(EXTRA_NEXT_EVENT_TYPE, nextEventType.coerceIn(0, 31))
         putExtra(EXTRA_ACTION_TEXT, actionText.ifBlank { "" })
         putExtra(EXTRA_TURN_SIDE, turnSide?.coerceIn(1, 3) ?: TURN_SIDE_UNSPECIFIED)
@@ -121,6 +123,12 @@ class NavigationUpdateIntent(
 
         /** Road the car is on now, or empty when the nav app does not name it. */
         const val EXTRA_CURRENT_ROAD = "current_road"
+
+        /**
+         * Where the route goes, as the nav app words it (the address of the first destination in
+         * instrument-cluster `NavigationState`), or empty when it does not say.
+         */
+        const val EXTRA_DESTINATION = "destination"
 
         /**
          * Legacy extra: NextTurnDetail.NextEvent wire values (0…19).

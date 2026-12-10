@@ -76,6 +76,9 @@ object SelfModeCallRaisePolicy {
         /** Home or Recents. Someone who chose to leave is not argued with. */
         USER_LEFT("the user left deliberately"),
 
+        /** An exit action started Home from outside the activity, so no onUserLeaveHint fired. */
+        APP_EXIT("an exit action sent the projection away"),
+
         /** No Self Mode and no connected session: nothing is projected to keep in front. */
         NO_SESSION("no session is connected"),
 
@@ -101,14 +104,23 @@ object SelfModeCallRaisePolicy {
         pipActive: Boolean,
         enabled: Boolean,
         episodeOpen: Boolean,
+        appExit: Boolean,
     ): CoverVerdict = when {
         episodeOpen -> CoverVerdict.ALREADY_OPEN
         userLeft -> CoverVerdict.USER_LEFT
+        appExit -> CoverVerdict.APP_EXIT
         !selfMode && !sessionConnected -> CoverVerdict.NO_SESSION
         pipActive -> CoverVerdict.PIP
         !enabled -> CoverVerdict.DISABLED
         else -> CoverVerdict.OPEN
     }
+
+    /** How long a noted exit action waits for the cover it causes. Past that, the exit never covered us. */
+    const val EXIT_COVER_MS = 5_000L
+
+    /** Whether a noted exit action explains this cover: the first cover in the window, or one it already covered. */
+    fun exitCounts(exitAtMs: Long, covered: Boolean, nowMs: Long): Boolean =
+        exitAtMs > 0L && (covered || nowMs - exitAtMs in 0L..EXIT_COVER_MS)
 
     // Call-related audio modes above MODE_IN_COMMUNICATION, from API 29 and 30.
     private const val MODE_CALL_SCREENING = 4

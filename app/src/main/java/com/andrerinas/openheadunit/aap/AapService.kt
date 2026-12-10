@@ -1656,7 +1656,7 @@ class AapService : Service() {
                         sessionEndedByHand = false // A mark from a disconnect that found no session.
                         unprojectedEndsInARow = ProjectionRaiseDeadlinePolicy.endsInARowAfter(
                             unprojectedEndsInARow, projected = false, userRequested = commManager.attemptUserRequested)
-                        armProjectionRaiseDeadline(launchAapProjectionActivity())
+                        raiseProjectionOrRunScreenless()
                         beginHandsFreeHold()
                     }
                     is CommManager.ConnectionState.TransportStarted -> {
@@ -1912,6 +1912,8 @@ class AapService : Service() {
             return false
         }
 
+        screenlessSession = false
+
         val intent = AapProjectionActivity.intent(this).apply {
             putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
@@ -1949,6 +1951,24 @@ class AapService : Service() {
                 } else AppLog.w("AapService: No overlay permission, not raising the projection")
         }
         return true
+    }
+
+    /**
+     * At the end of the handshake: raise the projection, or run the session without it. The
+     * projection screen starts the message loop once its surface is ready. A no_ui session has no
+     * screen coming, so it would sit after the handshake until the phone gave up: start the loop
+     * here. The main picture gets no focus until the screen is raised; audio, navigation data and
+     * a second display run meanwhile.
+     */
+    private fun raiseProjectionOrRunScreenless() {
+        val sessionOnly = suppressNextProjectionRaise
+        val raised = launchAapProjectionActivity()
+        armProjectionRaiseDeadline(raised)
+        screenlessSession = ScreenlessSessionPolicy.startsWithoutScreen(sessionOnly, raised)
+        if (screenlessSession) {
+            AppLog.i("AapService: no_ui session, starting the message loop without the projection screen")
+            serviceScope.launch { commManager.startReading() }
+        }
     }
 
     /**
@@ -4994,6 +5014,14 @@ class AapService : Service() {
         /** Screen-off duration (ms) above which SCREEN_ON is treated as a hibernate wake.
          *  60 seconds filters out normal screen timeouts while catching any hibernate/quick boot. */
         private const val HIBERNATE_WAKE_THRESHOLD_MS = 60_000L
+
+        /**
+         * True while the live session was asked for with no_ui and nothing has raised the projection
+         * since. The phone's own video setup asks for the screen through [ProjectionActivityRequest];
+         * while this is set that request is not followed, or the session would raise itself after all.
+         */
+        @Volatile var screenlessSession = false
+            private set
 
         /** Ask for the session without raising the projection. See [suppressNextProjectionRaise]. */
         const val EXTRA_NO_UI = "no_ui"

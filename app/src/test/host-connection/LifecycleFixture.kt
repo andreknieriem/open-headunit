@@ -180,8 +180,7 @@ private class ObserverFixture(
     private fun emitSessionState(state: Int, reason: Int = 0) {}
     private fun quiesceWirelessForWiredSession() {}
     private fun cancelProjectionRaiseDeadline() {}
-    private fun armProjectionRaiseDeadline(value: Any) {}
-    private fun launchAapProjectionActivity() = Unit
+    private fun raiseProjectionOrRunScreenless() {}
     private fun sendBroadcast(intent: Intent) {}
     private var isDestroying = false
     // PRODUCTION XYAUTO

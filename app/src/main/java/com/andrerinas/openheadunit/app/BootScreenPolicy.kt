@@ -9,6 +9,7 @@ package com.andrerinas.openheadunit.app
  */
 object BootScreenPolicy {
 
-    fun opensScreen(startOnBoot: Boolean, waitInBackground: Boolean): Boolean =
-        startOnBoot && !waitInBackground
+    /** A live session already owns the screen, so a late boot start leaves it alone. */
+    fun opensScreen(startOnBoot: Boolean, waitInBackground: Boolean, sessionActive: Boolean): Boolean =
+        startOnBoot && !waitInBackground && !sessionActive
 }

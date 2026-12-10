@@ -2002,6 +2002,7 @@
     <string name="wifi_scan_summary_wifi_off">हॉटस्पॉट इस्तेमाल करते समय सामान्य वाई-फ़ाई बंद होना चाहिए</string>
     <string name="wifi_scan_title">वाई-फ़ाई की अपने आप होने वाली खोज रोकें (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">वाई-फ़ाई सेटिंग खोलें</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">कार के रिवर्स गियर में रहने तक Android Auto रियर कैमरे के पीछे रहता है और उसके बाद लौट आता है। इस सुधार के लिए यूनिट की MainUI सेवा ज़रूरी है।</string>
     <string name="device_specific_pause_projection_reverse_help">जब कार रिवर्स गियर में होती है, ऐप Android Auto का वीडियो फ़ोकस छोड़ देता है ताकि रियर कैमरा दिख सके। रिवर्स खत्म होने पर प्रोजेक्शन लौट आता है। ऐप गियर की जानकारी यूनिट के MCU से पढ़ता है, इसलिए यह फ़िक्स केवल वहीं चलता है जहाँ ऐप MCU तक पहुँच सके।</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2068,6 +2069,9 @@
     <string name="hide_exit_button_summary">Android Auto से स्टेटस बार में कार पर लौटने का तीर छिपाने को कहें।</string>
     <string name="hide_exit_button_help">Android Auto से रेल के शीर्ष पर कार पर लौटने का तीर बटन न दिखाने का अनुरोध करता है (GAL 5.0+)। अगले कनेक्शन पर लागू होता है।</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI एक्सेस की जाँच हो रही है…</string>
+    <string name="device_specific_mainui_unavailable">MainUI एक्सेस उपलब्ध नहीं है। इस डिवाइस पर रियर कैमरा सुविधा बंद है।</string>
     <string name="device_specific_lynk_co_wifi">इस हेड यूनिट के लिए Wi-Fi ठीक करें</string>
     <string name="device_specific_lynk_co_wifi_summary">इस ऐप को हेड यूनिट के आंतरिक Wi-Fi के साथ काम करने देता है।</string>
     <string name="device_specific_lynk_co_wifi_help">केवल Lynk &amp; Co 09 पर परीक्षण किया गया।</string>

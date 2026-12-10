@@ -1579,6 +1579,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">후진 기어 사용 시 Android Auto 화면 투영 일시 중지</string>
     <string name="device_specific_pause_projection_reverse_summary">차량이 후진 기어일 때 Android Auto를 일시중지합니다.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">차량이 후진 기어인 동안 Android Auto는 후방 카메라 화면 뒤에 머물렀다가 후진이 끝나면 돌아옵니다. 이 수정에는 기기의 MainUI 서비스가 필요합니다.</string>
     <string name="device_specific_pause_projection_reverse_help">차량이 후진 기어일 때 앱이 Android Auto의 영상 포커스를 해제해 후방 카메라 화면이 표시되게 합니다. 후진이 끝나면 프로젝션이 돌아옵니다. 앱은 이 기기의 MCU에서 기어 상태를 읽으므로, 앱이 MCU에 접근할 수 있는 기기에서만 동작합니다.</string>
     <string name="pref_enable_floating_button_title">플로팅 버튼</string>
     <string name="pref_enable_floating_button_summary">Open Headunit으로 돌아가는 버튼을 표시합니다.</string>
@@ -2016,6 +2017,9 @@
     <string name="hide_exit_button_summary">상태 표시줄의 차량으로 돌아가기 화살표를 숨기도록 Android Auto에 요청합니다.</string>
     <string name="hide_exit_button_help">레일 상단의 차량으로 돌아가기 화살표 버튼을 표시하지 않도록 Android Auto에 요청합니다(GAL 5.0+). 다음 연결부터 적용됩니다.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI 접근 권한을 확인하는 중…</string>
+    <string name="device_specific_mainui_unavailable">MainUI에 접근할 수 없습니다. 이 기기에서는 후방 카메라 기능이 사용 중지됩니다.</string>
     <string name="device_specific_lynk_co_wifi">이 헤드유닛의 Wi-Fi 수정</string>
     <string name="device_specific_lynk_co_wifi_summary">앱이 헤드유닛의 내장 Wi-Fi와 함께 작동하도록 합니다.</string>
     <string name="device_specific_lynk_co_wifi_help">Lynk &amp; Co 09에서만 테스트되었습니다.</string>

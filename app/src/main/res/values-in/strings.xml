@@ -769,6 +769,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Jeda proyeksi Android Auto saat gigi mundur aktif</string>
     <string name="device_specific_pause_projection_reverse_summary">Jeda Android Auto saat mobil dalam posisi Reverse.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto tetap berada di belakang kamera belakang saat mobil dalam posisi Reverse dan kembali setelahnya. Perbaikan ini memerlukan layanan MainUI di head unit.</string>
     <string name="device_specific_pause_projection_reverse_help">Saat mobil dalam posisi Reverse, aplikasi melepas fokus video Android Auto agar kamera belakang bisa tampil. Saat Reverse berakhir, proyeksi kembali. Aplikasi membaca posisi gigi dari MCU unit, jadi perbaikan ini hanya bekerja jika aplikasi bisa menjangkau MCU.</string>
     <string name="pref_enable_car_launcher_title">Gunakan sebagai Peluncur Mobil</string>
     <string name="pref_enable_car_launcher_summary">Membuka aplikasi dengan tombol Home.</string>
@@ -2069,6 +2070,9 @@
     <string name="hide_exit_button_summary">Minta Android Auto menyembunyikan panah kembali ke mobil di bilah status.</string>
     <string name="hide_exit_button_help">Meminta Android Auto untuk tidak menampilkan tombol panah kembali ke mobil di bagian atas bilah (GAL 5.0+). Berlaku pada koneksi berikutnya.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Memeriksa akses MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Akses MainUI tidak tersedia. Fungsi kamera mundur dinonaktifkan di perangkat ini.</string>
     <string name="device_specific_lynk_co_wifi">Perbaiki Wi-Fi untuk head unit ini</string>
     <string name="device_specific_lynk_co_wifi_summary">Memungkinkan aplikasi ini bekerja dengan Wi-Fi internal head unit.</string>
     <string name="device_specific_lynk_co_wifi_help">Hanya diuji pada Lynk &amp; Co 09.</string>

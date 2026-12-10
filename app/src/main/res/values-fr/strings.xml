@@ -1997,6 +1997,7 @@
     <string name="wifi_scan_summary_wifi_off">Le Wi-Fi ordinaire doit être désactivé avec le point d\'accès</string>
     <string name="wifi_scan_title">Suspendre les recherches Wi-Fi automatiques (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">Ouvrir les réglages Wi-Fi</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto reste derrière la caméra de recul tant que le véhicule est en marche arrière, puis revient. Ce correctif nécessite le service MainUI de l\'autoradio.</string>
     <string name="device_specific_pause_projection_reverse_help">Tant que le véhicule est en marche arrière, l\'application libère le focus vidéo d\'Android Auto pour que la caméra de recul puisse s\'afficher. Quand la marche arrière se termine, la projection revient. L\'application lit le rapport engagé depuis le MCU de l\'appareil, donc le correctif ne marche que là où elle accède au MCU.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2063,6 +2064,9 @@
     <string name="hide_exit_button_summary">Demander à Android Auto de masquer la flèche de retour à la voiture.</string>
     <string name="hide_exit_button_help">Demande à Android Auto de ne pas afficher le bouton flèche de retour à la voiture en haut de la barre (GAL 5.0+). S\'applique à la prochaine connexion.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Vérification de l\'accès à MainUI…</string>
+    <string name="device_specific_mainui_unavailable">L\'accès à MainUI n\'est pas disponible. La fonction de caméra de recul est désactivée sur cet appareil.</string>
     <string name="device_specific_lynk_co_wifi">Corriger le Wi-Fi pour cet autoradio</string>
     <string name="device_specific_lynk_co_wifi_summary">Permet à l\'application d\'utiliser le Wi-Fi interne de l\'autoradio.</string>
     <string name="device_specific_lynk_co_wifi_help">Testé uniquement sur Lynk &amp; Co 09.</string>

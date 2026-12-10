@@ -1582,6 +1582,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">挂入倒挡时暂停 Android Auto 投屏</string>
     <string name="device_specific_pause_projection_reverse_summary">车辆处于倒车档时暂停 Android Auto。</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">车辆处于倒车档时，Android Auto 会留在倒车影像之后，倒车结束后恢复。此修复需要车机的 MainUI 服务。</string>
     <string name="device_specific_pause_projection_reverse_help">车辆处于倒车档时，应用会释放 Android Auto 的视频焦点，以便显示倒车影像。倒车结束后，投屏画面会恢复。应用从本机的 MCU 读取档位，因此此修复仅在应用能访问 MCU 时有效。</string>
     <string name="pref_enable_floating_button_title">悬浮快捷按钮</string>
     <string name="pref_enable_floating_button_summary">显示一个用于返回 Open Headunit 的按钮。</string>
@@ -2020,6 +2021,9 @@
     <string name="hide_exit_button_summary">请求 Android Auto 隐藏状态栏中的返回车机箭头。</string>
     <string name="hide_exit_button_help">请求 Android Auto 不在侧边栏顶部显示返回车机箭头按钮（GAL 5.0+）。将在下次连接时生效。</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">正在检查 MainUI 访问权限…</string>
+    <string name="device_specific_mainui_unavailable">无法访问 MainUI。此设备上的倒车影像功能已停用。</string>
     <string name="device_specific_lynk_co_wifi">修复此车机的 Wi-Fi</string>
     <string name="device_specific_lynk_co_wifi_summary">允许此应用使用车机内置的 Wi-Fi。</string>
     <string name="device_specific_lynk_co_wifi_help">仅在领克 09（Lynk &amp; Co 09）上测试过。</string>

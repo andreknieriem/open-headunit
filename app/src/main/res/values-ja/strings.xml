@@ -1588,6 +1588,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">リバースギア時にAndroid Autoの投影を一時停止</string>
     <string name="device_specific_pause_projection_reverse_summary">車がリバースの間、Android Auto を一時停止します。</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">車がリバースに入っている間、Android Auto はバックカメラの背面に残り、リバースが終わると戻ります。この修正には本機の MainUI サービスが必要です。</string>
     <string name="device_specific_pause_projection_reverse_help">車がリバースに入っている間、アプリは Android Auto の映像フォーカスを解放し、バックカメラを表示できるようにします。リバースが終わると、投影が戻ります。アプリはこの機器の MCU からギアを読み取るため、アプリが MCU にアクセスできる場合のみ動作します。</string>
     <string name="pref_enable_floating_button_title">フローティングランチャーボタン</string>
     <string name="pref_enable_floating_button_summary">Open Headunit に戻るボタンを表示します。</string>
@@ -2024,6 +2025,9 @@
     <string name="hide_exit_button_summary">ステータスバーの車へ戻る矢印を非表示にするようAndroid Autoに要求します。</string>
     <string name="hide_exit_button_help">レール上部の車へ戻る矢印ボタンを表示しないようAndroid Autoに要求します（GAL 5.0+）。次回の接続から適用されます。</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI へのアクセスを確認しています…</string>
+    <string name="device_specific_mainui_unavailable">MainUI にアクセスできません。この機器ではバックカメラ機能が無効です。</string>
     <string name="device_specific_lynk_co_wifi">このヘッドユニットのWi-Fiを修正</string>
     <string name="device_specific_lynk_co_wifi_summary">アプリがヘッドユニット内蔵のWi-Fiを使用できるようにします。</string>
     <string name="device_specific_lynk_co_wifi_help">Lynk &amp; Co 09 でのみテスト済みです。</string>

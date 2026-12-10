@@ -40,12 +40,15 @@ import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.BuildConfig
 import com.andrerinas.openheadunit.device.DeviceHackManager
 import com.andrerinas.openheadunit.device.DeviceProfiles
+import com.andrerinas.openheadunit.device.ReverseCameraHold
 import com.andrerinas.openheadunit.device.DeviceSpecificHeadUnitSettings
 import com.andrerinas.openheadunit.app.AccPowerState
 import com.andrerinas.openheadunit.app.ActivityLaunchPolicy
 import com.andrerinas.openheadunit.app.BootCompleteReceiver
 import com.andrerinas.openheadunit.app.BootLoopPolicy
 import com.andrerinas.openheadunit.app.BootScreenPolicy
+import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
+import com.andrerinas.openheadunit.app.ProjectionRaiseGate
 import com.andrerinas.openheadunit.app.BtAutoDisconnectArm
 import com.andrerinas.openheadunit.app.BtAutoDisconnectPolicy
 import com.andrerinas.openheadunit.app.ExternalPowerArm
@@ -351,6 +354,20 @@ class AapService : Service() {
         SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
             serviceScope.launch { refreshDeviceHacks() }
         }
+
+    /** Reverse ended: brings back the screen the hold withheld, if it is still wanted. */
+    private fun replayAfterReverse(owed: ReverseCameraHold.Owed, cause: String) {
+        AppLog.i("AapService: reverse ended ($cause), bringing back $owed")
+        val sessionLive = commManager.isConnected
+        when (ReverseCameraHold.replayFor(owed, sessionLive, AapProjectionActivity.isForeground)) {
+            ReverseCameraHold.Owed.PROJECTION ->
+                armProjectionRaiseDeadline(launchAapProjectionActivity(SelfModeCallRaisePolicy.Trigger.AFTER_REVERSE))
+            ReverseCameraHold.Owed.HOME -> launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.AFTER_REVERSE)
+            ReverseCameraHold.Owed.NONE ->
+                AppLog.i("AapService: reverse ended, nothing to bring back (session=$sessionLive, " +
+                    "projection in front=${AapProjectionActivity.isForeground})")
+        }
+    }
 
     private fun refreshDeviceHacks() {
         deviceHackManager?.reconcile(
@@ -862,8 +879,8 @@ class AapService : Service() {
         commManager.restartAudio()
     }
 
-    private fun raiseProjection() {
-        launchAapProjectionActivity(allowNotificationFallback = false)
+    private fun raiseProjection(trigger: SelfModeCallRaisePolicy.Trigger) {
+        launchAapProjectionActivity(trigger, allowNotificationFallback = false)
     }
 
     // Receives ACTION_RAISE_PROJECTION, sent by the projection activity when a call screen has
@@ -872,7 +889,7 @@ class AapService : Service() {
     private val raiseProjectionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action != ACTION_RAISE_PROJECTION) return
-            raiseProjection()
+            raiseProjection(SelfModeCallRaisePolicy.Trigger.CALL_RAISE)
         }
     }
 
@@ -1055,9 +1072,9 @@ class AapService : Service() {
 
         val settings = App.provide(this).settings
 
-        if (BootScreenPolicy.opensScreen(settings.autoStartOnBoot, settings.autoStartOnBootInBackground)) {
+        if (BootScreenPolicy.opensScreen(settings.autoStartOnBoot, settings.autoStartOnBootInBackground, sessionActive = false)) {
             AppLog.i("WakeDetect: launching UI (trigger=$trigger)")
-            launchMainActivityOnBoot()
+            launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.WAKE)
         } else if (settings.autoStartOnBoot) {
             AppLog.i("WakeDetect: waiting in the background, the screen opens when a phone connects (trigger=$trigger)")
         }
@@ -1205,6 +1222,7 @@ class AapService : Service() {
                 AppLog.i("WakeDetect: connection active, but PiP is active. Skipping return to full screen.")
                 return
             }
+            if (!ProjectionRaiseGate.allows(SelfModeCallRaisePolicy.Trigger.SCREEN_ON, opensProjection = true)) return
             AppLog.i("WakeDetect: connection active, returning to projection")
             try {
                 val projectionIntent = AapProjectionActivity.intent(this).apply {
@@ -1225,7 +1243,7 @@ class AapService : Service() {
 
         // Not connected — launch UI (which triggers auto-connect via HomeFragment)
         AppLog.i("WakeDetect: launching UI on screen on")
-        launchMainActivityOnBoot()
+        launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.SCREEN_ON)
 
         val settings = App.provide(this).settings
         if (settings.effectiveAutoStartOnUsb) {
@@ -1438,6 +1456,10 @@ class AapService : Service() {
             prefs.registerOnSharedPreferenceChangeListener(settingsPreferenceListener)
             prefs.registerOnSharedPreferenceChangeListener(deviceHackPreferenceListener)
         }
+        ReverseCameraHold.process.onRaiseOwed = { owed, cause ->
+            serviceScope.launch(Dispatchers.Main) { replayAfterReverse(owed, cause) }
+        }
+        ReverseCameraHold.process.projectionInFront = { AapProjectionActivity.isForeground }
         deviceHackManager = DeviceHackManager(commManager.deviceVideoControl) { id, started ->
             AppLog.i("DeviceHack: $id ${if (started) "started" else "stopped"}")
         }
@@ -1893,7 +1915,10 @@ class AapService : Service() {
      *   there is no overlay permission. False on the call path, where it would compete with the
      *   call screen's own full-screen intent.
      */
-    private fun launchAapProjectionActivity(allowNotificationFallback: Boolean = true): Boolean {
+    private fun launchAapProjectionActivity(
+        trigger: SelfModeCallRaisePolicy.Trigger,
+        allowNotificationFallback: Boolean = true,
+    ): Boolean {
         if (App.isPiPActive) {
             AppLog.i("AapService: Skipping projection launch because PiP is active")
             return false
@@ -1911,6 +1936,8 @@ class AapService : Service() {
             AppLog.i("AapService: Not raising the projection, the settings screen is open")
             return false
         }
+
+        if (!ProjectionRaiseGate.allows(trigger, opensProjection = true)) return false
 
         screenlessSession = false
 
@@ -1962,7 +1989,7 @@ class AapService : Service() {
      */
     private fun raiseProjectionOrRunScreenless() {
         val sessionOnly = suppressNextProjectionRaise
-        val raised = launchAapProjectionActivity()
+        val raised = launchAapProjectionActivity(SelfModeCallRaisePolicy.Trigger.SSL)
         armProjectionRaiseDeadline(raised)
         screenlessSession = ScreenlessSessionPolicy.startsWithoutScreen(sessionOnly, raised)
         if (screenlessSession) {
@@ -1987,7 +2014,7 @@ class AapService : Service() {
                     AppLog.w("AapService: the handshake finished ${ProjectionRaiseDeadlinePolicy.DEADLINE_MS}ms " +
                         "ago and the projection screen has not come up, so nothing is reading the " +
                         "session. Raising it again.")
-                    armProjectionRaiseDeadline(launchAapProjectionActivity())
+                    armProjectionRaiseDeadline(launchAapProjectionActivity(SelfModeCallRaisePolicy.Trigger.RAISE_RETRY))
                 }
                 ProjectionRaiseDeadlinePolicy.Action.END_AND_RECOVER -> {
                     AppLog.e("AapService: the projection screen never came up, so this session can " +
@@ -3143,6 +3170,9 @@ class AapService : Service() {
                 putExtra(AapProjectionActivity.EXTRA_TURN_SCREEN_ON, true)
             }
         }
+        if (!ProjectionRaiseGate.allows(
+                SelfModeCallRaisePolicy.Trigger.TURN_SCREEN_ON, opensProjection = raise == ScreenOnRaise.PROJECTION)
+        ) return
         val strategy = ActivityLaunchPolicy.chooseLaunchStrategy(
             Build.VERSION.SDK_INT, AppPermissions.isOverlayGranted(this), App.hasStartedActivity
         )
@@ -3660,6 +3690,7 @@ class AapService : Service() {
     }
 
     private fun launchMainActivityForBluetooth() {
+        if (!ProjectionRaiseGate.allows(SelfModeCallRaisePolicy.Trigger.BLUETOOTH, opensProjection = false)) return
         try {
             startActivity(Intent(this, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -3838,6 +3869,8 @@ class AapService : Service() {
         AppLog.i("AapService destroying... (wakeLock held=${bootWakeLock?.isHeld == true})")
         FloatingButtonManager.removeOverlay(this)
         stopForegroundForShutdown()
+        ReverseCameraHold.process.onRaiseOwed = null
+        ReverseCameraHold.process.projectionInFront = null
         deviceHackManager?.stop()
         deviceHackManager = null
         com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession.close(this)
@@ -4132,8 +4165,11 @@ class AapService : Service() {
             // Mark wake as handled so the dynamic wakeDetectReceiver doesn't double-trigger
             lastWakeHandledTimestamp = SystemClock.elapsedRealtime()
             val settings = App.provide(this).settings
-            if (BootScreenPolicy.opensScreen(settings.autoStartOnBoot, settings.autoStartOnBootInBackground)) {
-                launchMainActivityOnBoot()
+            val sessionLive = commManager.isConnected
+            if (BootScreenPolicy.opensScreen(settings.autoStartOnBoot, settings.autoStartOnBootInBackground, sessionLive)) {
+                launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.BOOT)
+            } else if (sessionLive && settings.autoStartOnBoot && !settings.autoStartOnBootInBackground) {
+                AppLog.i("Boot auto-start: a session is live, leaving the screen as it is")
             } else {
                 AppLog.i("Boot auto-start: waiting in the background, the screen opens when a phone connects")
             }
@@ -4397,7 +4433,7 @@ class AapService : Service() {
             ACTION_RESTART_AUDIO         -> restartAudio()
             ACTION_REFRESH_SENSORS       -> refreshSensors()
             ACTION_RAISE_PROJECTION      -> {
-                if (commManager.isConnected) raiseProjection()
+                if (commManager.isConnected) raiseProjection(SelfModeCallRaisePolicy.Trigger.AUTOMATION)
                 else AppLog.i("AapService: raise projection ignored, no session")
             }
             ACTION_NATIVE_AA_CANCEL_POKE -> {
@@ -4674,10 +4710,11 @@ class AapService : Service() {
         }
 
         AppLog.i("Reopen on reconnection: launching MainActivity ($source)")
-        launchMainActivityOnBoot()
+        launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.USB_REOPEN)
     }
 
-    private fun launchMainActivityOnBoot() {
+    private fun launchMainActivityOnBoot(trigger: SelfModeCallRaisePolicy.Trigger) {
+        if (!ProjectionRaiseGate.allows(trigger, opensProjection = false)) return
         // Android < 10: no background activity start restrictions
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             AppLog.i("Boot auto-start: launching directly (API ${Build.VERSION.SDK_INT} < 29)")

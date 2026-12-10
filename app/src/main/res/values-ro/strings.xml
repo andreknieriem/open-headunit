@@ -1582,6 +1582,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Întrerupe proiecția Android Auto în marșarier</string>
     <string name="device_specific_pause_projection_reverse_summary">Pune Android Auto în pauză cât timp mașina este în marșarier.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto rămâne în spatele camerei video cât timp mașina este în marșarier și revine după aceea. Remedierea necesită serviciul MainUI al unității.</string>
     <string name="device_specific_pause_projection_reverse_help">Cât timp mașina este în marșarier, aplicația eliberează focalizarea video Android Auto, ca să se poată vedea camera de mers înapoi. Când marșarierul se termină, proiecția revine. Aplicația citește treapta de viteză de la MCU-ul unității, deci remedierea funcționează doar unde aplicația poate accesa MCU-ul.</string>
     <string name="pref_enable_floating_button_title">Buton plutitor lansator</string>
     <string name="pref_enable_floating_button_summary">Afișează un buton pentru revenirea la Open Headunit.</string>
@@ -2020,6 +2021,9 @@
     <string name="hide_exit_button_summary">Cere Android Auto să ascundă săgeata de revenire la mașină.</string>
     <string name="hide_exit_button_help">Cere Android Auto să nu afișeze butonul cu săgeata de revenire la mașină în partea de sus a barei (GAL 5.0+). Se aplică la următoarea conectare.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Se verifică accesul la MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Accesul la MainUI nu este disponibil. Funcția camerei de mers înapoi este dezactivată pe acest dispozitiv.</string>
     <string name="device_specific_lynk_co_wifi">Repară Wi-Fi pentru această unitate</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite aplicației să folosească Wi-Fi-ul intern al unității.</string>
     <string name="device_specific_lynk_co_wifi_help">Testat doar pe Lynk &amp; Co 09.</string>

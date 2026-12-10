@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.0
+- Apple CarPlay Box: close the projection screen cleanly instead of freezing on the last frame when an iPhone is unplugged from the USB dongle (#1427, fixes #1401)
 - Media keys: reclaim steering-wheel media keys for Android Auto after returning from the head unit's radio or music app (#1416, refs #1171), thanks to @o-jcardenass
 - Video: answer the phone's `VideoFocusRequest(PROJECTED)` on the main display when projection is in front and has a valid surface (#1415), thanks to @andreanicoletto
 - Apple CarPlay: enable the OEM "Return to Car" app icon in CarPlay (wired/wireless `requestUI` and USB dongle command 3) respecting "Hide the Exit Button" and "Exit Button Action", recreate the Wi-Fi Direct AP before dialing after closing Settings, show the CarPlay status text in the connection pill, and prevent auto-reconnect after OEM disconnect (#1414)

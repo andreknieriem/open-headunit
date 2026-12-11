@@ -30,4 +30,13 @@ object ConnectionStagePolicy {
         ConnectionStage.PREPARING_NETWORK, ConnectionStage.CREATING_NETWORK -> ConnectionStage.ARMED
         else -> current
     }
+
+    /** A step at or above this one means the phone is on its way, so a wake hold has no more to hide. */
+    fun liftsWakeHold(candidate: ConnectionStage): Boolean = candidate.rank >= ConnectionStage.WAKING_PHONE.rank
+
+    /** While the wake is held the network steps read as listening: the home's main button stays on its mode. */
+    fun whileWakeHeld(candidate: ConnectionStage): ConnectionStage = when (candidate) {
+        ConnectionStage.PREPARING_NETWORK, ConnectionStage.CREATING_NETWORK -> ConnectionStage.ARMED
+        else -> candidate
+    }
 }

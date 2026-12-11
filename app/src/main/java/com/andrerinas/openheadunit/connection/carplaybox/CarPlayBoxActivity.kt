@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.View
@@ -120,6 +121,18 @@ class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
                 projectionView.layoutParams = lp
             }
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val edge = event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP
+        if (edge && CarPlayBoxKeyPolicy.screenTakes(event.keyCode, settings.keyBindings) &&
+            App.provide(this).commManager.sendKey(
+                event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.downTime, "carplay-box",
+            )
+        ) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     private fun onTouch(event: MotionEvent): Boolean {

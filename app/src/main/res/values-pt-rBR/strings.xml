@@ -880,6 +880,7 @@
     <string name="scan_with_wireless_helper">Escaneie este código QR com o leitor de QR do Wireless Helper no seu telefone.</string>
     <string name="share_hotspot_qr_error">Não foi possível obter as credenciais do ponto de acesso Wi-Fi ativo. Verifique se o ponto de acesso e a localização estão ativados.</string>
     <string name="carplay_box_title">Caixa CarPlay (experimental)</string>
+    <string name="carplay_box_plug_phone">Conecte o iPhone à caixa CarPlay</string>
     <string name="carplay_box_description">Abre uma caixa CarPlay conectada. Mantenha este app aberto. Não testado com iPhone.</string>
     <string name="carplay_native_header">CarPlay nativo (experimental)</string>
     <string name="carplay_native_title">CarPlay nativo via USB</string>

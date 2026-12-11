@@ -7,6 +7,71 @@ import org.junit.Test
 import org.mockito.Mockito.*
 
 class SettingsRestartWakeTest {
+    /** The gate reads the last connection; these cases run with none, so it does not hold. */
+    private fun noLastConnection(native: NativeAaHandshakeManager) {
+        val service = mock(com.andrerinas.openheadunit.aap.AapService::class.java)
+        val app = mock(com.andrerinas.openheadunit.App::class.java)
+        val component = mock(com.andrerinas.openheadunit.AppComponent::class.java)
+        val settings = mock(com.andrerinas.openheadunit.utils.Settings::class.java)
+        doReturn(app).`when`(service).applicationContext
+        com.andrerinas.openheadunit.App::class.java.getDeclaredField("component\$delegate").apply { isAccessible = true }.set(app, lazyOf(component))
+        `when`(component.settings).thenReturn(settings)
+        `when`(settings.lastConnectionType).thenReturn("")
+        NativeAaHandshakeManager::class.java.getDeclaredField("context").apply { isAccessible = true }.set(native, service)
+    }
+
+    private fun set(target: Any, field: String, value: Any?) =
+        NativeAaHandshakeManager::class.java.getDeclaredField(field).apply { isAccessible = true }.set(target, value)
+
+    /** A real-method manager whose service reports [last] as the last connection and [asked] as the ask. */
+    private fun gateAfter(last: String, asked: Boolean): NativeAaHandshakeManager {
+        val service = mock(com.andrerinas.openheadunit.aap.AapService::class.java)
+        val app = mock(com.andrerinas.openheadunit.App::class.java)
+        val component = mock(com.andrerinas.openheadunit.AppComponent::class.java)
+        val settings = mock(com.andrerinas.openheadunit.utils.Settings::class.java)
+        val comm = mock(CommManager::class.java)
+        doReturn(app).`when`(service).applicationContext
+        com.andrerinas.openheadunit.App::class.java.getDeclaredField("component\$delegate").apply { isAccessible = true }.set(app, lazyOf(component))
+        `when`(component.settings).thenReturn(settings)
+        `when`(settings.lastConnectionType).thenReturn(last)
+        `when`(service.wakeAsked).thenReturn(asked)
+        `when`(comm.connectionState).thenReturn(MutableStateFlow<CommManager.ConnectionState>(CommManager.ConnectionState.Disconnected()))
+        val native = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
+        set(native, "context", service)
+        set(native, "commManager", comm)
+        return native
+    }
+
+    private fun withClock(block: () -> Unit) = mockStatic(android.os.SystemClock::class.java).use { clock ->
+        clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(100L)
+        block()
+    }
+
+    @Test fun `automatic wakes hold after a wired session until someone asks`() = withClock {
+        val results = mutableListOf<String>()
+        for (last in listOf("usb", "self", "wifi", "nearby", "")) {
+            val native = gateAfter(last, asked = false)
+            if (native.wakesPhone()) { results += "'$last':wakes"; continue }
+            native.triggerPoke()
+            results += "'$last':held,pokeJob=${NativeAaHandshakeManager::class.java.getDeclaredField("pokeJob").apply { isAccessible = true }.get(native) != null}"
+        }
+        assertEquals(listOf("'usb':held,pokeJob=false", "'self':held,pokeJob=false", "'wifi':wakes", "'nearby':wakes", "'':wakes"), results)
+        assertTrue(gateAfter("usb", asked = true).wakesPhone())
+    }
+
+    @Test fun `a user ask wakes a fresh manager on the module route after a USB session`() = withClock {
+        val woke = mutableListOf<Boolean>()
+        for (asked in listOf(false, true)) {
+            val native = gateAfter("usb", asked)
+            val carrier = mock(ExternalModuleCarrier::class.java)
+            `when`(carrier.sendsWake).thenReturn(true)
+            set(native, "moduleCarrier", carrier)
+            native.triggerPoke()
+            woke += mockingDetails(carrier).invocations.any { it.method.name == "requestWake" }
+        }
+        assertEquals(listOf(false, true), woke)
+    }
+
     @Test fun `save wake gate expires without a connection and keeps ordinary stand down intact`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             var now = 100L
@@ -21,6 +86,7 @@ class SettingsRestartWakeTest {
             val native = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
             NativeAaHandshakeManager::class.java.getDeclaredField("commManager")
                 .apply { isAccessible = true }.set(native, comm)
+            noLastConnection(native)
             assertFalse(native.wakesPhone())
             native.noteSessionEnded(true)
             now = 199L
@@ -45,6 +111,7 @@ class SettingsRestartWakeTest {
             val native = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
             NativeAaHandshakeManager::class.java.getDeclaredField("commManager")
                 .apply { isAccessible = true }.set(native, comm)
+            noLastConnection(native)
             saved.releaseSettingsWake()
             native.noteSessionEnded(true)
             assertTrue(native.wakesPhone())

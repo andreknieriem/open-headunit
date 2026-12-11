@@ -25,4 +25,14 @@ object NavigationRoadPolicy {
             ?.takeIf { it.hasCurrentRoad() && it.currentRoad.hasName() }
             ?.currentRoad?.name
             ?.takeIf { it.isNotBlank() }
+
+    /**
+     * Where the route goes, as the nav app words it: the address of the first destination, the one
+     * the remaining distance and the arrival time are also taken from.
+     */
+    fun destination(state: NavigationStatus.NavigationState?): String? =
+        state?.destinationsList?.firstOrNull()
+            ?.takeIf { it.hasAddress() }
+            ?.address
+            ?.takeIf { it.isNotBlank() }
 }

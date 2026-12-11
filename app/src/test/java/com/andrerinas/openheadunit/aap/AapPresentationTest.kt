@@ -184,7 +184,7 @@ class AapPresentationTest {
             AapNavigationHelper(context).sendFullNavigationBroadcast(AapNavigationHelper.NavigationSnapshot(), 2)
             // The public intent has no STOP event field. Its existing clear representation is
             // empty roads, UNKNOWN nextEventType, and absent distance/time/turn/destination data.
-            assertEquals(listOf(null, null, "", 0, "Unknown", null, null, null, null, null, null, ""), arguments)
+            assertEquals(listOf(null, null, "", 0, "Unknown", null, null, null, null, null, null, "", ""), arguments)
             verify(context).sendBroadcast(intents.constructed().single(),
                 com.andrerinas.openheadunit.contract.NavigationUpdateIntent.BROADCAST_PERMISSION)
         }

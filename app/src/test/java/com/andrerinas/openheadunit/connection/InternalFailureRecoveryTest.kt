@@ -8,6 +8,8 @@ import com.andrerinas.openheadunit.connection.CommManager.ConnectionState
 import com.andrerinas.openheadunit.connection.projection.LibusbProjectionConnection
 import com.andrerinas.openheadunit.connection.projection.SocketProjectionConnection
 import com.andrerinas.openheadunit.connection.projection.StandardUsbProjectionConnection
+import com.andrerinas.openheadunit.main.HomePrimaryPolicy
+import com.andrerinas.openheadunit.utils.HomeUiHelper
 import com.andrerinas.openheadunit.utils.Settings
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,6 +72,25 @@ class InternalFailureRecoveryTest {
                     f.assertRecoverable()
                 }
             }
+        }
+    }
+
+    @Test fun selfModeSessionIsRememberedAsSelfModeNotWifi() = runBlocking {
+        for (loopback in listOf(true, false)) Fixture().use { f ->
+            mockConstruction(SocketProjectionConnection::class.java) { connection, _ ->
+                runBlocking { `when`(connection.connect()).thenReturn(true) }
+                `when`(connection.isLoopbackPeer).thenReturn(loopback)
+            }.use {
+                invoke(f.manager, "connectSocket",
+                    arrayOf(Socket::class.java, Pair::class.java, ConnectionState.Disconnected::class.java),
+                    mock(Socket::class.java), null, null)
+            }
+            val type = if (loopback) Settings.CONNECTION_TYPE_SELF else Settings.CONNECTION_TYPE_WIFI
+            verify(f.settings).saveLastConnection(type, "", "")
+            // The home's main button follows this record.
+            `when`(f.settings.lastConnectionType).thenReturn(type)
+            val shown = if (loopback) HomePrimaryPolicy.Connection.SELF else HomePrimaryPolicy.Connection.WIFI
+            assertEquals(shown, HomeUiHelper.lastConnection(f.settings))
         }
     }
 

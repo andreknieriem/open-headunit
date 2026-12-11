@@ -419,7 +419,10 @@ class HomeFragment : Fragment() {
         return appSettings.autoConnectPriorityOrder.firstNotNullOfOrNull { methodId ->
             when (methodId) {
                 Settings.AUTO_CONNECT_LAST_SESSION ->
-                    if (appSettings.autoConnectLastSession && !hasAttemptedAutoConnect) HomeUiHelper.lastConnection(appSettings) else null
+                    // Last-session reconnect has no Self Mode branch; the Self Mode auto-start method owns that.
+                    if (appSettings.autoConnectLastSession && !hasAttemptedAutoConnect) {
+                        HomeUiHelper.lastConnection(appSettings)?.takeIf { it != HomePrimaryPolicy.Connection.SELF }
+                    } else null
                 Settings.AUTO_CONNECT_SELF_MODE ->
                     if (appSettings.autoStartSelfMode && !hasAutoStarted) HomePrimaryPolicy.Connection.SELF else null
                 Settings.AUTO_CONNECT_SINGLE_USB ->

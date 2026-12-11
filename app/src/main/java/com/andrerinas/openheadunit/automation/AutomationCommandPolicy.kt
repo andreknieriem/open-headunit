@@ -121,7 +121,7 @@ object AutomationCommandPolicy {
             HeadUnitCommand.ACTION_START_WIRELESS -> listOf(
                 Effect.StartService(
                     AapService.ACTION_START_WIRELESS,
-                    flagExtras = mapOf(AapService.EXTRA_NO_UI to extras.flag(HeadUnitCommand.EXTRA_NO_UI))
+                    flagExtras = mapOf(AapService.EXTRA_NO_UI to extras.flag(HeadUnitCommand.EXTRA_NO_UI), AapService.EXTRA_BY_COMMAND to true)
                 )
             )
             HeadUnitCommand.ACTION_START_SELF_MODE -> listOf(

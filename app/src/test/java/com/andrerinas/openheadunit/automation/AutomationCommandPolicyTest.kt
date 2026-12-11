@@ -63,7 +63,7 @@ class AutomationCommandPolicyTest {
         assertEquals(
             AutomationCommandPolicy.Effect.StartService(
                 AapService.ACTION_START_WIRELESS,
-                flagExtras = mapOf(AapService.EXTRA_NO_UI to false)
+                flagExtras = mapOf(AapService.EXTRA_NO_UI to false, AapService.EXTRA_BY_COMMAND to true)
             ),
             single(HeadUnitCommand.ACTION_START_WIRELESS)
         )

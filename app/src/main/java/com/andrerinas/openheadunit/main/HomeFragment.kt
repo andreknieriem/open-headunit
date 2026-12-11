@@ -45,6 +45,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.WakePlanPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ExternalBtTransportPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaHandshakeManager
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.AutomaticWakePolicy
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapProjectionActivity
@@ -2754,15 +2755,8 @@ class HomeFragment : Fragment() {
             AppLog.i("HomeFragment: driver selection skipped, wireless is not a chosen connection mode")
             return false
         }
-        val lastConnection = HomeUiHelper.lastConnection(appSettings)
-        if (NativeDriverSelectionPolicy.startupCheckYields(
-                lastWasSelfMode = lastConnection == HomePrimaryPolicy.Connection.SELF,
-                selfModeChosen = appSettings.showsSelf(),
-                lastWasUsb = lastConnection == HomePrimaryPolicy.Connection.USB,
-                usbChosen = appSettings.showsUsb(),
-            )
-        ) {
-            AppLog.i("HomeFragment: driver check skipped, the last session was $lastConnection")
+        if (!AutomaticWakePolicy.wakes(appSettings.lastConnectionType)) {
+            AppLog.i("HomeFragment: driver check skipped, the last session was ${appSettings.lastConnectionType}")
             return false
         }
         val adapter = BluetoothHelper.getBluetoothAdapter(requireContext())

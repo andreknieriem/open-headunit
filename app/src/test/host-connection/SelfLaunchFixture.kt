@@ -167,6 +167,7 @@ class Intent(var action: String? = null) {
     fun addFlags(flags: Int) {}
     fun putExtra(key: String, value: Any) { extras[key] = value }
     fun getBooleanExtra(key: String, default: Boolean) = extras[key] as? Boolean ?: default
+    fun getStringExtra(key: String) = extras[key] as? String
     companion object { const val FLAG_ACTIVITY_NEW_TASK = 1 }
 }
 object ContextCompat {
@@ -184,7 +185,11 @@ class Home(private val service: Service) {
 }
 class FixtureMedia { var isActive = false; fun setMetadata(value: Any?) {} }
 class WifiLauncherManual(manager: WifiLauncherManager)
+enum class ArbiterOwner { USB, WIRELESS_STACK, MANUAL }
+class ArbiterClaim(val owner: ArbiterOwner, val what: String)
+object Looper { private val main = Any(); fun myLooper(): Any? = main; fun getMainLooper(): Any = main }
 class WifiLauncherManager {
+    var activeIsStarted = true
     private val generation = WirelessCleanupGeneration()
     fun cleanupTicket() = generation.capture()
     fun isCleanupCurrent(ticket: Any) = generation.isCurrent(ticket)
@@ -198,10 +203,12 @@ class WifiLauncherManager {
     fun stopForUser() { stops++ }
     fun stop() { stops++ }
 }
-class UsbLauncherManager { var projectionHandshakeFailures = 0; fun onHandshakeFailed() {}; fun isSwitchingToProjection() = false; fun stopForUser() {} }
+class UsbLauncherManager { fun checkAlreadyConnected(force: Boolean = false) {}; var projectionHandshakeFailures = 0; fun onHandshakeFailed() {}; fun isSwitchingToProjection() = false; fun stopForUser() {} }
 enum class ConnectionStage { IDLE, USB_ATTACHED, USB_SWITCHING }
 object ConnectionStageTracker {
     val stage = MutableStateFlow(ConnectionStage.IDLE)
+    val holds = mutableListOf<Boolean>()
+    fun holdWake(held: Boolean) { holds.add(held) }
     fun clear() {}
 }
 object SessionStateIntent {
@@ -254,6 +261,28 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     private fun maybeAutoResumePlaybackOnReconnect() {}
     private fun syncCarMode(state: CommManager.ConnectionState) {}
     // SELF_END_POLICY
+    // WAKE_ASKED
+    val armAsks = mutableListOf<Boolean>()
+    var cancelPokeCalls = 0
+    var wirelessStarts = 0
+    fun initWifiModeWithOptionalWait() { armAsks.add(wakeAsked) }
+    var rearm: () -> Unit = {}
+    fun startWirelessForSettings() { wirelessStarts++; rearm() }
+    private fun commandPokeTarget(intent: Intent?): String? = intent?.getStringExtra(EXTRA_MAC)
+    // STAND_DOWN
+    // GIVE_BACK
+    fun startWirelessAction(intent: Intent?): Int {
+        when (ACTION_START_WIRELESS) {
+            // START_WIRELESS_ACTION
+        }
+        return START_STICKY
+    }
+    fun pokeAction(intent: Intent?): Int {
+        when (ACTION_NATIVE_AA_POKE) {
+            // POKE_HEAD
+        }
+        return START_STICKY
+    }
     // OBSERVER
     val network = ConnectivityManager()
     var modern = false
@@ -316,10 +345,79 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
         const val ACTION_CANCEL_WIRELESS = "cancel"
         const val EXTRA_USB_ATTEMPT = "usb"
         const val START_STICKY = 1
+        const val ACTION_START_WIRELESS = "start-wireless"
+        const val ACTION_NATIVE_AA_POKE = "poke"
+        const val EXTRA_BY_COMMAND = "by-command"
+        const val EXTRA_MAC = "mac"
     }
 }
 
+fun sessionClearsWakeAsk() {
+    for (formed in listOf(CommManager.ConnectionState.HandshakeComplete, CommManager.ConnectionState.TransportStarted)) {
+        Service().use { s ->
+            s.startObserver(); s.main.drain()
+            s.wakeAsked = true
+            s.commManager.connectionState.value = CommManager.ConnectionState.Connecting; s.main.drain()
+            check(s.wakeAsked) { "an attempt cleared the ask before a session formed" }
+            s.commManager.connectionState.value = formed; s.main.drain()
+            check(!s.wakeAsked) { "the ask outlived the session at $formed" }
+        }
+    }
+}
+fun requestsSetTheAsk() {
+    val seen = mutableListOf<String>()
+    val lifts = mutableListOf<List<Boolean>>()
+    fun service(block: (Service) -> Unit) = Service().use {
+        ConnectionStageTracker.holds.clear()
+        block(it); seen += it.wakeAsked.toString(); lifts += ConnectionStageTracker.holds.toList()
+    }
+    service { it.pokeAction(Intent(Service.ACTION_NATIVE_AA_POKE).apply { putExtra(Service.EXTRA_MAC, "A0") }) }   // WiFi tap or pick
+    service { it.pokeAction(Intent(Service.ACTION_NATIVE_AA_POKE)) }                                                // module-route tap
+    service { it.pokeAction(Intent(Service.ACTION_NATIVE_AA_POKE).apply { putExtra(Service.EXTRA_BY_COMMAND, true); putExtra(Service.EXTRA_MAC, "A0") }) }
+    service { it.pokeAction(Intent(Service.ACTION_NATIVE_AA_POKE).apply { putExtra(Service.EXTRA_BY_COMMAND, true) }) } // names no phone: no ask
+    service { it.startWirelessAction(Intent(Service.ACTION_START_WIRELESS).apply { putExtra(Service.EXTRA_BY_COMMAND, true) }) }
+    service { it.startWirelessAction(Intent(Service.ACTION_START_WIRELESS)) }                                       // Settings Save: no ask
+    check(seen == listOf("true", "true", "true", "false", "true", "false")) { "asks after tap, module tap, command poke, unnamed command, command start, Save: $seen" }
+    val lifted = listOf(false)
+    check(lifts == listOf(lifted, lifted, lifted, emptyList(), lifted, emptyList())) { "each ask lifts the held arm's display, nothing else does: $lifts" }
+}
+fun commandWakesTheArm() {
+    fun pokes(byCommand: Boolean, started: Boolean = true, rebuilt: Boolean = false): Int = Service().use { s ->
+        val arm = WifiLauncherNative(NativeStrategy.HOTSPOT)
+        s.wifiLauncherManager.active = arm
+        s.wifiLauncherManager.activeIsStarted = started
+        if (rebuilt) s.rearm = { s.wifiLauncherManager.active = WifiLauncherNative(NativeStrategy.HOTSPOT) }
+        s.startWirelessAction(Intent(Service.ACTION_START_WIRELESS).apply { if (byCommand) putExtra(Service.EXTRA_BY_COMMAND, true) })
+        arm.handshakeManager!!.pokes
+    }
+    check(pokes(byCommand = true) == 1) { "the command left the started arm listening only" }
+    check(pokes(byCommand = false) == 0) { "a Settings Save poked the phone" }
+    check(pokes(byCommand = true, started = false) == 0) { "the command poked through a stopped arm" }
+    check(pokes(byCommand = true, rebuilt = true) == 0) { "the command poked the replaced arm" }
+}
+fun cableAttemptEndsTheAsk() {
+    Service().use { s ->
+        s.wakeAsked = true // a WiFi tap whose phone never joined
+        check(s.standDownWireless(ArbiterClaim(ArbiterOwner.USB, "USB switch of phone")))
+        s.giveBack(wireless = true, usb = false) // the plug formed no session
+        s.main.drain(); s.main.advanceBy(1500); s.main.drain()
+        check(s.armAsks == listOf(false)) { "the give-back after a failed plug still carried the ask: ${s.armAsks}" }
+    }
+    Service().use { s ->
+        s.wakeAsked = true
+        s.standDownWireless(ArbiterClaim(ArbiterOwner.MANUAL, "a manual connect"))
+        check(s.wakeAsked) { "a manual claim dropped the user's ask" }
+    }
+}
 fun main() {
+    requestsSetTheAsk()
+    println("PASS: gh-1434 each request entry sets the wake ask")
+    commandWakesTheArm()
+    println("PASS: gh-1434 the start wireless command wakes the phone through a started arm")
+    cableAttemptEndsTheAsk()
+    println("PASS: gh-1434 a USB stand-down ends the wake ask")
+    sessionClearsWakeAsk()
+    println("PASS: gh-1434 a session clears the wake ask")
     Service().use { s ->
         s.startObserver()
         val calls = s.handsFreeHold.calls

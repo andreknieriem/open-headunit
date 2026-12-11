@@ -1286,16 +1286,4 @@ class NativeDriverSelectionPolicyTest {
         assertEquals(HoldStep.NONE, gate.dial("b", now).step)
         assertFalse(gate.state.waits("b"))
     }
-
-    @Test
-    fun `the start-up driver check stands down only after a Self Mode or USB session still offered`() {
-        fun yields(self: Boolean = false, selfChosen: Boolean = true, usb: Boolean = false, usbChosen: Boolean = true) =
-            NativeDriverSelectionPolicy.startupCheckYields(self, selfChosen, usb, usbChosen)
-        assertTrue(yields(self = true))
-        assertFalse(yields(self = true, selfChosen = false))
-        assertTrue(yields(usb = true))
-        assertFalse(yields(usb = true, usbChosen = false))
-        // A wireless last session, or none, keeps the start-up poke.
-        assertFalse(yields())
-    }
 }

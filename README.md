@@ -128,6 +128,7 @@ Open Headunit supports three ways to run CarPlay:
 
 ## Changelog
 ### 4.2.0
+- Car Launcher: pass straight back to the active Android Auto projection when returning from an OEM screen / foreign app (e.g. NTG, factory radio, reverse camera) via `HOME`, while still staying on the Home screen after intentional backgrounding or a direct Home press (#1430)
 - Navigation: pass the route destination address (`destination` extra) from instrument-cluster `NavigationState` through `NAVIGATION_UPDATE` broadcasts (#1428), thanks to @andreanicoletto
 - Automation: start the AAP message loop from `AapService` for `no_ui` sessions and hold back automatic `ProjectionActivityRequest` raises until projection is explicitly opened, so audio, navigation broadcasts, and second-screen streams run in the background (#1418), thanks to @andreanicoletto
 - Second screen (network output): allow receivers with non-standard panel shapes to specify the visible picture size (`aux-network-picture-width` / `aux-network-picture-height`) so Android Auto centers the map inside that sub-frame (#1419), thanks to @andreanicoletto

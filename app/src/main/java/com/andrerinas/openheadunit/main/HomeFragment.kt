@@ -2754,12 +2754,15 @@ class HomeFragment : Fragment() {
             AppLog.i("HomeFragment: driver selection skipped, wireless is not a chosen connection mode")
             return false
         }
-        if (NativeDriverSelectionPolicy.startupCheckYieldsToSelfMode(
-                lastWasSelfMode = HomeUiHelper.lastConnection(appSettings) == HomePrimaryPolicy.Connection.SELF,
+        val lastConnection = HomeUiHelper.lastConnection(appSettings)
+        if (NativeDriverSelectionPolicy.startupCheckYields(
+                lastWasSelfMode = lastConnection == HomePrimaryPolicy.Connection.SELF,
                 selfModeChosen = appSettings.showsSelf(),
+                lastWasUsb = lastConnection == HomePrimaryPolicy.Connection.USB,
+                usbChosen = appSettings.showsUsb(),
             )
         ) {
-            AppLog.i("HomeFragment: driver check skipped, the last session was Self Mode")
+            AppLog.i("HomeFragment: driver check skipped, the last session was $lastConnection")
             return false
         }
         val adapter = BluetoothHelper.getBluetoothAdapter(requireContext())

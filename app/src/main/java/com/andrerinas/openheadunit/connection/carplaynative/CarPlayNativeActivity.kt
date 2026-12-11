@@ -318,7 +318,9 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
 
     private fun dispatchCarPlayKey(keyCode: Int, isDown: Boolean): Boolean {
         val btLink = App.provide(this).commManager.btMediaLinkForKeys()
-        val report = CarPlayHidInput.reportForKey(keyCode, isDown, settings.mediaKeyRouting, btLink) ?: return false
+        val report = CarPlayHidInput.reportForKey(
+            keyCode, isDown, settings.mediaKeyRouting, btLink, settings.keyBindings,
+        ) ?: return false
         return if (usingWireless) {
             wirelessManager?.sendHidReport(report.uid, report.bytes) == true
         } else {

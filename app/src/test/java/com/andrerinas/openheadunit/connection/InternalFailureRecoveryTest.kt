@@ -76,17 +76,23 @@ class InternalFailureRecoveryTest {
     }
 
     @Test fun selfModeSessionIsRememberedAsSelfModeNotWifi() = runBlocking {
-        for (loopback in listOf(true, false)) Fixture().use { f ->
+        // Both paths: AA 17.4+ Self Mode dials 127.0.0.1:5277 (connectIp), older AA dials us (connectSocket).
+        for (accepted in listOf(false, true)) for (loopback in listOf(true, false)) Fixture().use { f ->
+            val ip = if (loopback) "127.0.0.1" else "192.168.1.5"
             mockConstruction(SocketProjectionConnection::class.java) { connection, _ ->
                 runBlocking { `when`(connection.connect()).thenReturn(true) }
                 `when`(connection.isLoopbackPeer).thenReturn(loopback)
             }.use {
-                invoke(f.manager, "connectSocket",
+                if (accepted) invoke(f.manager, "connectSocket",
                     arrayOf(Socket::class.java, Pair::class.java, ConnectionState.Disconnected::class.java),
                     mock(Socket::class.java), null, null)
+                else invoke(f.manager, "connectIp",
+                    arrayOf(String::class.java, Int::class.javaPrimitiveType!!, ConnectionState.Disconnected::class.java),
+                    ip, 5277, null)
             }
             val type = if (loopback) Settings.CONNECTION_TYPE_SELF else Settings.CONNECTION_TYPE_WIFI
-            verify(f.settings).saveLastConnection(type, "", "")
+            val savedIp = if (loopback || accepted) "" else ip
+            verify(f.settings).saveLastConnection(type, savedIp, "")
             // The home's main button follows this record.
             `when`(f.settings.lastConnectionType).thenReturn(type)
             val shown = if (loopback) HomePrimaryPolicy.Connection.SELF else HomePrimaryPolicy.Connection.WIFI

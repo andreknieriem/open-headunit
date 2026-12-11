@@ -977,7 +977,9 @@ class CommManager(
                 }
                 if (opened) {
                     physicalConnectionReached = true
-                    settings.saveLastConnection(type = Settings.CONNECTION_TYPE_WIFI, ip = ip)
+                    // Self Mode on AA 17.4+ dials 127.0.0.1:5277 here.
+                    if (candidate.isLoopbackPeer) settings.saveLastConnection(type = Settings.CONNECTION_TYPE_SELF)
+                    else settings.saveLastConnection(type = Settings.CONNECTION_TYPE_WIFI, ip = ip)
                     markConnected()
                 } else {
                     disconnect(sendByeBye = false, isUserExit = false, honorKillOnDisconnect = false)

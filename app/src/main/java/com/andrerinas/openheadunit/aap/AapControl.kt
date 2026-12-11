@@ -81,7 +81,7 @@ internal class AapControlMedia(
                         AppLog.i("Video focus PROJECTED requested while the projection is not showing; it will be granted when the surface is ready")
                     }
                 } else if (answer == SecondaryVideoFocusPolicy.Answer.RUN_EXIT_ACTION) {
-                    AppLog.i("Video Focus NATIVE received. User clicked Exit in Android Auto.")
+                    AppLog.i("AapControlMedia: Video Focus NATIVE received (reason: ${focusRequest.reason}, audioMode=${aapAudio.currentAudioMode()}). Running the exit action.")
                     val ctx = aapTransport.context
                     val settings = App.provide(ctx).settings
                     when (settings.aaExitAction) {

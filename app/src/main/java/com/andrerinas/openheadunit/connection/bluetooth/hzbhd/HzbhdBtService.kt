@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.os.Build
 import android.os.IBinder
 import android.os.Looper
 import android.os.Parcel
@@ -50,10 +51,13 @@ class HzbhdBtService(context: Context) {
         if (current != null && current.isBinderAlive && current === verified) return null
         close()
         var mismatch = false
+        val seen = ArrayList<Pair<String, String>>()
         for (candidate in candidates()) {
-            val descriptor = runCatching { candidate.second.interfaceDescriptor }.getOrNull()
+            val (descriptor, error) = readDescriptor(candidate.second)
+            seen.add(candidate.first to HzbhdBtServicePolicy.describeDescriptor(descriptor, error))
+            lastRoutes = seen.toList()
             if (descriptor != HzbhdBtServicePolicy.DESCRIPTOR) {
-                logOther(candidate.first, descriptor, everyTime = !undo)
+                logOther(candidate.first, HzbhdBtServicePolicy.describeDescriptor(descriptor, error), everyTime = false)
                 mismatch = true
                 continue
             }
@@ -72,6 +76,36 @@ class HzbhdBtService(context: Context) {
         }
         close()
         return if (mismatch) Failure.DESCRIPTOR_MISMATCH else Failure.NO_SERVICE
+    }
+
+    /**
+     * Reads each route's descriptor and nothing else: no transaction, no probe, no flag. Returns
+     * the cached routes while a binder is open. Run it off the main thread.
+     */
+    fun readDescriptors(): List<Pair<String, String>> = synchronized(lock) {
+        if (onMainThread()) { AppLog.w("HzbhdBtService: readDescriptors refused on the main thread."); return emptyList() }
+        val current = binder
+        if (current != null && current.isBinderAlive && current === verified) return lastRoutes
+        close()
+        val missing = ArrayList<String>()
+        val found = candidates(missing)
+        vendorBuild = readVendorBuild()
+        AppLog.i("HzbhdBtService: vendor package ${HzbhdBtServicePolicy.PACKAGE} $vendorBuild, " +
+            "no binder from: ${if (missing.isEmpty()) "none" else missing.joinToString()}.")
+        val seen = ArrayList<Pair<String, String>>()
+        for (candidate in found) {
+            val (descriptor, error) = readDescriptor(candidate.second)
+            val text = HzbhdBtServicePolicy.describeDescriptor(descriptor, error)
+            seen.add(candidate.first to text)
+            if (descriptor == HzbhdBtServicePolicy.DESCRIPTOR) {
+                AppLog.i("HzbhdBtService: route ${candidate.first}, descriptor matches.")
+            } else {
+                logOther(candidate.first, text, everyTime = true)
+            }
+        }
+        lastRoutes = seen
+        close()
+        seen
     }
 
     /** Sends in order and stops at the first failure. Call [open] first and get null. */
@@ -109,14 +143,31 @@ class HzbhdBtService(context: Context) {
     }
 
     /** The explicit bind first, then the ServiceManager names, each as (route, binder). */
-    private fun candidates(): List<Pair<String, IBinder>> {
+    private fun candidates(missing: MutableList<String>? = null): List<Pair<String, IBinder>> {
         val list = ArrayList<Pair<String, IBinder>>()
         bind()?.let { list.add("bindService" to it) }
         val names = (HzbhdBtServicePolicy.SERVICE_NAMES +
             BluetoothHelper.listBluetoothServices().filter { it.startsWith(HzbhdBtServicePolicy.SERVICE_NAME_PREFIX) }).distinct()
-        for (name in names) BluetoothHelper.serviceBinder(name)?.let { list.add("ServiceManager $name" to it) }
+        for (name in names) {
+            val found = BluetoothHelper.serviceBinder(name)
+            if (found != null) list.add("ServiceManager $name" to found) else missing?.add(name)
+        }
         return list
     }
+
+    /** The descriptor, or the simple name of the exception when the read threw. */
+    private fun readDescriptor(target: IBinder): Pair<String?, String?> = try {
+        target.interfaceDescriptor to null
+    } catch (e: Exception) {
+        null to e.javaClass.simpleName
+    }
+
+    @Suppress("DEPRECATION")
+    private fun readVendorBuild(): String = runCatching {
+        val info = appContext.packageManager.getPackageInfo(HzbhdBtServicePolicy.PACKAGE, 0)
+        val code = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+        "${info.versionName} ($code), build ${Build.DISPLAY}"
+    }.getOrDefault("version unknown, build ${Build.DISPLAY}")
 
     private fun bind(): IBinder? {
         val got = arrayOfNulls<IBinder>(1)
@@ -139,7 +190,7 @@ class HzbhdBtService(context: Context) {
         return got[0]
     }
 
-    /** Every session start logs it, so a reporter's log always names an unknown interface. */
+    /** [readDescriptors] logs each route once per session, so a reporter's log names an unknown interface. */
     private fun logOther(route: String, descriptor: String?, everyTime: Boolean) {
         if (!logged.add("$route|$descriptor") && !everyTime) return
         AppLog.i("HzbhdBtService: $route has descriptor $descriptor, not the one we speak.")
@@ -172,6 +223,12 @@ class HzbhdBtService(context: Context) {
     private fun onMainThread() = Looper.myLooper() == Looper.getMainLooper()
 
     private var verified: IBinder? = null
+
+    /** Reports for the log; nothing reads them to decide. */
+    @Volatile var lastRoutes: List<Pair<String, String>> = emptyList()
+        private set
+    @Volatile var vendorBuild: String = "not read"
+        private set
 
     companion object {
         private const val BIND_WAIT_MS = 3_000L

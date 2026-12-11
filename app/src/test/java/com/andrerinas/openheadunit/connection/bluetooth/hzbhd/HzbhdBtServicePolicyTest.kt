@@ -181,6 +181,47 @@ class HzbhdBtServicePolicyTest {
     }
 
     @Test
+    fun `describeDescriptor names a descriptor, a null answer and a failed read`() {
+        assertEquals("com.x.IFoo", HzbhdBtServicePolicy.describeDescriptor("com.x.IFoo", null))
+        assertEquals("none", HzbhdBtServicePolicy.describeDescriptor(null, null))
+        assertEquals("no answer (DeadObjectException)", HzbhdBtServicePolicy.describeDescriptor(null, "DeadObjectException"))
+    }
+
+    @Test
+    fun `describeDescriptor cuts a long descriptor`() {
+        assertEquals(120, HzbhdBtServicePolicy.describeDescriptor("a".repeat(300), null).length)
+    }
+
+    @Test
+    fun `the verdict lists the routes read on any failure`() {
+        val routes = listOf("bindService" to "com.x.IFoo", "ServiceManager hzbhd_BtService" to "none")
+        val list = " (bindService=com.x.IFoo, ServiceManager hzbhd_BtService=none)"
+        assertEquals("hzbhd not used: the service has another interface$list",
+            HzbhdBtServicePolicy.verdict(Failure.DESCRIPTOR_MISMATCH, routes, false))
+        assertEquals("hzbhd not used: no phone to act on$list",
+            HzbhdBtServicePolicy.verdict(Failure.NO_TARGET, routes, false))
+        assertEquals("hzbhd not used: no hzbhd Bluetooth service answered",
+            HzbhdBtServicePolicy.verdict(Failure.NO_SERVICE, emptyList(), false))
+        assertEquals(list, HzbhdBtServicePolicy.routesText(routes))
+        assertEquals("", HzbhdBtServicePolicy.routesText(emptyList()))
+    }
+
+    @Test
+    fun `the verdict for success and for the silent hold`() {
+        assertEquals("hzbhd in use", HzbhdBtServicePolicy.verdict(null, listOf("a" to "b"), false))
+        assertEquals("hzbhd not used: no hzbhd Bluetooth service answered, silent hold on",
+            HzbhdBtServicePolicy.verdict(Failure.NO_SERVICE, emptyList(), true))
+    }
+
+    @Test
+    fun `settingsText names both settings`() {
+        assertEquals("stay in Android Auto during calls on, keep calls on the phone on", HzbhdBtServicePolicy.settingsText(true, true))
+        assertEquals("stay in Android Auto during calls on, keep calls on the phone off", HzbhdBtServicePolicy.settingsText(true, false))
+        assertEquals("stay in Android Auto during calls off, keep calls on the phone on", HzbhdBtServicePolicy.settingsText(false, true))
+        assertEquals("stay in Android Auto during calls off, keep calls on the phone off", HzbhdBtServicePolicy.settingsText(false, false))
+    }
+
+    @Test
     fun `markerFor reads which actions were sent`() {
         val sent = HzbhdBtServicePolicy.beginActions(true, true, phone)
         assertEquals(Marker(phone, bubble = true, hfp = true), HzbhdBtServicePolicy.markerFor(phone, sent))

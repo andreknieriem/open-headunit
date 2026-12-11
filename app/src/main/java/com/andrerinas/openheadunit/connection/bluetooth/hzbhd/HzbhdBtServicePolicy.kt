@@ -146,4 +146,28 @@ object HzbhdBtServicePolicy {
 
     /** Keep calls went off mid-session after DISABLE_HFP ran: give the hands-free back. */
     fun undoHfpNow(hfpRan: Boolean, keepCalls: Boolean): Boolean = hfpRan && !keepCalls
+
+    private const val DESCRIPTOR_LOG_MAX = 120
+
+    /** Log text for a route's answer: the descriptor cut short, `none`, or the error of a failed read. */
+    fun describeDescriptor(descriptor: String?, error: String?): String = when {
+        error != null -> "no answer ($error)"
+        descriptor == null -> "none"
+        else -> descriptor.take(DESCRIPTOR_LOG_MAX)
+    }
+
+    /** One line for the log: whether the vendor route is in use, and on a failure what each route answered. */
+    fun verdict(failure: Failure?, routes: List<Pair<String, String>>, holdOn: Boolean): String {
+        val base = if (failure == null) "hzbhd in use" else "hzbhd not used: ${failure.text}${routesText(routes)}"
+        return if (holdOn) "$base, silent hold on" else base
+    }
+
+    /** The routes read, as ` (<route>=<descriptor>, ...)`, or empty when none was read. */
+    fun routesText(routes: List<Pair<String, String>>): String =
+        if (routes.isEmpty()) "" else routes.joinToString(", ", " (", ")") { "${it.first}=${it.second}" }
+
+    fun settingsText(raise: Boolean, keep: Boolean): String =
+        "stay in Android Auto during calls ${onOff(raise)}, keep calls on the phone ${onOff(keep)}"
+
+    private fun onOff(value: Boolean) = if (value) "on" else "off"
 }

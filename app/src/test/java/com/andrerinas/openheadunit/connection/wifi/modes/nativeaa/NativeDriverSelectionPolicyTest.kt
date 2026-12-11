@@ -1688,4 +1688,11 @@ class NativeDriverSelectionPolicyTest {
             assertEquals(mode, NativeDriverSelectionPolicy.gateMode(mode, moduleCarries = false))
         }
     }
+
+    @Test
+    fun `the start-up driver check stands down only after a Self Mode session the user still offers`() {
+        assertTrue(NativeDriverSelectionPolicy.startupCheckYieldsToSelfMode(lastWasSelfMode = true, selfModeChosen = true))
+        assertFalse(NativeDriverSelectionPolicy.startupCheckYieldsToSelfMode(lastWasSelfMode = true, selfModeChosen = false))
+        assertFalse(NativeDriverSelectionPolicy.startupCheckYieldsToSelfMode(lastWasSelfMode = false, selfModeChosen = true))
+    }
 }

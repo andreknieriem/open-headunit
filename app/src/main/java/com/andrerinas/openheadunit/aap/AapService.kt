@@ -515,6 +515,15 @@ class AapService : Service() {
     @Volatile
     var userExitedAA = false
 
+    /** A person, a command or the phone asked for wireless, so the automatic wake rule no longer holds.
+     *  Cleared when a session forms or a USB claim stands wireless down. */
+    @Volatile var wakeAsked = false
+        set(value) {
+            field = value
+            // An ask from any entry ends the held arm's ARMED display at once.
+            if (value) ConnectionStageTracker.holdWake(false)
+        }
+
     /**
      * Whether this session was ended at the head unit with the network deliberately left up, so the
      * re-arm does not wake the phone straight back into the session the user just ended.
@@ -1650,6 +1659,7 @@ class AapService : Service() {
                             Esp32RelaySession.notifyProjection(true)
                         }
                         (wifiLauncherManager.active as? WifiLauncherNative)?.onSessionSecured()
+                        wakeAsked = false
                         quiesceWirelessForWiredSession()
                         StationStandDown.onSessionLive(this@AapService, wifiLockHeldForMs())
                         projectionRaisesThisSession = 0
@@ -1671,6 +1681,7 @@ class AapService : Service() {
                         }
                         quiesceWirelessForWiredSession() // The flow is conflated: HandshakeComplete can be skipped.
                         (wifiLauncherManager.active as? WifiLauncherNative)?.onSessionSecured()
+                        wakeAsked = false
                         StationStandDown.onSessionLive(this@AapService, wifiLockHeldForMs())
                         // Backstop for a skipped Connected; a no-op once onConnected released it.
                         stopDummyVpn(DummyVpnPolicy.Reason.SELF_MODE_SESSION_LIVE)
@@ -2715,6 +2726,8 @@ class AapService : Service() {
                 (wifiLauncherManager.active as? WifiLauncherNative)?.handshakeManager?.cancelPoke()
                 return false
             }
+            // A cable attempt is newer than a wireless ask, so the give-back after it listens again.
+            if (by.owner == ConnectionPriorityPolicy.Owner.USB) wakeAsked = false
             // stop() clears the status pill, so on Main it runs before the claimer reports its stage.
             if (Looper.myLooper() == Looper.getMainLooper()) wifiLauncherManager.stop()
             else serviceScope.launch { wifiLauncherManager.stop() }
@@ -3815,6 +3828,11 @@ class AapService : Service() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        if (!ServiceStopWaitPolicy.restartsOnTaskRemoved(destroyIsUserStop)) {
+            AppLog.i("AapService: onTaskRemoved after the user's Stop, not restarting")
+            super.onTaskRemoved(rootIntent)
+            return
+        }
         AppLog.i("AapService: onTaskRemoved — attempting restart")
         try {
             val restartIntent = Intent(this, AapService::class.java)
@@ -4158,7 +4176,14 @@ class AapService : Service() {
                 }
             }
             ACTION_START_WIRELESS        -> {
+                val byCommand = intent?.getBooleanExtra(EXTRA_BY_COMMAND, false) == true
+                if (byCommand) wakeAsked = true
+                val armed = (wifiLauncherManager.active as? WifiLauncherNative)?.takeIf { wifiLauncherManager.activeIsStarted }
                 startWirelessForSettings()
+                // A started arm with the same setup refuses the re-arm, so the command wakes the phone through it.
+                if (byCommand && armed != null && wifiLauncherManager.active === armed) {
+                    armed.handshakeManager?.takeIf { it.isStarted() }?.triggerPoke()
+                }
             }
             ACTION_START_WIRELESS_SCAN   -> {
                 val settings = App.provide(this).settings
@@ -4220,6 +4245,7 @@ class AapService : Service() {
                 val byCommand = intent?.getBooleanExtra(EXTRA_BY_COMMAND, false) == true
                 val mac = if (byCommand) commandPokeTarget(intent) else intent?.getStringExtra(EXTRA_MAC)
                 if (byCommand && mac == null) return START_STICKY
+                wakeAsked = true
                 if (mac != null) {
                     AppLog.i("AapService: Received manual Native-AA poke request for $mac")
                     // [FIX] Reset exit flags so the subsequent connection is accepted

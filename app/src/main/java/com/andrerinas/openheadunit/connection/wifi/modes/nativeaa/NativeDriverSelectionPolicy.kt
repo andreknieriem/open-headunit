@@ -421,6 +421,13 @@ object NativeDriverSelectionPolicy {
     }
 
     /**
+     * Whether the start-up driver check stands down because the last session was Self Mode.
+     * Without this every app start poked a phone and the home showed WiFi, not the Self Mode the user picked.
+     */
+    fun startupCheckYieldsToSelfMode(lastWasSelfMode: Boolean, selfModeChosen: Boolean): Boolean =
+        lastWasSelfMode && selfModeChosen
+
+    /**
      * Whether a wake attempt on this phone may claim the full screen straight away.
      *
      * A phone with no live Bluetooth link has to be woken first and may never answer, so the

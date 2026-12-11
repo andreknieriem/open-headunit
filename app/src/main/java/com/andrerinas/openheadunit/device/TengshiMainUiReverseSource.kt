@@ -28,6 +28,8 @@ internal class TengshiMainUiReverseSource(context: Context) : TengshiReverseSour
     private val main = Handler(Looper.getMainLooper())
     private var scheduler: ScheduledExecutorService? = null
     private var worker: java.util.concurrent.ExecutorService? = null
+    // The stock-screen ask has its own thread so a slow ask never queues the tick's reads behind it.
+    private var asker: java.util.concurrent.ExecutorService? = null
     @Volatile private var binder: IBinder? = null
     @Volatile private var active = false
     private var pending: Future<Int>? = null
@@ -47,6 +49,7 @@ internal class TengshiMainUiReverseSource(context: Context) : TengshiReverseSour
         val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "Tengshi-reverse-call").apply { isDaemon = true } }
         this.scheduler = scheduler
         this.worker = worker
+        asker = Executors.newSingleThreadExecutor { r -> Thread(r, "Tengshi-stock-ask").apply { isDaemon = true } }
         try {
             app.bindService(bindIntent(), connection, Context.BIND_AUTO_CREATE)
         } catch (e: SecurityException) {
@@ -84,12 +87,35 @@ internal class TengshiMainUiReverseSource(context: Context) : TengshiReverseSour
         return null
     }
 
+    override fun askStockScreen() {
+        val asker = asker ?: return
+        try {
+            asker.execute {
+                try {
+                    val service = binder ?: throw RemoteException("not bound")
+                    val mode = transactWorkMode(service)
+                    if (TengshiReverseCameraHack.stockScreenAllowed(mode)) {
+                        enterActivity(service, TengshiReverseCameraHack.STOCK_SCREEN_MODE)
+                        AppLog.i("TengshiMainUi: stock screen asked (work mode $mode)")
+                    } else {
+                        AppLog.i("TengshiMainUi: stock screen not asked (work mode $mode)")
+                    }
+                } catch (e: Exception) {
+                    AppLog.i("TengshiMainUi: stock screen call failed (${e.javaClass.simpleName}: ${e.message})")
+                }
+            }
+        } catch (e: java.util.concurrent.RejectedExecutionException) {
+            AppLog.i("TengshiMainUi: stock screen call failed (source stopped)")
+        }
+    }
+
     override fun stop() {
         if (stopped) return
         stopped = true
         active = false
         scheduler?.shutdownNow()
         worker?.shutdownNow()
+        asker?.shutdownNow()
         try { app.unbindService(connection) } catch (_: IllegalArgumentException) {}
         binder = null
     }
@@ -99,6 +125,8 @@ internal class TengshiMainUiReverseSource(context: Context) : TengshiReverseSour
         private const val CALL_TIMEOUT_MS = 400L
         private const val DESCRIPTOR = "com.ts.main.common.ITsCommon"
         private const val TRANSACTION_GET_REVERSE_STATE = 8
+        private const val TRANSACTION_GET_WORK_MODE = 10
+        private const val TRANSACTION_ENTER_ACTIVITY = 36
         private const val PROBE_TIMEOUT_MS = 3_000L
 
         private fun bindIntent() = Intent("android.intent.action.MAIN_UI").setComponent(
@@ -115,6 +143,38 @@ internal class TengshiMainUiReverseSource(context: Context) : TengshiReverseSour
                 }
                 reply.readException()
                 return reply.readInt()
+            } finally {
+                reply.recycle()
+                data.recycle()
+            }
+        }
+
+        private fun transactWorkMode(service: IBinder): Int {
+            val data = Parcel.obtain()
+            val reply = Parcel.obtain()
+            try {
+                data.writeInterfaceToken(DESCRIPTOR)
+                if (!service.transact(TRANSACTION_GET_WORK_MODE, data, reply, 0)) {
+                    throw RemoteException("transaction 10 refused")
+                }
+                reply.readException()
+                return reply.readInt()
+            } finally {
+                reply.recycle()
+                data.recycle()
+            }
+        }
+
+        private fun enterActivity(service: IBinder, mode: Int) {
+            val data = Parcel.obtain()
+            val reply = Parcel.obtain()
+            try {
+                data.writeInterfaceToken(DESCRIPTOR)
+                data.writeInt(mode)
+                if (!service.transact(TRANSACTION_ENTER_ACTIVITY, data, reply, 0)) {
+                    throw RemoteException("transaction 36 refused")
+                }
+                reply.readException()
             } finally {
                 reply.recycle()
                 data.recycle()
@@ -146,7 +206,12 @@ internal class TengshiMainUiReverseSource(context: Context) : TengshiReverseSour
                     return false
                 }
                 val state = transact(service.get()!!)
-                AppLog.i("TengshiMainUi: probe ok, reverse reads $state")
+                val workMode = try {
+                    transactWorkMode(service.get()!!).toString()
+                } catch (e: Exception) {
+                    "unreadable"
+                }
+                AppLog.i("TengshiMainUi: probe ok, reverse reads $state, work mode reads $workMode")
                 return true
             } catch (e: Exception) {
                 AppLog.i("TengshiMainUi: probe failed (${e.javaClass.simpleName}: ${e.message})")

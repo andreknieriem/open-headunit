@@ -7,6 +7,8 @@ internal interface TengshiReverseSource {
     /** [onReading] gets the reverse state, or null when MainUI did not answer, with its time. */
     fun start(onReading: (Int?, Long) -> Unit)
     fun stop()
+    /** Asks MainUI to show its stock screen again. Never blocks the caller. */
+    fun askStockScreen()
 }
 
 /** Holds our screens behind the rear camera while com.ts.MainUI reports reverse. */
@@ -22,12 +24,14 @@ internal class TengshiReverseCameraHack(
     private var wasHolding = false
     // The camera covers us only after the first reading of 1, so only a return after a departure counts.
     private var leftFront = false
+    private var stockAsked = false
     private var suppression: VideoSuppression? = null
 
     override fun start() {
         check(!stopped) { "Stopped Tengshi hack cannot be restarted" }
         if (active) return
         active = true
+        stockAsked = false
         hold.arm(clock())
         wasHolding = true
         source.start(::onReading)
@@ -53,7 +57,10 @@ internal class TengshiReverseCameraHack(
             if (hold.lastValue != value) {
                 AppLog.i("TengshiReverse: MainUI reverse state ${hold.lastValue ?: "?"} -> $value")
             }
-            if (value == 0) leftFront = false
+            if (value == 0) {
+                leftFront = false
+                stockAsked = false
+            }
             hold.record(value, atMs)
         }
         val holding = hold.holds(atMs)
@@ -62,7 +69,14 @@ internal class TengshiReverseCameraHack(
         if (reverse && !inFront) leftFront = true
         if (reverse && inFront && leftFront) {
             leftFront = false
-            AppLog.i("TengshiReverse: the projection came back while reverse reads 1 (${hold.returnCause(atMs)})")
+            val cause = hold.returnCause(atMs)
+            AppLog.i("TengshiReverse: the projection came back while reverse reads 1 ($cause)")
+            if (asksStockScreen(cause, stockAsked)) {
+                stockAsked = true
+                AppLog.i("TengshiReverse: the camera closed in reverse with no start of ours, asking MainUI for its stock screen")
+                hold.markOwed(opensProjection = true)
+                source.askStockScreen()
+            }
         }
         if (reverse && !inFront) {
             if (suppression == null) suppression = video.acquireSuppression("Tengshi reverse camera")
@@ -85,5 +99,12 @@ internal class TengshiReverseCameraHack(
 
     companion object {
         const val ID = "tengshi_mainui.reverse_camera_hold"
+        // Work mode 12 (EXD) is what TSBenz units report; GotoExdMode shows their camera.
+        const val STOCK_SCREEN_MODE = 12
+
+        fun asksStockScreen(cause: ReverseCameraHold.ReturnCause, askedThisReverse: Boolean): Boolean =
+            cause == ReverseCameraHold.ReturnCause.UNIT && !askedThisReverse
+
+        fun stockScreenAllowed(workMode: Int?): Boolean = workMode == STOCK_SCREEN_MODE
     }
 }

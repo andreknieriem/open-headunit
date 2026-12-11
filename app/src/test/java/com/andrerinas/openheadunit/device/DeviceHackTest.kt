@@ -3,6 +3,7 @@ package com.andrerinas.openheadunit.device
 import com.andrerinas.openheadunit.utils.AppLog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -304,6 +305,74 @@ class DeviceHackTest {
     }
 
     @Test
+    fun `Tengshi asks for the stock screen once when the unit ends the camera in reverse`() {
+        tengshi()
+        reverse.emit(1, t)
+        inFront = true
+        reverse.emit(1, t + 250)
+        assertEquals(1, reverse.stockAsks)
+        inFront = false
+        reverse.emit(1, t + 500)
+        inFront = true
+        reverse.emit(1, t + 750)
+        assertEquals(1, reverse.stockAsks)
+        reverse.emit(0, t + 1000)
+        inFront = false
+        reverse.emit(1, t + 2000)
+        inFront = true
+        reverse.emit(1, t + 2250)
+        assertEquals(2, reverse.stockAsks)
+    }
+
+    @Test
+    fun `Tengshi does not ask for the stock screen at the reverse edge`() {
+        tengshi()
+        inFront = true
+        for (at in 0L..750L step 250L) reverse.emit(1, t + at)
+        assertEquals(0, reverse.stockAsks)
+    }
+
+    @Test
+    fun `Tengshi does not ask for the stock screen after a start of ours or the user's`() {
+        tengshi()
+        reverse.emit(1, t)
+        tengshiHold.noteAutoRaise(t + 100)
+        inFront = true
+        reverse.emit(1, t + 250)
+        assertEquals(0, reverse.stockAsks)
+        reverse.emit(0, t + 500)
+        inFront = false
+        reverse.emit(1, t + 5000)
+        tengshiHold.noteStart(t + 5100)
+        inFront = true
+        reverse.emit(1, t + 5250)
+        assertEquals(0, reverse.stockAsks)
+    }
+
+    @Test
+    fun `Tengshi owes the projection after it asks for the stock screen`() {
+        tengshi()
+        reverse.emit(1, t)
+        inFront = true
+        reverse.emit(1, t + 250)
+        assertEquals(1, reverse.stockAsks)
+        reverse.emit(0, t + 2000)
+        reverse.emit(0, t + 3000)
+        assertEquals(listOf(ReverseCameraHold.Owed.PROJECTION to "reverse read 0"), replays)
+    }
+
+    @Test
+    fun `Tengshi asks for the stock screen only in work mode 12`() {
+        assertTrue(TengshiReverseCameraHack.stockScreenAllowed(12))
+        for (mode in listOf(0, 5, 6)) assertFalse(TengshiReverseCameraHack.stockScreenAllowed(mode))
+        assertFalse(TengshiReverseCameraHack.stockScreenAllowed(null))
+        assertTrue(TengshiReverseCameraHack.asksStockScreen(ReverseCameraHold.ReturnCause.UNIT, false))
+        assertFalse(TengshiReverseCameraHack.asksStockScreen(ReverseCameraHold.ReturnCause.UNIT, true))
+        assertFalse(TengshiReverseCameraHack.asksStockScreen(ReverseCameraHold.ReturnCause.OURS, false))
+        assertFalse(TengshiReverseCameraHack.asksStockScreen(ReverseCameraHold.ReturnCause.USER, false))
+    }
+
+    @Test
     fun `Tengshi names who brought the projection back`() {
         val hold = ReverseCameraHold()
         assertEquals(ReverseCameraHold.ReturnCause.UNIT, hold.returnCause(t))
@@ -454,6 +523,7 @@ class DeviceHackTest {
             TengshiReverseCameraHack(video, object : TengshiReverseSource {
                 override fun start(onReading: (Int?, Long) -> Unit) = throw IllegalStateException("no bind")
                 override fun stop() {}
+                override fun askStockScreen() {}
             }, hold) { t }
         }
         assertThrows(IllegalStateException::class.java) { manager.reconcile(listOf(spec)) }
@@ -478,12 +548,24 @@ class DeviceHackTest {
         assertTrue(replays.isEmpty())
         assertEquals(listOf(true, false), suppressChanges)
         assertThrows(IllegalStateException::class.java) { hack.start() }
+        // A successor arms the shared hold while the old hack still gets readings: a full
+        // departure and return must change nothing.
+        tengshiHold.arm(t + 300)
+        reverse.emit(1, t + 400)
+        inFront = true
+        reverse.emit(1, t + 500)
+        assertEquals(0, reverse.stockAsks)
+        assertNull(tengshiHold.lastValue)
+        assertEquals(listOf(true, false), suppressChanges)
+        assertTrue(replays.isEmpty())
     }
 
     private class FakeReverse : TengshiReverseSource {
         private var listener: ((Int?, Long) -> Unit)? = null
         override fun start(onReading: (Int?, Long) -> Unit) { listener = onReading }
         override fun stop() {}
+        var stockAsks = 0
+        override fun askStockScreen() { stockAsks++ }
         fun emit(value: Int?, at: Long) = listener!!(value, at)
     }
 

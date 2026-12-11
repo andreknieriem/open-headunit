@@ -35,6 +35,9 @@ object TsMainUiAudioChannel {
         Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "TsMainUi").apply { isDaemon = true } }
     }
     private var current: Request? = null
+    /** The last work mode this replaced with 0, so the reverse camera still knows the stock screen's mode. */
+    @Volatile internal var replacedMode: Int? = null
+        private set
 
     fun isPresent(context: Context): Boolean = present ?: runCatching {
         context.packageManager.getPackageInfo(MAINUI_PACKAGE, 0)
@@ -118,6 +121,7 @@ object TsMainUiAudioChannel {
                     AppLog.i("TsMainUiAudioChannel: MainUI work mode is already 0 ($reason)")
                     return
                 }
+                replacedMode = before
                 transact(service, TRANSACTION_ENTER_MODE, { it.writeInt(WORK_MODE_ANDROID) }) {}
                 AppLog.i("TsMainUiAudioChannel: MainUI work mode $before -> ${workMode(service)} ($reason)")
             } catch (e: Exception) {

@@ -1333,6 +1333,7 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        isForeground = true
         SettingsActivity.onMainScreenResumed()
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
         window.peekDecorView()?.let { v ->
@@ -1348,12 +1349,23 @@ class MainActivity : BaseActivity() {
         isOrientationReceiverRegistered = true
 
         // If an Android Auto session is active, bring the projection activity to front. As the
-        // unit's launcher the home is the base screen and the session keeps running behind it, so
-        // there the projection is opened from the main button. Without this, moving the projection
-        // to the background looked like it restarted the session two seconds later.
-        if (App.provide(this).commManager.isConnected && !App.isPiPActive &&
-            !AapProjectionActivity.isForeground && !CarLauncherManager.isDefaultLauncher(this)
+        // unit's launcher the home is the base screen and intentional backgrounding stays here;
+        // if a foreign app (e.g. OEM NTG / radio / reverse camera) covered projection and then
+        // returned via HOME, hand straight back to projection.
+        val sessionConnected = App.provide(this).commManager.isConnected
+        if (!sessionConnected) {
+            AapProjectionActivity.userMovedToHome = false
+            AapProjectionActivity.coveredByOtherApp = false
+        } else if (LauncherProjectionResumePolicy.shouldResumeOnMainResume(
+                isConnected = true,
+                isPiPActive = App.isPiPActive,
+                projectionForeground = AapProjectionActivity.isForeground,
+                isDefaultLauncher = CarLauncherManager.isDefaultLauncher(this),
+                userMovedToHome = AapProjectionActivity.userMovedToHome,
+                coveredByOtherApp = AapProjectionActivity.coveredByOtherApp
+            )
         ) {
+            AapProjectionActivity.coveredByOtherApp = false
             AppLog.i("MainActivity: Active session detected, bringing projection to front")
             bringProjectionToFront()
         }
@@ -1628,6 +1640,7 @@ class MainActivity : BaseActivity() {
 
     override fun onPause() {
         super.onPause()
+        isForeground = false
         runDeferredServiceStart()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setTurnScreenOn(false)
         if (isOrientationReceiverRegistered) {
@@ -1766,6 +1779,8 @@ class MainActivity : BaseActivity() {
          * and mistakenly treat a real failure as the initial state.
          */
         @Volatile var hasAdvancedToActiveState: Boolean = false
+
+        @Volatile var isForeground: Boolean = false
 
         const val ACTION_RECREATE_MAIN = "com.andrerinas.openheadunit.ACTION_RECREATE_MAIN"
     }

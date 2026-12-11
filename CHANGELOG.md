@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.0
+- Navigation: pass the route destination address (`destination` extra) from instrument-cluster `NavigationState` through `NAVIGATION_UPDATE` broadcasts (#1428), thanks to @andreanicoletto
 - Automation: start the AAP message loop from `AapService` for `no_ui` sessions and hold back automatic `ProjectionActivityRequest` raises until projection is explicitly opened, so audio, navigation broadcasts, and second-screen streams run in the background (#1418), thanks to @andreanicoletto
 - Second screen (network output): allow receivers with non-standard panel shapes to specify the visible picture size (`aux-network-picture-width` / `aux-network-picture-height`) so Android Auto centers the map inside that sub-frame (#1419), thanks to @andreanicoletto
 - Calls: raise the projection screen during calls on any connected session (not just Self Mode / FYT), add a "Keep calls on the phone" switch (off by default, via silent HFP hold), and integrate the hzbhd / Boda AC8257 vendor Bluetooth service (`SET_AA_DEVICE`, `DISABLE_HFP`) with automatic fallback (#1417), thanks to @o-jcardenass

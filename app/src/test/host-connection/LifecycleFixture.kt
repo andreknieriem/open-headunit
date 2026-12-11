@@ -168,6 +168,7 @@ private class ObserverFixture(
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val usbLauncherManager = Usb()
     private var hasEverConnected = false
+    private var wakeAsked = false
     private var projectingSinceMs = 0L
     private var projectionRaisesThisSession = 0
     private var unprojectedEndsInARow = 0

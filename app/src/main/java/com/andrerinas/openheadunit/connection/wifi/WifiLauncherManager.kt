@@ -8,6 +8,7 @@ import com.andrerinas.openheadunit.connection.ConnectionArbiter
 import com.andrerinas.openheadunit.connection.ConnectionStage
 import com.andrerinas.openheadunit.connection.ConnectionStageTracker
 import com.andrerinas.openheadunit.connection.wifi.direct.NativeBringUpReentryPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.AutomaticWakePolicy
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.utils.Settings
@@ -96,6 +97,7 @@ open class WifiLauncherManager(val service: AapService) {
             throw IllegalArgumentException("newLauncher.manager is different instance")
         if (active == newLauncher)
             throw IllegalArgumentException("newLauncher is already active")
+        if (userRequested) service.wakeAsked = true
 
         // Informational rather than debug: this refusal is why a documented re-arm could do
         // nothing at all, and a reporter's log is at INFO.
@@ -200,6 +202,11 @@ open class WifiLauncherManager(val service: AapService) {
         if (newLauncher.mode == WifiLauncherMode.MANUAL) {
             ConnectionStageTracker.clear()
         } else {
+            // A held automatic wake listens only, so the network steps must not read as connecting.
+            ConnectionStageTracker.holdWake(
+                newLauncher.mode == WifiLauncherMode.NATIVE && !service.wakeAsked &&
+                    !AutomaticWakePolicy.wakes(App.provide(service).settings.lastConnectionType)
+            )
             ConnectionStageTracker.beginAttempt(ConnectionStage.ARMED)
         }
 

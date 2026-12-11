@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.connection
 
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -141,4 +142,37 @@ class ConnectionStageTrackerTest {
         assertNull(ConnectionStageTracker.stage.value)
     }
 
+    @Test
+    fun `a held wake shows the network steps as armed until something is on its way`() {
+        val home = com.andrerinas.openheadunit.main.HomePrimaryPolicy
+        fun card() = home.decide(com.andrerinas.openheadunit.main.HomePrimaryPolicy.Input(
+            chosen = setOf(com.andrerinas.openheadunit.main.HomePrimaryPolicy.Connection.USB, com.andrerinas.openheadunit.main.HomePrimaryPolicy.Connection.WIFI),
+            lastConnection = null, usbPhoneDetected = false, sessionActive = false,
+            reconnectTarget = null, wifiScanning = false, stage = ConnectionStageTracker.stage.value))
+
+        ConnectionStageTracker.holdWake(true)
+        ConnectionStageTracker.beginAttempt(ConnectionStage.ARMED)
+        ConnectionStageTracker.report(ConnectionStage.PREPARING_NETWORK)
+        ConnectionStageTracker.report(ConnectionStage.CREATING_NETWORK)
+        assertEquals(ConnectionStage.ARMED, ConnectionStageTracker.stage.value)
+        assertNotEquals(com.andrerinas.openheadunit.main.HomePrimaryPolicy.Status.CONNECTING, card().status)
+        assertEquals(true, ConnectionStageTracker.wakeHeld)
+
+        ConnectionStageTracker.report(ConnectionStage.WAKING_PHONE)
+        assertEquals(ConnectionStage.WAKING_PHONE, ConnectionStageTracker.stage.value)
+        assertEquals(false, ConnectionStageTracker.wakeHeld)
+        ConnectionStageTracker.report(ConnectionStage.CREATING_NETWORK)
+        assertEquals(ConnectionStage.WAKING_PHONE, ConnectionStageTracker.stage.value)
+
+        ConnectionStageTracker.holdWake(true)
+        ConnectionStageTracker.clear()
+        assertEquals(false, ConnectionStageTracker.wakeHeld)
+        ConnectionStageTracker.beginAttempt(ConnectionStage.PREPARING_NETWORK)
+        assertEquals(ConnectionStage.PREPARING_NETWORK, ConnectionStageTracker.stage.value)
+
+        ConnectionStageTracker.holdWake(false)
+        ConnectionStageTracker.beginAttempt(ConnectionStage.PREPARING_NETWORK)
+        assertEquals(ConnectionStage.PREPARING_NETWORK, ConnectionStageTracker.stage.value)
+        assertEquals(com.andrerinas.openheadunit.main.HomePrimaryPolicy.Status.CONNECTING, card().status)
+    }
 }

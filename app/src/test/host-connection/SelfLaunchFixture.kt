@@ -261,6 +261,7 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     private fun maybeAutoResumePlaybackOnReconnect() {}
     private fun syncCarMode(state: CommManager.ConnectionState) {}
     // SELF_END_POLICY
+    var superTaskRemovedCalls = 0
     // WAKE_ASKED
     val armAsks = mutableListOf<Boolean>()
     var cancelPokeCalls = 0
@@ -283,6 +284,7 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
         }
         return START_STICKY
     }
+    // TASK_REMOVED
     // OBSERVER
     val network = ConnectivityManager()
     var modern = false
@@ -349,9 +351,21 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
         const val ACTION_NATIVE_AA_POKE = "poke"
         const val EXTRA_BY_COMMAND = "by-command"
         const val EXTRA_MAC = "mac"
+        var destroyIsUserStop = false
     }
 }
 
+fun taskRemovalKeepsUserStop() {
+    Service().use { s ->
+        Service.destroyIsUserStop = true
+        s.onTaskRemoved(null)
+        check(s.homeCommands.isEmpty()) { "a user Stop was undone: ${s.homeCommands.size} restart(s)" }
+        Service.destroyIsUserStop = false
+        s.onTaskRemoved(null)
+        check(s.homeCommands.size == 1) { "a swipe without Stop restarts: ${s.homeCommands.size}" }
+        check(s.superTaskRemovedCalls == 2)
+    }
+}
 fun sessionClearsWakeAsk() {
     for (formed in listOf(CommManager.ConnectionState.HandshakeComplete, CommManager.ConnectionState.TransportStarted)) {
         Service().use { s ->
@@ -418,6 +432,8 @@ fun main() {
     println("PASS: gh-1434 a USB stand-down ends the wake ask")
     sessionClearsWakeAsk()
     println("PASS: gh-1434 a session clears the wake ask")
+    taskRemovalKeepsUserStop()
+    println("PASS: gh-1434 task removal keeps the user's Stop")
     Service().use { s ->
         s.startObserver()
         val calls = s.handsFreeHold.calls

@@ -58,6 +58,7 @@ for marker, file, declaration in [
     ('START_ACTION', 'aap/AapService.kt', 'ACTION_START_SELF_MODE       ->'),
     ('CANCEL_ACTION', 'aap/AapService.kt', 'ACTION_CANCEL_WIRELESS       ->'),
     ('STAND_DOWN', 'aap/AapService.kt', 'override fun standDownWireless('),
+    ('TASK_REMOVED', 'aap/AapService.kt', 'override fun onTaskRemoved('),
     ('GIVE_BACK', 'aap/AapService.kt', 'override fun giveBack('),
     ('START_WIRELESS_ACTION', 'aap/AapService.kt', 'ACTION_START_WIRELESS        ->'),
 ]:
@@ -70,6 +71,8 @@ for marker, file, declaration in [
         code = (code.replace('override fun standDownWireless(by: ConnectionArbiter.Claim)', 'fun standDownWireless(by: ArbiterClaim)')
                 .replace('ConnectionPriorityPolicy.Owner.', 'ArbiterOwner.')
                 .replace('(wifiLauncherManager.active as? WifiLauncherNative)?.handshakeManager?.cancelPoke()', 'cancelPokeCalls++'))
+    if marker == 'TASK_REMOVED':
+        code = code.replace('override fun onTaskRemoved(', 'fun onTaskRemoved(').replace('super.onTaskRemoved(rootIntent)', 'superTaskRemovedCalls++')
     if marker == 'GIVE_BACK':
         code = code.replace('override fun giveBack(', 'fun giveBack(')
     fixture = fixture.replace('// ' + marker + '\n', code + '\n')
@@ -90,6 +93,8 @@ fixture = fixture.replace('// SELF_END_POLICY\n', policy + '\n')
 (OUT / 'SelfModeDisconnectPolicy.kt').write_text((SRC / 'connection/self/SelfModeDisconnectPolicy.kt').read_text()
     .replace('package com.andrerinas.openheadunit.connection.self', 'package selflaunch'))
 (OUT / 'SelfLaunchFixture.kt').write_text(fixture)
+(OUT / 'ServiceStopWaitPolicy.kt').write_text((SRC / 'aap/ServiceStopWaitPolicy.kt').read_text()
+    .replace('package com.andrerinas.openheadunit.aap', 'package selflaunch'))
 (OUT / 'ProjectionRaiseDeadlinePolicy.kt').write_text((SRC / 'aap/ProjectionRaiseDeadlinePolicy.kt').read_text()
     .replace('package com.andrerinas.openheadunit.aap', 'package selflaunch'))
 for name in ['SelfLaunchCoalescePolicy.kt', 'SelfLaunchTimeoutPolicy.kt']:

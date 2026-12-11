@@ -21,4 +21,7 @@ object ServiceStopWaitPolicy {
      */
     fun waitsForWirelessTeardown(sessionConnected: Boolean, wirelessLauncherActive: Boolean): Boolean =
         sessionConnected && wirelessLauncherActive
+
+    /** A task removal restarts the service, unless the user's Stop is what ends it. */
+    fun restartsOnTaskRemoved(destroyIsUserStop: Boolean): Boolean = !destroyIsUserStop
 }

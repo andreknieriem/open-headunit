@@ -3828,6 +3828,11 @@ class AapService : Service() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        if (!ServiceStopWaitPolicy.restartsOnTaskRemoved(destroyIsUserStop)) {
+            AppLog.i("AapService: onTaskRemoved after the user's Stop, not restarting")
+            super.onTaskRemoved(rootIntent)
+            return
+        }
         AppLog.i("AapService: onTaskRemoved — attempting restart")
         try {
             val restartIntent = Intent(this, AapService::class.java)

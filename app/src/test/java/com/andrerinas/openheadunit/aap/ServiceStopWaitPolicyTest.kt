@@ -62,4 +62,10 @@ class ServiceStopWaitPolicyTest {
         }
         assertEquals(1, waits)
     }
+
+    @Test
+    fun `a user Stop is not undone by the task removal`() {
+        assertFalse(ServiceStopWaitPolicy.restartsOnTaskRemoved(destroyIsUserStop = true))
+        assertTrue(ServiceStopWaitPolicy.restartsOnTaskRemoved(destroyIsUserStop = false))
+    }
 }

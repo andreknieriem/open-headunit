@@ -1551,6 +1551,16 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     override fun onStop() {
         super.onStop()
         AppLog.i("AapProjectionActivity: onStop")
+        if (com.andrerinas.openheadunit.main.LauncherProjectionResumePolicy.shouldMarkCoveredOnStop(
+                isFinishing = isFinishing,
+                isChangingConfigurations = isChangingConfigurations,
+                isPiPActive = App.isPiPActive,
+                userMovedToHome = userMovedToHome,
+                mainActivityForeground = MainActivity.isForeground
+            )
+        ) {
+            coveredByOtherApp = true
+        }
         if (!DecoderCoverPolicy.shouldReleaseOnCover(App.isPiPActive, isChangingConfigurations)) return
         watchdogHandler.removeCallbacks(releaseDecoderAfterCoverRunnable)
         watchdogHandler.postDelayed(releaseDecoderAfterCoverRunnable, DecoderCoverPolicy.KEEP_DECODER_MS)
@@ -1570,6 +1580,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         super.onResume()
         isForeground = true
         userLeftDeliberately = false
+        userMovedToHome = false
+        coveredByOtherApp = false
         // Again here: the setting may have changed in the settings screen.
         applyShowOverLockScreen()
         refreshLockedInput("resume")
@@ -2460,6 +2472,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // user reported being dropped into the factory launcher with the session left behind. When
         // this app is the home app, it is named, so the projection goes behind our own home screen.
         val isHome = CarLauncherManager.isDefaultLauncher(this)
+        userMovedToHome = true
+        coveredByOtherApp = false
         val startMain = if (isHome) {
             Intent(this, MainActivity::class.java).apply {
                 action = Intent.ACTION_MAIN
@@ -3380,6 +3394,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
          */
         @Volatile var pendingStatusText: String? = null
 
+        /** Set when the user explicitly sends projection to Home / Background via Exit menu or AA Exit. */
+        @Volatile var userMovedToHome: Boolean = false
+
+        /** Set when projection stopped behind a foreign app (e.g. OEM NTG / radio), not our own Home. */
+        @Volatile var coveredByOtherApp: Boolean = false
+
         fun intent(context: Context): Intent {
             val aapIntent = Intent(context, AapProjectionActivity::class.java)
             aapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -3387,6 +3407,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
 
         fun minimizeToHome(context: Context) {
+            userMovedToHome = true
+            coveredByOtherApp = false
             try {
                 val homeIntent = Intent(Intent.ACTION_MAIN).apply {
                     addCategory(Intent.CATEGORY_HOME)
@@ -3399,6 +3421,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
 
         fun returnToAppHome(context: Context) {
+            userMovedToHome = true
+            coveredByOtherApp = false
             try {
                 val mainIntent = Intent(context, MainActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)

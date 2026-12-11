@@ -246,7 +246,7 @@ object AppLog {
 class Settings{
  var useAacAudio=false;var killOnDisconnect=false;var useLibusb=false;var debugUsbReadFault=false
  fun saveLastConnection(type:Int,ip:String="",usbDevice:String=""){}
- companion object{const val CONNECTION_TYPE_WIFI=1;const val CONNECTION_TYPE_USB=2}
+ companion object{const val CONNECTION_TYPE_WIFI=1;const val CONNECTION_TYPE_USB=2;const val CONNECTION_TYPE_SELF=3}
 }
 class AudioDecoder { var session=0; fun captureCleanup():()->Unit = {} }
 class AapAudio(decoder:AudioDecoder,private val settings:Settings){

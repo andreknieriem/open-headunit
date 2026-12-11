@@ -878,8 +878,10 @@ class CommManager(
                 if (opened) {
                     physicalConnectionReached = true
                     // [FIX] Don't overwrite NEARBY connection type with WIFI + localhost IP (::1)
+                    // Self Mode arrives here too, over loopback: saving it as WiFi made the home offer WiFi.
                     if (socket !is NearbySocket) {
-                        settings.saveLastConnection(type = Settings.CONNECTION_TYPE_WIFI, ip = socket.inetAddress?.hostAddress ?: "")
+                        if (candidate.isLoopbackPeer) settings.saveLastConnection(type = Settings.CONNECTION_TYPE_SELF)
+                        else settings.saveLastConnection(type = Settings.CONNECTION_TYPE_WIFI, ip = socket.inetAddress?.hostAddress ?: "")
                     }
                     markConnected()
                 } else {

@@ -118,6 +118,7 @@ object HomeUiHelper {
     fun lastConnection(settings: Settings): Connection? = when (settings.lastConnectionType) {
         Settings.CONNECTION_TYPE_USB -> Connection.USB
         Settings.CONNECTION_TYPE_WIFI, Settings.CONNECTION_TYPE_NEARBY -> Connection.WIFI
+        Settings.CONNECTION_TYPE_SELF -> Connection.SELF
         else -> null
     }
 

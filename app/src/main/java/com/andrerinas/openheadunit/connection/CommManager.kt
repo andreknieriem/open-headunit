@@ -257,6 +257,18 @@ class CommManager(
     /** Whether the keymap screen is learning a key. Null in tests that build no AppComponent. */
     var keyLearning: (() -> Boolean)? = null
 
+    /** A CarPlay box session: it takes the keys while it is live and no Android Auto transport runs. */
+    interface BoxKeyTarget {
+        val isLive: Boolean
+        fun sendKey(logicalCode: Int, isPress: Boolean)
+    }
+
+    /** Set by AapService when it makes the box manager. */
+    @Volatile var boxKeys: BoxKeyTarget? = null
+
+    private fun liveBoxKeys(): BoxKeyTarget? =
+        if (_connectionState.value is ConnectionState.TransportStarted) null else boxKeys?.takeIf { it.isLive }
+
     /** Callback for audio focus state changes (isPlaying). Set by AapService. */
     var onAudioFocusStateChanged: ((Boolean) -> Unit)? = null
 
@@ -1428,7 +1440,7 @@ class CommManager(
      *         re-send it, and passing it on would be the double skip the de-duplication exists for.
      */
     fun sendKey(keyCode: Int, isPress: Boolean, downTime: Long? = null, source: String = "unknown"): Boolean {
-        if (_connectionState.value !is ConnectionState.TransportStarted) {
+        if (_connectionState.value !is ConnectionState.TransportStarted && liveBoxKeys() == null) {
             return true
         }
 
@@ -1488,7 +1500,7 @@ class CommManager(
         source: String = "unknown",
         physicalCode: Int? = null
     ): Boolean {
-        if (_connectionState.value !is ConnectionState.TransportStarted) {
+        if (_connectionState.value !is ConnectionState.TransportStarted && liveBoxKeys() == null) {
             return true
         }
         var logicalCode = code
@@ -1541,6 +1553,13 @@ class CommManager(
         if (toSystem) {
             if (decision.releaseFirst) dispatchToSystem(logicalCode, false, downTime)
             dispatchToSystem(logicalCode, isPress, downTime)
+            return true
+        }
+
+        val box = liveBoxKeys()
+        if (box != null) {
+            if (decision.releaseFirst) box.sendKey(logicalCode, false)
+            box.sendKey(logicalCode, isPress)
             return true
         }
 

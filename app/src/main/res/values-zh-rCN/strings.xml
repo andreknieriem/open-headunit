@@ -879,6 +879,7 @@
     <string name="scan_with_wireless_helper">请使用手机上 Wireless Helper 的二维码扫描器扫描此二维码。</string>
     <string name="share_hotspot_qr_error">无法获取当前的 Wi-Fi 热点凭据。请确保热点已开启，且已启用位置信息。</string>
     <string name="carplay_box_title">CarPlay 盒子(实验性)</string>
+    <string name="carplay_box_plug_phone">请将 iPhone 连接到 CarPlay 盒子</string>
     <string name="carplay_box_description">打开已插入的 CarPlay 盒子。请保持此应用开启。尚未在 iPhone 上测试。</string>
     <string name="carplay_native_header">原生 CarPlay(实验性)</string>
     <string name="carplay_native_title">通过 USB 使用原生 CarPlay</string>

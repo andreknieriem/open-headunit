@@ -75,6 +75,15 @@ object CarPlayBoxLinkSession {
         else -> false
     }
 
+    enum class WaitPanel { PLUG_PHONE, CONNECTING, NONE }
+
+    /** What covers the box screen until the phone's first picture, so the screen is never blank. */
+    fun waitPanel(phase: Phase, videoSeen: Boolean): WaitPanel = when {
+        videoSeen -> WaitPanel.NONE
+        (phase as? Phase.Linked)?.phoneConnected == true -> WaitPanel.CONNECTING
+        else -> WaitPanel.PLUG_PHONE
+    }
+
     fun reduce(state: State, event: Event, nowMs: Long): Result {
         if (state.phase is Phase.Ended) return Result(state, emptyList())
         if (state.phase is Phase.Idle && event != Event.Started) return Result(state, emptyList())

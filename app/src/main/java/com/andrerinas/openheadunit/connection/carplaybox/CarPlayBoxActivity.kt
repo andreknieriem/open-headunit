@@ -4,11 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.lifecycle.lifecycleScope
 import com.andrerinas.openheadunit.App
@@ -22,6 +24,7 @@ import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.decoder.video.VideoSurfaceKind
 import com.andrerinas.openheadunit.view.IProjectionView
 import com.andrerinas.openheadunit.view.ProjectionView
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /** Shows a CarPlay box session full screen. It follows the box session, never the Android Auto state. */
@@ -82,6 +85,21 @@ class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
         lifecycleScope.launch {
             box.videoSize.collect { size -> if (size != null) fitView(size.first, size.second) }
         }
+        val waitOverlay = findViewById<View>(R.id.carplay_loading_overlay)
+        val waitText = findViewById<TextView>(R.id.carplay_loading_text)
+        findViewById<View>(R.id.carplay_loading_cancel).setOnClickListener {
+            manager?.stop("user exit")
+            finish()
+        }
+        lifecycleScope.launch {
+            box.state.combine(box.videoSize) { phase, size ->
+                CarPlayBoxLinkSession.waitPanel(phase, size != null)
+            }.collect { panel ->
+                waitOverlay.visibility = if (panel == CarPlayBoxLinkSession.WaitPanel.NONE) View.GONE else View.VISIBLE
+                if (panel == CarPlayBoxLinkSession.WaitPanel.PLUG_PHONE) waitText.setText(R.string.carplay_box_plug_phone)
+                if (panel == CarPlayBoxLinkSession.WaitPanel.CONNECTING) waitText.setText(R.string.carplay_connecting)
+            }
+        }
     }
 
     private fun handleOemReturn() {
@@ -120,6 +138,18 @@ class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
                 projectionView.layoutParams = lp
             }
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val edge = event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP
+        if (edge && CarPlayBoxKeyPolicy.screenTakes(event.keyCode, settings.keyBindings) &&
+            App.provide(this).commManager.sendKey(
+                event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.downTime, "carplay-box",
+            )
+        ) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     private fun onTouch(event: MotionEvent): Boolean {

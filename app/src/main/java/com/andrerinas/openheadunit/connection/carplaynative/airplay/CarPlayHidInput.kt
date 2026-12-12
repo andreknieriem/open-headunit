@@ -1,6 +1,8 @@
 package com.andrerinas.openheadunit.connection.carplaynative.airplay
 
 import android.view.KeyEvent
+import com.andrerinas.openheadunit.input.InputAction
+import com.andrerinas.openheadunit.input.KeyBindingPolicy
 import com.andrerinas.openheadunit.input.MediaKeyRoutingPolicy
 import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
 
@@ -23,16 +25,23 @@ object CarPlayHidInput {
     }
 
     /**
-     * Converts [keyCode] + [isDown] to a CarPlay HID [Report], or `null` if the key should stay
-     * with Android / OEM firmware (e.g. volume keys, Back, or media keys when [mediaKeyRouting]
-     * leaves them to OEM Bluetooth).
+     * Converts [physicalKey] + [isDown], after Keymap [bindings], to a CarPlay HID [Report], or
+     * `null` if the key should stay with Android / OEM firmware (e.g. volume keys, Back, or media
+     * keys when [mediaKeyRouting] leaves them to OEM Bluetooth).
      */
     fun reportForKey(
-        keyCode: Int,
+        physicalKey: Int,
         isDown: Boolean,
         mediaKeyRouting: MediaKeyRoutingPolicy.Mode = MediaKeyRoutingPolicy.Mode.ALWAYS,
         btMediaLinkActive: Boolean? = null,
+        bindings: Map<Int, InputAction> = emptyMap(),
     ): Report? {
+        // A wheel key bound in Keymap goes on as its bound key; an Ignore or a local action sends nothing.
+        val keyCode = when (val bound = KeyBindingPolicy.resolve(bindings, physicalKey, isDown)) {
+            is KeyBindingPolicy.Resolution.SendToAa -> bound.logicalCode
+            KeyBindingPolicy.Resolution.Unbound -> physicalKey
+            else -> return null
+        }
         if (ProjectionKeyPolicy.isMediaKey(keyCode) &&
             !MediaKeyRoutingPolicy.shouldForward(mediaKeyRouting, true, btMediaLinkActive)
         ) {

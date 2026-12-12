@@ -1574,6 +1574,7 @@
     <string name="scan_with_wireless_helper">Pindai Kode QR ini menggunakan Pemindai QR di Wireless Helper pada ponsel Anda.</string>
     <string name="share_hotspot_qr_error">Tidak dapat mengambil kredensial hotspot Wi-Fi yang aktif. Pastikan hotspot Anda aktif dan Lokasi diaktifkan.</string>
     <string name="carplay_box_title">Kotak CarPlay (eksperimental)</string>
+    <string name="carplay_box_plug_phone">Colokkan iPhone Anda ke kotak CarPlay</string>
     <string name="carplay_box_description">Membuka kotak CarPlay yang terpasang. Biarkan aplikasi ini tetap terbuka. Belum diuji dengan iPhone.</string>
     <string name="carplay_native_header">CarPlay native (eksperimental)</string>
     <string name="carplay_native_title">CarPlay native lewat USB</string>

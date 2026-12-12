@@ -234,7 +234,10 @@ class AapService : Service() {
             },
             displaySize = { resources.displayMetrics.widthPixels to resources.displayMetrics.heightPixels },
             densityDpi = { resources.displayMetrics.densityDpi },
-        ).also { watchCarModeSource(it.state) }
+        ).also {
+            watchCarModeSource(it.state)
+            commManager.boxKeys = it
+        }
     }
 
     /** Brings the box screen up the way the AA raise does: directly, over other apps, or by notification. */
@@ -3842,7 +3845,10 @@ class AapService : Service() {
         deviceHackManager = null
         com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession.close(this)
         if (Build.VERSION.SDK_INT >= 26) WifiScanControl.end(this)
-        if (carPlayBoxLazy.isInitialized()) carPlayBoxLazy.value.stop("service ending")
+        if (carPlayBoxLazy.isInitialized()) {
+            carPlayBoxLazy.value.stop("service ending")
+            if (commManager.boxKeys === carPlayBoxLazy.value) commManager.boxKeys = null
+        }
         if (carPlayNativeLazy.isInitialized()) carPlayNativeLazy.value?.stop("service ending")
         if (carPlayWirelessLazy.isInitialized()) carPlayWirelessLazy.value?.stopAll()
         ConnectionArbiter.actions = null

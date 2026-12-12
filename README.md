@@ -127,6 +127,10 @@ Open Headunit supports three ways to run CarPlay:
 - CarPlay testing, stabilization & Wireless CarPlay UI integration
 
 ## Changelog
+### 4.2.1
+- Self Mode: detect when Android Auto lacks the car projection role on Android 13+ and display a clear Home screen banner (across all 26 locales) instead of a generic head unit server timeout (#1437), thanks to @o-jcardenass
+- Hotspot: detect when a restarted system hotspot comes back without a private IPv4 address (e.g. Allwinner T3 / API 25 ROMs) and latch teardown as unsafe so later session ends leave the hotspot running (#1433), thanks to @o-jcardenass
+
 ### 4.2.0
 - Apple CarPlay (experimental, verified on real hardware): supports USB CarPlay dongles, Native Wired USB CarPlay (userspace IPv6/TCP/UDP over USB CDC-NCM, no VPN required), and Native Wireless CarPlay (Bluetooth iAP2 + 5 GHz Wi-Fi Direct + mDNS + AirPlay; native modes require a user-supplied MFi identity) with Wireless AAC audio routing, Android Audio Focus & per-channel volume offsets, platform selector (Android Auto / Apple CarPlay / Both) with setup wizard & settings filtering, OEM "Return to Car" icon, HID steering-wheel/hardware keys, driver switching, and clean screen teardown on disconnect (#1374, #1386, #1389, #1391, #1396, #1414, #1427), thanks to @o-jcardenass for the initial implementation and TCP/unplug hardening
 - Calls: raise the projection screen during calls on any connected session (not just Self Mode / FYT), add a "Keep calls on the phone" switch (off by default, via silent HFP hold), and integrate the hzbhd / Boda AC8257 vendor Bluetooth service (`SET_AA_DEVICE`, `DISABLE_HFP`) with automatic fallback (#1417), thanks to @o-jcardenass

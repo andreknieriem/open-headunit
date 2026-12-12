@@ -1359,6 +1359,7 @@
     <string name="connection_issue_banner_video_link_too_slow">WiFi კავშირი ვიდეოსთვის ძალიან ნელი იყო, ამიტომ აპი ტელეფონს მაქსიმუმ 720p-ს და 30 FPS-ს სთხოვს. შეეხეთ, რომ უფრო დაბალი გარჩევადობა თავად დააყენოთ. 5 გჰც ქსელიც დაგეხმარებათ.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">ამ მოწყობილობამ თქვენ მიერ არჩეული 5 გჰც არხი ვერ გამოიყენა და აირჩია ისეთი, რომელსაც ზოგი ტელეფონი ვერ ხედავს. შეეხეთ, რომ WiFi Direct 2.4 გჰც-ზე გადაერთოს, რომელიც ყველგან მუშაობს.</string>
     <string name="connection_issue_banner_headunit_server_deaf">თქვენს ტელეფონზე Android Auto-ს მაგნიტოლის სერვერმა პასუხის გაცემა შეწყვიტა. ტელეფონზე გააჩერეთ და ხელახლა გაუშვით ის Android Auto-ს დეველოპერის პარამეტრებში.</string>
+    <string name="connection_issue_banner_aa_projection_role">ამ მოწყობილობაზე Android Auto-ს არ აქვს Android 13-ისა და უფრო ახალი ვერსიებისთვის საჭირო მანქანის პროექციის როლი, ამიტომ ავტონომიური რეჟიმის დაკავშირებისას ჩერდება. ავტონომიური რეჟიმი მუშაობს მხოლოდ იქ, სადაც Android Auto სისტემური აპია ამ როლით.</string>
     <string name="connection_issue_banner_hands_free_held">სხვა მოწყობილობა იყენებს ამ მოწყობილობის ჰენდსფრის კავშირს, რომელიც Android Auto-ს სჭირდება. გათიშეთ ის მოწყობილობა და ეს მოწყობილობა კავშირს ხელახლა შეეცდება.</string>
     <string name="connection_issue_banner_dismiss">დახურვა</string>
     <string name="auto_connect_pill_cancel">დაკავშირების შეწყვეტა</string>

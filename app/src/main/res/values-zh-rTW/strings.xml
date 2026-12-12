@@ -1374,6 +1374,7 @@
     <string name="connection_issue_banner_video_link_too_slow">Wi-Fi 連線速度過慢，無法傳輸影片，因此應用程式向手機要求最高 720p、30 FPS。輕觸以自行設定較低的解析度。使用 5 GHz 網路也有幫助。</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">本機不使用您選擇的 5 GHz 頻道，改選了部分手機看不到的頻道。輕觸以將 Wi-Fi Direct 切換為所有手機都能用的 2.4 GHz。</string>
     <string name="connection_issue_banner_headunit_server_deaf">手機上的 Android Auto 主機伺服器已停止回應。請在手機的 Android Auto 開發人員設定中將其停止，然後重新啟動。</string>
+    <string name="connection_issue_banner_aa_projection_role">此裝置上的 Android Auto 沒有 Android 13 以上版本所需的車用投影角色，因此在本機模式連線時會停止運作。本機模式僅適用於 Android Auto 為具備此角色之系統應用程式的裝置。</string>
     <string name="connection_issue_banner_hands_free_held">另一部裝置正在使用本機的免持連線，而 Android Auto 需要此連線。請中斷該裝置的連線，本機會再試一次。</string>
     <string name="connection_issue_banner_dismiss">關閉</string>
     <string name="auto_connect_pill_cancel">停止連線</string>

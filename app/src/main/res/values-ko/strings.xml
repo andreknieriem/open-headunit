@@ -1371,6 +1371,7 @@
     <string name="connection_issue_banner_video_link_too_slow">영상을 전송하기에 Wi-Fi 연결이 너무 느려서 앱이 휴대전화에 최대 720p, 30 FPS를 요청합니다. 더 낮은 해상도를 직접 설정하려면 탭하세요. 5 GHz 네트워크를 사용하면 도움이 됩니다.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">이 기기가 사용자가 지정한 5 GHz 채널을 사용하지 않고, 일부 휴대전화에서 감지할 수 없는 채널을 선택했습니다. 어디서나 작동하는 2.4 GHz로 Wi-Fi Direct를 전환하려면 탭하세요.</string>
     <string name="connection_issue_banner_headunit_server_deaf">휴대전화의 Android Auto 헤드유닛 서버가 응답하지 않습니다. 휴대전화의 Android Auto 개발자 설정에서 서버를 중지했다가 다시 시작하세요.</string>
+    <string name="connection_issue_banner_aa_projection_role">이 기기의 Android Auto에는 Android 13 이상에서 필요한 차량 프로젝션 역할이 없어 단독 모드가 연결되면 중지됩니다. 단독 모드는 Android Auto가 이 역할을 가진 시스템 앱일 때만 작동합니다.</string>
     <string name="connection_issue_banner_hands_free_held">Android Auto에 필요한 이 기기의 핸즈프리 연결을 다른 기기가 사용하고 있습니다. 해당 기기의 연결을 끊으면 이 기기가 Android Auto 연결을 다시 시도합니다.</string>
     <string name="connection_issue_banner_dismiss">닫기</string>
     <string name="auto_connect_pill_cancel">연결 중지</string>

@@ -1412,6 +1412,7 @@
     <string name="connection_issue_banner_video_link_too_slow">Die WLAN-Verbindung war zu langsam für das Video, daher fordert die App vom Smartphone höchstens 720p bei 30 FPS an. Tippe hier, um selbst eine niedrigere Auflösung festzulegen. Ein 5-GHz-Netzwerk hilft ebenfalls.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Dieses Gerät wollte den gewählten 5-GHz-Kanal nicht nutzen und hat einen gewählt, den manche Telefone nicht sehen. Tippe hier, um WiFi Direct auf 2,4 GHz umzustellen, das überall funktioniert.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Der Head-Unit-Server von Android Auto auf deinem Telefon antwortet nicht mehr. Stoppe ihn auf dem Telefon und starte ihn in den Entwicklereinstellungen von Android Auto erneut.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto auf diesem Gerät hat nicht die Rolle „Car Projection“, die Android 13 und höher verlangen. Deshalb wird es beendet, sobald sich der Self Mode verbindet. Der Self Mode funktioniert nur, wenn Android Auto eine System-App mit dieser Rolle ist.</string>
     <string name="connection_issue_banner_hands_free_held">Ein anderes Gerät nutzt die Freisprechverbindung dieses Geräts, die Android Auto braucht. Trenne das andere Gerät, dann versucht dieses Gerät es erneut.</string>
     <string name="connection_issue_banner_dismiss">Schließen</string>
     <string name="auto_connect_pill_cancel">Verbinden abbrechen</string>

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.connection.CommManager
@@ -164,6 +165,7 @@ class SelfLauncherManager(
 
             if (path == SelfLaunchPath.HEADUNIT_SERVER) {
                 AppLog.i("SelfMode: AA 17.4+ detected. Connecting directly to Headunit Server on 127.0.0.1:5277...")
+                logAaCdmReads(service)
                 launchers = arrayOf(
                     SelfLauncherV17_4(this@SelfLauncherManager, services)
                 )
@@ -440,6 +442,35 @@ class SelfLauncherManager(
         private const val VPN_TIMEOUT_MS = 120_000L
 
         const val AA_PACKAGE = "com.google.android.projection.gearhead"
+
+        private const val PERMISSION_CDM_PROFILE = "android.permission.REQUEST_COMPANION_PROFILE_AUTOMOTIVE_PROJECTION"
+        private const val PERMISSION_CDM_SELF_MANAGED = "android.permission.REQUEST_COMPANION_SELF_MANAGED"
+
+        /** Android Auto's CDM permission grants and install time; null when unreadable. */
+        fun aaRoleReads(context: Context): SelfLaunchRoutePolicy.AaRoleReads? = try {
+            val pm = context.packageManager
+            SelfLaunchRoutePolicy.AaRoleReads(
+                profileGranted = pm.checkPermission(PERMISSION_CDM_PROFILE, AA_PACKAGE) == PackageManager.PERMISSION_GRANTED,
+                selfManagedGranted = pm.checkPermission(PERMISSION_CDM_SELF_MANAGED, AA_PACKAGE) == PackageManager.PERMISSION_GRANTED,
+                aaUpdateTime = pm.getPackageInfo(AA_PACKAGE, 0).lastUpdateTime
+            )
+        } catch (e: Exception) {
+            null
+        }
+
+        /** Logs the CDM reads once per launch on API 33+, where the role can be missing. */
+        fun logAaCdmReads(service: Context) {
+            if (Build.VERSION.SDK_INT < 33) return
+            val reads = aaRoleReads(service) ?: return
+            val settings = App.provide(service).settings
+            val formed = SelfLaunchRoutePolicy.formedBefore(
+                reads, Build.VERSION.SDK_INT, settings.selfModeFormedAaUpdateTime, settings.selfModeFormedSdk)
+            AppLog.i("SelfMode: Android Auto CDM reads on API ${Build.VERSION.SDK_INT}: " +
+                "profile=${grantName(reads.profileGranted)} selfManaged=${grantName(reads.selfManagedGranted)} " +
+                "formedBefore=${if (formed) "yes" else "no"}")
+        }
+
+        fun grantName(granted: Boolean) = if (granted) "GRANTED" else "DENIED"
 
         /**
          * Which route the installed Android Auto takes; null when it is not installed.

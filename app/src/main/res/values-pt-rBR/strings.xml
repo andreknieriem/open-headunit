@@ -1378,6 +1378,7 @@
     <string name="connection_issue_banner_video_link_too_slow">A conexão Wi-Fi estava lenta demais para o vídeo, então o app pede ao celular no máximo 720p a 30 FPS. Toque para definir manualmente uma resolução mais baixa. Uma rede de 5 GHz também ajuda.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Esta unidade não usou o canal de 5 GHz escolhido e selecionou outro, que alguns celulares não conseguem ver. Toque para mudar o Wi-Fi Direct para 2,4 GHz, que funciona em qualquer celular.</string>
     <string name="connection_issue_banner_headunit_server_deaf">O servidor Headunit do Android Auto no celular parou de responder. No celular, pare-o e inicie-o de novo nas configurações do desenvolvedor do Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">O Android Auto neste dispositivo não tem a função de projeção veicular que o Android 13 ou superior exige, então ele para quando o modo autônomo se conecta. O modo autônomo só funciona onde o Android Auto é um app do sistema com essa função.</string>
     <string name="connection_issue_banner_hands_free_held">Outro dispositivo está usando a conexão de mãos livres desta unidade, da qual o Android Auto precisa. Desconecte esse dispositivo e a unidade tentará de novo.</string>
     <string name="connection_issue_banner_dismiss">Dispensar</string>
     <string name="auto_connect_pill_cancel">Parar a conexão</string>

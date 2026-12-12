@@ -20,6 +20,7 @@ class WirelessRearmPolicyTest {
         zbtTransport: Boolean = false,
         blinkTransport: Boolean = false,
         zjSocketTransport: Boolean = false,
+        sudingTransport: Boolean = false,
         ignoreExternalBt: Boolean = false,
         esp32Relay: Boolean = false,
         autoEnableHotspot: Boolean = false,
@@ -36,6 +37,7 @@ class WirelessRearmPolicyTest {
         externalBtZbtTransport = zbtTransport,
         externalBtBlinkTransport = blinkTransport,
         externalBtZjSocketTransport = zjSocketTransport,
+        externalBtSudingTransport = sudingTransport,
         nativeAaIgnoreExternalBt = ignoreExternalBt,
         esp32Relay = esp32Relay,
         autoEnableHotspot = autoEnableHotspot,
@@ -117,6 +119,7 @@ class WirelessRearmPolicyTest {
     @Test
     fun `the external Bluetooth module transport re-arms`() {
         assertTrue(WirelessRearmPolicy.requiresRearm(config(), config(zbtTransport = true)))
+        assertTrue(WirelessRearmPolicy.requiresRearm(config(), config(sudingTransport = true)))
     }
 
     @Test

@@ -3393,4 +3393,10 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("external-bt-zj-socket-transport", false)
         set(value) = prefs.edit().putBoolean("external-bt-zj-socket-transport", value).apply()
 
+    // Carry the Native AA handshake over Suding's sdsdk816 stack (/dev/rf_serial + /dev/socket/goc_rfcom).
+    // Off by default: the app also takes this route automatically when /dev/socket/goc_rfcom accepts a connect.
+    var externalBtSudingTransport: Boolean
+        get() = prefs.getBoolean("external-bt-suding-transport", false)
+        set(value) = prefs.edit().putBoolean("external-bt-suding-transport", value).apply()
+
 }

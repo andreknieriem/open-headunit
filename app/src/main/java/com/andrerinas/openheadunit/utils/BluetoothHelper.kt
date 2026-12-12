@@ -492,6 +492,8 @@ object BluetoothHelper {
         "vendor.bt.bdaddr",
         "persist.zj.BTmac",
         "persist.zlink.carplay.mac",
+        "persist.suding.bt.mac",
+        "sys.suding.bluetooth.local.mac",
         "sys.bt.bdaddr"
     )
 

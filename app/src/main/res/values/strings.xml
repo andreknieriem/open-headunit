@@ -1705,6 +1705,7 @@
     <string name="external_bt_module_last_phone">Last phone connected through the module</string>
     <string name="external_bt_blink_transport_description">Experimental, for FYT units whose phone pairs for calls with a separate Bluetooth module, such as DUDUAUTO on DUDUOS. The module carries the wireless Android Auto handshake, and the stock Car Link app normally answers it. With this chosen, this app answers instead, so calls stay on the module and the car speakers. Disable the stock Car Link app first (pm disable-user com.syu.carlink), or both read one channel.</string>
     <string name="external_bt_zj_socket_transport_description">For units whose ZJ Bluetooth module carries the wireless Android Auto handshake over a local socket (/dev/socket/zj_bt_socket). The app uses it by itself when that socket accepts a connection. Choose this only if your unit has the socket and the app does not see it.</string>
+    <string name="external_bt_suding_transport_description">For Suding and Carlinkit Tbox units whose external Bluetooth daemon (sdsdk816) reports connection state on /dev/rf_serial and carries the wireless Android Auto RFCOMM stream over /dev/socket/goc_rfcom. The app uses it automatically when that socket accepts a connection. Stop or disable SpeedPlay/AutoKit if both read /dev/rf_serial at the same time.</string>
     <string name="external_bt_blink_refused_stock_enabled">External Bluetooth module: the stock Car Link app is still enabled. Disable it (pm disable-user com.syu.carlink) or choose another Bluetooth link.</string>
     <string name="external_bt_blink_refused_stock_running">External Bluetooth module: the stock Car Link app is disabled but still running. Restart the unit.</string>
     <string name="external_bt_blink_refused_root">External Bluetooth module: opening the module\'s channel needs root on this unit, and root access was denied or is not available.</string>
@@ -1947,6 +1948,7 @@
     <string name="bt_link_this_unit">This unit\'s own Bluetooth</string>
     <string name="bt_link_zlink">Car Bluetooth module (ZLink)</string>
     <string name="bt_link_zj">Car Bluetooth module (ZJ)</string>
+    <string name="bt_link_suding">Car Bluetooth module (Suding)</string>
     <string name="bt_link_blink">Car Bluetooth module (FYT BLINK)</string>
     <string name="bt_link_esp32">ESP32 relay board</string>
     <string name="bt_link_esp32_unpaired">ESP32 relay board, not paired yet</string>

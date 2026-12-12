@@ -117,6 +117,7 @@ object SettingsBackupManager {
         "external-bt-zbt-transport" to ValueType.BOOLEAN,
         "external-bt-blink-transport" to ValueType.BOOLEAN,
         "external-bt-zj-socket-transport" to ValueType.BOOLEAN,
+        "external-bt-suding-transport" to ValueType.BOOLEAN,
         "device-specific-head-unit-model" to ValueType.STRING,
         "device-specific-pause-projection-on-reverse" to ValueType.BOOLEAN,
         "device-specific-lynk-co-wifi-ipcp" to ValueType.BOOLEAN,

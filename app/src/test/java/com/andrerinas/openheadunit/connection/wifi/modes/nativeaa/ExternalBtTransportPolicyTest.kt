@@ -269,8 +269,8 @@ class ExternalBtTransportPolicyTest {
 
     @Test
     fun `a connecting ZJ socket counts as a module`() {
-        assertTrue(ExternalBtTransportPolicy.externalModuleDetected(legacy(null, null), null, false, true))
-        assertFalse(ExternalBtTransportPolicy.externalModuleDetected(legacy(null, null), null, false, false))
+        assertTrue(ExternalBtTransportPolicy.externalModuleDetected(legacy(null, null), null, false, true, false))
+        assertFalse(ExternalBtTransportPolicy.externalModuleDetected(legacy(null, null), null, false, false, false))
     }
 
     @Test
@@ -502,7 +502,7 @@ class ExternalBtTransportPolicyTest {
     fun `a choice turns on its own switch and no other`() {
         for (choice in Choice.values()) {
             val s = ExternalBtTransportPolicy.switchesFor(choice)
-            val on = listOf(s.blink, s.zjSocket, s.zbt, s.androidRadio, s.esp32).count { it }
+            val on = listOf(s.blink, s.zjSocket, s.suding, s.zbt, s.androidRadio, s.esp32).count { it }
             assertEquals("$choice", if (choice == Choice.AUTOMATIC) 0 else 1, on)
             assertEquals("$choice", choice, ExternalBtTransportPolicy.choiceOf(s))
         }
@@ -526,6 +526,7 @@ class ExternalBtTransportPolicyTest {
         val expected = mapOf(
             Choice.BLINK to Route.BLINK,
             Choice.ZJ_SOCKET to Route.ZJ_SOCKET,
+            Choice.SUDING to Route.SUDING,
             Choice.ZBT to Route.ZBT,
             Choice.ANDROID_RADIO to Route.NORMAL
         )
@@ -533,7 +534,8 @@ class ExternalBtTransportPolicyTest {
             val s = ExternalBtTransportPolicy.switchesFor(choice)
             val chosen = ExternalBtTransportPolicy.route(
                 discovery, zbtTransportEnabled = s.zbt, ignoreExternalBt = s.androidRadio,
-                blinkTransportEnabled = s.blink, zjSocketEnabled = s.zjSocket
+                blinkTransportEnabled = s.blink, zjSocketEnabled = s.zjSocket,
+                sudingEnabled = s.suding
             )
             assertEquals("$choice", route, chosen)
         }
@@ -543,20 +545,126 @@ class ExternalBtTransportPolicyTest {
     fun `a plain unit is offered Automatic and the relay only`() {
         assertEquals(listOf(Choice.AUTOMATIC, Choice.ESP32), ExternalBtTransportPolicy.routeChoices(
             Choice.AUTOMATIC, moduleDetected = false, zbtOffered = false, zjOffered = false,
-            blinkOffered = false, esp32Supported = true))
+            blinkOffered = false, esp32Supported = true, sudingOffered = false))
     }
 
     @Test
     fun `a module unit is offered its own Bluetooth beside the module`() {
         assertEquals(listOf(Choice.AUTOMATIC, Choice.ANDROID_RADIO, Choice.ZBT, Choice.ESP32),
             ExternalBtTransportPolicy.routeChoices(Choice.AUTOMATIC, moduleDetected = true,
-                zbtOffered = true, zjOffered = false, blinkOffered = false, esp32Supported = true))
+                zbtOffered = true, zjOffered = false, blinkOffered = false, esp32Supported = true,
+                sudingOffered = false))
     }
 
     @Test
     fun `the choice in force stays offered without its evidence`() {
         assertEquals(listOf(Choice.AUTOMATIC, Choice.ZJ_SOCKET), ExternalBtTransportPolicy.routeChoices(
             Choice.ZJ_SOCKET, moduleDetected = false, zbtOffered = false, zjOffered = false,
-            blinkOffered = false, esp32Supported = false))
+            blinkOffered = false, esp32Supported = false, sudingOffered = false))
+    }
+
+    @Test
+    fun `a connecting Suding socket counts as a module and is offered in route choices`() {
+        assertTrue(ExternalBtTransportPolicy.externalModuleDetected(legacy(null, null), null, false, false, true))
+        assertEquals(
+            listOf(Choice.AUTOMATIC, Choice.ANDROID_RADIO, Choice.SUDING),
+            ExternalBtTransportPolicy.routeChoices(
+                Choice.AUTOMATIC, moduleDetected = true, zbtOffered = false, zjOffered = false,
+                blinkOffered = false, esp32Supported = false, sudingOffered = true
+            )
+        )
+    }
+
+    @Test
+    fun `suding route activates below ZBT, HCT, and ZJ when goc_rfcom connects or via explicit toggle`() {
+        val refusedZbt = legacy(evidence, false)
+        assertEquals(
+            Route.SUDING,
+            ExternalBtTransportPolicy.route(refusedZbt, false, false, sudingSocketConnects = true)
+        )
+        assertEquals(
+            Route.HCT,
+            ExternalBtTransportPolicy.route(
+                refusedZbt, false, false, hctServiceAvailable = true, sudingSocketConnects = true
+            )
+        )
+        assertEquals(
+            Route.ZJ_SOCKET,
+            ExternalBtTransportPolicy.route(
+                refusedZbt, false, false, zjSocketConnects = true, sudingSocketConnects = true
+            )
+        )
+        assertEquals(
+            Route.SUDING,
+            ExternalBtTransportPolicy.route(legacy(null, null), false, false, sudingEnabled = true)
+        )
+        assertTrue(ExternalBtTransportPolicy.usesExternalModule(Route.SUDING))
+        assertTrue(ExternalBtTransportPolicy.rearmsWithoutAndroidRadio(Route.SUDING))
+        assertFalse(
+            ExternalBtTransportPolicy.needsDaemonMeasurement(
+                legacy(evidence, null), false, false, sudingSocketConnects = true
+            )
+        )
+    }
+
+    @Test
+    fun `suding toggle requires both nodes off FYT and stays visible while enabled`() {
+        assertTrue(
+            ExternalBtTransportPolicy.showSudingToggle(
+                fytModuleEvidence = null,
+                controlNodePresent = true,
+                socketFilePresent = true,
+                enabled = false
+            )
+        )
+        assertFalse(
+            ExternalBtTransportPolicy.showSudingToggle(
+                fytModuleEvidence = null,
+                controlNodePresent = true,
+                socketFilePresent = false,
+                enabled = false
+            )
+        )
+        assertFalse(
+            ExternalBtTransportPolicy.showSudingToggle(
+                fytModuleEvidence = "/dev/auto_serial exists",
+                controlNodePresent = true,
+                socketFilePresent = true,
+                enabled = false
+            )
+        )
+        assertTrue(
+            ExternalBtTransportPolicy.showSudingToggle(
+                fytModuleEvidence = "/dev/auto_serial exists",
+                controlNodePresent = false,
+                socketFilePresent = false,
+                enabled = true
+            )
+        )
+    }
+
+    @Test
+    fun `a connecting socket stops further socket measurement after ZBT refusal`() {
+        val refusedZbt = legacy(evidence, false)
+        assertFalse(
+            ExternalBtTransportPolicy.needsDaemonMeasurement(
+                refusedZbt, false, false, zjSocketConnects = true, sudingSocketConnects = null
+            )
+        )
+        assertFalse(
+            ExternalBtTransportPolicy.needsDaemonMeasurement(
+                refusedZbt, false, false, zjSocketConnects = null, sudingSocketConnects = true
+            )
+        )
+        assertTrue(
+            ExternalBtTransportPolicy.needsDaemonMeasurement(
+                refusedZbt, false, false, zjSocketConnects = false, sudingSocketConnects = null
+            )
+        )
+        assertTrue(
+            ExternalBtTransportPolicy.needsDaemonMeasurement(
+                refusedZbt, false, false, zjSocketConnects = null, sudingSocketConnects = false
+            )
+        )
     }
 }

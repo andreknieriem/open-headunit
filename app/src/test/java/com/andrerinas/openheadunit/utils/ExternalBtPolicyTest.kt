@@ -122,4 +122,13 @@ class ExternalBtPolicyTest {
     fun `the ZJ socket path list holds the vendor daemon socket`() {
         assertEquals(listOf("/dev/socket/zj_bt_socket"), ExternalBtPolicy.ZJ_SOCKET_PATHS)
     }
+
+    @Test
+    fun `the Suding path and MAC property lists keep their fallback order`() {
+        assertEquals(listOf("/dev/socket/goc_rfcom"), ExternalBtPolicy.SUDING_SOCKET_PATHS)
+        assertEquals(
+            listOf("persist.suding.bt.mac", "sys.suding.bluetooth.local.mac"),
+            ExternalBtPolicy.SUDING_MODULE_ADDRESS_PROPERTIES
+        )
+    }
 }

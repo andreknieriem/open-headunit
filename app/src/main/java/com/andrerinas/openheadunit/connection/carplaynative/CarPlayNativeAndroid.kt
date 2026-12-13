@@ -101,8 +101,8 @@ object CarPlayNativeWiring {
         return CarPlayNativeManager(
             usb = AndroidIphoneUsbPort(usbManager, ask),
             // Both hold private keys, so both live outside Android backup.
-            carkit = LockdownCarkitOpener(File(context.noBackupFilesDir, "carplay/pair")),
-            storage = AirPlayStorage(File(context.noBackupFilesDir, "carplay/airplay")),
+            carkit = LockdownCarkitOpener(File(CarPlayIdentityFile.privateDir(context), "carplay/pair")),
+            storage = AirPlayStorage(File(CarPlayIdentityFile.privateDir(context), "carplay/airplay")),
             video = VideoDecoderBoxSink(app.videoDecoder),
             audio = AudioDecoderBoxSink(app.audioDecoder, app.settings, com.andrerinas.openheadunit.connection.carplaybox.AndroidBoxAudioFocus(context)),
             gate = ArbiterBoxGate,

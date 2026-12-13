@@ -1219,11 +1219,11 @@ class SettingsFragment : Fragment() {
             nameResId = R.string.carplay_native_import,
             // Below API 21 no folder keeps the key out of backup, so nothing is imported there.
             value = getString(
-                if (CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)) R.string.carplay_native_import_hint else R.string.carplay_native_unavailable_api,
+                if (CarPlayIdentityFile.storable(requireContext())) R.string.carplay_native_import_hint else R.string.carplay_native_unavailable_api,
             ),
-            isEnabled = CarPlayIdentityFile.storable(Build.VERSION.SDK_INT),
+            isEnabled = CarPlayIdentityFile.storable(requireContext()),
             searchKeywords = "carplay apple certificate key pem import identity",
-            onClick = { _ -> if (CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)) launchCarPlayIdentityPicker() }
+            onClick = { _ -> if (CarPlayIdentityFile.storable(requireContext())) launchCarPlayIdentityPicker() }
         ))
         items.add(SettingItem.SettingEntry(
             stableId = "carPlayBluetoothAddress",

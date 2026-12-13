@@ -461,7 +461,7 @@ class OnboardingActivity : BaseActivity() {
             }
         }
         findViewById<MaterialButton>(R.id.onb_carplay_import_button).apply {
-            val storable = com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)
+            val storable = com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityFile.storable(this@OnboardingActivity)
             isEnabled = storable
             setOnClickListener {
                 if (storable) {

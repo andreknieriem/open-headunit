@@ -6,7 +6,6 @@ import android.bluetooth.BluetoothDevice
 import android.content.Context
 import android.net.wifi.WifiManager
 import android.net.wifi.p2p.WifiP2pManager
-import android.os.Build
 import android.os.Looper
 import android.os.SystemClock
 import com.andrerinas.openheadunit.BuildConfig
@@ -68,10 +67,7 @@ class CarPlayWirelessManager(
 
     private val appContext = context.applicationContext
     private val storage = AirPlayStorage(
-        File(
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) appContext.noBackupFilesDir else appContext.filesDir,
-            "carplay/airplay",
-        ),
+        File(CarPlayIdentityFile.privateDir(appContext), "carplay/airplay"),
     )
     private val product = CarPlayNativeProduct("Open Headunit", "OpenHeadunit1,1", "Open Headunit", BuildConfig.VERSION_NAME, "1.0")
     private val base64: (String) -> ByteArray = { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }

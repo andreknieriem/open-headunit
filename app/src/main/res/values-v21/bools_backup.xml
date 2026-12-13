@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 21 and later keep the CarPlay key in noBackupFilesDir, so backup stays at the system default. -->
+    <bool name="allow_backup">true</bool>
+</resources>

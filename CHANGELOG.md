@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.1
+- Apple CarPlay Box & Settings: detect bare `1314:1521` Carlinkit CPC200-CCPA dongles (`Magic Communication Tec.` / `Auto Box`) as CarPlay boxes without affecting unnamed `1314:1521` Android Auto devices, and guard `SettingsFragment.checkCarPlayNative()` against detached fragments (#1443, fixes #1442)
 - Native AA: add external Bluetooth transport support for Suding / Carlinkit Tbox units running `sdsdk816` (`/dev/rf_serial` + `/dev/socket/goc_rfcom`) (#1441), thanks to @savaha
 - Apple CarPlay Box & Keys: forward steering-wheel & keymap buttons to USB CarPlay boxes (`CarPlayBoxKeyPolicy`) and native CarPlay, and show a waiting screen before the phone connects (#1436, fixes #1435), thanks to @o-jcardenass
 - Self Mode: detect when Android Auto lacks the car projection role on Android 13+ and display a clear Home screen banner (across all 26 locales) instead of a generic head unit server timeout (#1437), thanks to @o-jcardenass

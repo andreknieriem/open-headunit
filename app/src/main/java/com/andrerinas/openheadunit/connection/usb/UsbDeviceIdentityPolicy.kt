@@ -38,6 +38,8 @@ object UsbDeviceIdentityPolicy {
         val interfaces: List<Interface>,
         val deviceSubclass: Int = 0,
         val deviceProtocol: Int = 0,
+        val manufacturerName: String? = null,
+        val productName: String? = null,
     )
 
     data class Verdict(val accepted: Boolean, val reason: String) {
@@ -48,7 +50,12 @@ object UsbDeviceIdentityPolicy {
     private const val APPLE_VID = 0x05AC
     private const val CARLINKIT_VID = 0x1314
     private const val CARLINKIT_OWN_PROTOCOL_PID = 0x1520
+    private const val CARLINKIT_BOX_ALT_PID = 0x1521
     private const val GOOGLE_VID = 0x18D1
+
+    internal fun isMagicAutoBoxNames(manufacturerName: String?, productName: String?): Boolean =
+        manufacturerName?.trim().equals("Magic Communication Tec.", ignoreCase = true) &&
+            productName?.trim().equals("Auto Box", ignoreCase = true)
 
     /**
      * The four accessory PIDs that carry an accessory interface, matching AOSP's own
@@ -147,10 +154,15 @@ object UsbDeviceIdentityPolicy {
 
     /**
      * A Carlinkit box on 1314:1520 with one bare vendor bulk pair talks only to AutoKit and stalls AOA.
-     * Not a VID rule: the same box poses as a phone on 1521, or on 1520 with MTP's extra endpoint.
+     * On 1314:1521, the same bare shape can pose as a phone unless its USB descriptors explicitly
+     * identify it as a "Magic Communication Tec." / "Auto Box" CarPlay box (e.g. CPC200-CCPA, #1442).
      */
     private fun isCarlinkitOwnProtocol(device: Device): Boolean {
-        if (device.vendorId != CARLINKIT_VID || device.productId != CARLINKIT_OWN_PROTOCOL_PID) return false
+        if (device.vendorId != CARLINKIT_VID) return false
+        val pidMatches = device.productId == CARLINKIT_OWN_PROTOCOL_PID ||
+            (device.productId == CARLINKIT_BOX_ALT_PID &&
+                isMagicAutoBoxNames(device.manufacturerName, device.productName))
+        if (!pidMatches) return false
         val only = device.interfaces.singleOrNull() ?: return false
         return device.deviceClass == 0x00 && isVendorClass(only) &&
             only.hasBulkIn && only.hasBulkOut && only.extraEndpoints == 0

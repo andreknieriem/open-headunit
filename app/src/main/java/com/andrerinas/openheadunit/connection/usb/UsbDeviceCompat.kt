@@ -195,6 +195,8 @@ class UsbDeviceCompat(val wrappedDevice: UsbDevice) {
                 interfaces = interfaces,
                 deviceSubclass = device.deviceSubclass,
                 deviceProtocol = device.deviceProtocol,
+                manufacturerName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) device.manufacturerName else null,
+                productName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) device.productName else null,
             )
         }
 

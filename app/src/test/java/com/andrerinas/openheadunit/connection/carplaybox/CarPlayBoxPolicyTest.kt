@@ -17,6 +17,11 @@ class CarPlayBoxPolicyTest {
         assertTrue(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.carlinkitCcpm))
         assertTrue(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.boxStock1520))
         assertTrue(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.boxStock1521))
+        val bare1521AutoBox = UsbDeviceFixtures.box1521Bare.copy(
+            manufacturerName = "Magic Communication Tec.",
+            productName = "Auto Box",
+        )
+        assertTrue(CarPlayBoxPolicy.isBox(bare1521AutoBox))
     }
 
     @Test
@@ -70,6 +75,13 @@ class CarPlayBoxPolicyTest {
             assertEquals("no Android interface", v.reason)
         }
         assertTrue(UsbDeviceIdentityPolicy.evaluate(UsbDeviceFixtures.box1521Bare).accepted)
+        val bare1521AutoBox = UsbDeviceFixtures.box1521Bare.copy(
+            manufacturerName = "Magic Communication Tec.",
+            productName = "Auto Box",
+        )
+        val ccpaBare = UsbDeviceIdentityPolicy.evaluate(bare1521AutoBox)
+        assertFalse(ccpaBare.accepted)
+        assertEquals("Carlinkit box on its own protocol (bare bulk pair), not a phone", ccpaBare.reason)
     }
 
     @Test

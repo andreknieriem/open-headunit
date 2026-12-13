@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.connection.carplaynative.airplay
 
 import android.view.KeyEvent
+import com.andrerinas.openheadunit.input.InputAction
 import com.andrerinas.openheadunit.input.MediaKeyRoutingPolicy
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -69,5 +70,19 @@ class CarPlayHidInputTest {
                 btMediaLinkActive = true,
             )
         )
+    }
+
+    @Test
+    fun `a wheel key bound in Keymap sends its bound media report`() {
+        val bindings = mapOf(265 to (InputAction.AaKey(KeyEvent.KEYCODE_MEDIA_NEXT) as InputAction))
+        val down = CarPlayHidInput.reportForKey(265, true, bindings = bindings)!!
+        assertEquals(HidDevices.MEDIA_UID, down.uid)
+        assertArrayEquals(byteArrayOf(0x04), down.bytes)
+    }
+
+    @Test
+    fun `an ignored key sends no report`() {
+        val bindings = mapOf(KeyEvent.KEYCODE_MEDIA_NEXT to (InputAction.Ignore as InputAction))
+        assertNull(CarPlayHidInput.reportForKey(KeyEvent.KEYCODE_MEDIA_NEXT, true, bindings = bindings))
     }
 }

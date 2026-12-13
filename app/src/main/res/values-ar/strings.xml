@@ -879,6 +879,7 @@
     <string name="scan_with_wireless_helper">امسح رمز QR هذا باستخدام ماسح QR في Wireless Helper على هاتفك.</string>
     <string name="share_hotspot_qr_error">تعذر استرداد بيانات اعتماد نقطة اتصال Wi-Fi النشطة. يرجى التأكد من تشغيل نقطة الاتصال وتمكين الموقع.</string>
     <string name="carplay_box_title">صندوق CarPlay (تجريبي)</string>
+    <string name="carplay_box_plug_phone">وصّل iPhone بصندوق CarPlay</string>
     <string name="carplay_box_description">يفتح صندوق CarPlay الموصول. أبقِ هذا التطبيق مفتوحًا. لم يُختبر مع iPhone.</string>
     <string name="carplay_native_header">CarPlay الأصلي (تجريبي)</string>
     <string name="carplay_native_title">CarPlay الأصلي عبر USB</string>

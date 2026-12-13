@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.connection.carplaybox
 
 import android.os.SystemClock
 import com.andrerinas.openheadunit.aap.protocol.Channel
+import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.connection.ConnectionArbiter
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxLinkSession.Action
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxLinkSession.Event
@@ -31,7 +32,7 @@ class CarPlayBoxManager(
     private val densityDpi: () -> Int,
     private val clock: () -> Long = { SystemClock.elapsedRealtime() },
     private val tickMs: Long = 250L,
-) {
+) : CommManager.BoxKeyTarget {
 
     private val lifecycleLock = Any()
     private val reducerLock = Any()
@@ -59,7 +60,7 @@ class CarPlayBoxManager(
     /** Incremented when the user taps the OEM "Return to Car" icon inside CarPlay on the dongle. */
     val hostUiRequests: StateFlow<Int> get() = hostUiRequestsFlow
 
-    val isLive: Boolean get() = live
+    override val isLive: Boolean get() = live
 
     /** Set by a user exit; only [onBoxDetached] clears it, so the box is not reopened until it leaves the bus. */
     @Volatile var boxUserExited = false
@@ -146,6 +147,14 @@ class CarPlayBoxManager(
     fun sendTouch(action: Int, touch: CarPlayBoxTouchScaler.BoxTouch) {
         if (!live) return
         send(CarPlayBoxMessages.touch(action, touch.x, touch.y, touchFlags))
+    }
+
+    /** A key after Keymap bindings, from [CommManager.sendKey]. */
+    override fun sendKey(logicalCode: Int, isPress: Boolean) {
+        if (!live) return
+        val n = CarPlayBoxKeyPolicy.commandFor(logicalCode, isPress) ?: return
+        AppLog.i("CarPlayBox: TX key $logicalCode -> command $n")
+        send(CarPlayBoxMessages.command(n))
     }
 
     private fun requestKeyframe(reason: String) {

@@ -21,6 +21,7 @@ import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** Drives the real [CommManager.sendKey] with a mocked transport and settings. */
@@ -30,7 +31,13 @@ class CommManagerKeyRouteTest {
     private val volumeUp = KeyEvent.KEYCODE_VOLUME_UP
     private val volumeMute = KeyEvent.KEYCODE_VOLUME_MUTE
 
-    private class Rig(bindings: Map<Int, InputAction>, volumeToPhone: Boolean = false, learning: Boolean = false) {
+    private class Rig(
+        bindings: Map<Int, InputAction>,
+        volumeToPhone: Boolean = false,
+        learning: Boolean = false,
+        state: CommManager.ConnectionState = CommManager.ConnectionState.TransportStarted,
+        box: FakeBox? = null,
+    ) {
         val transport: AapTransport = mock(AapTransport::class.java)
         val comm: CommManager = mock(CommManager::class.java, CALLS_REAL_METHODS)
         val keyStates = mutableMapOf<Int, KeyDebouncePolicy.KeyState>()
@@ -41,10 +48,13 @@ class CommManagerKeyRouteTest {
             `when`(settings.volumeKeysToPhone).thenReturn(volumeToPhone)
             `when`(settings.mediaKeyRouting).thenReturn(MediaKeyRoutingPolicy.Mode.ALWAYS)
             set("settings", settings)
-            set("_connectionState", MutableStateFlow<CommManager.ConnectionState>(CommManager.ConnectionState.TransportStarted))
+            set("_connectionState", MutableStateFlow(state))
             set("_transport", transport)
             set("keyStates", keyStates)
             set("keyLearning", { learning })
+            set("boxKeys", box)
+            // A media key probes the Bluetooth media link, which needs a context.
+            set("context", RuntimeEnvironment.getApplication())
         }
 
         private fun set(name: String, value: Any?) = CommManager::class.java.getDeclaredField(name)
@@ -145,5 +155,44 @@ class CommManagerKeyRouteTest {
         val r = Rig(emptyMap(), learning = true)
         r.comm.sendKey(KeyEvent.KEYCODE_MEDIA_NEXT, true, null, "auto-resume")
         verify(r.transport).send(KeyEvent.KEYCODE_MEDIA_NEXT, true)
+    }
+
+    private class FakeBox(override val isLive: Boolean = true) : CommManager.BoxKeyTarget {
+        val sent = mutableListOf<Pair<Int, Boolean>>()
+        override fun sendKey(logicalCode: Int, isPress: Boolean) { sent += logicalCode to isPress }
+    }
+
+    @Test fun aBoundWheelKeyReachesALiveBoxWithNoAndroidAutoSession() {
+        val box = FakeBox()
+        val r = Rig(
+            mapOf(265 to InputAction.AaKey(KeyEvent.KEYCODE_MEDIA_NEXT)),
+            state = CommManager.ConnectionState.Disconnected(), box = box,
+        )
+        r.comm.sendKey(265, true, null, "carkey")
+        r.comm.sendKey(265, false, null, "carkey")
+        assertEquals(listOf(KeyEvent.KEYCODE_MEDIA_NEXT to true, KeyEvent.KEYCODE_MEDIA_NEXT to false), box.sent)
+        verify(r.transport, never()).send(anyInt(), anyBoolean())
+    }
+
+    @Test fun aBoxThatIsNotLiveGetsNoKeys() {
+        val box = FakeBox(isLive = false)
+        val r = Rig(emptyMap(), state = CommManager.ConnectionState.Disconnected(), box = box)
+        r.comm.sendKey(KeyEvent.KEYCODE_MEDIA_NEXT, true, null, "carkey")
+        assertTrue(box.sent.isEmpty())
+    }
+
+    @Test fun androidAutoKeepsTheKeysWhileItsTransportRuns() {
+        val box = FakeBox()
+        val r = Rig(emptyMap(), box = box)
+        r.comm.sendKey(KeyEvent.KEYCODE_MEDIA_NEXT, true, null, "carkey")
+        verify(r.transport).send(KeyEvent.KEYCODE_MEDIA_NEXT, true)
+        assertTrue(box.sent.isEmpty())
+    }
+
+    @Test fun aLocalVolumeKeyStaysOffTheBox() {
+        val box = FakeBox()
+        val r = Rig(emptyMap(), state = CommManager.ConnectionState.Disconnected(), box = box)
+        r.comm.sendKey(volumeUp, true, null, "carkey")
+        assertTrue(box.sent.isEmpty())
     }
 }

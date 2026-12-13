@@ -880,6 +880,7 @@
     <string name="scan_with_wireless_helper">Zeskanuj ten kod QR za pomocą skanera w aplikacji Wireless Helper na telefonie.</string>
     <string name="share_hotspot_qr_error">Nie udało się pobrać danych aktywnego hotspota Wi-Fi. Upewnij się, że hotspot jest włączony, a lokalizacja aktywna.</string>
     <string name="carplay_box_title">Box CarPlay (eksperymentalne)</string>
+    <string name="carplay_box_plug_phone">Podłącz iPhone\'a do boxa CarPlay</string>
     <string name="carplay_box_description">Otwiera podłączony box CarPlay. Pozostaw tę aplikację otwartą. Nie testowano z iPhonem.</string>
     <string name="carplay_native_header">Natywny CarPlay (eksperymentalne)</string>
     <string name="carplay_native_title">Natywny CarPlay przez USB</string>

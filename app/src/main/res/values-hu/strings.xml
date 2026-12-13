@@ -919,6 +919,7 @@
     <string name="scan_with_wireless_helper">Olvassa be ezt a QR-kódot a telefonján lévő Wireless Helper QR-olvasójával.</string>
     <string name="share_hotspot_qr_error">Nem sikerült lekérni az aktív Wi-Fi hotspot adatait. Ellenőrizze, hogy a hotspot be van kapcsolva, és a helymeghatározás engedélyezett.</string>
     <string name="carplay_box_title">CarPlay-doboz (kísérleti)</string>
+    <string name="carplay_box_plug_phone">Csatlakoztasd az iPhone-t a CarPlay-dobozhoz</string>
     <string name="carplay_box_description">Megnyitja a csatlakoztatott CarPlay-dobozt. Tartsa nyitva ezt az alkalmazást. iPhone-nal nem tesztelték.</string>
     <string name="carplay_native_header">Natív CarPlay (kísérleti)</string>
     <string name="carplay_native_title">Natív CarPlay USB-n keresztül</string>

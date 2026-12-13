@@ -151,4 +151,12 @@ class CarPlayBoxLinkSessionTest {
         assertEquals(23, CarPlayBoxMessages.CMD_AUDIO_OVER_USB)
         assertTrue(CarPlayBoxMessages.CMD_AUDIO_OVER_USB != 22)
     }
+
+    @Test
+    fun `the wait panel asks for the phone, then shows connecting, then goes at the first picture`() {
+        assertEquals(CarPlayBoxLinkSession.WaitPanel.PLUG_PHONE, CarPlayBoxLinkSession.waitPanel(Phase.Opening, false))
+        assertEquals(CarPlayBoxLinkSession.WaitPanel.PLUG_PHONE, CarPlayBoxLinkSession.waitPanel(Phase.Linked(false), false))
+        assertEquals(CarPlayBoxLinkSession.WaitPanel.CONNECTING, CarPlayBoxLinkSession.waitPanel(Phase.Linked(true), false))
+        assertEquals(CarPlayBoxLinkSession.WaitPanel.NONE, CarPlayBoxLinkSession.waitPanel(Phase.Linked(true), true))
+    }
 }

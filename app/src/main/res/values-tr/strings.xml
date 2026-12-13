@@ -853,6 +853,7 @@
     <string name="scan_with_wireless_helper">Bu QR Kodunu telefonunuzdaki Wireless Helper\'da bulunan QR Tarayıcıyı kullanarak tarayın.</string>
     <string name="share_hotspot_qr_error">Etkin Wi-Fi erişim noktasının kimlik bilgileri alınamadı. Lütfen erişim noktasının ve Konum özelliğinin açık olduğundan emin olun.</string>
     <string name="carplay_box_title">CarPlay kutusu (deneysel)</string>
+    <string name="carplay_box_plug_phone">iPhone\'unuzu CarPlay kutusuna takın</string>
     <string name="carplay_box_description">Takılı CarPlay kutusunu açar. Bu uygulamayı açık tutun. iPhone ile test edilmedi.</string>
     <string name="carplay_native_header">Yerel CarPlay (deneysel)</string>
     <string name="carplay_native_title">USB üzerinden yerel CarPlay</string>

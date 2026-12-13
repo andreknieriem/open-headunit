@@ -1295,6 +1295,7 @@
     <string name="external_bt_module_last_phone">Último teléfono conectado mediante el módulo</string>
     <string name="external_bt_blink_transport_description">Experimental, para unidades FYT cuyo teléfono se vincula para llamadas con un módulo Bluetooth aparte, como DUDUAUTO en DUDUOS. El módulo lleva el protocolo de enlace de Android Auto inalámbrico, que normalmente responde la app Car Link original. Con esta opción elegida, responde esta app, así que las llamadas se quedan en el módulo y en los altavoces del auto. Desactiva primero la app Car Link original (pm disable-user com.syu.carlink), o ambas leerán el mismo canal.</string>
     <string name="external_bt_zj_socket_transport_description">Para unidades cuyo módulo Bluetooth ZJ lleva el protocolo de enlace de Android Auto inalámbrico por un socket local (/dev/socket/zj_bt_socket). La app lo usa sola cuando ese socket acepta una conexión. Elige esto solo si tu unidad tiene el socket y la app no lo detecta.</string>
+    <string name="external_bt_suding_transport_description">Para unidades Suding y Carlinkit Tbox cuyo demonio Bluetooth externo (sdsdk816) reporta el estado en /dev/rf_serial y lleva el canal RFCOMM de Android Auto inalámbrico por /dev/socket/goc_rfcom. La app lo usa automáticamente cuando ese socket acepta una conexión. Detén o desactiva SpeedPlay/AutoKit si ambos leen /dev/rf_serial al mismo tiempo.</string>
     <string name="external_bt_blink_refused_stock_enabled">Módulo Bluetooth externo: la app Car Link original sigue activada. Desactívala (pm disable-user com.syu.carlink) o elige otro enlace Bluetooth.</string>
     <string name="external_bt_blink_refused_stock_running">Módulo Bluetooth externo: la app Car Link original está desactivada, pero sigue en ejecución. Reinicia la unidad.</string>
     <string name="external_bt_blink_refused_root">Módulo Bluetooth externo: abrir el canal del módulo requiere root en esta unidad, y se denegó el acceso root o no está disponible.</string>
@@ -1976,6 +1977,7 @@
     <string name="bt_link_this_unit">Bluetooth propio de esta unidad</string>
     <string name="bt_link_zlink">Módulo Bluetooth del auto (ZLink)</string>
     <string name="bt_link_zj">Módulo Bluetooth del auto (ZJ)</string>
+    <string name="bt_link_suding">Módulo Bluetooth del auto (Suding)</string>
     <string name="bt_link_blink">Módulo Bluetooth del auto (FYT BLINK)</string>
     <string name="bt_link_esp32">Placa de relé ESP32</string>
     <string name="bt_link_esp32_unpaired">Placa de relé ESP32, aún sin vincular</string>

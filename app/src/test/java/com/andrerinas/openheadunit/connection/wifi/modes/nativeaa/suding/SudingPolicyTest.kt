@@ -1,0 +1,95 @@
+package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.suding
+
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.JoinRefusalPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.suding.SudingPolicy.Action
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zjsocket.ZjSocketPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zjsocket.ZjSocketPolicy.Outcome
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SudingPolicyTest {
+
+    @Test
+    fun `probe requires control node before connecting to socket`() {
+        var dialed = false
+        val result = SudingPolicy.probe(
+            controlNodeExists = false,
+            socketPaths = listOf("/dev/socket/goc_rfcom"),
+            exists = { true },
+            connect = { dialed = true; Outcome.CONNECTS }
+        )
+        assertFalse(dialed)
+        assertEquals(ZjSocketPolicy.Probe(null, Outcome.MISSING), result)
+    }
+
+    @Test
+    fun `probe connects when control node and socket both exist`() {
+        val result = SudingPolicy.probe(
+            controlNodeExists = true,
+            socketPaths = listOf("/dev/socket/goc_rfcom"),
+            exists = { it == "/dev/socket/goc_rfcom" },
+            connect = { Outcome.CONNECTS }
+        )
+        assertEquals(ZjSocketPolicy.Probe("/dev/socket/goc_rfcom", Outcome.CONNECTS), result)
+        assertTrue(SudingPolicy.connects(result.outcome))
+    }
+
+    private fun decide(
+        running: Boolean = true,
+        sessionUp: Boolean = false,
+        handshakeInFlight: Boolean = false,
+        settling: Boolean = false,
+        mayServe: Boolean = true,
+        aaChannelOpen: Boolean = true,
+        peerAddressAvailable: Boolean = true
+    ) = SudingPolicy.decide(running, sessionUp, handshakeInFlight, settling, mayServe, aaChannelOpen, peerAddressAvailable)
+
+    @Test
+    fun `carrier attaches only when AA channel is open and peer MAC is known`() {
+        assertEquals(Action.ATTACH, decide())
+        assertEquals(Action.WAIT, decide(aaChannelOpen = false))
+        assertEquals(Action.WAIT, decide(peerAddressAvailable = false))
+        assertEquals(Action.WAIT, decide(sessionUp = true))
+        assertEquals(Action.WAIT, decide(handshakeInFlight = true))
+        assertEquals(Action.WAIT, decide(settling = true))
+        assertEquals(Action.WAIT, decide(mayServe = false))
+        assertEquals(Action.STOP, decide(running = false))
+    }
+
+    @Test
+    fun `suding socket probes once at first ZBT refusal and ends wait on connect`() {
+        assertTrue(SudingPolicy.probesDuringZbtWait(refusals = 1, sudingAnswer = null))
+        assertFalse(SudingPolicy.probesDuringZbtWait(refusals = 2, sudingAnswer = null))
+        assertFalse(SudingPolicy.probesDuringZbtWait(refusals = 1, sudingAnswer = false))
+        assertFalse(SudingPolicy.probesDuringZbtWait(refusals = 1, sudingAnswer = true))
+
+        assertTrue(SudingPolicy.endsZbtWait(refusals = 1, sudingConnects = true))
+        assertFalse(SudingPolicy.endsZbtWait(refusals = 0, sudingConnects = true))
+        assertFalse(SudingPolicy.endsZbtWait(refusals = 1, sudingConnects = false))
+        assertFalse(SudingPolicy.endsZbtWait(refusals = 1, sudingConnects = null))
+    }
+
+    @Test
+    fun `retry backoff matches join refusals after serving and doubles on refused connects`() {
+        for (refusals in 0..5) {
+            assertEquals(
+                JoinRefusalPolicy.retryDelayMs(refusals, SudingPolicy.BASE_RETRY_MS),
+                SudingPolicy.retryDelayMs(afterServed = true, count = refusals)
+            )
+        }
+        assertEquals(3_000L, SudingPolicy.retryDelayMs(afterServed = false, count = 1))
+        assertEquals(6_000L, SudingPolicy.retryDelayMs(afterServed = false, count = 2))
+        assertEquals(12_000L, SudingPolicy.retryDelayMs(afterServed = false, count = 3))
+        assertEquals(24_000L, SudingPolicy.retryDelayMs(afterServed = false, count = 4))
+        assertEquals(SudingPolicy.CONNECT_BACKOFF_CAP_MS, SudingPolicy.retryDelayMs(afterServed = false, count = 5))
+    }
+
+    @Test
+    fun `cancellation ends carrier only when stopped or inactive`() {
+        assertFalse(SudingPolicy.cancellationEndsCarrier(stopped = false, carrierActive = true))
+        assertTrue(SudingPolicy.cancellationEndsCarrier(stopped = true, carrierActive = true))
+        assertTrue(SudingPolicy.cancellationEndsCarrier(stopped = false, carrierActive = false))
+    }
+}

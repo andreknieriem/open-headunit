@@ -105,7 +105,7 @@ class HctRoutingTest {
     @Test
     fun `an HCT service alone counts as a module, so this unit's own Bluetooth is offered`() {
         fun detected(hct: Boolean, fyt: String? = null) = ExternalBtTransportPolicy.externalModuleDetected(
-            snapshot(ZbtDiscoveryPolicy.Mode.NONE), fyt, hct, false)
+            snapshot(ZbtDiscoveryPolicy.Mode.NONE), fyt, hct, false, false)
         assertTrue(detected(hct = true))
         assertTrue(detected(hct = false, fyt = "FYT"))
         assertFalse(detected(hct = false))

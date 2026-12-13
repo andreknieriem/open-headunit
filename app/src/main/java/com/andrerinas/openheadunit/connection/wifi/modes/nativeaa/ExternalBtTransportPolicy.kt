@@ -39,6 +39,9 @@ object ExternalBtTransportPolicy {
         /** The vendor daemon's Unix socket, `/dev/socket/zj_bt_socket` on Unisoc ZJ units. */
         ZJ_SOCKET,
 
+        /** Suding's `sdsdk816` stack: `/dev/rf_serial` control PTY + `/dev/socket/goc_rfcom`. */
+        SUDING,
+
         /** External Bluetooth, and no route through it: refuse mode 3 and say why. */
         BLOCKED,
 
@@ -63,6 +66,8 @@ object ExternalBtTransportPolicy {
      * @param hctServiceAvailable a verified HCT service contract, not a firmware/model hint
      * @param zjSocketEnabled the user's opt-in, `Settings.externalBtZjSocketTransport`
      * @param zjSocketConnects the cached connect answer for the ZJ socket; null means not measured
+     * @param sudingEnabled the user's opt-in, `Settings.externalBtSudingTransport`
+     * @param sudingSocketConnects the cached connect answer for Suding's `goc_rfcom`; null means not measured
      */
     fun route(
         discovery: ZbtDiscoveryPolicy.Snapshot,
@@ -72,7 +77,9 @@ object ExternalBtTransportPolicy {
         fytModuleEvidence: String? = null,
         hctServiceAvailable: Boolean = false,
         zjSocketEnabled: Boolean = false,
-        zjSocketConnects: Boolean? = false
+        zjSocketConnects: Boolean? = false,
+        sudingEnabled: Boolean = false,
+        sudingSocketConnects: Boolean? = false
     ): Route = when {
         // Before the evidence checks: an enabled toggle is a recovery control too, and must win
         // even where detection cannot see the node.
@@ -85,6 +92,7 @@ object ExternalBtTransportPolicy {
         discovery.decision.available && zbtTransportEnabled -> Route.ZBT
         // After the ZBT toggle, which is the older explicit choice, and before the radio override.
         zjSocketEnabled -> Route.ZJ_SOCKET
+        sudingEnabled -> Route.SUDING
         ignoreExternalBt -> Route.NORMAL
         discovery.decision.available && discovery.reachable == true -> Route.ZBT
         // A verified service can expose AA without any ZBT markers or listener. Preserve an
@@ -93,6 +101,7 @@ object ExternalBtTransportPolicy {
         hctServiceAvailable -> Route.HCT
         // Only a socket that accepted a connect counts; a file that exists proves nothing.
         discovery.decision.available && zjSocketConnects == true -> Route.ZJ_SOCKET
+        discovery.decision.available && sudingSocketConnects == true -> Route.SUDING
         !discovery.decision.available -> Route.NORMAL
         discovery.decision.allowsAndroidFallback -> Route.NORMAL
         else -> Route.BLOCKED
@@ -113,17 +122,19 @@ object ExternalBtTransportPolicy {
         fytModuleEvidence: String? = null,
         hctServiceAvailable: Boolean = false,
         zjSocketEnabled: Boolean = false,
-        zjSocketConnects: Boolean? = false
+        zjSocketConnects: Boolean? = false,
+        sudingEnabled: Boolean = false,
+        sudingSocketConnects: Boolean? = false
     ): Boolean =
         route(
             discovery, zbtTransportEnabled, ignoreExternalBt,
             blinkTransportEnabled, fytModuleEvidence, hctServiceAvailable,
-            zjSocketEnabled, zjSocketConnects
+            zjSocketEnabled, zjSocketConnects, sudingEnabled, sudingSocketConnects
         ) == Route.BLOCKED &&
             !needsDaemonMeasurement(
                 discovery, zbtTransportEnabled, ignoreExternalBt,
                 blinkTransportEnabled, fytModuleEvidence, hctServiceAvailable,
-                zjSocketEnabled, zjSocketConnects
+                zjSocketEnabled, zjSocketConnects, sudingEnabled, sudingSocketConnects
             )
 
     /**
@@ -141,14 +152,18 @@ object ExternalBtTransportPolicy {
         fytModuleEvidence: String? = null,
         hctServiceAvailable: Boolean = false,
         zjSocketEnabled: Boolean = false,
-        zjSocketConnects: Boolean? = false
+        zjSocketConnects: Boolean? = false,
+        sudingEnabled: Boolean = false,
+        sudingSocketConnects: Boolean? = false
     ): Boolean = !blinkTransportEnabled && fytModuleEvidence == null && !hctServiceAvailable &&
-        !zjSocketEnabled &&
+        !zjSocketEnabled && !sudingEnabled &&
         discovery.decision.available &&
         !zbtTransportEnabled && !ignoreExternalBt &&
-        // ZBT is asked first; the socket is asked only once ZBT has refused.
-        ((discovery.reachable == null && zjSocketConnects != true) ||
-            (discovery.reachable == false && zjSocketConnects == null))
+        // Skip measurement once either socket has already connected; otherwise measure ZBT first,
+        // and only keep measuring unprobed sockets after ZBT has refused.
+        zjSocketConnects != true && sudingSocketConnects != true &&
+            (discovery.reachable == null ||
+                (discovery.reachable == false && (zjSocketConnects == null || sudingSocketConnects == null)))
 
     enum class WifiButton { MODULE, REFUSED, ANDROID_RADIO }
 
@@ -166,29 +181,33 @@ object ExternalBtTransportPolicy {
         fytModuleEvidence: String? = null,
         hctServiceAvailable: Boolean = false,
         zjSocketEnabled: Boolean = false,
-        zjSocketConnects: Boolean? = false
+        zjSocketConnects: Boolean? = false,
+        sudingEnabled: Boolean = false,
+        sudingSocketConnects: Boolean? = false
     ): Boolean = discovery.decision.retriesOnPress && discovery.reachable == false && needsDaemonMeasurement(
         discovery.copy(reachable = null), zbtTransportEnabled, ignoreExternalBt,
         blinkTransportEnabled, fytModuleEvidence, hctServiceAvailable,
-        zjSocketEnabled, zjSocketConnects
+        zjSocketEnabled, zjSocketConnects, sudingEnabled, sudingSocketConnects
     )
 
     /** External-module routes cannot use Android's bonded-device and driver-selection controls. */
     fun usesExternalModule(route: Route): Boolean =
-        route == Route.ZBT || route == Route.BLINK || route == Route.HCT || route == Route.ZJ_SOCKET
+        route == Route.ZBT || route == Route.BLINK || route == Route.HCT ||
+            route == Route.ZJ_SOCKET || route == Route.SUDING
 
-    /** BLINK, HCT and the ZJ socket rearm through their module, never through Android RFCOMM. */
+    /** BLINK, HCT, the ZJ socket and Suding rearm through their module, never through Android RFCOMM. */
     fun rearmsWithoutAndroidRadio(route: Route): Boolean =
-        route == Route.BLINK || route == Route.HCT || route == Route.ZJ_SOCKET
+        route == Route.BLINK || route == Route.HCT || route == Route.ZJ_SOCKET || route == Route.SUDING
 
     /** The switches [route] reads, plus the ESP32 relay's, which overrides them all. */
     data class RouteSwitches(
         val blink: Boolean, val zjSocket: Boolean, val zbt: Boolean, val androidRadio: Boolean,
         val esp32: Boolean = false,
+        val suding: Boolean = false,
     )
 
     /** The Bluetooth the phone pairs with. One choice, because only one route runs. */
-    enum class RouteChoice { AUTOMATIC, ANDROID_RADIO, ZBT, ZJ_SOCKET, BLINK, ESP32 }
+    enum class RouteChoice { AUTOMATIC, ANDROID_RADIO, ZBT, ZJ_SOCKET, SUDING, BLINK, ESP32 }
 
     /** What the switches run, in [route]'s order; a saved ESP32 relay comes before all of it. */
     fun choiceOf(s: RouteSwitches): RouteChoice = when {
@@ -196,6 +215,7 @@ object ExternalBtTransportPolicy {
         s.blink -> RouteChoice.BLINK
         s.zbt -> RouteChoice.ZBT
         s.zjSocket -> RouteChoice.ZJ_SOCKET
+        s.suding -> RouteChoice.SUDING
         s.androidRadio -> RouteChoice.ANDROID_RADIO
         else -> RouteChoice.AUTOMATIC
     }
@@ -207,6 +227,7 @@ object ExternalBtTransportPolicy {
         zbt = choice == RouteChoice.ZBT,
         androidRadio = choice == RouteChoice.ANDROID_RADIO,
         esp32 = choice == RouteChoice.ESP32,
+        suding = choice == RouteChoice.SUDING,
     )
 
     /** The choices this unit can use, Automatic first. The one in force is always offered. */
@@ -217,6 +238,7 @@ object ExternalBtTransportPolicy {
         zjOffered: Boolean,
         blinkOffered: Boolean,
         esp32Supported: Boolean,
+        sudingOffered: Boolean,
     ): List<RouteChoice> = RouteChoice.values().filter {
         it == current || when (it) {
             RouteChoice.AUTOMATIC -> true
@@ -224,6 +246,7 @@ object ExternalBtTransportPolicy {
             RouteChoice.ANDROID_RADIO -> moduleDetected
             RouteChoice.ZBT -> zbtOffered
             RouteChoice.ZJ_SOCKET -> zjOffered
+            RouteChoice.SUDING -> sudingOffered
             RouteChoice.BLINK -> blinkOffered
             RouteChoice.ESP32 -> esp32Supported
         }
@@ -247,14 +270,26 @@ object ExternalBtTransportPolicy {
         enabled: Boolean
     ): Boolean = enabled || (fytModuleEvidence == null && (discovery.decision.available || socketFilePresent))
 
+    /**
+     * Offered where Suding's `/dev/rf_serial` control node and `/dev/socket/goc_rfcom` exist on a
+     * non-FYT unit, and kept while enabled so the control that turns it off stays reachable.
+     */
+    fun showSudingToggle(
+        fytModuleEvidence: String?,
+        controlNodePresent: Boolean,
+        socketFilePresent: Boolean,
+        enabled: Boolean
+    ): Boolean = enabled || (fytModuleEvidence == null && controlNodePresent && socketFilePresent)
+
     /** Any sign of a Bluetooth module beside Android's radio. */
     fun externalModuleDetected(
         discovery: ZbtDiscoveryPolicy.Snapshot,
         fytModuleEvidence: String?,
         hctServiceAvailable: Boolean,
         zjSocketConnects: Boolean?,
+        sudingSocketConnects: Boolean?,
     ): Boolean = discovery.decision.available || fytModuleEvidence != null || hctServiceAvailable ||
-        zjSocketConnects == true
+        zjSocketConnects == true || sudingSocketConnects == true
 
     /**
      * What the main screen's WiFi button arms. A daemon not measured yet, or one whose refusal
@@ -268,28 +303,30 @@ object ExternalBtTransportPolicy {
         fytModuleEvidence: String? = null,
         hctServiceAvailable: Boolean = false,
         zjSocketEnabled: Boolean = false,
-        zjSocketConnects: Boolean? = false
+        zjSocketConnects: Boolean? = false,
+        sudingEnabled: Boolean = false,
+        sudingSocketConnects: Boolean? = false
     ): WifiButton = when {
         remeasuresOnPress(
             discovery, zbtTransportEnabled, ignoreExternalBt,
             blinkTransportEnabled, fytModuleEvidence, hctServiceAvailable,
-            zjSocketEnabled, zjSocketConnects
+            zjSocketEnabled, zjSocketConnects, sudingEnabled, sudingSocketConnects
         ) -> WifiButton.MODULE
         refusesBringUp(
             discovery, zbtTransportEnabled, ignoreExternalBt,
             blinkTransportEnabled, fytModuleEvidence, hctServiceAvailable,
-            zjSocketEnabled, zjSocketConnects
+            zjSocketEnabled, zjSocketConnects, sudingEnabled, sudingSocketConnects
         ) -> WifiButton.REFUSED
         usesExternalModule(
             route(
                 discovery, zbtTransportEnabled, ignoreExternalBt,
                 blinkTransportEnabled, fytModuleEvidence, hctServiceAvailable,
-                zjSocketEnabled, zjSocketConnects
+                zjSocketEnabled, zjSocketConnects, sudingEnabled, sudingSocketConnects
             )
         ) || needsDaemonMeasurement(
             discovery, zbtTransportEnabled, ignoreExternalBt,
             blinkTransportEnabled, fytModuleEvidence, hctServiceAvailable,
-            zjSocketEnabled, zjSocketConnects
+            zjSocketEnabled, zjSocketConnects, sudingEnabled, sudingSocketConnects
         ) -> WifiButton.MODULE
         else -> WifiButton.ANDROID_RADIO
     }

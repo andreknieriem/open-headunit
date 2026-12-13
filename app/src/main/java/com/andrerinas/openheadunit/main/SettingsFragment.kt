@@ -3966,6 +3966,7 @@ class SettingsFragment : Fragment() {
             val (verdict, valid) = withContext(Dispatchers.IO) {
                 MfiChipProbe.probe() to CarPlayIdentityFile.isValid(appContext, androidBase64)
             }
+            if (!isAdded) return@launch
             mfiVerdict = verdict
             carPlayIdentityValid = valid
             carPlayNativeChecked = true

@@ -39,12 +39,10 @@ these status checks:
   and Self launch ownership without a device. Failure fails the unit-test job; the
   `host-connection-diagnostics` artifact includes the log, extracted sources and metadata.
   Gradle alone does not invoke this harness.
-- **`github` flavor only.** CI builds the `github` flavor. The `playstore`
-  flavor also builds (`./gradlew :app:assemblePlaystoreDebug`); it is simply
-  not part of the CI job yet.
-- **`main` may show red** on `Build`/`Unit tests` until the known
-  `SettingsFragment.kt:767` smart-cast compile error (issue #659) is fixed.
-  This is expected, not a CI misconfiguration.
+- **Both flavors, plus an unsigned release.** The build job assembles
+  `assembleGithubDebug`, `assemblePlaystoreDebug` and an unsigned minified
+  `assembleGithubRelease`. The release runs without a keystore on purpose: it is the only
+  CI exercise of the R8/shrink-resources path the shipped APK goes through.
 - **Lint gate.** A full lint run stays advisory (`abortOnError = false`). The
   CI job passes `-PlintGate`, which narrows lint to two groups of checks and
   makes them fail the build:

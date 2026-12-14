@@ -885,6 +885,7 @@
     <string name="carplay_native_title">透過 USB 使用原生 CarPlay</string>
     <string name="carplay_native_description">實驗性。需要 iOS 17 和你自己的 Apple 身分。會佔用 VPN。</string>
     <string name="carplay_native_unavailable_api">需要 Android 5.0 或以上版本</string>
+    <string name="carplay_native_unavailable_floor">需要 Android 4.2 或以上版本</string>
     <string name="carplay_native_unavailable_tunnel">此版本沒有適用於 CarPlay 的 VPN 通道</string>
     <string name="carplay_native_unavailable_signer">請先匯入你自己的 Apple 身分</string>
     <string name="carplay_native_consent_denied">VPN 權限遭拒。原生 CarPlay 維持關閉。</string>

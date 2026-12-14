@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.connection.carplaynative
 
 import android.content.Context
 import android.hardware.usb.UsbDevice
+import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.SystemClock
@@ -20,12 +21,15 @@ import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneModeAnswer
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbException
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbPipe
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbPolicy
+import com.andrerinas.openheadunit.connection.carplaynative.usb.LegacyIphoneLink
+import com.andrerinas.openheadunit.connection.carplaynative.usb.LibusbIphoneHandle
+import com.andrerinas.openheadunit.connection.carplaynative.usb.UsbRawDescriptors
 import com.andrerinas.openheadunit.connection.carplaynative.usb.MuxConnector
 import java.io.File
 
 /**
  * The Android side of the session: the `UsbDevice` calls, the lockdown client and the tunnel address. It holds no
- * rule, so the JVM tests cover the session through fakes of [IphoneUsbPort] and [CarkitOpener]. API 21 and later.
+ * rule, so the JVM tests cover the session through fakes of [IphoneUsbPort] and [CarkitOpener].
  */
 class AndroidIphoneDevice(val usb: UsbDevice) : IphoneDevice {
     override val id: String get() = usb.deviceName
@@ -74,6 +78,59 @@ class AndroidIphoneUsbPort(
     }
 }
 
+/**
+ * The port below API 21, where Android shows one configuration and cannot set another: the raw descriptors and
+ * libusb on the connection fd do it ([LegacyIphoneLink]). Each read of the descriptors opens a short connection.
+ */
+class LegacyIphoneUsbPort(
+    private val manager: UsbManager,
+    private val ask: (UsbDevice) -> Unit,
+) : IphoneUsbPort {
+
+    private fun raw(device: IphoneDevice) = (device as AndroidIphoneDevice).usb
+
+    override fun hasPermission(device: IphoneDevice) = manager.hasPermission(raw(device))
+
+    override fun isPresent(device: IphoneDevice) = manager.deviceList?.values?.any { it.deviceName == raw(device).deviceName } == true
+
+    /** 0 without the permission: the attach rules ask for it before they look at the count. */
+    override fun configurationCount(device: IphoneDevice): Int =
+        if (!hasPermission(device)) 0 else withConnection(device) { it.rawDescriptors?.let(UsbRawDescriptors::configurationCount) } ?: 0
+
+    override fun askPermission(device: IphoneDevice) = ask(raw(device))
+
+    override fun requestMode(device: IphoneDevice): IphoneModeAnswer = AndroidIphoneUsb.requestMode(manager, raw(device))
+
+    override fun serial(device: IphoneDevice): String? = withConnection(device) { it.serial }
+
+    override fun open(device: IphoneDevice): OpenedIphone {
+        val connection = manager.openDevice(raw(device)) ?: throw IphoneUsbException.DeviceUnavailable("the iPhone could not be opened")
+        val descriptors = connection.rawDescriptors
+        val handle = descriptors?.let { LibusbIphoneHandle.open(connection.fileDescriptor) }
+        if (descriptors == null || handle == null) {
+            connection.close()
+            throw IphoneUsbException.DeviceUnavailable(if (descriptors == null) "the iPhone gave no raw descriptors" else "libusb could not open the iPhone")
+        }
+        val link = LegacyIphoneLink(descriptors, handle, connection::controlTransfer, connection::close)
+        val opened = link.open()
+        return object : OpenedIphone {
+            override val pipe: IphoneUsbPipe get() = opened.pipe
+            override val configurationId: Int get() = opened.configuration.id
+            override val usbmuxEndpoints: Pair<Int, Int> get() = opened.usbmuxEndpoints
+            override val ncmControlInterface: Int get() = 0
+
+            override fun openNcm(): NcmOpened = link.openNcm(opened.configuration) { SystemClock.elapsedRealtime() }
+
+            override fun close() = opened.pipe.close()
+        }
+    }
+
+    private fun <T> withConnection(device: IphoneDevice, read: (UsbDeviceConnection) -> T?): T? {
+        val connection = runCatching { manager.openDevice(raw(device)) }.getOrNull() ?: return null
+        return try { read(connection) } finally { connection.close() }
+    }
+}
+
 /** Runs the lockdown client and tells a saved record from a new one by the host id it ends with. */
 class LockdownCarkitOpener(private val pairDirectory: File) : CarkitOpener {
     override fun open(connector: MuxConnector, serial: String, label: String, isCancelled: () -> Boolean): Carkit {
@@ -89,8 +146,8 @@ object CarPlayNativeWiring {
     private val base64: (String) -> ByteArray = { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
 
     /**
-     * The one manager of a service, or null below API 21: nothing here is touched below the gate, and the attach
-     * path then keeps today's handling of an Apple device. [ask] is the launcher's permission request.
+     * The one manager of a service, or null below [IphoneUsbPolicy.API_FLOOR]. Below API 21 the iPhone opens through
+     * [LegacyIphoneUsbPort]. [ask] is the launcher's permission request.
      */
     fun manager(service: Context, aaSessionLive: () -> Boolean, ask: (UsbDevice) -> Unit): CarPlayNativeManager? {
         if (Build.VERSION.SDK_INT < IphoneUsbPolicy.API_FLOOR) return null
@@ -99,7 +156,7 @@ object CarPlayNativeWiring {
         val usbManager = context.getSystemService(Context.USB_SERVICE) as UsbManager
         val metrics = context.resources.displayMetrics
         return CarPlayNativeManager(
-            usb = AndroidIphoneUsbPort(usbManager, ask),
+            usb = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) AndroidIphoneUsbPort(usbManager, ask) else LegacyIphoneUsbPort(usbManager, ask),
             // Both hold private keys, so both live outside Android backup.
             carkit = LockdownCarkitOpener(File(CarPlayIdentityFile.privateDir(context), "carplay/pair")),
             storage = AirPlayStorage(File(CarPlayIdentityFile.privateDir(context), "carplay/airplay")),
@@ -124,7 +181,7 @@ object CarPlayNativeWiring {
         )
     }
 
-    /** Builds the wireless CarPlay manager, or null below API 21. */
+    /** Builds the wireless CarPlay manager, or null below [IphoneUsbPolicy.API_FLOOR]. */
     fun wirelessManager(
         service: Context,
         aaSessionLive: () -> Boolean,

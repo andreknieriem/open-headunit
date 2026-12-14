@@ -27,7 +27,7 @@ set_target_properties(usb1.0 PROPERTIES
 )
 
 # Define our JNI wrapper library
-add_library(usbhelper SHARED usbhelper.c)
+add_library(usbhelper SHARED usbhelper.c carplay_usbfs.c)
 
 # Link wrapper with libusb and Android logging framework
 target_link_libraries(usbhelper

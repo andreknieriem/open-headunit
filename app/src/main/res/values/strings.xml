@@ -1742,6 +1742,7 @@
     <string name="carplay_native_title">Native CarPlay over USB</string>
     <string name="carplay_native_description">Experimental. iOS 17 and your own Apple identity. Takes the VPN slot.</string>
     <string name="carplay_native_unavailable_api">Needs Android 5.0 or later</string>
+    <string name="carplay_native_unavailable_floor">Needs Android 4.2 or later</string>
     <string name="carplay_native_unavailable_tunnel">This build has no VPN tunnel for CarPlay</string>
     <string name="carplay_native_unavailable_signer">Import your own Apple identity first</string>
     <string name="carplay_native_consent_denied">VPN permission denied. Native CarPlay stays off.</string>

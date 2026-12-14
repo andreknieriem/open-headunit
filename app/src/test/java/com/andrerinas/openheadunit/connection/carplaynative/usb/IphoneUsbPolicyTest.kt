@@ -18,7 +18,7 @@ class IphoneUsbPolicyTest {
         // Every earlier row is false while the later rows would also fire.
         assertEquals(Attach.NotAnIphone, attach(iphone = false, enabled = false, sdk = 17, tun = false, signer = false, live = true))
         assertEquals(Attach.Disabled, attach(enabled = false, sdk = 17, tun = false, signer = false, live = true))
-        assertEquals(Attach.BelowApiFloor, attach(sdk = 20, tun = false, signer = false, live = true))
+        assertEquals(Attach.BelowApiFloor, attach(sdk = 16, tun = false, signer = false, live = true))
         assertEquals(Attach.NoTunnel, attach(tun = false, signer = false, live = true))
         assertEquals(Attach.NoSigner, attach(signer = false, live = true, exited = true))
         assertEquals(Attach.AlreadyLive, attach(live = true, exited = true, aa = true))
@@ -30,16 +30,15 @@ class IphoneUsbPolicyTest {
     }
 
     @Test
-    fun `the setting off below API 21 is Disabled and on is BelowApiFloor`() {
+    fun `API 17 to 20 open the iPhone, and API 16 is BelowApiFloor`() {
         assertEquals(Attach.Disabled, attach(enabled = false, sdk = 17))
-        assertEquals(Attach.BelowApiFloor, attach(enabled = true, sdk = 17))
-        assertEquals(Attach.BelowApiFloor, attach(sdk = 20))
-        assertEquals(Attach.Open, attach(sdk = 21))
+        assertEquals(Attach.BelowApiFloor, attach(enabled = true, sdk = 16))
+        for (sdk in listOf(17, 18, 20, 21)) assertEquals(Attach.Open, attach(sdk = sdk))
     }
 
     @Test
     fun `the floor line names the unit API`() {
-        assertEquals("CarPlayNative: iPhone attached; native CarPlay needs API 21, this unit is 19", IphoneUsbPolicy.belowFloorLine(19))
+        assertEquals("CarPlayNative: iPhone attached; native CarPlay needs API 17, this unit is 16", IphoneUsbPolicy.belowFloorLine(16))
     }
 
     @Test
@@ -78,10 +77,10 @@ class IphoneUsbPolicyTest {
     }
 
     @Test
-    fun `the refusal line carries the mode bytes in hex`() {
+    fun `the refusal line carries the answer and the bytes read in hex`() {
         assertEquals(
-            "CarPlayNative: the iPhone refused wired CarPlay mode (mode 0100ff)",
-            IphoneUsbPolicy.refusalLine(byteArrayOf(1, 0, -1)),
+            "CarPlayNative: the iPhone refused wired CarPlay mode (answer 0, mode 0100)",
+            IphoneUsbPolicy.refusalLine(0, 2, byteArrayOf(1, 0, -1, 7)),
         )
     }
 }

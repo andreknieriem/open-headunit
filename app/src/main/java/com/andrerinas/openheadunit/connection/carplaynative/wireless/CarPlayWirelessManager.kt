@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothDevice
 import android.content.Context
 import android.net.wifi.WifiManager
 import android.net.wifi.p2p.WifiP2pManager
+import android.os.Build
 import android.os.Looper
 import android.os.SystemClock
 import com.andrerinas.openheadunit.BuildConfig
@@ -553,7 +554,7 @@ class CarPlayWirelessManager(
             if (rawSsid.isEmpty() || rawSsid == "<unknown ssid>") {
                 AppLog.w("CarPlayWireless: Wi-Fi SSID unavailable (got '$rawSsid'); grant Location permission for exact SSID")
             }
-            val channel = frequencyToChannel(info?.frequency ?: 5180)
+            val channel = channelOf(Build.VERSION.SDK_INT) { info?.frequency }
             return WifiNetworkInfo(v4, allAddrs, ssid, passphrase = null, channel = channel)
         }
         return null
@@ -912,6 +913,10 @@ class CarPlayWirelessManager(
         }
 
         fun hex(bytes: ByteArray): String = bytes.joinToString("") { "%02x".format(Locale.US, it.toInt() and 0xff) }
+
+        /** `WifiInfo.getFrequency` is API 21; below it the channel is unknown and goes out as 0. */
+        fun channelOf(sdk: Int, frequencyMhz: () -> Int?): Int =
+            if (sdk >= Build.VERSION_CODES.LOLLIPOP) frequencyToChannel(frequencyMhz() ?: 5180) else 0
 
         fun frequencyToChannel(freqMhz: Int): Int = when {
             freqMhz in 2412..2472 -> (freqMhz - 2407) / 5

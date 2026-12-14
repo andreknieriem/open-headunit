@@ -48,11 +48,15 @@ void libusb_exit(libusb_context *ctx);
 int libusb_set_option(libusb_context *ctx, int option, ...);
 int libusb_wrap_sys_device(libusb_context *ctx, intptr_t sys_dev, libusb_device_handle **dev_handle);
 int libusb_detach_kernel_driver(libusb_device_handle *dev_handle, int interface_number);
+int libusb_attach_kernel_driver(libusb_device_handle *dev_handle, int interface_number);
 int libusb_claim_interface(libusb_device_handle *dev_handle, int interface_number);
 int libusb_bulk_transfer(libusb_device_handle *dev_handle, unsigned char endpoint, unsigned char *data, int length, int *actual_length, unsigned int timeout);
 int libusb_control_transfer(libusb_device_handle *dev_handle, uint8_t bmRequestType, uint8_t bRequest, uint16_t wValue, uint16_t wIndex, unsigned char *data, uint16_t wLength, unsigned int timeout);
 int libusb_reset_device(libusb_device_handle *dev_handle);
 void libusb_close(libusb_device_handle *dev_handle);
+int libusb_set_configuration(libusb_device_handle *dev_handle, int configuration);
+int libusb_release_interface(libusb_device_handle *dev_handle, int interface_number);
+int libusb_set_interface_alt_setting(libusb_device_handle *dev_handle, int interface_number, int alternate_setting);
 
 #ifdef __cplusplus
 }

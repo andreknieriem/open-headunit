@@ -48,7 +48,7 @@ class IphoneUsbLinkTest {
                 control = { request, buffer -> if (request == 0x52) answer else { buffer[0] = 5; buffer[1] = 3; buffer[2] = 3; 3 } }
             }
             val refused = IphoneUsbLink.requestMode(pipe) as IphoneModeAnswer.Refused
-            assertEquals("CarPlayNative: the iPhone refused wired CarPlay mode (mode 050303)", refused.line)
+            assertEquals("CarPlayNative: the iPhone refused wired CarPlay mode (answer $answer, mode 050303)", refused.line)
             assertEquals(listOf(0x52, 0x45), pipe.controls)
         }
     }
@@ -56,7 +56,7 @@ class IphoneUsbLinkTest {
     @Test fun aRefusalWithAnUnreadableModeStillSaysSo() {
         val pipe = ScriptedPipe().apply { control = { _, _ -> -1 } }
         val refused = IphoneUsbLink.requestMode(pipe) as IphoneModeAnswer.Refused
-        assertEquals("CarPlayNative: the iPhone refused wired CarPlay mode (mode )", refused.line)
+        assertEquals("CarPlayNative: the iPhone refused wired CarPlay mode (answer -1, mode unread, read -1)", refused.line)
     }
 
     @Test fun writesGoOutInChunksOf16384() {

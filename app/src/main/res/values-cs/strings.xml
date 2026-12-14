@@ -885,6 +885,7 @@
     <string name="carplay_native_title">Nativní CarPlay přes USB</string>
     <string name="carplay_native_description">Experimentální. iOS 17 a vaše vlastní identita Apple. Zabírá místo pro VPN.</string>
     <string name="carplay_native_unavailable_api">Vyžaduje Android 5.0 nebo novější</string>
+    <string name="carplay_native_unavailable_floor">Vyžaduje Android 4.2 nebo novější</string>
     <string name="carplay_native_unavailable_tunnel">Tato verze nemá tunel VPN pro CarPlay</string>
     <string name="carplay_native_unavailable_signer">Nejprve naimportujte vlastní identitu Apple</string>
     <string name="carplay_native_consent_denied">Oprávnění VPN bylo zamítnuto. Nativní CarPlay zůstává vypnutý.</string>

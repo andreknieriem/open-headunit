@@ -886,6 +886,7 @@
     <string name="carplay_native_title">CarPlay nativ prin USB</string>
     <string name="carplay_native_description">Experimental. iOS 17 și propria identitate Apple. Ocupă slotul VPN.</string>
     <string name="carplay_native_unavailable_api">Necesită Android 5.0 sau o versiune ulterioară</string>
+    <string name="carplay_native_unavailable_floor">Necesită Android 4.2 sau o versiune ulterioară</string>
     <string name="carplay_native_unavailable_tunnel">Această versiune nu are tunel VPN pentru CarPlay</string>
     <string name="carplay_native_unavailable_signer">Importă mai întâi propria identitate Apple</string>
     <string name="carplay_native_consent_denied">Permisiunea VPN a fost refuzată. CarPlay nativ rămâne dezactivat.</string>

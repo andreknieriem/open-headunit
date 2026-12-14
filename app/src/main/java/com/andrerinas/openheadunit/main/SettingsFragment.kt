@@ -3985,7 +3985,7 @@ class SettingsFragment : Fragment() {
     )
 
     private fun carPlayNativeUnavailableRes(reason: CarPlayNativeAvailability.Unavailable): Int = when (reason) {
-        CarPlayNativeAvailability.Unavailable.BelowApiFloor -> R.string.carplay_native_unavailable_api
+        CarPlayNativeAvailability.Unavailable.BelowApiFloor -> R.string.carplay_native_unavailable_floor
         CarPlayNativeAvailability.Unavailable.NoTunnel -> R.string.carplay_native_unavailable_tunnel
         CarPlayNativeAvailability.Unavailable.NoSigner -> R.string.carplay_native_unavailable_signer
     }

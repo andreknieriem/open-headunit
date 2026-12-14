@@ -288,7 +288,7 @@ class AapService : Service() {
         }
     }
 
-    /** The one native CarPlay session this service runs, or null below API 21. Stopped in [onDestroy]. */
+    /** The one native CarPlay session this service runs, or null below the CarPlay API floor. Stopped in [onDestroy]. */
     val carPlayNativeManager: CarPlayNativeManager? get() = carPlayNativeLazy.value
 
     /** The manager if one was made, without making it: for a path that must not start native CarPlay. */
@@ -302,7 +302,7 @@ class AapService : Service() {
         )?.also { watchCarModeSource(it.phase) }
     }
 
-    /** The wireless CarPlay manager, or null below API 21. Stopped in [onDestroy]. */
+    /** The wireless CarPlay manager, or null below the CarPlay API floor. Stopped in [onDestroy]. */
     val carPlayWirelessManager: com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager?
         get() = carPlayWirelessLazy.value
 

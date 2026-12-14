@@ -859,6 +859,7 @@
     <string name="carplay_native_title">CarPlay gốc qua USB</string>
     <string name="carplay_native_description">Thử nghiệm. iOS 17 và danh tính Apple của riêng bạn. Chiếm chỗ của VPN.</string>
     <string name="carplay_native_unavailable_api">Cần Android 5.0 trở lên</string>
+    <string name="carplay_native_unavailable_floor">Cần Android 4.2 trở lên</string>
     <string name="carplay_native_unavailable_tunnel">Bản dựng này không có đường hầm VPN cho CarPlay</string>
     <string name="carplay_native_unavailable_signer">Hãy nhập danh tính Apple của riêng bạn trước</string>
     <string name="carplay_native_consent_denied">Quyền VPN bị từ chối. CarPlay gốc vẫn tắt.</string>

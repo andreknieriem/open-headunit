@@ -19,7 +19,8 @@ object IphoneConfiguration {
     private const val NCM_CONTROL_SUBCLASS = 0x0d
     private const val NCM_DATA_CLASS = 0x0a
 
-    class Endpoint(val address: Int, val isIn: Boolean, val isBulk: Boolean, val isInterrupt: Boolean = false)
+    /** [maxPacketSize] is 0 where the source does not give it. */
+    class Endpoint(val address: Int, val isIn: Boolean, val isBulk: Boolean, val isInterrupt: Boolean = false, val maxPacketSize: Int = 0)
 
     /** One interface descriptor. An interface with alternates shows once per alternate. */
     class Interface(

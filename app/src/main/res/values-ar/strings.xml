@@ -885,6 +885,7 @@
     <string name="carplay_native_title">CarPlay الأصلي عبر USB</string>
     <string name="carplay_native_description">تجريبي. يتطلب iOS 17 وهوية Apple الخاصة بك. يستخدم خانة VPN.</string>
     <string name="carplay_native_unavailable_api">يتطلب Android 5.0 أو إصدارًا أحدث</string>
+    <string name="carplay_native_unavailable_floor">يتطلب Android 4.2 أو إصدارًا أحدث</string>
     <string name="carplay_native_unavailable_tunnel">لا يحتوي هذا الإصدار على نفق VPN لـ CarPlay</string>
     <string name="carplay_native_unavailable_signer">استورد هوية Apple الخاصة بك أولاً</string>
     <string name="carplay_native_consent_denied">تم رفض إذن VPN. يبقى CarPlay الأصلي متوقفًا.</string>

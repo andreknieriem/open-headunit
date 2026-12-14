@@ -1579,6 +1579,7 @@
     <string name="carplay_native_title">USB पर नेटिव CarPlay</string>
     <string name="carplay_native_description">प्रायोगिक। iOS 17 और आपकी अपनी Apple पहचान चाहिए। यह VPN स्लॉट लेता है।</string>
     <string name="carplay_native_unavailable_api">Android 5.0 या बाद का संस्करण ज़रूरी है</string>
+    <string name="carplay_native_unavailable_floor">Android 4.2 या बाद का संस्करण ज़रूरी है</string>
     <string name="carplay_native_unavailable_tunnel">इस बिल्ड में CarPlay के लिए VPN टनल नहीं है</string>
     <string name="carplay_native_unavailable_signer">पहले अपनी Apple पहचान इंपोर्ट करें</string>
     <string name="carplay_native_consent_denied">VPN अनुमति अस्वीकार की गई। नेटिव CarPlay बंद रहेगा।</string>

@@ -887,6 +887,14 @@
     <string name="carplay_native_description">Eksperymentalne. iOS 17 i Twoja własna tożsamość Apple. Zajmuje miejsce VPN.</string>
     <string name="carplay_native_unavailable_api">Wymaga Androida 5.0 lub nowszego</string>
     <string name="carplay_native_unavailable_floor">Wymaga Androida 4.2 lub nowszego</string>
+    <string name="carplay_wireless_link">Bezprzewodowa sieć CarPlay</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: stacja tworzy własną sieć dla iPhone\'a. To ustawienie domyślne.\n\nSieć z nazwą: iPhone łączy się z siecią WiFi, z którą stacja jest już połączona. Może to być hotspot samej stacji lub wspólny router. Użyj tej opcji, gdy WiFi Direct nie działa w tej stacji. Sieć musi mieć hasło. Hotspot osobisty (Personal Hotspot) iPhone\'a nie działa.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Sieć z nazwą</string>
+    <string name="carplay_network_ssid">Nazwa sieci</string>
+    <string name="carplay_network_ssid_message">Nazwa hotspotu lub sieci WiFi, z którą połączona jest stacja. Zostaw puste, aby użyć sieci, z którą stacja jest obecnie połączona.</string>
+    <string name="carplay_network_password">Hasło sieci</string>
+    <string name="carplay_network_password_message">Hasło tej sieci. Stacja wysyła je do iPhone\'a przez Bluetooth. Nie jest częścią eksportu ustawień.</string>
     <string name="carplay_native_unavailable_tunnel">Ta wersja nie ma tunelu VPN dla CarPlay</string>
     <string name="carplay_native_unavailable_signer">Najpierw zaimportuj własną tożsamość Apple</string>
     <string name="carplay_native_consent_denied">Odmówiono zgody VPN. Natywny CarPlay pozostaje wyłączony.</string>
@@ -1482,7 +1490,7 @@
     <string name="audio_stream_unavailable_format">Strumień %1$d (brak na tym urządzeniu)</string>
     <string name="audio_stream_vendor_info">To radio samochodowe ma strumienie wyjściowe, których nie ma w standardowym Androidzie; poniżej widnieją pod nazwami nadanymi przez jego własny system. Często to właśnie do nich jest faktycznie podłączony wzmacniacz samochodu, więc wypróbuj je przyciskiem głośnika, jeśli któryś kanał milczy.</string>
     <string name="onb_audio_title">Dźwięk</string>
-    <string name="onb_audio_help">Sprawdźmy, czy Android Auto dobrze brzmi w tym radiu. Zanim zaczniesz, zwiększ głośność radia.</string>
+    <string name="onb_audio_help">Sprawdźmy, czy Android Auto dobrze brzmi w tej stacji. Zanim zaczniesz, zwiększ głośność radia.</string>
     <string name="onb_audio_output_title">Wyjście</string>
     <string name="onb_audio_aaudio_help">Używa AAudio, żeby dźwięk reagował szybciej. Jeśli trzeszczy, wyłącz tę opcję.</string>
     <string name="onb_audio_output_test">Odtwórz ton testowy</string>

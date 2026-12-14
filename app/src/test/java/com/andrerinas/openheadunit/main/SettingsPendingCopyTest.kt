@@ -194,4 +194,22 @@ class SettingsPendingCopyTest {
         copy.loadFrom(settings)
         assertFalse(copy.differsFrom(settings))
     }
+
+    @Test fun `the CarPlay link stays WiFi Direct until changed, and a change is reported for a restart`() {
+        val store = HashMap<String, Any?>()
+        val settings = newSettings(store)
+        assertEquals(com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLink.WIFI_DIRECT, settings.carPlayWirelessLink)
+        val copy = SettingsPendingCopy()
+        copy.loadFrom(settings)
+        assertFalse(copy.saveCarPlayNativeTo(settings))
+        assertFalse(store.containsKey("carplay-wireless-link"))
+        assertFalse(store.containsKey("carplay-network-password"))
+        copy.carPlayWirelessLink = com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLink.NAMED_NETWORK
+        copy.carPlayNetworkPassword = "secret12"
+        assertTrue(copy.differsFrom(settings))
+        assertTrue(copy.saveCarPlayNativeTo(settings))
+        assertEquals(1, store["carplay-wireless-link"])
+        assertEquals("secret12", store["carplay-network-password"])
+        assertFalse(store.containsKey("carplay-network-ssid"))
+    }
 }

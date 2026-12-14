@@ -1743,6 +1743,14 @@
     <string name="carplay_native_description">Experimental. iOS 17 and your own Apple identity. Takes the VPN slot.</string>
     <string name="carplay_native_unavailable_api">Needs Android 5.0 or later</string>
     <string name="carplay_native_unavailable_floor">Needs Android 4.2 or later</string>
+    <string name="carplay_wireless_link">Wireless CarPlay network</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: the head unit makes its own network for the iPhone. This is the default.\n\nNamed network: the iPhone joins a WiFi network this head unit is already on, either the head unit\'s own hotspot or a shared router. Use it when WiFi Direct does not work on this head unit. The network must have a password. The iPhone\'s own Personal Hotspot does not work.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Named network</string>
+    <string name="carplay_network_ssid">Network name</string>
+    <string name="carplay_network_ssid_message">The name of the hotspot or WiFi network the head unit is on. Leave it empty to use the network the head unit has joined.</string>
+    <string name="carplay_network_password">Network password</string>
+    <string name="carplay_network_password_message">The password of that network. The head unit sends it to the iPhone over Bluetooth. It is not part of a settings export.</string>
     <string name="carplay_native_unavailable_tunnel">This build has no VPN tunnel for CarPlay</string>
     <string name="carplay_native_unavailable_signer">Import your own Apple identity first</string>
     <string name="carplay_native_consent_denied">VPN permission denied. Native CarPlay stays off.</string>

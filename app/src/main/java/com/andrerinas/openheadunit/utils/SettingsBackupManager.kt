@@ -251,6 +251,8 @@ object SettingsBackupManager {
         "usb-wireless-dongle" to ValueType.BOOLEAN,
         "carplay-box-enabled" to ValueType.BOOLEAN,
         "carplay-native-enabled" to ValueType.BOOLEAN,
+        "carplay-wireless-link" to ValueType.INT,
+        "carplay-network-ssid" to ValueType.STRING,
         "reopen-on-reconnection" to ValueType.BOOLEAN,
         "auto-connect-priority-order" to ValueType.STRING,
         "auto-start-bt-macs" to ValueType.STRING_SET,
@@ -348,7 +350,9 @@ object SettingsBackupManager {
      * configuration is on may name an app, least of all itself.
      */
     internal val resetOnlyKeys = setOf(
-        Settings.KEY_NAVIGATION_UPDATE_SHARE_PACKAGES
+        Settings.KEY_NAVIGATION_UPDATE_SHARE_PACKAGES,
+        // A router password must not reach the export file in Downloads.
+        Settings.KEY_CARPLAY_NETWORK_PASSWORD,
     )
 
     private val wifiScanBackupKeys = mapOf(

@@ -942,6 +942,14 @@
     <string name="carplay_native_description">실험용. iOS 17과 본인의 Apple 신원이 필요합니다. VPN 슬롯을 사용합니다.</string>
     <string name="carplay_native_unavailable_api">Android 5.0 이상 필요</string>
     <string name="carplay_native_unavailable_floor">Android 4.2 이상 필요</string>
+    <string name="carplay_wireless_link">무선 CarPlay 네트워크</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: 헤드유닛이 iPhone용 자체 네트워크를 만듭니다. 기본값입니다.\n\n이름 지정 네트워크: iPhone이 헤드유닛이 이미 연결된 WiFi 네트워크에 접속합니다. 헤드유닛의 자체 핫스팟이나 공유 라우터를 쓸 수 있습니다. 이 헤드유닛에서 WiFi Direct가 작동하지 않을 때 사용하세요. 네트워크에는 비밀번호가 있어야 합니다. iPhone의 Personal Hotspot은 작동하지 않습니다.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">이름 지정 네트워크</string>
+    <string name="carplay_network_ssid">네트워크 이름</string>
+    <string name="carplay_network_ssid_message">헤드유닛이 연결된 핫스팟 또는 WiFi 네트워크의 이름입니다. 비워 두면 헤드유닛이 현재 연결된 네트워크를 사용합니다.</string>
+    <string name="carplay_network_password">네트워크 비밀번호</string>
+    <string name="carplay_network_password_message">해당 네트워크의 비밀번호입니다. 헤드유닛이 블루투스로 iPhone에 보냅니다. 설정 내보내기에는 포함되지 않습니다.</string>
     <string name="carplay_native_unavailable_tunnel">이 빌드에는 CarPlay용 VPN 터널이 없습니다</string>
     <string name="carplay_native_unavailable_signer">먼저 본인의 Apple 신원을 가져오세요</string>
     <string name="carplay_native_consent_denied">VPN 권한이 거부되었습니다. 네이티브 CarPlay는 꺼진 상태로 유지됩니다.</string>

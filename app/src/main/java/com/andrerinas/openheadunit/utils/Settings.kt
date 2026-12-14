@@ -51,6 +51,7 @@ import com.andrerinas.openheadunit.connection.wifi.direct.StoredP2pIdentity
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.HelperStrategy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLink
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAddressRecord
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAdvertisedEndpoint
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.WakePlanPolicy
@@ -978,6 +979,21 @@ class Settings(private val context: Context) {
     var carPlayNativeEnabled: Boolean
         get() = prefs.getBoolean("carplay-native-enabled", false)
         set(value) { prefs.edit().putBoolean("carplay-native-enabled", value).apply() }
+
+    /** Which network wireless CarPlay puts the iPhone on. WiFi Direct unless the user picks a named network. */
+    var carPlayWirelessLink: CarPlayWirelessLink
+        get() = CarPlayWirelessLink.byIdOrDefault(prefs.getInt("carplay-wireless-link", -1))
+        set(value) { prefs.edit().putInt("carplay-wireless-link", value.id).apply() }
+
+    /** The named network's SSID; empty takes the network the unit has joined. */
+    var carPlayNetworkSsid: String
+        get() = prefs.getString("carplay-network-ssid", "") ?: ""
+        set(value) { prefs.edit().putString("carplay-network-ssid", value).apply() }
+
+    /** The named network's WPA2 password, sent to the iPhone over Bluetooth. Never exported. */
+    var carPlayNetworkPassword: String
+        get() = prefs.getString(KEY_CARPLAY_NETWORK_PASSWORD, "") ?: ""
+        set(value) { prefs.edit().putString(KEY_CARPLAY_NETWORK_PASSWORD, value).apply() }
 
     /**
      * Whether this unit leaves its own WiFi network for the WiFi Direct bring-up, as a
@@ -2426,6 +2442,7 @@ class Settings(private val context: Context) {
         const val KEY_LOG_LEVEL = "log-level"
         const val KEY_ALLOW_EXTERNAL_CONFIGURATION = "allow-external-configuration"
         const val KEY_NAVIGATION_UPDATE_SHARE_PACKAGES = "navigation-update-share-packages"
+        const val KEY_CARPLAY_NETWORK_PASSWORD = "carplay-network-password"
         const val KEY_LOG_SOURCE = "log-source"
         const val KEY_LOG_LOCATION = "log-location"
         /** Persist whether log capture should be active across restarts. */

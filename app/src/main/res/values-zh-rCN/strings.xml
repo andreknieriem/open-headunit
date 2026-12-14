@@ -886,6 +886,14 @@
     <string name="carplay_native_description">实验性。需要 iOS 17 和你自己的 Apple 身份。会占用 VPN。</string>
     <string name="carplay_native_unavailable_api">需要 Android 5.0 或更高版本</string>
     <string name="carplay_native_unavailable_floor">需要 Android 4.2 或更高版本</string>
+    <string name="carplay_wireless_link">无线 CarPlay 网络</string>
+    <string name="carplay_wireless_link_help">WiFi Direct：车机为 iPhone 创建自己的网络。这是默认设置。\n\n指定名称的网络：iPhone 加入车机已连接的 WiFi 网络，可以是车机自己的热点，也可以是共用路由器。当 WiFi Direct 在这台车机上无法使用时，请选择此项。网络必须有密码。iPhone 自带的 Personal Hotspot 无法使用。</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">指定名称的网络</string>
+    <string name="carplay_network_ssid">网络名称</string>
+    <string name="carplay_network_ssid_message">车机所连热点或 WiFi 网络的名称。留空则使用车机当前连接的网络。</string>
+    <string name="carplay_network_password">网络密码</string>
+    <string name="carplay_network_password_message">该网络的密码。车机通过 Bluetooth 将其发送给 iPhone。它不包含在设置导出中。</string>
     <string name="carplay_native_unavailable_tunnel">此版本没有适用于 CarPlay 的 VPN 隧道</string>
     <string name="carplay_native_unavailable_signer">请先导入你自己的 Apple 身份</string>
     <string name="carplay_native_consent_denied">VPN 权限被拒绝。原生 CarPlay 保持关闭。</string>

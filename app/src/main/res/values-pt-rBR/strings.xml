@@ -887,6 +887,14 @@
     <string name="carplay_native_description">Experimental. iOS 17 e sua própria identidade Apple. Ocupa o espaço da VPN.</string>
     <string name="carplay_native_unavailable_api">Requer Android 5.0 ou superior</string>
     <string name="carplay_native_unavailable_floor">Requer Android 4.2 ou superior</string>
+    <string name="carplay_wireless_link">Rede sem fio do CarPlay</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: o aparelho do carro cria uma rede própria para o iPhone. Esta é a opção padrão.\n\nRede nomeada: o iPhone entra em uma rede WiFi à qual o aparelho do carro já está conectado, seja o ponto de acesso do próprio aparelho ou um roteador compartilhado. Use quando o WiFi Direct não funcionar neste aparelho. A rede precisa ter senha. O Personal Hotspot do iPhone não funciona.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Rede nomeada</string>
+    <string name="carplay_network_ssid">Nome da rede</string>
+    <string name="carplay_network_ssid_message">O nome do ponto de acesso ou da rede WiFi à qual o aparelho do carro está conectado. Deixe vazio para usar a rede à qual o aparelho já está conectado.</string>
+    <string name="carplay_network_password">Senha da rede</string>
+    <string name="carplay_network_password_message">A senha dessa rede. O aparelho do carro a envia ao iPhone por Bluetooth. Ela não faz parte da exportação das configurações.</string>
     <string name="carplay_native_unavailable_tunnel">Esta versão não tem um túnel VPN para o CarPlay</string>
     <string name="carplay_native_unavailable_signer">Importe primeiro sua própria identidade Apple</string>
     <string name="carplay_native_consent_denied">Permissão de VPN negada. O CarPlay nativo continua desativado.</string>

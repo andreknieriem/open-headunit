@@ -887,6 +887,14 @@
     <string name="carplay_native_description">Experimental. iOS 17 și propria identitate Apple. Ocupă slotul VPN.</string>
     <string name="carplay_native_unavailable_api">Necesită Android 5.0 sau o versiune ulterioară</string>
     <string name="carplay_native_unavailable_floor">Necesită Android 4.2 sau o versiune ulterioară</string>
+    <string name="carplay_wireless_link">Rețea CarPlay fără fir</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: unitatea principală creează propria rețea pentru iPhone. Aceasta este opțiunea implicită.\n\nRețea cu nume: iPhone-ul se conectează la o rețea WiFi la care unitatea principală este deja conectată, fie hotspotul propriu al unității, fie un router comun. Folosiți-o când WiFi Direct nu funcționează pe această unitate. Rețeaua trebuie să aibă parolă. Personal Hotspot de pe iPhone nu funcționează.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Rețea cu nume</string>
+    <string name="carplay_network_ssid">Numele rețelei</string>
+    <string name="carplay_network_ssid_message">Numele hotspotului sau al rețelei WiFi la care este conectată unitatea principală. Lăsați gol pentru a folosi rețeaua la care unitatea este conectată acum.</string>
+    <string name="carplay_network_password">Parola rețelei</string>
+    <string name="carplay_network_password_message">Parola acelei rețele. Unitatea principală o trimite către iPhone prin Bluetooth. Nu face parte din exportul setărilor.</string>
     <string name="carplay_native_unavailable_tunnel">Această versiune nu are tunel VPN pentru CarPlay</string>
     <string name="carplay_native_unavailable_signer">Importă mai întâi propria identitate Apple</string>
     <string name="carplay_native_consent_denied">Permisiunea VPN a fost refuzată. CarPlay nativ rămâne dezactivat.</string>

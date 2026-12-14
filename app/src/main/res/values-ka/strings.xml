@@ -914,6 +914,14 @@
     <string name="carplay_native_description">ექსპერიმენტული. iOS 17 და თქვენი Apple-ის იდენტობა. იყენებს VPN-ის სლოტს.</string>
     <string name="carplay_native_unavailable_api">საჭიროა Android 5.0 ან უფრო ახალი</string>
     <string name="carplay_native_unavailable_floor">საჭიროა Android 4.2 ან უფრო ახალი</string>
+    <string name="carplay_wireless_link">უსადენო CarPlay ქსელი</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: მთავარი ბლოკი iPhone-ისთვის საკუთარ ქსელს ქმნის. ეს ნაგულისხმევი არჩევანია.\n\nდასახელებული ქსელი: iPhone უერთდება WiFi ქსელს, რომელზეც მთავარი ბლოკი უკვე არის დაკავშირებული. ეს შეიძლება იყოს თავად ბლოკის ჰოტსპოტი ან საერთო როუტერი. გამოიყენეთ, როცა WiFi Direct ამ ბლოკზე არ მუშაობს. ქსელს პაროლი უნდა ჰქონდეს. iPhone-ის Personal Hotspot არ მუშაობს.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">დასახელებული ქსელი</string>
+    <string name="carplay_network_ssid">ქსელის სახელი</string>
+    <string name="carplay_network_ssid_message">ჰოტსპოტის ან WiFi ქსელის სახელი, რომელზეც მთავარი ბლოკია დაკავშირებული. დატოვეთ ცარიელი, რომ გამოიყენოს ბლოკის მიმდინარე ქსელი.</string>
+    <string name="carplay_network_password">ქსელის პაროლი</string>
+    <string name="carplay_network_password_message">ამ ქსელის პაროლი. მთავარი ბლოკი მას iPhone-ს Bluetooth-ით უგზავნის. ის პარამეტრების ექსპორტში არ შედის.</string>
     <string name="carplay_native_unavailable_tunnel">ამ ვერსიას CarPlay-სთვის VPN გვირაბი არ აქვს</string>
     <string name="carplay_native_unavailable_signer">ჯერ შემოიტანეთ თქვენი საკუთარი Apple-ის იდენტობა</string>
     <string name="carplay_native_consent_denied">VPN-ის ნებართვა უარყოფილია. ნატიური CarPlay გამორთული რჩება.</string>

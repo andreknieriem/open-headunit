@@ -1581,6 +1581,14 @@
     <string name="carplay_native_description">ทดลอง ต้องใช้ iOS 17 และข้อมูลระบุตัวตน Apple ของคุณเอง ใช้ช่อง VPN</string>
     <string name="carplay_native_unavailable_api">ต้องใช้ Android 5.0 ขึ้นไป</string>
     <string name="carplay_native_unavailable_floor">ต้องใช้ Android 4.2 ขึ้นไป</string>
+    <string name="carplay_wireless_link">เครือข่าย CarPlay แบบไร้สาย</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: เครื่องเสียงรถสร้างเครือข่ายของตัวเองให้ iPhone นี่คือค่าเริ่มต้น\n\nเครือข่ายที่ระบุชื่อ: iPhone เชื่อมต่อกับเครือข่าย WiFi ที่เครื่องเสียงรถเชื่อมต่ออยู่แล้ว ซึ่งอาจเป็นฮอตสปอตของเครื่องเสียงรถเองหรือเราเตอร์ที่ใช้ร่วมกัน ใช้ตัวเลือกนี้เมื่อ WiFi Direct ไม่ทำงานบนเครื่องเสียงรถนี้ เครือข่ายต้องมีรหัสผ่าน Personal Hotspot ของ iPhone ใช้ไม่ได้</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">เครือข่ายที่ระบุชื่อ</string>
+    <string name="carplay_network_ssid">ชื่อเครือข่าย</string>
+    <string name="carplay_network_ssid_message">ชื่อของฮอตสปอตหรือเครือข่าย WiFi ที่เครื่องเสียงรถเชื่อมต่ออยู่ เว้นว่างไว้เพื่อใช้เครือข่ายที่เครื่องเสียงรถเชื่อมต่ออยู่ตอนนี้</string>
+    <string name="carplay_network_password">รหัสผ่านเครือข่าย</string>
+    <string name="carplay_network_password_message">รหัสผ่านของเครือข่ายนั้น เครื่องเสียงรถส่งให้ iPhone ผ่าน Bluetooth รหัสผ่านนี้ไม่รวมอยู่ในการส่งออกการตั้งค่า</string>
     <string name="carplay_native_unavailable_tunnel">บิลด์นี้ไม่มีอุโมงค์ VPN สำหรับ CarPlay</string>
     <string name="carplay_native_unavailable_signer">นำเข้าข้อมูลระบุตัวตน Apple ของคุณเองก่อน</string>
     <string name="carplay_native_consent_denied">ปฏิเสธสิทธิ์ VPN แล้ว CarPlay แบบเนทีฟจะปิดอยู่</string>

@@ -201,6 +201,11 @@ object CarPlayNativeWiring {
             densityDpi = { metrics.densityDpi },
             onRaiseScreen = onRaiseScreen,
             options = { optionsFor(context, app.settings) },
+            link = {
+                com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager.LinkConfig(
+                    app.settings.carPlayWirelessLink, app.settings.carPlayNetworkSsid, app.settings.carPlayNetworkPassword,
+                )
+            },
         )
     }
 

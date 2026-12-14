@@ -64,7 +64,11 @@ class CarPlayWirelessManager(
     private val options: () -> com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeOptions = {
         com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeOptions()
     },
+    private val link: () -> LinkConfig = { LinkConfig(CarPlayWirelessLink.DEFAULT, "", "") },
 ) : Closeable {
+
+    /** The link the user chose, read at each [start]. */
+    class LinkConfig(val link: CarPlayWirelessLink, val ssid: String, val password: String)
 
     private val appContext = context.applicationContext
     private val storage = AirPlayStorage(
@@ -112,6 +116,11 @@ class CarPlayWirelessManager(
     @Volatile private var holdUntilMs: Long = 0L
     @Volatile private var targetPhoneMac: String? = null
     @Volatile private var targetPhoneUntilMs: Long = 0L
+    @Volatile private var activeConfig: LinkConfig = LinkConfig(CarPlayWirelessLink.DEFAULT, "", "")
+
+    /** Set by a user exit, cleared by the next [start]: a WiFi join must not bring back what the user closed. */
+    @Volatile var stoppedByUser: Boolean = false
+        private set
 
     private fun isDeferred(): Boolean =
         com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.DriverPlatformPolicy.shouldDeferCarPlay(
@@ -150,7 +159,7 @@ class CarPlayWirelessManager(
         if (!running.get()) {
             if (!start()) return false
         } else {
-            ensureWifiDirectApReady()
+            if (activeConfig.link == CarPlayWirelessLink.WIFI_DIRECT) ensureWifiDirectApReady()
             nudgeReconnect()
         }
         val adapter = BluetoothAdapter.getDefaultAdapter() ?: return true
@@ -180,11 +189,17 @@ class CarPlayWirelessManager(
             running.set(false)
             return false
         }
-        startLocalHotspotIfSupported()
-        val wifi = waitForWifiNetwork()
+        stoppedByUser = false
+        val config = link()
+        activeConfig = config
+        val wifi = if (config.link == CarPlayWirelessLink.WIFI_DIRECT) {
+            startLocalHotspotIfSupported()
+            waitForWifiNetwork().also { if (it == null) stopLocalHotspot() }
+        } else {
+            waitForNamedNetwork(config)
+        }
         if (wifi == null) {
-            AppLog.w("CarPlayWireless: not started (no active Wi-Fi/AP IPv4 address)")
-            stopLocalHotspot()
+            AppLog.w("CarPlayWireless: not started (no active Wi-Fi/AP IPv4 address, link ${config.link})")
             running.set(false)
             return false
         }
@@ -294,6 +309,7 @@ class CarPlayWirelessManager(
             // Fully disconnect on user exit: close AirPlay, Bluetooth iAP2, mDNS, and the P2P AP
             // so the iPhone does not auto-reconnect 2 seconds later and can rejoin normal Wi-Fi.
             // Tapping "Start Wireless CarPlay" on the Home screen calls start() again cleanly.
+            stoppedByUser = true
             close()
         }
     }
@@ -341,7 +357,8 @@ class CarPlayWirelessManager(
             return
         }
         recordKnownPhone(appContext, device.address)
-        val wifi = resolveWifiNetwork()
+        val config = activeConfig
+        val wifi = CarPlayWirelessLinkPolicy.networkFor(config.link, ::resolveWifiNetwork) { currentNamedNetwork(config) }
         if (wifi == null) {
             AppLog.w("CarPlayWireless: BT iAP2 from ${device.address} dropped (no active Wi-Fi)")
             runCatching { stream.close() }
@@ -514,6 +531,60 @@ class CarPlayWirelessManager(
             try { Thread.sleep(300) } catch (_: InterruptedException) { return null }
         }
         return null
+    }
+
+    /** Waits for the named network as [waitForWifiNetwork] does; any refusal but a missing address ends it at once. */
+    private fun waitForNamedNetwork(config: LinkConfig): WifiNetworkInfo? {
+        var refusal = CarPlayWirelessLinkPolicy.Refusal.NO_ADDRESS
+        repeat(15) {
+            when (val pick = resolveNamedNetwork(config)) {
+                is CarPlayWirelessLinkPolicy.Pick.Use -> return namedNetworkInfo(pick)
+                is CarPlayWirelessLinkPolicy.Pick.Refuse -> {
+                    refusal = pick.refusal
+                    if (refusal != CarPlayWirelessLinkPolicy.Refusal.NO_ADDRESS) {
+                        AppLog.w(refusal.line)
+                        return null
+                    }
+                }
+            }
+            try { Thread.sleep(300) } catch (_: InterruptedException) { return null }
+        }
+        AppLog.w(refusal.line)
+        return null
+    }
+
+    /** The named network as it is now, for an iAP2 connect after start; a refusal is logged and drops the connect. */
+    private fun currentNamedNetwork(config: LinkConfig): WifiNetworkInfo? =
+        when (val pick = resolveNamedNetwork(config)) {
+            is CarPlayWirelessLinkPolicy.Pick.Use -> namedNetworkInfo(pick)
+            is CarPlayWirelessLinkPolicy.Pick.Refuse -> { AppLog.w(pick.refusal.line); null }
+        }
+
+    @Suppress("DEPRECATION")
+    private fun resolveNamedNetwork(config: LinkConfig): CarPlayWirelessLinkPolicy.Pick {
+        val interfaces = runCatching { NetworkInterface.getNetworkInterfaces()?.toList() }.getOrNull().orEmpty()
+            .filter { runCatching { it.isUp && !it.isLoopback }.getOrDefault(false) }
+            .mapNotNull { iface ->
+                iface.inetAddresses.toList().filterIsInstance<Inet4Address>().firstOrNull { !it.isLoopbackAddress }?.hostAddress
+                    ?.let { CarPlayWirelessLinkPolicy.Interface(iface.name, it) }
+            }
+        val wifiManager = appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        val info = runCatching { wifiManager?.connectionInfo }.getOrNull()
+        val stationSsid = CarPlayWirelessLinkPolicy.stationSsid(info?.ssid)
+        val stationIpv4 = info?.let { CarPlayWirelessLinkPolicy.ipv4Text(it.ipAddress) }
+        return CarPlayWirelessLinkPolicy.pick(config.ssid, config.password, stationSsid, stationIpv4, interfaces)
+    }
+
+    /** Only the IPv4 address goes out: the iPhone dials it on a shared network, where a scope-less link-local IPv6 is ambiguous. */
+    @Suppress("DEPRECATION")
+    private fun namedNetworkInfo(pick: CarPlayWirelessLinkPolicy.Pick.Use): WifiNetworkInfo {
+        val ipv4 = InetAddress.getByName(pick.ipv4) as Inet4Address
+        val channel = if (pick.station) {
+            val info = runCatching { (appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)?.connectionInfo }.getOrNull()
+            channelOf(Build.VERSION.SDK_INT) { info?.frequency }
+        } else 0
+        AppLog.i("CarPlayWireless: named network '${pick.ssid}' on ${pick.interfaceName} (${pick.ipv4}, ch=$channel)")
+        return WifiNetworkInfo(ipv4, listOf(pick.ipv4), pick.ssid, pick.passphrase, channel)
     }
 
     @Suppress("DEPRECATION")

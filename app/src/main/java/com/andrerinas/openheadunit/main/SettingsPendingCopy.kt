@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.main
 
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLink
 import com.andrerinas.openheadunit.aap.protocol.messages.BluetoothAnnouncePolicy
 import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
@@ -64,6 +65,9 @@ class SettingsPendingCopy {
     var keepDummyVpnDuringSession: Boolean? = null
     var carPlayBoxEnabled: Boolean? = null
     var carPlayNativeEnabled: Boolean? = null
+    var carPlayWirelessLink: CarPlayWirelessLink? = null
+    var carPlayNetworkSsid: String? = null
+    var carPlayNetworkPassword: String? = null
     var wifiConnectionMode: WifiLauncherMode? = null
     var helperConnectionStrategy: HelperStrategy? = null
     var autoEnableHotspot: Boolean? = null
@@ -174,6 +178,9 @@ class SettingsPendingCopy {
         keepDummyVpnDuringSession = settings.keepDummyVpnDuringSession
         carPlayBoxEnabled = settings.carPlayBoxEnabled
         carPlayNativeEnabled = settings.carPlayNativeEnabled
+        carPlayWirelessLink = settings.carPlayWirelessLink
+        carPlayNetworkSsid = settings.carPlayNetworkSsid
+        carPlayNetworkPassword = settings.carPlayNetworkPassword
         wifiConnectionMode = settings.wifiConnectionMode
         helperConnectionStrategy = settings.helperConnectionStrategy
         autoEnableHotspot = settings.autoEnableHotspot
@@ -237,9 +244,17 @@ class SettingsPendingCopy {
         hideExitButton = settings.hideExitButton
     }
 
-    /** Writes the native CarPlay switch only when the user changed it, so the default stays live (ADR 0001). */
-    fun saveCarPlayNativeTo(settings: Settings) {
+    /**
+     * Writes the native CarPlay switch and the wireless link only when the user changed them, so a default stays live
+     * (ADR 0001). True when the link changed, so the caller restarts the wireless listener.
+     */
+    fun saveCarPlayNativeTo(settings: Settings): Boolean {
         carPlayNativeEnabled?.let { if (it != settings.carPlayNativeEnabled) settings.carPlayNativeEnabled = it }
+        var linkChanged = false
+        carPlayWirelessLink?.let { if (it != settings.carPlayWirelessLink) { settings.carPlayWirelessLink = it; linkChanged = true } }
+        carPlayNetworkSsid?.let { if (it != settings.carPlayNetworkSsid) { settings.carPlayNetworkSsid = it; linkChanged = true } }
+        carPlayNetworkPassword?.let { if (it != settings.carPlayNetworkPassword) { settings.carPlayNetworkPassword = it; linkChanged = true } }
+        return linkChanged
     }
 
     fun differsFrom(settings: Settings): Boolean =
@@ -290,6 +305,9 @@ class SettingsPendingCopy {
         keepDummyVpnDuringSession != settings.keepDummyVpnDuringSession ||
         carPlayBoxEnabled != settings.carPlayBoxEnabled ||
         carPlayNativeEnabled != settings.carPlayNativeEnabled ||
+        carPlayWirelessLink != settings.carPlayWirelessLink ||
+        carPlayNetworkSsid != settings.carPlayNetworkSsid ||
+        carPlayNetworkPassword != settings.carPlayNetworkPassword ||
         wifiConnectionMode != settings.wifiConnectionMode ||
         helperConnectionStrategy != settings.helperConnectionStrategy ||
         autoEnableHotspot != settings.autoEnableHotspot ||

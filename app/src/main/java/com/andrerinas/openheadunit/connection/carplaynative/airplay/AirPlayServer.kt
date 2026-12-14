@@ -195,6 +195,7 @@ class AirPlayServer(
         // Rtsp.parse caps a header at 64 KiB and a body at 1 MiB; a record is at most 64 KiB, so both buffers stay bounded.
         private var encrypted = ByteArray(0)
         private var plain = ByteArray(0)
+        private var inFlight: String? = null
 
         fun start() {
             own.spawn("carplay-airplay-control-$number") { run() }
@@ -238,11 +239,20 @@ class AirPlayServer(
                     if (failure != null) { reason = failure; break }
                 }
             } catch (e: IOException) {
-                if (!isClosed.get()) reason = "control connection failed (${e.javaClass.simpleName})"
+                if (!isClosed.get()) reason = failed(e)
             } catch (e: RuntimeException) {
-                reason = "control connection failed (${e.javaClass.simpleName})"
+                reason = failed(e)
             }
             close(reason, quiet = false)
+        }
+
+        /** Names the message, the request in flight and where it threw: users' logs carry no stack trace. */
+        private fun failed(e: Exception): String {
+            val during = inFlight?.let { ", during $it" } ?: ""
+            val top = e.stackTrace.firstOrNull()?.let { " at ${it.className.substringAfterLast('.')}.${it.methodName}" } ?: ""
+            val ours = e.stackTrace.firstOrNull { it.className.startsWith("com.andrerinas.") }
+                ?.let { " from ${it.className.substringAfterLast('.')}.${it.methodName}" } ?: ""
+            return "control connection failed (${e.javaClass.simpleName}: ${e.message}$during$top$ours)"
         }
 
         /** Returns a reason to end the connection, or null. */
@@ -259,6 +269,7 @@ class AirPlayServer(
             if (parsed !is Rtsp.Parsed.Ok) return "an RTSP message was too large"
             plain = parsed.rest
             for (request in parsed.requests) {
+                inFlight = request.method
                 val response = try { handle(request) } catch (e: SignerException) {
                     AppLog.w("CarPlayNative: the MFi signer failed (${e.message})")
                     Rtsp.Response(500)
@@ -269,6 +280,7 @@ class AirPlayServer(
                 val wire = Rtsp.buildResponse(request, response)
                 output.write(active?.encrypt(wire) ?: wire)
                 output.flush()
+                inFlight = null
                 if (cipher == null) pairVerify.controlKeys?.let {
                     cipher = ControlCipher(it.readKey, it.writeKey)
                     AppLog.i("CarPlayNative: pair-verify done")

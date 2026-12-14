@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App data must not leave the unit through a system backup or a device-to-device transfer:
+     SharedPreferences hold this unit's own hotspot and Wi-Fi Direct passphrases, and the files
+     directory holds the self-ADB private key. The supported way to move settings between units
+     is the in-app Settings export, whose shared copy is redacted. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="." />
+    </device-transfer>
+</data-extraction-rules>

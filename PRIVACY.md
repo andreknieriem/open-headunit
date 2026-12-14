@@ -56,6 +56,8 @@ Open Headunit requests specific system permissions exclusively to fulfill its co
 
 All application settings, display configurations, and user preferences are stored strictly locally on your device in private application storage (`SharedPreferences`). No user data is ever sent to or stored on external servers. Uninstalling the app removes all stored configuration data immediately.
 
+System-level backup of app data is disabled in the manifest (`allowBackup="false"` plus data-extraction rules excluding everything), so settings — which include the passphrases for this unit's own hotspot and Wi-Fi Direct group — are not copied into cloud backups or device-to-device transfers. Moving settings to another unit is done with the in-app Settings export; the copy sent through the share sheet has credentials and identifiers removed, while the saved backup file itself is a full copy and should be treated like a password file.
+
 ---
 
 ## 6. Changes to This Policy

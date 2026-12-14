@@ -29,7 +29,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.andrerinas.openheadunit.connection.ConnectionPriorityPolicy
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapProjectionActivity
@@ -1259,39 +1258,10 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        if (intent.action == Intent.ACTION_VIEW) {
-            if (intentData?.scheme == "headunit" && intentData.host == "connect") {
-                val ip = intentData.getQueryParameter("ip")
-                if (!ip.isNullOrEmpty()) {
-                    AppLog.i("Received connect intent for IP: $ip")
-                    ContextCompat.startForegroundService(this, Intent(this, AapService::class.java).apply {
-                        action = AapService.ACTION_CONNECT_SOCKET
-                    })
-                    lifecycleScope.launch(Dispatchers.IO) { App.provide(this@MainActivity).commManager.connect(ip, 5277, ConnectionPriorityPolicy.Tier.USER) }
-                } else {
-                    AppLog.i("Received connect intent without IP -> triggering last session auto-connect")
-                    val autoIntent = Intent(this, AapService::class.java).apply {
-                        action = AapService.ACTION_CHECK_USB
-                        putExtra(AapService.EXTRA_USER_REQUESTED, true)
-                    }
-                    ContextCompat.startForegroundService(this, autoIntent)
-                }
-            } else if (intentData?.scheme == "headunit" && intentData.host == "disconnect") {
-                AppLog.i("Received disconnect intent")
-                val stopIntent = Intent(this, AapService::class.java).apply {
-                    action = AapService.ACTION_DISCONNECT
-                }
-                ContextCompat.startForegroundService(this, stopIntent)
-            } else if (intentData?.scheme == "headunit" && intentData.host == "exit") {
-                AppLog.i("Received full exit intent via deep link")
-                serviceStartPending = false
-                val exitIntent = Intent(this, AapService::class.java).apply {
-                    action = AapService.ACTION_STOP_SERVICE
-                }
-                ContextCompat.startForegroundService(this, exitIntent)
-                finishAffinity()
-            }
-        }
+        // headunit://connect|disconnect|exit are not handled here: AutomationActivity owns those
+        // hosts and runs every command through AutomationCommandPolicy, so the two doors cannot
+        // answer the same command differently. (This activity's old direct handler also dialled
+        // an arbitrary ip on 5277 without going through that policy.)
     }
 
     private fun requestPermissions() {

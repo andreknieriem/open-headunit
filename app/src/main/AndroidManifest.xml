@@ -118,6 +118,8 @@
 
     <application
         android:name=".App"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/title"
@@ -213,11 +215,11 @@
                 android:resource="@xml/shortcuts" />
 
             <!-- Navigation Intent Filters & Deep Links -->
+            <!-- No BROWSABLE here either: headunit:// is an app/automation scheme, not a web one. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:scheme="headunit" />
                 <data android:host="selfmode" />
@@ -489,11 +491,12 @@
 
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- No BROWSABLE: a web page must not be able to fire connect/disconnect/exit.
+                 Explicit and app-sent VIEW intents (Tasker, MacroDroid, adb) still resolve. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
                     android:host="connect"

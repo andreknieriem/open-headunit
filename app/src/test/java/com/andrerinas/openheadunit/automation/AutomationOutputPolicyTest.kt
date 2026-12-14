@@ -83,6 +83,15 @@ class AutomationOutputPolicyTest {
         assertTrue("native-phones" in AutomationOutputPolicy.WITHHELD_KEYS)
         assertTrue("native-learned-phones" in AutomationOutputPolicy.WITHHELD_KEYS)
         assertTrue("static-bssid" in AutomationOutputPolicy.WITHHELD_KEYS)
+        // Where the car sleeps and what the paired devices are travel with the export otherwise.
+        assertTrue("geofence-locations" in AutomationOutputPolicy.WITHHELD_KEYS)
+        assertTrue("fixed-sun-latitude" in AutomationOutputPolicy.WITHHELD_KEYS)
+        assertTrue("fixed-sun-longitude" in AutomationOutputPolicy.WITHHELD_KEYS)
+        assertTrue("bt-address" in AutomationOutputPolicy.WITHHELD_KEYS)
+        assertTrue("allow-devices" in AutomationOutputPolicy.WITHHELD_KEYS)
+        assertTrue("vehicle-car-bt-macs" in AutomationOutputPolicy.WITHHELD_KEYS)
+        assertTrue("vehicle-id" in AutomationOutputPolicy.WITHHELD_KEYS)
+        assertTrue("usb-blacklist" in AutomationOutputPolicy.WITHHELD_KEYS)
     }
 
     @Test

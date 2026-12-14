@@ -6,10 +6,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import com.andrerinas.openheadunit.BuildConfig
+import com.andrerinas.openheadunit.automation.AutomationOutputPolicy
 import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.Reader
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.text.SimpleDateFormat
@@ -351,6 +353,21 @@ object SettingsBackupManager {
         Settings.KEY_NAVIGATION_UPDATE_SHARE_PACKAGES
     )
 
+    /**
+     * Exported (see the `backupKeys` entry) so a reinstall restores automation tooling, but never
+     * applied on import: a backup file is picked or handed over by someone else, and silently
+     * turning external configuration on from one would bootstrap the very gate the settings toggle
+     * exists to hold. The user re-enables it in Settings if they still want it. Stripped at apply
+     * time, not parse time, so parsing a backup stays lossless.
+     */
+    internal val importExcludedKeys = setOf(Settings.KEY_ALLOW_EXTERNAL_CONFIGURATION)
+
+    /**
+     * Upper bound on a settings backup read into memory. A real backup is a few dozen KB; the cap
+     * exists so picking the wrong file cannot `OutOfMemoryError` a low-RAM head unit.
+     */
+    internal const val MAX_IMPORT_CHARS = 2_000_000
+
     private val wifiScanBackupKeys = mapOf(
         "wifi-scan-enabled" to "enabled",
         "wifi-scan-fyt-auto-start" to "fyt-auto-start"
@@ -479,37 +496,96 @@ object SettingsBackupManager {
 
     fun importFromUri(context: Context, uri: Uri, applyTheme: Boolean = true): ImportResult {
         val json = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8).use { reader ->
-            reader?.readText()
+            reader?.let { readImportText(it) }
         } ?: throw IllegalArgumentException("Unable to open settings backup")
 
         return importFromJson(context, json, applyTheme)
     }
 
     fun importFromFile(context: Context, file: File, applyTheme: Boolean = true): ImportResult {
-        return importFromJson(context, file.readText(Charsets.UTF_8), applyTheme)
+        return importFromJson(context, file.bufferedReader(Charsets.UTF_8).use { readImportText(it) }, applyTheme)
+    }
+
+    /** Reads a backup with a size ceiling, so a huge wrong file fails before it is allocated whole. */
+    internal fun readImportText(reader: Reader): String {
+        val text = StringBuilder()
+        val buffer = CharArray(8192)
+        while (true) {
+            val read = reader.read(buffer)
+            if (read < 0) break
+            if (text.length + read > MAX_IMPORT_CHARS) {
+                throw IllegalArgumentException("Settings backup is too large")
+            }
+            text.append(buffer, 0, read)
+        }
+        return text.toString()
     }
 
     fun importFromJson(context: Context, json: String, applyTheme: Boolean = true): ImportResult {
+        if (json.length > MAX_IMPORT_CHARS) {
+            throw IllegalArgumentException("Settings backup is too large")
+        }
         val prefs = context.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE)
+        val scanPrefs = context.getSharedPreferences("wifi-scan-option", Context.MODE_PRIVATE)
         val importData = parseImportJson(json)
         val existing = backupPreferences(context)
+        val excludedCount = importData.values.keys.count { it in importExcludedKeys }
         val values = withLayoutCleared(importData.values, existing)
+            .filterKeys { it !in importExcludedKeys }
         val changedKeys = values.filter { (key, value) -> existing[key] != value }.keys
 
-        removeSupersededKeys(prefs, values.keys)
-        applyValues(prefs, values.filterKeys { it !in wifiScanBackupKeys })
-        val scanValues = values.filterKeys { it in wifiScanBackupKeys }
-            .mapKeys { (key, _) -> wifiScanBackupKeys.getValue(key) }
-        if (scanValues.isNotEmpty()) {
-            applyValues(context.getSharedPreferences("wifi-scan-option", Context.MODE_PRIVATE), scanValues)
+        // The apply below spans two stores (superseded-key removal and the values in prefs, then
+        // the Wi-Fi scan options in theirs). Snapshot both first: a failure partway — a failed
+        // commit on the second store — must not leave half an import behind.
+        val prefsSnapshot = prefs.all.toMap()
+        val scanSnapshot = scanPrefs.all.toMap()
+        try {
+            removeSupersededKeys(prefs, values.keys)
+            applyValues(prefs, values.filterKeys { it !in wifiScanBackupKeys })
+            val scanValues = values.filterKeys { it in wifiScanBackupKeys }
+                .mapKeys { (key, _) -> wifiScanBackupKeys.getValue(key) }
+            if (scanValues.isNotEmpty()) {
+                applyValues(scanPrefs, scanValues)
+            }
+        } catch (e: Exception) {
+            try {
+                restoreSnapshot(prefs, prefsSnapshot)
+            } catch (failure: Exception) {
+                e.addSuppressed(failure)
+            }
+            try {
+                restoreSnapshot(scanPrefs, scanSnapshot)
+            } catch (failure: Exception) {
+                e.addSuppressed(failure)
+            }
+            throw e
         }
         syncImportedSettings(context, applyTheme)
 
         return ImportResult(
-            importedKeys = importData.values.size,
-            skippedKeys = importData.skippedKeys,
+            importedKeys = values.size,
+            skippedKeys = importData.skippedKeys + excludedCount,
             changedKeys = changedKeys
         )
+    }
+
+    private fun restoreSnapshot(prefs: SharedPreferences, snapshot: Map<String, Any?>) {
+        val editor = prefs.edit()
+        editor.clear()
+        snapshot.forEach { (key, value) ->
+            when (value) {
+                is Boolean -> editor.putBoolean(key, value)
+                is Int -> editor.putInt(key, value)
+                is Long -> editor.putLong(key, value)
+                is String -> editor.putString(key, value)
+                is Float -> editor.putFloat(key, value)
+                is Set<*> -> editor.putStringSet(key, value.mapNotNull { it as? String }.toSet())
+                else -> Unit
+            }
+        }
+        if (!editor.commit()) {
+            throw IllegalStateException("Unable to restore settings after a failed import")
+        }
     }
 
     /** A backup from before the layout key sends Automatic, so a stored layout must not outlive its density. */
@@ -591,6 +667,22 @@ object SettingsBackupManager {
         file.parentFile?.mkdirs()
         file.writeText(json, Charsets.UTF_8)
         return file
+    }
+
+    /**
+     * A copy of [source] with the credential- and identifier-bearing settings removed, for the
+     * share sheet: the file on disk stays a full backup for restoring on this unit, the copy that
+     * leaves it carries no Wi-Fi passphrases or paired-device identifiers along.
+     */
+    fun redactedCopyForSharing(context: Context, source: File): File {
+        val root = JSONObject(source.bufferedReader(Charsets.UTF_8).use { readImportText(it) })
+        val settings = root.optJSONObject("settings")
+            ?: throw IllegalArgumentException("Settings backup is missing settings")
+        for (key in AutomationOutputPolicy.WITHHELD_KEYS) {
+            settings.remove(key)
+        }
+        val directory = File(context.cacheDir, "shared-backups").apply { mkdirs() }
+        return writeBackupFile(File(directory, source.name), root.toString(2))
     }
 
     fun findBackupFiles(directories: List<File?>): List<File> {
@@ -688,6 +780,10 @@ object SettingsBackupManager {
         for (slot in Settings.GestureSlot.values()) {
             if (slot.legacyKey in importedKeys && slot.key !in importedKeys) stale += slot.key
         }
+        // Same shape for the video fit mode: an older backup carries only the boolean this key
+        // replaced, and a fit mode stored by this install would win over it on read
+        // (VideoFitPolicy), silently ignoring what the backup asked for.
+        if ("stretch_to_fill" in importedKeys && "video-fit-mode" !in importedKeys) stale += "video-fit-mode"
         return stale
     }
 
@@ -696,7 +792,9 @@ object SettingsBackupManager {
         if (stale.isEmpty()) return
         val editor = prefs.edit()
         stale.forEach { editor.remove(it) }
-        editor.commit()
+        if (!editor.commit()) {
+            throw IllegalStateException("Unable to clear superseded settings")
+        }
     }
 
     private fun applyValues(prefs: SharedPreferences, values: Map<String, Any>) {

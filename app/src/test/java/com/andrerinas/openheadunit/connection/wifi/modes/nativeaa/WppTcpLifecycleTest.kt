@@ -112,7 +112,7 @@ class WppTcpLifecycleTest {
             verify(listener, times(2)).bind(captor.capture())
             val addresses = captor.allValues.map { it as InetSocketAddress }
             assertEquals("192.168.49.1", addresses[0].address.hostAddress)
-            assertNull(addresses[1].address)
+            assertTrue(addresses[1].address.isAnyLocalAddress)
             assertEquals(WppTcpServer.PORT, addresses[1].port)
             Unit
         } finally { resume.countDown(); server.stop(); owner.cancel() }

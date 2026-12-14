@@ -62,6 +62,14 @@ class WppTcpServer(
             associated = WifiBandCapability.stationAssociated(context),
         )
     },
+    /**
+     * This unit's address on the network it offers the phone, when the credentials have resolved
+     * it. The listener binds there instead of every interface: a wildcard bind also answers on
+     * the station interface, where anyone on the home LAN who speaks WPP could complete the
+     * (trust-all) TLS handshake and be handed the group credentials in the info response. Null
+     * keeps the wildcard bind — tests, and the attempts before credentials resolve.
+     */
+    private val resolveBindAddress: () -> InetAddress? = { null },
 ) {
 
     /** What the server needs from its owner, so it does not have to reach into the manager. */
@@ -176,16 +184,29 @@ class WppTcpServer(
                 // which listeningPort stayed null and the endpoint was withheld for good.
                 var bound: ServerSocket? = null
                 var attempt = 0
+                // A specific bind can fail simply because the interface has no address yet;
+                // retrying the wildcard after that keeps reachability without silently giving
+                // up the narrower bind on a transient race.
+                var specificBindFailed = false
                 while (isCurrentRun(generation) && isActive && bound == null) {
                     attempt++
                     var candidate: ServerSocket? = null
+                    var bindAddress: InetAddress? = null
                     try {
                         candidate = createServerSocket()
                         candidate.reuseAddress = true
-                        candidate.bind(java.net.InetSocketAddress(PORT))
+                        bindAddress = if (specificBindFailed) null else resolveBindAddress()
+                        candidate.bind(
+                            if (bindAddress != null) java.net.InetSocketAddress(bindAddress, PORT)
+                            else java.net.InetSocketAddress(PORT)
+                        )
                         ownedServer = candidate
                         bound = candidate
                     } catch (e: Exception) {
+                        if (bindAddress != null && !specificBindFailed) {
+                            specificBindFailed = true
+                            AppLog.w("WppTcpServer: bind to $bindAddress failed (${e.javaClass.simpleName}: ${e.message}); falling back to every interface")
+                        }
                         try { candidate?.close() } catch (_: Exception) {}
                         if (attempt >= BIND_ATTEMPTS) throw e
                         AppLog.w("WppTcpServer: port $PORT did not bind on attempt $attempt of $BIND_ATTEMPTS (${e.javaClass.simpleName}: ${e.message}). Retrying in ${BIND_RETRY_DELAY_MS}ms.")

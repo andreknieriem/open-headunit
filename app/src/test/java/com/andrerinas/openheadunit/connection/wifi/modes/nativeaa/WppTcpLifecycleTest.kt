@@ -6,6 +6,7 @@ import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
 import org.mockito.Mockito.*
+import org.mockito.kotlin.argumentCaptor
 import java.io.ByteArrayOutputStream
 import java.io.PipedInputStream
 import java.io.PipedOutputStream
@@ -75,9 +76,9 @@ class WppTcpLifecycleTest {
             assertTrue(bound.await(3, TimeUnit.SECONDS))
             server.stop()
             resume.countDown()
-            val captor = ArgumentCaptor.forClass(SocketAddress::class.java)
+            val captor = argumentCaptor<SocketAddress>()
             verify(listener).bind(captor.capture())
-            val boundAddress = captor.value as InetSocketAddress
+            val boundAddress = captor.firstValue as InetSocketAddress
             assertEquals("192.168.49.1", boundAddress.address.hostAddress)
             assertEquals(WppTcpServer.PORT, boundAddress.port)
             Unit
@@ -107,7 +108,7 @@ class WppTcpLifecycleTest {
             assertTrue(bound.await(5, TimeUnit.SECONDS))
             server.stop()
             resume.countDown()
-            val captor = ArgumentCaptor.forClass(SocketAddress::class.java)
+            val captor = argumentCaptor<SocketAddress>()
             verify(listener, times(2)).bind(captor.capture())
             val addresses = captor.allValues.map { it as InetSocketAddress }
             assertEquals("192.168.49.1", addresses[0].address.hostAddress)

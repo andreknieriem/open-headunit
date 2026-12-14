@@ -158,5 +158,8 @@ class CarPlayBoxLinkSessionTest {
         assertEquals(CarPlayBoxLinkSession.WaitPanel.PLUG_PHONE, CarPlayBoxLinkSession.waitPanel(Phase.Linked(false), false))
         assertEquals(CarPlayBoxLinkSession.WaitPanel.CONNECTING, CarPlayBoxLinkSession.waitPanel(Phase.Linked(true), false))
         assertEquals(CarPlayBoxLinkSession.WaitPanel.NONE, CarPlayBoxLinkSession.waitPanel(Phase.Linked(true), true))
+        assertEquals("AutoBox", CarPlayBoxLinkSession.waitBtName(CarPlayBoxLinkSession.WaitPanel.PLUG_PHONE, "AutoBox"))
+        assertEquals(null, CarPlayBoxLinkSession.waitBtName(CarPlayBoxLinkSession.WaitPanel.CONNECTING, "AutoBox"))
+        assertEquals(null, CarPlayBoxLinkSession.waitBtName(CarPlayBoxLinkSession.WaitPanel.NONE, "AutoBox"))
     }
 }

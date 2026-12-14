@@ -102,6 +102,13 @@ class CarPlayBoxMessagesTest {
     }
 
     @Test
+    fun `the box name drops its NUL and refuses an empty or overlong payload`() {
+        assertEquals("AutoBox-1a2b", CarPlayBoxMessages.parseBoxName("AutoBox-1a2b\u0000".toByteArray()))
+        assertEquals(null, CarPlayBoxMessages.parseBoxName(byteArrayOf(0)))
+        assertEquals(null, CarPlayBoxMessages.parseBoxName(ByteArray(17) { 'A'.code.toByte() }))
+    }
+
+    @Test
     fun `open size rounds an odd display down to even`() {
         assertEquals(Pair(1024, 600), CarPlayBoxMessages.openSize(1025, 601))
         assertEquals(Pair(1024, 600), CarPlayBoxMessages.openSize(1024, 600))

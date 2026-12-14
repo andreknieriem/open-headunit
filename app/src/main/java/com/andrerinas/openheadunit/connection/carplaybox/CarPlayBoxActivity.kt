@@ -87,14 +87,18 @@ class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
         }
         val waitOverlay = findViewById<View>(R.id.carplay_loading_overlay)
         val waitText = findViewById<TextView>(R.id.carplay_loading_text)
+        val waitBtName = findViewById<TextView>(R.id.carplay_loading_bt_name)
         findViewById<View>(R.id.carplay_loading_cancel).setOnClickListener {
             manager?.stop("user exit")
             finish()
         }
         lifecycleScope.launch {
-            box.state.combine(box.videoSize) { phase, size ->
-                CarPlayBoxLinkSession.waitPanel(phase, size != null)
-            }.collect { panel ->
+            combine(box.state, box.videoSize, box.boxBtName) { phase, size, name ->
+                val panel = CarPlayBoxLinkSession.waitPanel(phase, size != null)
+                panel to CarPlayBoxLinkSession.waitBtName(panel, name)
+            }.collect { (panel, btName) ->
+                waitBtName.visibility = if (btName == null) View.GONE else View.VISIBLE
+                if (btName != null) waitBtName.text = getString(R.string.carplay_box_bt_name, btName)
                 waitOverlay.visibility = if (panel == CarPlayBoxLinkSession.WaitPanel.NONE) View.GONE else View.VISIBLE
                 if (panel == CarPlayBoxLinkSession.WaitPanel.PLUG_PHONE) waitText.setText(R.string.carplay_box_plug_phone)
                 if (panel == CarPlayBoxLinkSession.WaitPanel.CONNECTING) waitText.setText(R.string.carplay_connecting)

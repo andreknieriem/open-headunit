@@ -1574,6 +1574,7 @@
     <string name="share_hotspot_qr_error">चालू वाई-फ़ाई हॉटस्पॉट की जानकारी नहीं मिल सकी। पक्का करें कि हॉटस्पॉट और जगह की जानकारी चालू हैं।</string>
     <string name="carplay_box_title">CarPlay बॉक्स (प्रायोगिक)</string>
     <string name="carplay_box_plug_phone">अपने iPhone को CarPlay बॉक्स से कनेक्ट करें</string>
+    <string name="carplay_box_bt_name">या अपने फ़ोन को Bluetooth से %1$s के साथ पेयर करें</string>
     <string name="carplay_box_description">प्लग किए गए CarPlay बॉक्स को खोलता है। इस ऐप को खुला रखें। iPhone के साथ परीक्षण नहीं किया गया।</string>
     <string name="carplay_native_header">नेटिव CarPlay (प्रायोगिक)</string>
     <string name="carplay_native_title">USB पर नेटिव CarPlay</string>

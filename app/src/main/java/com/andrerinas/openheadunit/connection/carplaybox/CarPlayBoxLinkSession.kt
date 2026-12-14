@@ -84,6 +84,10 @@ object CarPlayBoxLinkSession {
         else -> WaitPanel.PLUG_PHONE
     }
 
+    /** The box's Bluetooth name to show under the wait text: only while the panel asks for the phone. */
+    fun waitBtName(panel: WaitPanel, boxBtName: String?): String? =
+        if (panel == WaitPanel.PLUG_PHONE) boxBtName else null
+
     fun reduce(state: State, event: Event, nowMs: Long): Result {
         if (state.phase is Phase.Ended) return Result(state, emptyList())
         if (state.phase is Phase.Idle && event != Event.Started) return Result(state, emptyList())

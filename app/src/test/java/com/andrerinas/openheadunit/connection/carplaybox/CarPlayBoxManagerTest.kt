@@ -296,6 +296,17 @@ class CarPlayBoxManagerTest {
     }
 
     @Test
+    fun `the box Bluetooth name reaches the screen and a new session clears it`() {
+        val box = begin()
+        box.push(CarPlayBoxFrameCodec.encode(0x0D, "AutoBox-1a2b\u0000".toByteArray()))
+        waitFor("name") { manager.boxBtName.value == "AutoBox-1a2b" }
+        assertTrue(logs.any { it.contains("CarPlayBox: box Bluetooth name AutoBox-1a2b") })
+        manager.stop("unplugged")
+        begin()
+        assertEquals(null, manager.boxBtName.value)
+    }
+
+    @Test
     fun `a surface ready asks for a keyframe`() {
         val box = begin()
         manager.onSurfaceReady(1024, 600)

@@ -71,7 +71,6 @@ class AirPlayServer(
     }
 
     private val closed = AtomicBoolean(false)
-    private val ended = AtomicBoolean(false)
     private val resources = Resources()
     private val connectionCount = AtomicInteger()
     private val formats = AudioChannelFormats()
@@ -165,7 +164,7 @@ class AirPlayServer(
             listener.onEndedBeforeSetup(reason)
             return
         }
-        if (ended.compareAndSet(false, true)) listener.onEnded(reason)
+        if (connection.ended.compareAndSet(false, true)) listener.onEnded(reason)
     }
 
     private inner class Connection(private val socket: AirPlayTcpStream, val peer: InetAddress, private val number: Int) {
@@ -186,6 +185,9 @@ class AirPlayServer(
             private set
         @Volatile var setupDone = false
             private set
+
+        /** Once per connection: the wireless manager keeps one server for many sessions. */
+        val ended = AtomicBoolean(false)
         @Volatile private var silence: PhoneSilence? = null
         @Volatile private var screen: Resources? = null
         private val audioStreams = HashMap<Int, Resources>()

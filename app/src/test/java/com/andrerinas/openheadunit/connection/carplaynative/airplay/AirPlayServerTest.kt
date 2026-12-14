@@ -316,11 +316,13 @@ class AirPlayServerTest {
 
     private fun canConnect(port: Int) = try { java.net.Socket(loopback, port).use { true } } catch (_: java.io.IOException) { false }
 
-    @Test fun theScreenStreamClosingAfterSetupEndsTheSession() {
-        val s = session()
-        val answer = s.phone.setupStreams(s.phone.stream(110, 5))
-        s.phone.connectScreen(answer.single()["dataPort"]!!.asLong!!.toInt()).close()
-        assertTrue(awaitTrue { events.ended.size == 1 })
+    @Test fun theScreenStreamClosingAfterSetupEndsTheSessionEachTimeOnOneServer() {
+        for (count in 1..2) {
+            val s = session()
+            val answer = s.phone.setupStreams(s.phone.stream(110, 5))
+            s.phone.connectScreen(answer.single()["dataPort"]!!.asLong!!.toInt()).close()
+            assertTrue("session $count ended", awaitTrue { events.ended.size == count })
+        }
     }
 
     @Test fun aControlConnectionThatEndsBeforeSetupIsReportedOnceAndEndsNothing() {

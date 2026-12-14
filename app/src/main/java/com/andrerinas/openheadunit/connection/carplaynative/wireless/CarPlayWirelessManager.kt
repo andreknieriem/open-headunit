@@ -78,6 +78,9 @@ class CarPlayWirelessManager(
     private val base64: (String) -> ByteArray = { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
 
     private val running = AtomicBoolean(false)
+
+    /** Advanced by [stopAll]. A [start] that a stop overtook during its waits builds nothing, so no listener is orphaned. */
+    private val generation = java.util.concurrent.atomic.AtomicInteger()
     private val sessionLock = Any()
 
     private val phaseFlow = MutableStateFlow<Phase>(Phase.Idle)
@@ -190,6 +193,7 @@ class CarPlayWirelessManager(
             return false
         }
         stoppedByUser = false
+        val startedAt = generation.get()
         val config = link()
         activeConfig = config
         val wifi = if (config.link == CarPlayWirelessLink.WIFI_DIRECT) {
@@ -197,6 +201,10 @@ class CarPlayWirelessManager(
             waitForWifiNetwork().also { if (it == null) stopLocalHotspot() }
         } else {
             waitForNamedNetwork(config)
+        }
+        if (generation.get() != startedAt) {
+            AppLog.i("CarPlayWireless: start overtaken by a stop; this one builds nothing")
+            return false
         }
         if (wifi == null) {
             AppLog.w("CarPlayWireless: not started (no active Wi-Fi/AP IPv4 address, link ${config.link})")
@@ -315,6 +323,7 @@ class CarPlayWirelessManager(
     }
 
     fun stopAll() {
+        generation.incrementAndGet()
         running.set(false)
         stopSession("wireless manager stopped")
         activeIap2Runner?.stop()

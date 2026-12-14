@@ -3,6 +3,7 @@ package com.andrerinas.openheadunit.contract
 import android.content.Intent
 import android.location.Location
 import android.location.LocationManager
+import android.os.Build
 import android.view.KeyEvent
 
 /**
@@ -45,7 +46,13 @@ class LocationUpdateIntent(location: Location): Intent(action) {
         const val action = "${HeadUnit.packageName}.LOCATION_UPDATE"
 
         fun extractLocation(intent: Intent): Location {
-            return intent.getParcelableExtra(LocationManager.KEY_LOCATION_CHANGED)!!
+            val location = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(LocationManager.KEY_LOCATION_CHANGED, Location::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(LocationManager.KEY_LOCATION_CHANGED)
+            }
+            return location ?: throw IllegalArgumentException("Intent carries no location extra")
         }
     }
 }

@@ -3346,7 +3346,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
 
             // Try ip link
             try {
-                val process = Runtime.getRuntime().exec("ip link show $targetIface")
+                val process = Runtime.getRuntime().exec(arrayOf("ip", "link", "show", targetIface))
                 val reader = process.inputStream.bufferedReader()
                 var line: String?
                 while (reader.readLine().also { line = it } != null) {

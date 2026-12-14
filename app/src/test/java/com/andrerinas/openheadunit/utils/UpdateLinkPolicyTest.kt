@@ -106,4 +106,16 @@ class UpdateLinkPolicyTest {
         assertNull(UpdateLinkPolicy.newestInstallable(listOf(release("v.4.0.1"), release("2.1.0-artefacts"))))
         assertNull(UpdateLinkPolicy.newestInstallable(listOf(release("nightly", "app.apk"))))
     }
+
+    @Test
+    fun onlyKnownHttpsHostsMayBeOpenedExternally() {
+        assertTrue(UpdateLinkPolicy.isAllowedExternalUrl(apk))
+        assertTrue(UpdateLinkPolicy.isAllowedExternalUrl("https://objects.githubusercontent.com/x/y.apk"))
+        assertTrue(UpdateLinkPolicy.isAllowedExternalUrl("https://play.google.com/store/apps/details?id=com.andrerinas.headunitrevived"))
+        assertFalse(UpdateLinkPolicy.isAllowedExternalUrl("https://github.com.evil.example/download/app.apk"))
+        assertFalse(UpdateLinkPolicy.isAllowedExternalUrl("https://example.com/app.apk"))
+        assertFalse(UpdateLinkPolicy.isAllowedExternalUrl("http://github.com/andreknieriem/open-headunit/releases"))
+        assertFalse(UpdateLinkPolicy.isAllowedExternalUrl("not a url"))
+        assertFalse(UpdateLinkPolicy.isAllowedExternalUrl(""))
+    }
 }

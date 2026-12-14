@@ -214,6 +214,10 @@ android {
 
     lint {
         abortOnError = false
+        // PackagedPrivateKey stays off deliberately: res/raw/privkey + cert are the shared Google
+        // Automotive Link credential every Android Auto receiver ships, because phones cannot
+        // verify a per-device head unit identity that does not exist. Accepted risk, recorded in
+        // SECURITY.md; do not "fix" it by deleting the resources.
         disable += "PackagedPrivateKey"
 
         // All three come from androidx.fragment's UnsafeFragmentLifecycleObserverDetector, which
@@ -283,10 +287,9 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("androidx.startup:startup-runtime:1.1.1")
     implementation("com.google.android.gms:play-services-nearby:19.3.0")
-    // ViewModel and LiveData
-    implementation("androidx.lifecycle:lifecycle-extensions:2.2.0")
+    // ViewModel and LiveData (lifecycle-extensions was deprecated and unused; removed in the
+    // audit pass — viewmodel-ktx above covers the ViewModel surface actually referenced)
     implementation("androidx.core:core-ktx:1.12.0")
-    implementation("androidx.activity:activity-ktx:1.8.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2")
 
     testImplementation("junit:junit:4.13.2")

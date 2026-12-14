@@ -201,13 +201,16 @@ object UpdateChecker {
     }
 
     fun openGitHubReleases(context: Context, url: String = GITHUB_RELEASES_WEB) {
+        // The URL came out of the releases JSON; open it only on a known host, else fall back
+        // to the canonical releases page rather than steering the browser somewhere arbitrary.
+        val target = if (UpdateLinkPolicy.isAllowedExternalUrl(url)) url else GITHUB_RELEASES_WEB
         try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(target)).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
         } catch (e: Exception) {
-            AppLog.e("$TAG: Failed to open GitHub releases URL: $url", e)
+            AppLog.e("$TAG: Failed to open GitHub releases URL: $target", e)
         }
     }
 }

@@ -6,12 +6,12 @@ plugins {
 }
 
 android {
-    compileSdk = 34
+    compileSdk = 36
     namespace = "com.andrerinas.openheadunit.contract"
 
     defaultConfig {
         minSdk = 16
-        targetSdk = 34
+        targetSdk = 36
     }
 
 //    buildTypes {

@@ -453,6 +453,11 @@ class SettingsFragment : Fragment() {
         settingsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         settingsRecyclerView.adapter = settingsAdapter
 
+        // Applied once the list is rendered (see renderSettings). Restoring it onto the still
+        // empty list lost the position, so after a recreate (e.g. saving the theme) the screen
+        // jumped back to the first group.
+        restoredScroll = savedInstanceState?.getParcelable("recycler_scroll")
+
         setupHeader(view)
 
         updateSettingsList()
@@ -477,9 +482,6 @@ class SettingsFragment : Fragment() {
             }
         }
 
-        savedInstanceState?.getParcelable<android.os.Parcelable>("recycler_scroll")?.let {
-            settingsRecyclerView.layoutManager?.onRestoreInstanceState(it)
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -490,6 +492,8 @@ class SettingsFragment : Fragment() {
             }
         }
     }
+
+    private var restoredScroll: android.os.Parcelable? = null
 
     private fun reloadPendingStateFromSettings() {
         pending.loadFrom(settings)
@@ -948,7 +952,10 @@ class SettingsFragment : Fragment() {
 
     private fun updateSettingsList() {
         val app = App.provide(requireContext())
-        val scrollState = settingsRecyclerView.layoutManager?.onSaveInstanceState()
+        // An empty (not yet laid out) list has no position worth keeping; saving it would
+        // overwrite a state waiting to be restored.
+        val scrollState = if (settingsRecyclerView.childCount > 0)
+            settingsRecyclerView.layoutManager?.onSaveInstanceState() else null
         val items = mutableListOf<SettingItem>()
         scopeNotice()?.let { items.add(it) }
 
@@ -3479,7 +3486,9 @@ class SettingsFragment : Fragment() {
         )
         val visible = SettingsFilterPolicy.withNoResultsNote(filterSettings(fullSettingsList), searchQuery, noResults)
         settingsAdapter.submitList(visible) {
-            scrollState?.let { settingsRecyclerView.layoutManager?.onRestoreInstanceState(it) }
+            val state = restoredScroll ?: scrollState
+            restoredScroll = null
+            state?.let { settingsRecyclerView.layoutManager?.onRestoreInstanceState(it) }
             header?.submitCategories(categoriesOf(visible))
         }
     }

@@ -111,6 +111,14 @@ enum class ConnectionIssue {
     HEADUNIT_SERVER_NOT_ANSWERING,
 
     /**
+     * Android Auto on API 33+ registers each session with CDM, and without the car projection
+     * role or an association its car service dies.
+     *
+     * No setting here reaches the role. A Self Mode session that forms disproves it.
+     */
+    AA_LACKS_PROJECTION_ROLE,
+
+    /**
      * Another device holds this unit's hands-free link, so the phone being woken cannot have it.
      *
      * The wake still goes out, because the link is not that phone's and nothing of its is taken.
@@ -295,6 +303,7 @@ object ConnectionIssues {
                 ConnectionIssue.VIDEO_LINK_TOO_SLOW -> settings.connectionIssueVideoLinkTooSlowAtEpochMs
                 ConnectionIssue.FIVE_GHZ_CHANNEL_REFUSED -> settings.connectionIssueFiveGhzChannelRefusedAtEpochMs
                 ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING -> settings.connectionIssueHeadUnitServerDeafAtEpochMs
+                ConnectionIssue.AA_LACKS_PROJECTION_ROLE -> settings.connectionIssueAaProjectionRoleAtEpochMs
                 ConnectionIssue.HANDS_FREE_HELD_ELSEWHERE -> settings.connectionIssueHandsFreeHeldAtEpochMs
                 ConnectionIssue.HANDS_FREE_RECORD_REFUSED -> settings.connectionIssueHandsFreeRecordRefusedAtEpochMs
                 ConnectionIssue.PHONE_REFUSED_HANDS_FREE -> settings.connectionIssuePhoneRefusedHandsFreeAtEpochMs
@@ -321,6 +330,7 @@ object ConnectionIssues {
                     ConnectionIssue.VIDEO_LINK_TOO_SLOW -> settings.connectionIssueVideoLinkTooSlowAtEpochMs = atEpochMs
                     ConnectionIssue.FIVE_GHZ_CHANNEL_REFUSED -> settings.connectionIssueFiveGhzChannelRefusedAtEpochMs = atEpochMs
                     ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING -> settings.connectionIssueHeadUnitServerDeafAtEpochMs = atEpochMs
+                    ConnectionIssue.AA_LACKS_PROJECTION_ROLE -> settings.connectionIssueAaProjectionRoleAtEpochMs = atEpochMs
                     ConnectionIssue.HANDS_FREE_HELD_ELSEWHERE -> settings.connectionIssueHandsFreeHeldAtEpochMs = atEpochMs
                     ConnectionIssue.HANDS_FREE_RECORD_REFUSED -> settings.connectionIssueHandsFreeRecordRefusedAtEpochMs = atEpochMs
                     ConnectionIssue.PHONE_REFUSED_HANDS_FREE -> settings.connectionIssuePhoneRefusedHandsFreeAtEpochMs = atEpochMs

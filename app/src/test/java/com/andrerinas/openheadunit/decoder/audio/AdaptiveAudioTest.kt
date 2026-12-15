@@ -290,4 +290,37 @@ class AdaptiveAudioTest {
         repeat(20) { policy.update(20200L + it, it + 2) }
         assertEquals(2880, policy.targetFrames)
     }
+
+    @Test fun `a used output block renders the same bytes as a clean one`() {
+        val a = AdaptivePcmBuffer(latencyMultiplier = 2)
+        val b = AdaptivePcmBuffer(latencyMultiplier = 2)
+        val outA = ShortArray(960)
+        val outB = ShortArray(960)
+        val random = java.util.Random(5)
+        var now = 0L
+        // A silent last frame gives the Stop ramp nothing to write, so the tail zero fill shows.
+        fun feed(frames: Int, silentEnd: Boolean = false) {
+            val pcm = ShortArray(frames * 2) { (random.nextInt(20001) - 10000).toShort() }
+            if (silentEnd) { pcm[pcm.size - 1] = 0; pcm[pcm.size - 2] = 0 }
+            for (x in listOf(a, b)) { x.noteArrival(now, frames); x.write(pcm, pcm.size, now) }
+        }
+        fun cycle(label: String) {
+            outA.fill(0)
+            outB.fill(0x7777)
+            val ra = a.render(outA, now)
+            val rb = b.render(outB, now)
+            assertEquals("$label now=$now", ra, rb)
+            if (ra) assertArrayEquals("$label now=$now", outA, outB)
+            now += 10
+        }
+        feed(240); cycle("below preroll")
+        repeat(25) { feed(480); cycle("steady") }
+        repeat(5) { cycle("gap") }
+        repeat(20) { feed(480); cycle("music again") }
+        feed(100, silentEnd = true); a.finish(); b.finish()
+        repeat(6) { cycle("ending") }
+        repeat(3) { cycle("idle") }
+        feed(300)
+        repeat(15) { cycle("short prompt") }
+    }
 }

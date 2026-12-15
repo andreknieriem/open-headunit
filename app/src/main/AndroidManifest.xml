@@ -8,6 +8,7 @@
 
     <queries>
         <package android:name="com.xygala.bluetooth" />
+        <package android:name="com.hzbhd.service.bluetooth" />
         <package android:name="moe.shizuku.privileged.api" />
         <package android:name="com.syu.ms" />
         <!-- Rootless HCT bridge discovery when SELinux hides /dev/goc_serial. -->
@@ -60,7 +61,7 @@
         android:required="false" />
 
     <permission
-        android:name="com.andrerinas.openheadunit.permission.NAVIGATION_UPDATE"
+        android:name="com.andrerinas.headunitrevived.permission.NAVIGATION_UPDATE"
         android:protectionLevel="signature" />
 
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -123,6 +124,22 @@
         android:largeHeap="true"
         android:supportsRtl="true"
         tools:ignore="GoogleAppIndexingWarning">
+
+        <activity
+            android:name=".connection.carplaybox.CarPlayBoxActivity"
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:hardwareAccelerated="true"
+            android:launchMode="singleTask"
+            android:theme="@style/AppTheme" />
+
+        <activity
+            android:name=".connection.carplaynative.CarPlayNativeActivity"
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:hardwareAccelerated="true"
+            android:launchMode="singleTask"
+            android:theme="@style/AppTheme" />
 
         <activity
             android:name=".aap.AapProjectionActivity"

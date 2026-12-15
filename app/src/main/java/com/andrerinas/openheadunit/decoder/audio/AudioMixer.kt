@@ -96,6 +96,7 @@ class AudioMixer(
     private val running = AtomicBoolean(false)
     private val hasReceivedAudio = AtomicBoolean(false)
     private val feedSignal = Semaphore(0)
+    private val mediaKeyReclaimRequested = AtomicBoolean(false)
     private var mixThread: Thread? = null
     private var bankRecoveryAnnounced = false // Output-owner thread only.
     @Volatile private var output: RecoveringPcmOutput? = null
@@ -110,8 +111,15 @@ class AudioMixer(
     private val limiter = MixerSoftClipper()
     private val ducking = MixerDuckingEnvelope(OUTPUT_SAMPLE_RATE)
 
+    /** Ask the mixer thread to re-enter STARTED on its output, so the media keys come back to us. */
+    internal fun requestMediaKeyReclaim() {
+        mediaKeyReclaimRequested.set(true)
+        if (feedSignal.availablePermits() == 0) feedSignal.release()
+    }
+
     fun start() {
         if (!running.compareAndSet(false, true)) return
+        mediaKeyReclaimRequested.set(false)
         try {
             val createOutput = { AudioOutputFactory.create(stream, attachHwDspEqualizer, preferAAudio) }
             output = RecoveringPcmOutput(null, createOutput, SystemClock::elapsedRealtime) {
@@ -312,36 +320,24 @@ class AudioMixer(
     /** Render-clock DSP, independent of Android scheduling and device I/O. Output storage is reused. */
     internal fun renderCycle(nowMs: Long, outputBurstFrames: Int, cycleChannels: Array<Channel> = channelSnapshot,
                              nowNs: Long = Long.MIN_VALUE): ShortArray {
+        val solo = if (cycleChannels.size == 1) cycleChannels[0] else null
+        // One unity channel on a settled dry path: its block is the output. A second channel,
+        // another gain or a limiter release takes the full path, which rebuilds mixBuffer.
+        if (solo != null && solo.gain == 1f && limiter.isSettledDry &&
+            (!duckMediaForSpeech || (solo.isMediaSink && ducking.isSettledUnity))) {
+            if (!renderChannel(solo, outputBuffer, nowMs, outputBurstFrames, nowNs)) outputBuffer.fill(0)
+            ducking.setSpeechActive(false)
+            limiter.setEnabled(false)
+            return outputBuffer
+        }
         mixBuffer.fill(0)
         if (duckMediaForSpeech) mediaBuffer.fill(0)
         var activeChannels = 0
         var speechActive = false
         var boosted = false
+        var mixed = false
         for (state in cycleChannels) {
-            state.timeStretch?.let { state.buffer.observeTimeCorrection(it.policy, nowMs, outputBurstFrames) }
-            val mapping = state.presentationController
-                ?.isAudioSyncEnabled(state.presentationChannel, state.presentationGeneration) == true
-            state.buffer.sourceMappingEnabled = mapping
-            if (!mapping && state.sourceMappingWasEnabled) synchronized(state) {
-                state.playoutSources.clear()
-                state.presentationController?.invalidateAudio(state.presentationChannel, state.presentationGeneration)
-            }
-            state.sourceMappingWasEnabled = mapping
-            val active = if (!mapping) state.buffer.render(channelBuffer, nowMs, outputBurstFrames) else synchronized(state) {
-                state.renderedSourceUs = Long.MIN_VALUE
-                state.renderedGeneration = Long.MIN_VALUE
-                val waiting = !state.initialAudioRendered && state.buffer.depthFrames() > 0 &&
-                    (state.presentationController?.audioStartDelayNs(state.presentationChannel,
-                        state.presentationGeneration, state.buffer.firstSourceUs(),
-                        if (nowNs == Long.MIN_VALUE) System.nanoTime() else nowNs) ?: 0) > 0
-                if (waiting) false else state.buffer.render(channelBuffer, nowMs, outputBurstFrames).also {
-                    state.renderedSourceUs = state.buffer.lastRenderSourceUs
-                    state.renderedGeneration = state.buffer.lastRenderGeneration
-                }
-            }
-            if (active) state.initialAudioRendered = true
-            state.timeStretch?.spaceAvailable()
-            state.activeThisCycle = active
+            val active = renderChannel(state, channelBuffer, nowMs, outputBurstFrames, nowNs)
             val gain = state.gain
             if (active && gain > 0f) activeChannels++
             speechActive = speechActive || (active && !state.isMediaSink && gain > 0f)
@@ -350,6 +346,7 @@ class AudioMixer(
             // keep advancing. Only their zero contribution to the sum can be skipped.
             if (!active || gain == 0f) continue
             val destination = if (duckMediaForSpeech && state.isMediaSink) mediaBuffer else mixBuffer
+            mixed = true
             if (gain == 1f) {
                 // PCM16 integers are represented exactly by Float, so unity multiplication
                 // and conversion can be replaced with integer addition without rounding.
@@ -361,16 +358,20 @@ class AudioMixer(
         ducking.setSpeechActive(duckMediaForSpeech && speechActive)
         limiter.setEnabled(activeChannels > 1 || boosted)
         if (limiter.isSettledDry && (!duckMediaForSpeech || ducking.isSettledUnity)) {
+            val mix = mixBuffer
+            val out = outputBuffer
             if (duckMediaForSpeech) {
-                for (i in mixBuffer.indices) {
+                val media = mediaBuffer
+                for (i in mix.indices) {
                     // Preserve the unity Float round trip: large media sums need not be
                     // exactly representable, even though individual PCM16 samples are.
-                    val sample = mixBuffer[i] + mediaBuffer[i].toFloat().toInt()
-                    outputBuffer[i] = sample.coerceIn(-32768, 32767).toShort()
+                    out[i] = clamp16(mix[i] + media[i].toFloat().toInt())
                 }
+            } else if (!mixed) {
+                // Nothing was summed, so the mix is all zero.
+                out.fill(0)
             } else {
-                for (i in mixBuffer.indices)
-                    outputBuffer[i] = mixBuffer[i].coerceIn(-32768, 32767).toShort()
+                for (i in mix.indices) out[i] = clamp16(mix[i])
             }
             return outputBuffer
         }
@@ -388,6 +389,40 @@ class AudioMixer(
         }
         return outputBuffer
     }
+
+    /** Renders one bank into [target] with its per-cycle bookkeeping. Returns whether it has audio. */
+    private fun renderChannel(state: Channel, target: ShortArray, nowMs: Long,
+                              outputBurstFrames: Int, nowNs: Long): Boolean {
+        state.timeStretch?.let { state.buffer.observeTimeCorrection(it.policy, nowMs, outputBurstFrames) }
+        val mapping = state.presentationController
+            ?.isAudioSyncEnabled(state.presentationChannel, state.presentationGeneration) == true
+        state.buffer.sourceMappingEnabled = mapping
+        if (!mapping && state.sourceMappingWasEnabled) synchronized(state) {
+            state.playoutSources.clear()
+            state.presentationController?.invalidateAudio(state.presentationChannel, state.presentationGeneration)
+        }
+        state.sourceMappingWasEnabled = mapping
+        val active = if (!mapping) state.buffer.render(target, nowMs, outputBurstFrames) else synchronized(state) {
+            state.renderedSourceUs = Long.MIN_VALUE
+            state.renderedGeneration = Long.MIN_VALUE
+            val waiting = !state.initialAudioRendered && state.buffer.depthFrames() > 0 &&
+                (state.presentationController?.audioStartDelayNs(state.presentationChannel,
+                    state.presentationGeneration, state.buffer.firstSourceUs(),
+                    if (nowNs == Long.MIN_VALUE) System.nanoTime() else nowNs) ?: 0) > 0
+            if (waiting) false else state.buffer.render(target, nowMs, outputBurstFrames).also {
+                state.renderedSourceUs = state.buffer.lastRenderSourceUs
+                state.renderedGeneration = state.buffer.lastRenderGeneration
+            }
+        }
+        if (active) state.initialAudioRendered = true
+        state.timeStretch?.spaceAvailable()
+        state.activeThisCycle = active
+        return active
+    }
+
+    // Runs per sample, and the debug build has no shrinker to remove the call.
+    @Suppress("NOTHING_TO_INLINE")
+    private inline fun clamp16(v: Int): Short = (if (v < -32768) -32768 else if (v > 32767) 32767 else v).toShort()
 
     internal fun renderWaitMs(device: PcmOutput, nowMs: Long, renderWorkMs: Long,
                               cycleChannels: Array<Channel> = channelSnapshot): Long {
@@ -509,6 +544,19 @@ class AudioMixer(
             val now = SystemClock.elapsedRealtime()
             if (lastCycleMs >= 0) loopGapMaxMs = maxOf(loopGapMaxMs, now - lastCycleMs)
             lastCycleMs = now
+            if (mediaKeyReclaimRequested.getAndSet(false)) {
+                val action = lifecycle.mediaKeyReclaim(device.liveName == AudioTrackPcmOutput.NAME, device.isTerminal)
+                when (action) {
+                    MixerOutputLifecycle.Reclaim.PLAY -> device.start()
+                    MixerOutputLifecycle.Reclaim.PLAY_THEN_PAUSE -> { device.start(); device.pause() }
+                    MixerOutputLifecycle.Reclaim.SKIP -> {}
+                }
+                AppLog.i("AudioMixer: media key reclaim id=$stream action=" + when (action) {
+                    MixerOutputLifecycle.Reclaim.PLAY -> "play"
+                    MixerOutputLifecycle.Reclaim.PLAY_THEN_PAUSE -> "play-then-pause"
+                    MixerOutputLifecycle.Reclaim.SKIP -> "skip"
+                })
+            }
             if (now >= nextPcmDiagnosticMs) {
                 for ((id, state) in channels) {
                     state.buffer.takeStarvation()?.let { event ->
@@ -565,8 +613,9 @@ class AudioMixer(
             // Playback-head reads belong to the output owner. Focus polling reads only this
             // snapshot, never the device while it may be replaced or released.
             val played = device.playedFrames()
-            publishPlayout(device, played, System.nanoTime())
-            channels.values.forEach {
+            val states = channelSnapshot
+            publishPlayout(device, played, System.nanoTime(), states)
+            states.forEach {
                 if (it.lastOutputFrame >= 0) {
                     // Reopening during start or buffer tuning also changes the frame clock.
                     // An old device's marker cannot hold the replacement's focus indefinitely.
@@ -574,18 +623,18 @@ class AudioMixer(
                         it.lastOutputEpoch != device.outputEpoch || played >= it.lastOutputFrame
                 }
             }
-            channels.values.forEach { retireFailedTimeStretch(it, now) }
-            val idle = channels.values.all { it.isIdle() }
+            states.forEach { retireFailedTimeStretch(it, now) }
+            val idle = states.all { it.isIdle() }
             if (!idle && !canRender()) {
                 requestBankedRecovery(device)
                 feedSignal.tryAcquire(10, TimeUnit.MILLISECONDS)
                 continue
             }
             bankRecoveryAnnounced = false
-            val warming = device.hasPendingRecovery || channels.values.any { now < it.warmupUntilMs }
+            val warming = device.hasPendingRecovery || states.any { now < it.warmupUntilMs }
             when (lifecycle.update(now, idle, warming, hasReceivedAudio.get(),
                 device.bufferFrames * 1000L / OUTPUT_SAMPLE_RATE + 20,
-                channels.values.all { it.outputConsumed })) {
+                states.all { it.outputConsumed })) {
                 MixerOutputLifecycle.Action.WAIT -> {
                     lastCycleMs = -1L
                     feedSignal.tryAcquire(200, TimeUnit.MILLISECONDS)
@@ -596,7 +645,7 @@ class AudioMixer(
                     device.pause()
                     renderDeadline.reset()
                     // The device is still healthy; pause/flush can reset only its frame clock.
-                    channels.values.forEach { state ->
+                    states.forEach { state ->
                         state.lastOutputFrame = -1L
                         state.lastRealEndFrame = -1L
                         synchronized(state) {
@@ -621,14 +670,17 @@ class AudioMixer(
             }
             cycleChannels.forEach { it.writePending = true }
             renderCycle(now, renderBurst, cycleChannels)
-            for ((id, state) in channels) {
-                if (state.activeThisCycle && !state.startupReported && state.firstPcmMs >= 0) {
-                    state.startupReported = true
-                    val readyMs = SystemClock.elapsedRealtime()
-                    val requestWait = if (state.preparedMs >= 0) state.firstPcmMs - state.preparedMs else -1L
-                    recordDiagnostic(readyMs, "first PCM channel=$id requestToPcm=${requestWait}ms " +
-                        "pcmToRender=${readyMs - state.firstPcmMs}ms target=${state.buffer.targetFrames()} " +
-                        "depth=${state.buffer.depthFrames()} outputBudget=${device.bufferFrames} frames")
+            // The map walk runs only on the cycle that reports a first PCM.
+            if (cycleChannels.any { it.activeThisCycle && !it.startupReported && it.firstPcmMs >= 0 }) {
+                for ((id, state) in channels) {
+                    if (state.activeThisCycle && !state.startupReported && state.firstPcmMs >= 0) {
+                        state.startupReported = true
+                        val readyMs = SystemClock.elapsedRealtime()
+                        val requestWait = if (state.preparedMs >= 0) state.firstPcmMs - state.preparedMs else -1L
+                        recordDiagnostic(readyMs, "first PCM channel=$id requestToPcm=${requestWait}ms " +
+                            "pcmToRender=${readyMs - state.firstPcmMs}ms target=${state.buffer.targetFrames()} " +
+                            "depth=${state.buffer.depthFrames()} outputBudget=${device.bufferFrames} frames")
+                    }
                 }
             }
             val writeStartMs = SystemClock.elapsedRealtime()
@@ -661,7 +713,7 @@ class AudioMixer(
                     }
                     val written = if ((!replay && cycleChannels.none { it.activeThisCycle }) || canRender())
                         device.write(outputBuffer, offset, remaining).also {
-                            if (it == 0) writeRetryDelayMs = device.writeRetryDelayMs.coerceIn(1L, 4L)
+                            if (it == 0) writeRetryDelayMs = device.writeRetryDelayMs.coerceIn(1L, MIX_INTERVAL_MS)
                         } else {
                         feedSignal.tryAcquire(if (outputUnavailableSinceMs >= 0) 200 else 10,
                             TimeUnit.MILLISECONDS)

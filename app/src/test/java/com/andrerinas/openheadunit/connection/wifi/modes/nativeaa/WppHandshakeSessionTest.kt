@@ -460,21 +460,28 @@ class WppHandshakeSessionTest {
     fun `each stage carries the deadline the caller should hold it to`() {
         val s = session()
         assertNull("nothing is out on the wire yet", s.currentStageTimeoutMs())
+        assertEquals(WppHandshakeSession.EXCHANGE_POLL_MS, s.pollStepMs())
 
         s.on(WppEvent.SocketReady)
         assertEquals(WppHandshakeSession.VERSION_RESPONSE_TIMEOUT_MS, s.currentStageTimeoutMs())
+        assertEquals(WppHandshakeSession.EXCHANGE_POLL_MS, s.pollStepMs())
 
         s.on(WppEvent.StageTimeout)
         assertNull("the credentials wait is bounded by the caller, not by us", s.currentStageTimeoutMs())
+        assertEquals(WppHandshakeSession.EXCHANGE_POLL_MS, s.pollStepMs())
 
         s.on(WppEvent.CredentialsReady)
         assertEquals(WppHandshakeSession.INFO_REQUEST_TIMEOUT_MS, s.currentStageTimeoutMs())
+        assertEquals(WppHandshakeSession.EXCHANGE_POLL_MS, s.pollStepMs())
 
         s.on(msg(WppMessageType.INFO_REQUEST))
         assertEquals(NativeHandoffPolicy.SETTLE_TIMEOUT_MS, s.currentStageTimeoutMs())
+        assertEquals(WppHandshakeSession.EXCHANGE_POLL_MS, s.pollStepMs())
 
         s.on(WppEvent.TcpSessionUp)
         assertNull("a finished handshake has no deadline", s.currentStageTimeoutMs())
+        assertEquals("a session that does not hold goes back to the exchange step",
+            WppHandshakeSession.EXCHANGE_POLL_MS, s.pollStepMs())
     }
 
     // --- holding the channel for the session ----------------------------------------------
@@ -497,6 +504,9 @@ class WppHandshakeSessionTest {
         assertEquals(WppStage.HOLDING, s.stage)
         assertFalse(s.isTerminal())
         assertNull("a held channel lasts as long as the session", s.currentStageTimeoutMs())
+        assertEquals(WppHandshakeSession.HOLDING_POLL_MS, s.pollStepMs())
+        // The phone checks a ping answer at its next ping, 1 s later: keep the step a quarter of it.
+        assertTrue(WppHandshakeSession.HOLDING_POLL_MS <= 250L)
     }
 
     @Test
@@ -507,6 +517,7 @@ class WppHandshakeSessionTest {
             assertEquals(listOf(WppAction.SendPingResponse), s.on(msg(WppMessageType.PING_REQUEST)))
         }
         assertEquals(WppStage.HOLDING, s.stage)
+        assertEquals(WppHandshakeSession.HOLDING_POLL_MS, s.pollStepMs())
     }
 
     @Test
@@ -533,6 +544,7 @@ class WppHandshakeSessionTest {
 
         assertEquals(listOf(WppAction.Release(peerClosed = true)), s.on(WppEvent.PeerClosed))
         assertTrue(s.isTerminal())
+        assertEquals(WppHandshakeSession.EXCHANGE_POLL_MS, s.pollStepMs())
         assertEquals(emptyList<WppAction>(), s.on(msg(WppMessageType.PING_REQUEST)))
     }
 
@@ -542,6 +554,7 @@ class WppHandshakeSessionTest {
 
         assertEquals(listOf(WppAction.Release(peerClosed = false)), s.on(WppEvent.SessionEnded))
         assertTrue(s.isTerminal())
+        assertEquals(WppHandshakeSession.EXCHANGE_POLL_MS, s.pollStepMs())
     }
 
     @Test
@@ -551,6 +564,7 @@ class WppHandshakeSessionTest {
 
         assertEquals(listOf(WppAction.CompleteSuccess), s.on(WppEvent.TcpSessionUp))
         assertEquals(WppStage.HOLDING, s.stage)
+        assertEquals(WppHandshakeSession.HOLDING_POLL_MS, s.pollStepMs())
         assertEquals(emptyList<WppAction>(), s.on(WppEvent.CredentialsReady))
     }
 

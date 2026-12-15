@@ -28,6 +28,31 @@ object ExternalBtPolicy {
     /** The property that holds the ZJ module's own Bluetooth address, unseparated. */
     const val ZJ_MODULE_ADDRESS_PROPERTY = "persist.zj.BTmac"
 
+    /** Control pseudo-terminal exposed by Suding's `sdsdk816` Bluetooth daemon. */
+    const val SUDING_CONTROL_NODE = "/dev/rf_serial"
+
+    /** Unix stream socket on which Suding's `sdsdk816` relays the raw RFCOMM byte stream. */
+    const val SUDING_RFCOMM_SOCKET = "/dev/socket/goc_rfcom"
+
+    /** Unix sockets on which Suding's daemon carries the RFCOMM stream; the probe tries them in order. */
+    val SUDING_SOCKET_PATHS = listOf(SUDING_RFCOMM_SOCKET)
+
+    /** The primary property that holds Suding's external Bluetooth module MAC address, unseparated. */
+    const val SUDING_MODULE_ADDRESS_PROPERTY = "persist.suding.bt.mac"
+
+    /**
+     * Properties that hold Suding's external Bluetooth module MAC address, checked in order.
+     * `persist.suding.bt.mac` is written by `sdsdk816`; other Suding ROMs publish the same
+     * address under `sys.suding.bluetooth.local.mac`.
+     */
+    val SUDING_MODULE_ADDRESS_PROPERTIES = listOf(
+        SUDING_MODULE_ADDRESS_PROPERTY,
+        "sys.suding.bluetooth.local.mac"
+    )
+
+    /** The stock Suding app that shares `/dev/rf_serial` when active. */
+    const val SUDING_STOCK_PACKAGE = "com.suding.speedplay"
+
     /** Vendor properties that name the Bluetooth topology outright. */
     private val PROPERTY_KEYS = listOf("rw.zlink.bt.type", "rw.zj.bt.type")
 

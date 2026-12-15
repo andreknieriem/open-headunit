@@ -17,8 +17,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
 class SettingsPendingCopyTest {
-    private fun newSettings(): Settings {
-        val store = HashMap<String, Any?>()
+    private fun newSettings(store: HashMap<String, Any?> = HashMap()): Settings {
         val editor = mock<SharedPreferences.Editor>()
         val prefs = mock<SharedPreferences>()
         whenever(prefs.edit()).thenReturn(editor)
@@ -60,6 +59,8 @@ class SettingsPendingCopyTest {
         val copy = SettingsPendingCopy()
         copy.loadFrom(settings)
         assertFalse(copy.differsFrom(settings))
+        assertFalse(settings.exitStopsEverything)
+        assertEquals(false, copy.exitStopsEverything)
         assertEquals(5, copy.micInputSource)
         assertEquals("aa:bb:cc:dd:ee:01", copy.staticBSSID)
         assertEquals("11:22:33:44:55:01", copy.staticP2pBSSID)
@@ -160,5 +161,37 @@ class SettingsPendingCopyTest {
 
     @Test fun `the tab choice is not part of the copy`() {
         assertFalse(fields().any { it.name == "advancedSettings" })
+    }
+
+    @Test fun `the CarPlay box switch is off by default and a save writes it only when changed`() {
+        val settings = newSettings()
+        assertFalse(settings.carPlayBoxEnabled)
+        val copy = SettingsPendingCopy()
+        copy.loadFrom(settings)
+        assertFalse(copy.differsFrom(settings))
+        copy.carPlayBoxEnabled = true
+        assertTrue(copy.differsFrom(settings))
+        copy.carPlayBoxEnabled?.let { if (it != settings.carPlayBoxEnabled) settings.carPlayBoxEnabled = it }
+        assertTrue(settings.carPlayBoxEnabled)
+        copy.loadFrom(settings)
+        assertFalse(copy.differsFrom(settings))
+    }
+
+    @Test fun `the native CarPlay switch is off by default and a save writes it only when changed`() {
+        val store = HashMap<String, Any?>()
+        val settings = newSettings(store)
+        assertFalse(settings.carPlayNativeEnabled)
+        val copy = SettingsPendingCopy()
+        copy.loadFrom(settings)
+        assertFalse(copy.differsFrom(settings))
+        // The Save the screen runs: an unchanged switch writes no key, so the default stays live.
+        copy.saveCarPlayNativeTo(settings)
+        assertFalse(store.containsKey("carplay-native-enabled"))
+        copy.carPlayNativeEnabled = true
+        assertTrue(copy.differsFrom(settings))
+        copy.saveCarPlayNativeTo(settings)
+        assertEquals(true, store["carplay-native-enabled"])
+        copy.loadFrom(settings)
+        assertFalse(copy.differsFrom(settings))
     }
 }

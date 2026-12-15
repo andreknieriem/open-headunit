@@ -160,6 +160,12 @@ class WppHandshakeSession(
 ) {
 
     companion object {
+        /** Read step of the inbound queue while the exchange runs. */
+        const val EXCHANGE_POLL_MS = 25L
+
+        /** Read step of a held channel: one ping a second needs no faster read. */
+        const val HOLDING_POLL_MS = 250L
+
         /** How long to wait for the phone's version response before carrying on without it.
          *  Short on purpose: it must not eat into the phone's own ~12 s first-message budget. */
         const val VERSION_RESPONSE_TIMEOUT_MS = 3_000L
@@ -216,6 +222,10 @@ class WppHandshakeSession(
         // CredentialsReady or CredentialsUnavailable; NEW, HOLDING, DONE and FAILED never expire.
         else -> null
     }
+
+    /** How long the caller sleeps between reads of the inbound queue in this stage. */
+    fun pollStepMs(): Long =
+        if (stage == WppStage.HOLDING) HOLDING_POLL_MS else EXCHANGE_POLL_MS
 
     /** True once the exchange is over, either way. */
     fun isTerminal(): Boolean = stage == WppStage.DONE || stage == WppStage.FAILED

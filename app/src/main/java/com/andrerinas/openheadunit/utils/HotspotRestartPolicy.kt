@@ -8,10 +8,20 @@ package com.andrerinas.openheadunit.utils
  */
 object HotspotRestartPolicy {
 
-    enum class Outcome { CONFIRMED, ASK_AGAIN, GIVE_UP }
+    enum class Outcome { CONFIRMED, ASK_AGAIN, GIVE_UP, NO_ADDRESS }
 
-    fun afterHold(upAfterAsk: Boolean, upAfterHold: Boolean, secondAskSpent: Boolean): Outcome = when {
+    /**
+     * [addressed] is whether the access point holds a private IPv4, or null when that could not be
+     * read. An access point up without one serves no DHCP, and asking again takes the same path.
+     */
+    fun afterHold(
+        upAfterAsk: Boolean,
+        upAfterHold: Boolean,
+        secondAskSpent: Boolean,
+        addressed: Boolean? = null,
+    ): Outcome = when {
         !upAfterAsk -> Outcome.GIVE_UP
+        upAfterHold && addressed == false -> Outcome.NO_ADDRESS
         upAfterHold -> Outcome.CONFIRMED
         !secondAskSpent -> Outcome.ASK_AGAIN
         else -> Outcome.GIVE_UP

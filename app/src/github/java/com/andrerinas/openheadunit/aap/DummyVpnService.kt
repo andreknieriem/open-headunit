@@ -140,6 +140,12 @@ class DummyVpnService : VpnService() {
             }
         }
 
+        /** Whether the dummy VPN holds any descriptor, Self Mode or session, which is the one VPN slot. */
+        fun isUp(): Boolean {
+            val live = instance ?: return false
+            return synchronized(live) { live.vpnInterface != null }
+        }
+
         /** Closes the tun on the running instance. False means there was nothing running. */
         fun closeRunningTun(): Boolean {
             val live = instance ?: return false

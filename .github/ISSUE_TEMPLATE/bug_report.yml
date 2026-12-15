@@ -13,8 +13,8 @@ body:
     id: ohu_version
     attributes:
       label: Open Headunit Version
-      description: Exact version shown in Settings (e.g. 4.1.0-beta2, 4.0.0) and flavor (GitHub / Play Store)
-      placeholder: "4.1.0-beta2 (GitHub)"
+      description: Exact version shown in Settings (e.g. 4.1.0-beta3, 4.0.0) and flavor (GitHub / Play Store)
+      placeholder: "4.1.0-beta3 (GitHub)"
     validations:
       required: true
 

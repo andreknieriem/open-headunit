@@ -4,12 +4,12 @@ import android.content.Context
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.aap.AapMessage
 import com.andrerinas.openheadunit.aap.AapTransport
+import com.andrerinas.openheadunit.aap.AuxDisplayAnnouncement
 import com.andrerinas.openheadunit.aap.NarrowBandProfilePolicy
 import com.andrerinas.openheadunit.aap.VehicleIdentityPolicy
 import com.andrerinas.openheadunit.aap.GalConnectionContract
 import com.andrerinas.openheadunit.aap.GalMediaOffer
 import com.andrerinas.openheadunit.aap.applyGuidanceConfigurations
-import com.andrerinas.openheadunit.aap.VehicleTypePolicy
 import com.andrerinas.openheadunit.input.KeyCode
 import com.andrerinas.openheadunit.aap.protocol.AudioConfigs
 import com.andrerinas.openheadunit.aap.protocol.Channel
@@ -20,6 +20,11 @@ import com.andrerinas.openheadunit.aap.protocol.proto.Sensors
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiBandCapability
 import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.CarLink
+import com.andrerinas.openheadunit.utils.DisplayTargets
+import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.decoder.video.AuxDisplayProfilePolicy
+import com.andrerinas.openheadunit.secondscreen.SecondScreenHub
 import com.andrerinas.openheadunit.utils.HeadUnitScreenConfig
 import com.andrerinas.openheadunit.utils.VideoFallbackPolicy
 import com.andrerinas.openheadunit.aap.AudioSessionConfig
@@ -35,10 +40,32 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
         .flatMap { it.sensorSourceService.sensorsList }.map { it.type.number }.toSet()
 
     companion object {
+        /**
+         * The aux display's sink and input, or none. AUXILIARY by default, because only an
+         * auxiliary display honours initial_content_keycode; the phone picks a cluster's content.
+         */
+        private fun auxDisplayServices(context: Context, settings: Settings): List<Control.Service> {
+            val panel = SecondScreenHub.announce(context, settings) ?: return emptyList()
+            val profile = AuxDisplayProfilePolicy.profileFor(panel.widthPx, panel.heightPx, panel.densityDpi)
+            val role = settings.auxDisplayRole
+            val keycode = if (AuxDisplayProfilePolicy.announcesContent(role)) {
+                AuxDisplayProfilePolicy.contentKeycodeOrDefault(settings.auxDisplayContent)
+            } else null
+            AppLog.i("[ServiceDiscovery] Announcing an auxiliary display on ${Channel.name(Channel.ID_VID2)}: " +
+                "${settings.auxOutput} ${panel.widthPx}x${panel.heightPx} as ${profile.resolution}, margins " +
+                "${profile.widthMargin}x${profile.heightMargin}, density ${profile.density}, " +
+                "role=$role, content ${keycode ?: "the phone's choice"}, input on ${Channel.name(Channel.ID_INP2)}")
+            return AuxDisplayAnnouncement.services(profile, role, keycode)
+        }
+
         private fun makeProto(context: Context, audioConfig: AudioSessionConfig, transport: AapTransport,
                               contract: GalConnectionContract): Control.ServiceDiscoveryResponse {
             val settings = App.provide(context).settings
-            val geometry = HeadUnitScreenConfig.announceGeometry(transport, context, context.resources.displayMetrics, settings)
+            // Measure the display the projection will actually use. The geometry goes out once, in
+            // this message, and cannot be renegotiated, so a reading taken from the built-in panel
+            // while the picture lives on an external one is wrong for the whole session.
+            val screenContext = DisplayTargets.contextFor(context, DisplayTargets.choose(context, settings).displayId)
+            val geometry = HeadUnitScreenConfig.announceGeometry(transport, screenContext, screenContext.resources.displayMetrics, settings)
 
             val services = mutableListOf<Control.Service>()
 
@@ -46,8 +73,16 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
                 service.id = Channel.ID_SEN
                 service.sensorSourceService = Control.Service.SensorSourceService.newBuilder().also { sources ->
                     sources.addSensors(makeSensorType(Sensors.SensorType.DRIVING_STATUS))
-                    if (settings.useGpsForNavigation) {
+                    if (LocationSourceAnnouncementPolicy.announcesLocation(
+                            settings.useGpsForNavigation,
+                            App.provide(context).commManager.isLoopbackSession)) {
                         sources.addSensors(makeSensorType(Sensors.SensorType.LOCATION))
+                    } else if (settings.useGpsForNavigation) {
+                        // Named the way the audio-sink skip is, so a reporter reads a decision
+                        // rather than a head unit whose GPS stopped working.
+                        AppLog.i("Self Mode is projecting this device to itself, so Android Auto " +
+                                "reads this device's location directly and the head unit GPS " +
+                                "sensor is not announced - this is not a fault")
                     }
 
                     // Always announce Night sensor, as we control it via NightModeManager
@@ -178,7 +213,21 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
                 else -> error("Unexpected announced video codec")
             })
 
-            services.add(video)
+            // The auxiliary display, when the user asked for one and it is attached. It goes on its
+            // own channel: a second config on the video channel is what the phone ends the session
+            // over, with MULTIPLE_DISPLAY_CONFIGS.
+            val auxDisplay = auxDisplayServices(context, settings)
+            if (auxDisplay.isEmpty()) {
+                services.add(video)
+            } else {
+                // Declared only here, so a unit without a second display sends the bytes it always did.
+                services.add(video.toBuilder().also { builder ->
+                    builder.mediaSinkServiceBuilder.displayId = 0
+                    builder.mediaSinkServiceBuilder.displayType = Control.DisplayType.DISPLAY_TYPE_MAIN
+                }.build())
+                services.addAll(auxDisplay)
+                transport.recordAnnouncedAuxVideoCodec(VideoDecoder.CodecType.H264)
+            }
 
             val input = Control.Service.newBuilder().also { service ->
                 service.id = Channel.ID_INP
@@ -356,8 +405,8 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
             // make/model/year and a hash of this id, and on a hit it stamps the stored vehicle type
             // over the one we declare. A different id misses that lookup, so our claim survives;
             // reusing one would make a changed type arrive as the old one.
-            val vehicleType = VehicleTypePolicy.vehicleType(
-                settings.vehicleType, settings.useHeadUnitMicrophone)
+            // One unit may serve two vehicles: the car's own Bluetooth says which this session is.
+            val vehicleType = CarLink.typeForSession(context, settings)
             val announcedVehicleId = VehicleIdentityPolicy.vehicleId(settings.vehicleId, vehicleType)
 
             return Control.ServiceDiscoveryResponse.newBuilder().apply {
@@ -440,14 +489,15 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
             context: Context,
             settings: com.andrerinas.openheadunit.utils.Settings
         ): Int = try {
+            val comm = App.provide(context).commManager
             NarrowBandProfilePolicy.cappedFrameRate(
                 fpsLimit = settings.fpsLimit,
                 supports5Ghz = WifiBandCapability.radioAnswerForCap(context, settings),
-                wirelessSession = App.provide(context).commManager.isWirelessSession,
+                wirelessSession = NarrowBandProfilePolicy.overRadio(comm.isWirelessSession, comm.isLoopbackSession),
                 capEnabled = settings.narrowBandProfileCap,
                 sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
                 bandUnreadable = WifiBandCapability.bandUnreadable(),
-                linkProvedTooSlow = settings.videoProfileStarvationCap,
+                linkProvedTooSlow = comm.linkProvedTooSlow,
             )
         } catch (e: Exception) {
             AppLog.d("[ServiceDiscovery] could not evaluate the band cap: ${e.message}")
@@ -464,14 +514,16 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
             settings: com.andrerinas.openheadunit.utils.Settings,
             userChoice: Boolean
         ): Boolean = try {
+            val comm = App.provide(context).commManager
             val aac = NarrowBandProfilePolicy.useAac(
                 userChoice = userChoice,
                 supports5Ghz = WifiBandCapability.radioAnswerForCap(context, settings),
-                wirelessSession = App.provide(context).commManager.isWirelessSession,
+                wirelessSession = NarrowBandProfilePolicy.overRadio(comm.isWirelessSession, comm.isLoopbackSession),
                 capEnabled = settings.narrowBandProfileCap,
                 sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
-                bandUnreadable = WifiBandCapability.bandUnreadable(),
-                linkProvedTooSlow = settings.videoProfileStarvationCap,
+                linkProvedTooSlow = comm.linkProvedTooSlow,
+                bandUnreadable = WifiBandCapability.platformCannotAsk(),
+                localHotspotNarrow = WifiBandCapability.isLocalHotspotNarrow(),
             )
             if (aac && !userChoice) {
                 AppLog.i("[ServiceDiscovery] AAC audio announced by the 2.4 GHz cap (Use AAC Audio is off)")
@@ -491,7 +543,9 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
          */
         private fun logNarrowBandProfile(context: Context, settings: com.andrerinas.openheadunit.utils.Settings) {
             val advice = try {
-                if (settings.narrowBandProfileCap && App.provide(context).commManager.isWirelessSession &&
+                val comm = App.provide(context).commManager
+                val overRadio = NarrowBandProfilePolicy.overRadio(comm.isWirelessSession, comm.isLoopbackSession)
+                if (settings.narrowBandProfileCap && overRadio &&
                     WifiBandCapability.supports5Ghz(context) == false &&
                     WifiBandCapability.radioAnswerForCap(context, settings) == null
                 ) {
@@ -503,11 +557,11 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
                 NarrowBandProfilePolicy.advice(
                     supports5Ghz = WifiBandCapability.radioAnswerForCap(context, settings),
                     fpsLimit = settings.fpsLimit,
-                    wirelessSession = App.provide(context).commManager.isWirelessSession,
+                    wirelessSession = overRadio,
                     capEnabled = settings.narrowBandProfileCap,
                     sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
                     bandUnreadable = WifiBandCapability.bandUnreadable(),
-                    linkProvedTooSlow = settings.videoProfileStarvationCap,
+                    linkProvedTooSlow = comm.linkProvedTooSlow,
                     localHotspotNarrow = WifiBandCapability.isLocalHotspotNarrow(),
                 )
             } catch (e: Exception) {

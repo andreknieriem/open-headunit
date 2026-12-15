@@ -17,6 +17,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import com.andrerinas.openheadunit.aap.InboundRateMonitor
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import java.io.File
@@ -31,13 +32,20 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class PerformanceOverlay(
     private val settings: Settings,
-    private val lastFrameRenderedMs: () -> Long
+    private val lastFrameRenderedMs: () -> Long,
+    private val inboundTotals: () -> InboundRateMonitor.Totals?,
+    private val inboundWindowEdge: () -> InboundRateMonitor.Totals?
 ) {
     private var textView: TextView? = null
     private var currentFps: Int? = null
     private var released = false
     private var fields = emptySet<PerformanceOverlayField>()
     private var sources = emptySet<PerformanceOverlaySource>()
+    private var config = OverlayConfig(emptySet(), false)
+    private var order = PerformanceOverlayPolicy.DEFAULT_ORDER
+    private var previousTotals: InboundRateMonitor.Totals? = null
+    private var previousTotalsAtMs = 0L
+    private var heldEdge: InboundRateMonitor.Totals? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private val sampler = PerformanceSampler()
@@ -63,21 +71,17 @@ class PerformanceOverlay(
     fun attachTo(container: FrameLayout) {
         if (textView != null) return
         fields = settings.overlayFields
+        val onRight = settings.overlayPosition == Settings.OverlayPosition.RIGHT
+        order = settings.overlayOrder
+        config = OverlayConfig(fields, onRight, order)
         sources = PerformanceOverlayPolicy.sampling(fields)
         sampler.appContext = container.context.applicationContext
-        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields)}")
+        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields, onRight, order)}")
         val view = TextView(container.context).apply {
             setTextColor(Color.YELLOW)
             textSize = 12f
             setTypeface(null, Typeface.BOLD)
-            setBackgroundColor(Color.parseColor("#80000000"))
-            setPadding(10, 5, 10, 5)
-            text = PerformanceOverlayPolicy.format(fields, null, null, null, null, null, null)
-            // An empty text view still draws its padding and background, so strip both.
-            if (PerformanceOverlayPolicy.isEmpty(fields)) {
-                setBackgroundColor(Color.TRANSPARENT)
-                setPadding(0, 0, 0, 0)
-            }
+            applyStyle(this)
             // Lift it above everything. Only from API 21, which is why bringToFront exists below.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 elevation = 100f
@@ -87,16 +91,51 @@ class PerformanceOverlay(
                 scaleX = -1.0f
             }
         }
-        val onRight = settings.overlayPosition == Settings.OverlayPosition.RIGHT
-        val params = FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            gravity = Gravity.TOP or if (onRight) Gravity.END else Gravity.START
-            if (onRight) setMargins(0, 20, 20, 0) else setMargins(20, 20, 0, 0)
-        }
         textView = view
-        container.addView(view, params)
+        container.addView(view, layoutParamsFor(onRight))
+    }
+
+    private fun applyStyle(view: TextView) {
+        view.setBackgroundColor(Color.parseColor("#80000000"))
+        view.setPadding(10, 5, 10, 5)
+        view.text = PerformanceOverlayPolicy.format(fields, null, null, null, null, null, null, order = order)
+        // An empty text view still draws its padding and background, so strip both.
+        if (PerformanceOverlayPolicy.isEmpty(fields)) {
+            view.setBackgroundColor(Color.TRANSPARENT)
+            view.setPadding(0, 0, 0, 0)
+        }
+    }
+
+    private fun layoutParamsFor(onRight: Boolean) = FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams.WRAP_CONTENT,
+        FrameLayout.LayoutParams.WRAP_CONTENT
+    ).apply {
+        gravity = Gravity.TOP or if (onRight) Gravity.END else Gravity.START
+        if (onRight) setMargins(0, 20, 20, 0) else setMargins(20, 20, 0, 0)
+    }
+
+    /** Applies the stored lines and side to a built overlay; does nothing when they match. */
+    fun reload() {
+        val view = textView ?: return
+        val stored = OverlayConfig(
+            settings.overlayFields, settings.overlayPosition == Settings.OverlayPosition.RIGHT, settings.overlayOrder
+        )
+        if (!PerformanceOverlayPolicy.needsReload(config, stored)) return
+        config = stored
+        fields = stored.fields
+        order = stored.order
+        sources = PerformanceOverlayPolicy.sampling(fields)
+        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields, stored.onRight, order)}")
+        applyStyle(view)
+        view.layoutParams = layoutParamsFor(stored.onRight)
+        if (PerformanceOverlayPolicy.tickWanted(fields, view.visibility == View.VISIBLE)) start() else stop()
+    }
+
+    fun hide() {
+        val view = textView ?: return
+        if (view.visibility == View.VISIBLE) AppLog.i("PerformanceOverlay: hidden")
+        view.visibility = View.GONE
+        stop()
     }
 
     /**
@@ -117,6 +156,8 @@ class PerformanceOverlay(
 
     fun start() {
         handler.removeCallbacks(tick)
+        previousTotals = null
+        heldEdge = null
         if (PerformanceOverlayPolicy.isEmpty(fields)) return
         tick.run()
     }
@@ -131,7 +172,31 @@ class PerformanceOverlay(
         executor.shutdownNow()
     }
 
+    /** Main thread. The rate since the previous tick, and one log line per closed monitor window. */
+    private fun readLinkRate(): LinkRate? {
+        if (PerformanceOverlayField.BITRATE !in fields) return null
+        val nowMs = SystemClock.elapsedRealtime()
+        val current = inboundTotals()
+        val rate = PerformanceOverlayPolicy.linkRate(previousTotals, current, nowMs - previousTotalsAtMs)
+        previousTotals = current
+        previousTotalsAtMs = nowMs
+        val edge = inboundWindowEdge()
+        val held = heldEdge
+        if (edge != null && edge != held) {
+            if (held != null) {
+                AppLog.i(
+                    "PerformanceOverlay: " + PerformanceOverlayPolicy.linkLogLine(
+                        PerformanceOverlayPolicy.windowRate(held, edge), edge.atMs - held.atMs
+                    )
+                )
+            }
+            heldEdge = edge
+        }
+        return rate
+    }
+
     private fun requestUpdate() {
+        val linkSnapshot = readLinkRate()
         if (!sampleInFlight.compareAndSet(false, true)) return
 
         val fpsSnapshot = currentFps
@@ -139,7 +204,7 @@ class PerformanceOverlay(
         try {
             executor.execute {
                 try {
-                    val text = buildText(fpsSnapshot, lastFrameSnapshot)
+                    val text = buildText(fpsSnapshot, lastFrameSnapshot, linkSnapshot)
                     handler.post {
                         if (!released && textView?.visibility == View.VISIBLE) {
                             textView?.text = text
@@ -156,7 +221,7 @@ class PerformanceOverlay(
         }
     }
 
-    private fun buildText(fpsSnapshot: Int?, lastFrameSnapshot: Long): String {
+    private fun buildText(fpsSnapshot: Int?, lastFrameSnapshot: Long, link: LinkRate?): String {
         val metrics = sampler.sample(sources)
         val frameAgeMs = if (lastFrameSnapshot > 0L) {
             SystemClock.elapsedRealtime() - lastFrameSnapshot
@@ -165,7 +230,7 @@ class PerformanceOverlay(
         }
         return PerformanceOverlayPolicy.format(
             fields, fpsSnapshot, metrics.appCpuPercent, metrics.totalCpuPercent,
-            metrics.loadAverage, metrics.temperatureC, frameAgeMs, metrics.device
+            metrics.loadAverage, metrics.temperatureC, frameAgeMs, metrics.device, link, order
         )
     }
 

@@ -24,10 +24,6 @@ object HeadUnitScreenConfig {
     // How the negotiated video is fitted into the panel (FILL/CONTAIN/COVER, see Settings.VideoFitMode).
     private var videoFitMode: Settings.VideoFitMode = Settings.VideoFitMode.FILL
 
-    // Forced scale for older devices (Legacy fix)
-    var forcedScale: Boolean = false
-        private set
-
     @Volatile var negotiatedResolutionType: Control.Service.MediaSinkService.VideoConfiguration.VideoCodecResolutionType = Control.Service.MediaSinkService.VideoConfiguration.VideoCodecResolutionType._800x480
         private set
     @Volatile var isResolutionLocked: Boolean = false
@@ -89,6 +85,10 @@ object HeadUnitScreenConfig {
 
     /** Application context, so [recalculate] can ask the radio what band it has. Never an Activity. */
     private var appContext: Context? = null
+
+    /** The display the live measurement was taken from, so a cached one cannot cross displays. */
+    var measuredDisplayId: Int = DisplayTargetPolicy.DEFAULT_DISPLAY_ID
+        private set
 
     // System Insets (Bars/Cutouts)
     var systemInsetLeft: Int = 0
@@ -352,9 +352,9 @@ object HeadUnitScreenConfig {
         currentSettings = settings
         geometrySettings = capturedSettings
         appContext = context.applicationContext
+        measuredDisplayId = DisplayTargets.displayIdOf(context)
         density = displayMetrics.density
         videoFitMode = settings.videoFitMode
-        forcedScale = settings.forcedScale && settings.viewMode == Settings.ViewMode.SURFACE
         systemInsetLeft = left
         systemInsetTop = top
         systemInsetRight = right
@@ -559,13 +559,14 @@ object HeadUnitScreenConfig {
     ): Control.Service.MediaSinkService.VideoConfiguration.VideoCodecResolutionType? {
         val context = appContext ?: return null
         return try {
+            val comm = App.provide(context).commManager
             NarrowBandProfilePolicy.linkCeiling(
                 supports5Ghz = WifiBandCapability.radioAnswerForCap(context, currentSettings),
-                wirelessSession = App.provide(context).commManager.isWirelessSession,
+                wirelessSession = NarrowBandProfilePolicy.overRadio(comm.isWirelessSession, comm.isLoopbackSession),
                 capEnabled = currentSettings.narrowBandProfileCap,
                 sessionFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
                 bandUnreadable = WifiBandCapability.bandUnreadable(),
-                linkProvedTooSlow = currentSettings.videoProfileStarvationCap,
+                linkProvedTooSlow = comm.linkProvedTooSlow,
             )?.let { protoForResolution(it, isPortraitDisplay) }
         } catch (e: Exception) {
             AppLog.d("HeadUnitScreenConfig: could not evaluate the band ceiling: ${e.message}")
@@ -713,16 +714,6 @@ object HeadUnitScreenConfig {
     @Synchronized
     fun getAdjustedWidth(): Int = ProjectionGeometryPolicy.adjustedWidth(getNegotiatedWidth(), scaleFactor)
 
-    // COVER target size for the legacy forcedScale/SurfaceView path, which sizes the view through
-    // LayoutParams rather than a View.scale transform.
-    @Synchronized
-    fun getCoverWidth(): Int =
-        ProjectionGeometryPolicy.coverWidth(screenWidthPx, screenHeightPx, getNegotiatedWidth(), getNegotiatedHeight())
-
-    @Synchronized
-    fun getCoverHeight(): Int =
-        ProjectionGeometryPolicy.coverHeight(screenWidthPx, screenHeightPx, getNegotiatedWidth(), getNegotiatedHeight())
-
     private fun primarySize(): Pair<Int, Int> = VideoFallbackPolicy.sizeOf(negotiatedResolutionType)
 
     /** The size the phone is sending: the fallback's once it has chosen it. */
@@ -753,14 +744,22 @@ object HeadUnitScreenConfig {
     @Synchronized
     fun getHeightMargin(): Int {
         val fallback = adoptedFallback ?: return if (marginStrategy() == MarginStrategyPolicy.Strategy.PAR) 0
-            else ProjectionGeometryPolicy.heightMargin(getNegotiatedHeight(), screenHeightPx, scaleFactor)
+            else {
+                val (w, h) = activeSize()
+                val marginScale = ProjectionGeometryPolicy.marginScaleFactor(videoFitMode, screenWidthPx, screenHeightPx, w, h)
+                ProjectionGeometryPolicy.heightMargin(h, screenHeightPx, marginScale)
+            }
         return scaledFallbackMargins(fallback).height
     }
 
     @Synchronized
     fun getWidthMargin(): Int {
         val fallback = adoptedFallback ?: return if (marginStrategy() == MarginStrategyPolicy.Strategy.PAR) 0
-            else ProjectionGeometryPolicy.widthMargin(getNegotiatedWidth(), screenWidthPx, scaleFactor)
+            else {
+                val (w, h) = activeSize()
+                val marginScale = ProjectionGeometryPolicy.marginScaleFactor(videoFitMode, screenWidthPx, screenHeightPx, w, h)
+                ProjectionGeometryPolicy.widthMargin(w, screenWidthPx, marginScale)
+            }
         return scaledFallbackMargins(fallback).width
     }
 
@@ -770,7 +769,7 @@ object HeadUnitScreenConfig {
         val (pw, ph) = primarySize()
         val strategy = MarginStrategyPolicy.select(videoFitMode, screenWidthPx, screenHeightPx, pw, ph)
         if (strategy == MarginStrategyPolicy.Strategy.PAR) return VideoFallbackPolicy.Margins(0, 0)
-        val primaryScale = ProjectionGeometryPolicy.fit(screenWidthPx, screenHeightPx, pw, ph).scaleFactor
+        val primaryScale = ProjectionGeometryPolicy.marginScaleFactor(videoFitMode, screenWidthPx, screenHeightPx, pw, ph)
         return VideoFallbackPolicy.scaledMargins(
             pw, ph,
             ProjectionGeometryPolicy.widthMargin(pw, screenWidthPx, primaryScale),
@@ -781,14 +780,14 @@ object HeadUnitScreenConfig {
 
     @Synchronized
     fun getScaleX(): Float = ProjectionGeometryPolicy.scaleX(
-        videoFitMode, forcedScale,
+        videoFitMode,
         screenWidthPx, screenHeightPx, getNegotiatedWidth(), getNegotiatedHeight(),
         getWidthMargin(), getHeightMargin()
     )
 
     @Synchronized
     fun getScaleY(): Float = ProjectionGeometryPolicy.scaleY(
-        videoFitMode, forcedScale,
+        videoFitMode,
         screenWidthPx, screenHeightPx, getNegotiatedWidth(), getNegotiatedHeight(),
         getWidthMargin(), getHeightMargin()
     )
@@ -867,6 +866,19 @@ object HeadUnitScreenConfig {
             return@updateGeometry false
         }
 
+        // Below API 24, ProjectionViewScaler sizes SurfaceView by layout (SurfaceViewFitPolicy.Fit.Layout).
+        // Feeding that layout-scaled surface back into the usable canvas would erase the margins mid-session.
+        val layoutScaledW = Math.round(screenWidthPx * kotlin.math.abs(getScaleX()))
+        val layoutScaledH = Math.round(screenHeightPx * kotlin.math.abs(getScaleY()))
+        val matchesLayoutScaledView =
+            (layoutScaledW != screenWidthPx || layoutScaledH != screenHeightPx) &&
+                kotlin.math.abs(finalSurfaceW - layoutScaledW) <= SURFACE_MISMATCH_TOLERANCE &&
+                kotlin.math.abs(finalSurfaceH - layoutScaledH) <= SURFACE_MISMATCH_TOLERANCE
+        if (matchesLayoutScaledView) {
+            AppLog.i("[UI_DEBUG_FIX] Surface mismatch detected but matches layout-scaled $videoFitMode view. Usable: ${screenWidthPx}x${screenHeightPx}, Actual surface: ${finalSurfaceW}x${finalSurfaceH}. Ignoring.")
+            return@updateGeometry false
+        }
+
         AppLog.i("[UI_DEBUG_FIX] Surface mismatch detected! Usable: ${screenWidthPx}x${screenHeightPx}, Actual surface: ${finalSurfaceW}x${finalSurfaceH} (diff: ${diffW}x${diffH})")
 
         // The surface outranks other readings until the settings or owning window geometry change.
@@ -907,12 +919,12 @@ object HeadUnitScreenConfig {
         screenOrientation = settings.screenOrientation.ordinal,
         fullscreenMode = settings.fullscreenMode.value,
         videoFitMode = settings.videoFitMode.value,
-        forcedScale = settings.forcedScale,
         dpiAutoLayout = settings.dpiAutoLayout,
         // The effective orientation, not the panel. A ROM that counts a decoration on the wrong
         // axis moves the panel reading mid-connect, which discarded a good window measurement and
         // then fell back to that same reading; rotation is what has to invalidate, and this is it.
         normalisation = normalisation,
+        displayId = measuredDisplayId,
     )
 
     @Synchronized

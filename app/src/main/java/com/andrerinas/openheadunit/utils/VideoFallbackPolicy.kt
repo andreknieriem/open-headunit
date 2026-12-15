@@ -32,8 +32,13 @@ object VideoFallbackPolicy {
         )
     }
 
+    // Read on every touch and every geometry call; parse each name once instead of per call.
+    private val SIZES: Array<Pair<Int, Int>> = R.values().map(::parseSize).toTypedArray()
+
     /** Width and height of a resolution type; 800x480 when the name does not parse. */
-    fun sizeOf(type: R): Pair<Int, Int> = try {
+    fun sizeOf(type: R): Pair<Int, Int> = SIZES[type.ordinal]
+
+    private fun parseSize(type: R): Pair<Int, Int> = try {
         val parts = type.toString().replace("_", "").split("x")
         Pair(parts[0].toInt(), parts[1].toInt())
     } catch (e: Exception) {

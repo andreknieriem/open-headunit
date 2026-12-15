@@ -19,6 +19,7 @@ import com.andrerinas.openheadunit.decoder.audio.AudioSinkSetupPolicy
 import com.andrerinas.openheadunit.decoder.audio.AudioStreamCatalog
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusLease
+import com.andrerinas.openheadunit.input.MediaKeyReclaimPolicy
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import java.util.concurrent.ConcurrentHashMap
@@ -26,7 +27,9 @@ import java.util.concurrent.ConcurrentHashMap
 internal class AapAudio(
         private val audioDecoder: AudioDecoder,
         private val audioManager: AudioManager,
-        private val settings: Settings) {
+        private val settings: Settings,
+        /** Self Mode. A lambda, not a flag: the session is not connected when this is constructed. */
+        private val isLoopbackSession: () -> Boolean = { false }) {
 
     internal val sessionConfig = AudioSessionConfig.from(settings)
     private val staticAudioFocus = sessionConfig.staticFocus
@@ -129,8 +132,28 @@ internal class AapAudio(
         override fun run() {
             releaseDrainedPlaybackFocus(SystemClock.elapsedRealtime())
             drainPollScheduled.set(false)
-            if (playbackLease.snapshot().isNotEmpty()) scheduleDrainPoll()
+            rescheduleDrainPoll()
         }
+    }
+    private val openInputPollScheduled = java.util.concurrent.atomic.AtomicBoolean()
+    private val openInputPoll = object : Runnable {
+        override fun run() {
+            releaseDrainedPlaybackFocus(SystemClock.elapsedRealtime())
+            openInputPollScheduled.set(false)
+            rescheduleDrainPoll()
+        }
+    }
+
+    private fun rescheduleDrainPoll() {
+        when (PlaybackFocusPolicy.drainPollDelayMs(playbackLease.snapshot(), audioDecoder::mayDrain)) {
+            PlaybackFocusPolicy.DRAIN_POLL_MS -> scheduleDrainPoll()
+            PlaybackFocusPolicy.OPEN_INPUT_POLL_MS -> scheduleOpenInputPoll()
+        }
+    }
+
+    private fun scheduleOpenInputPoll() {
+        if (openInputPollScheduled.compareAndSet(false, true))
+            mainHandler.postDelayed(openInputPoll, PlaybackFocusPolicy.OPEN_INPUT_POLL_MS)
     }
 
     private fun releaseDrainedPlaybackFocus(nowMs: Long) {
@@ -143,7 +166,7 @@ internal class AapAudio(
     }
 
     private fun scheduleDrainPoll() {
-        if (drainPollScheduled.compareAndSet(false, true)) mainHandler.postDelayed(drainPoll, 50)
+        if (drainPollScheduled.compareAndSet(false, true)) mainHandler.postDelayed(drainPoll, PlaybackFocusPolicy.DRAIN_POLL_MS)
     }
 
     private val decoderSession: AudioDecoder.PlaybackSession
@@ -179,6 +202,8 @@ internal class AapAudio(
 
     /** Which of the gates said no, so a reporter log names it instead of leaving it to be inferred. */
     private fun declineReason(): String = when {
+        // First, because Self Mode outranks every other answer including the mode override.
+        isLoopbackSession() -> "the player is on this device (Self Mode)"
         staticAudioFocus -> "static audio focus holds it instead"
         !enableAudioSink -> "the audio sink is off"
         // The mode is asked first because only AUTO consults the latch. Asking the latch first read
@@ -215,7 +240,8 @@ internal class AapAudio(
                 staticAudioFocus = staticAudioFocus,
                 audioSinkEnabled = enableAudioSink,
                 isAudioChannel = true,
-                selfDefeatingLatched = selfDefeatingLatched)
+                selfDefeatingLatched = selfDefeatingLatched,
+                isLoopbackSession = isLoopbackSession())
 
         if (!honour) {
             AppLog.i("AapAudio: phone asked for audio focus - leaving system audio focus alone " +
@@ -223,6 +249,12 @@ internal class AapAudio(
         }
         return honour
     }
+
+    /** Returns how many outputs were asked to reclaim the media keys. */
+    fun requestMediaKeyReclaim(): Int =
+        if (MediaKeyReclaimPolicy.shouldReclaim(Build.VERSION.SDK_INT, sessionConfig.enabled,
+                audioDecoder.liveOutputCount(decoderSession), isLoopbackSession()))
+            audioDecoder.requestMediaKeyReclaim(decoderSession) else 0
 
     /** AapControl replies synchronously; system focus, including static startup, runs on main. */
     fun postProtocolFocusChange(stream: Int, focusRequest: Int, callback: AudioManager.OnAudioFocusChangeListener) {
@@ -304,7 +336,7 @@ internal class AapAudio(
     private fun retainPlaybackFocusBeforeProtocolRelease() {
         releaseDrainedPlaybackFocus(SystemClock.elapsedRealtime())
         if (playbackLease.snapshot().isEmpty() || !PlaybackFocusPolicy.shouldAcquire(
-                playbackFocusMode, staticAudioFocus, enableAudioSink, true, selfDefeatingLatched)) return
+                playbackFocusMode, staticAudioFocus, enableAudioSink, true, selfDefeatingLatched, isLoopbackSession())) return
         // A protocol permanent GAIN removes the separate playback client from Android's stack.
         // Refresh it before abandoning protocol focus so pending PCM has no focus-free interval.
         // holdingPlaybackFocus cannot prove that the client survived that permanent GAIN.
@@ -534,12 +566,13 @@ internal class AapAudio(
         // Android or a vendor service is slow. The posted request rechecks its lease so an old
         // channel cannot acquire focus after teardown or release a replacement's playback.
         val request = playbackLease.activity(channel, owner, SystemClock.elapsedRealtime())
-        scheduleDrainPoll()
+        // An open input cannot drain; until a Stop, the slow poll is only a safety net.
+        if (audioDecoder.mayDrain(channel, owner)) scheduleDrainPoll() else scheduleOpenInputPoll()
         if (request == null) return
         mainHandler.post {
             if (!playbackLease.accepts(request)) return@post
             val acquire = PlaybackFocusPolicy.shouldAcquire(playbackFocusMode, staticAudioFocus,
-                enableAudioSink, true, selfDefeatingLatched)
+                enableAudioSink, true, selfDefeatingLatched, isLoopbackSession())
             var granted = false
             if (acquire) {
                 // A new lease can invalidate a queued sleep release while the system focus

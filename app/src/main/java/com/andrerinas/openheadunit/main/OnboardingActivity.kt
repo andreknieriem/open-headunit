@@ -143,6 +143,9 @@ class OnboardingActivity : BaseActivity() {
             ToastUtils.showToast(this, getString(R.string.storage_permission_denied_backup), Toast.LENGTH_LONG, force = true)
         }
     }
+    private val carPlayIdentityLauncher = registerForActivityResult(OpenAnyFiles()) { uris ->
+        if (uris.isNotEmpty()) importCarPlayIdentity(uris)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -305,10 +308,20 @@ class OnboardingActivity : BaseActivity() {
      * separate phone, so it is hidden there.
      */
     private fun isStepHidden(s: Int): Boolean =
-        s == STEP_GPS && !settings.showsExternalGps()
+        com.andrerinas.openheadunit.utils.OnboardingStepPolicy.isHidden(
+            step = s,
+            showsAndroidAuto = settings.showsAndroidAuto(),
+            showsCarPlay = settings.showsCarPlay(),
+            showsExternalGps = settings.showsExternalGps(),
+        )
 
     /** The steps actually shown, in order, after removing the ones that do not apply. */
-    private fun visibleSteps(): List<Int> = (0 until STEP_COUNT).filter { !isStepHidden(it) }
+    private fun visibleSteps(): List<Int> =
+        com.andrerinas.openheadunit.utils.OnboardingStepPolicy.visibleSteps(
+            showsAndroidAuto = settings.showsAndroidAuto(),
+            showsCarPlay = settings.showsCarPlay(),
+            showsExternalGps = settings.showsExternalGps(),
+        )
 
     /** Move forward to the next visible step, or finish on the last one. */
     private fun goForward() {
@@ -383,14 +396,42 @@ class OnboardingActivity : BaseActivity() {
             }
         }
 
+        // --- Platform: Android Auto / Apple CarPlay / Both ---
+        val platformGroup = findViewById<MaterialButtonToggleGroup>(R.id.onb_platform_group)
+        isBinding = true
+        platformGroup.check(
+            when (settings.projectionPlatform) {
+                Settings.ProjectionPlatform.ANDROID_AUTO -> R.id.onb_platform_aa
+                Settings.ProjectionPlatform.CARPLAY -> R.id.onb_platform_carplay
+                Settings.ProjectionPlatform.BOTH -> R.id.onb_platform_both
+            }
+        )
+        isBinding = false
+        platformGroup.addOnButtonCheckedListener { _, id, checked ->
+            if (isBinding || !checked) return@addOnButtonCheckedListener
+            val picked = when (id) {
+                R.id.onb_platform_carplay -> Settings.ProjectionPlatform.CARPLAY
+                R.id.onb_platform_both -> Settings.ProjectionPlatform.BOTH
+                else -> Settings.ProjectionPlatform.ANDROID_AUTO
+            }
+            settings.projectionPlatform = picked
+            if (!picked.includesAndroidAuto) {
+                val cleaned = settings.connectionModes - Settings.ConnectionMode.SELF
+                if (cleaned != settings.connectionModes) settings.connectionModes = cleaned
+            }
+            updateConnectionPlatformVisibility()
+            updateStepperDots()
+        }
+
         // --- Connection: multi-select of USB / WiFi / Self Mode ---
         val connGroup = findViewById<MaterialButtonToggleGroup>(R.id.onb_conn_group)
         isBinding = true
         val modes = settings.connectionModes
         if (Settings.ConnectionMode.USB in modes) connGroup.check(R.id.onb_conn_usb)
         if (Settings.ConnectionMode.WIFI in modes) connGroup.check(R.id.onb_conn_wifi)
-        if (Settings.ConnectionMode.SELF in modes) connGroup.check(R.id.onb_conn_self)
+        if (settings.showsAndroidAuto() && Settings.ConnectionMode.SELF in modes) connGroup.check(R.id.onb_conn_self)
         isBinding = false
+        updateConnectionPlatformVisibility()
         updateConnectionDetail()
         connGroup.addOnButtonCheckedListener { group, _, _ ->
             if (isBinding) return@addOnButtonCheckedListener
@@ -398,13 +439,41 @@ class OnboardingActivity : BaseActivity() {
             val selected = buildSet {
                 if (R.id.onb_conn_usb in checked) add(Settings.ConnectionMode.USB)
                 if (R.id.onb_conn_wifi in checked) add(Settings.ConnectionMode.WIFI)
-                if (R.id.onb_conn_self in checked) add(Settings.ConnectionMode.SELF)
+                if (settings.showsAndroidAuto() && R.id.onb_conn_self in checked) add(Settings.ConnectionMode.SELF)
             }
             settings.connectionModes = selected
             updateConnectionDetail()
             // At least one is required; keep Next in sync while on this step.
             if (step == STEP_CONNECTION) nextBtn.isEnabled = selected.isNotEmpty()
         }
+
+        // --- Apple CarPlay ---
+        findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.onb_carplay_box_switch).apply {
+            isChecked = settings.carPlayBoxEnabled
+            setOnCheckedChangeListener { _, checked ->
+                if (!isBinding) settings.carPlayBoxEnabled = checked
+            }
+        }
+        findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.onb_carplay_native_switch).apply {
+            isChecked = settings.carPlayNativeEnabled
+            setOnCheckedChangeListener { _, checked ->
+                if (!isBinding) settings.carPlayNativeEnabled = checked
+            }
+        }
+        findViewById<MaterialButton>(R.id.onb_carplay_import_button).apply {
+            val storable = com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)
+            isEnabled = storable
+            setOnClickListener {
+                if (storable) {
+                    try {
+                        carPlayIdentityLauncher.launch("*/*")
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        ToastUtils.showToast(this@OnboardingActivity, R.string.carplay_native_import_no_picker, Toast.LENGTH_LONG, force = true)
+                    }
+                }
+            }
+        }
+        updateCarPlayStep()
 
         // --- Display: detected panel + size/orientation, pre-selected from detection ---
         findViewById<TextView>(R.id.onb_display_detected).text = detectedDisplayText()
@@ -655,6 +724,8 @@ class OnboardingActivity : BaseActivity() {
             STEP_VIDEO -> videoJob?.isActive != true
             else -> true
         }
+        if (step == STEP_CONNECTION) updateConnectionPlatformVisibility()
+        if (step == STEP_CARPLAY) updateCarPlayStep()
         if (step == STEP_READY) findViewById<TextView>(R.id.onb_ready_summary).text = summaryText()
         if (step == STEP_AUDIO) audioStep?.onShown() else audioStep?.onHidden()
         if (step == STEP_AUTOMATION) applyAutomationVisibility()
@@ -1489,10 +1560,79 @@ class OnboardingActivity : BaseActivity() {
             .show()
     }
 
+    private fun updateConnectionPlatformVisibility() {
+        val aaVisible = if (settings.showsAndroidAuto()) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.onb_conn_self)?.visibility = aaVisible
+        findViewById<View>(R.id.onb_conn_warning)?.visibility = aaVisible
+        if (!settings.showsAndroidAuto()) {
+            val connGroup = findViewById<MaterialButtonToggleGroup>(R.id.onb_conn_group)
+            isBinding = true
+            connGroup?.uncheck(R.id.onb_conn_self)
+            isBinding = false
+        }
+    }
+
+    private fun updateCarPlayStep() {
+        val hasIdentity = com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityFile.present(this, Build.VERSION.SDK_INT)
+        val nativeSwitch = findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.onb_carplay_native_switch)
+        val status = findViewById<TextView>(R.id.onb_carplay_import_status)
+        status?.text = getString(
+            if (hasIdentity) R.string.onb_carplay_identity_loaded else R.string.onb_carplay_identity_missing
+        )
+        if (nativeSwitch != null) {
+            isBinding = true
+            nativeSwitch.isEnabled = hasIdentity || settings.carPlayNativeEnabled
+            nativeSwitch.isChecked = settings.carPlayNativeEnabled
+            isBinding = false
+        }
+    }
+
+    private fun importCarPlayIdentity(uris: List<android.net.Uri>) {
+        val appContext = applicationContext
+        val base64: (String) -> ByteArray = { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
+        lifecycleScope.launch {
+            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val files = uris.map { uri -> appContext.contentResolver.openInputStream(uri)?.use { it.readBytes() } }
+                if (files.any { it == null || it.size > 64 * 1024 }) {
+                    com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityImport.Result.WrongFormat
+                } else {
+                    com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityImport
+                        .parseFiles(files.filterNotNull(), base64)
+                        .also {
+                            if (it is com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityImport.Result.Ok) {
+                                com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityFile.save(appContext, it)
+                            }
+                        }
+                }
+            }
+            val message = when (result) {
+                is com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityImport.Result.Ok -> {
+                    settings.carPlayNativeEnabled = true
+                    R.string.carplay_native_import_ok
+                }
+                com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityImport.Result.WrongKey ->
+                    R.string.carplay_native_import_wrong_key
+                com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityImport.Result.Corrupt ->
+                    R.string.carplay_native_import_corrupt
+                com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityImport.Result.WrongFormat ->
+                    R.string.carplay_native_import_wrong_format
+            }
+            ToastUtils.showToast(this@OnboardingActivity, message, Toast.LENGTH_LONG, force = true)
+            updateCarPlayStep()
+        }
+    }
+
     // --- Ready ---
 
     private fun summaryText(): String {
-        val conn = connectionModesLabel()
+        val platform = getString(
+            when (settings.projectionPlatform) {
+                Settings.ProjectionPlatform.ANDROID_AUTO -> R.string.projection_platform_android_auto
+                Settings.ProjectionPlatform.CARPLAY -> R.string.projection_platform_carplay
+                Settings.ProjectionPlatform.BOTH -> R.string.projection_platform_both
+            }
+        )
+        val conn = "$platform · ${connectionModesLabel()}"
         val res = getString(
             R.string.resolution_recommended_format,
             Settings.Resolution.fromId(settings.resolutionId)?.resName ?: getString(R.string.auto)
@@ -1524,24 +1664,26 @@ class OnboardingActivity : BaseActivity() {
         var deferredThisSession = false
         private const val KEY_STEP = "onb_step"
         private const val KEY_LAUNCHER_PENDING = "onb_launcher_pending"
-        private const val STEP_COUNT = 14
+        private const val STEP_COUNT = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_COUNT
         /** Below this available height (dp) the footer goes to a single row. 800x480 lands
          * well under it; 1024x600 stays above, so its footer is unchanged. */
         private const val SHORT_SCREEN_MAX_HEIGHT_DP = 500
         /** The verdict box's wash: enough to tell pass from fail, light enough for its text. */
         private const val SUMMARY_WASH_ALPHA = 0x24
-        private const val STEP_SAFETY = 1
-        private const val STEP_CONNECTION = 2
-        private const val STEP_VIDEO = 3
-        private const val STEP_DISPLAY = 4
-        private const val STEP_DPI = 5
-        private const val STEP_AUDIO = 7
-        private const val STEP_AUTOMATION = 8
-        private const val STEP_LAUNCHER = 9
-        private const val STEP_GPS = 10
-        private const val STEP_VEHICLE = 11
-        private const val STEP_PERMISSIONS = 12
-        private const val STEP_READY = 13
+        private const val STEP_SAFETY = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_SAFETY
+        private const val STEP_PLATFORM = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_PLATFORM
+        private const val STEP_CONNECTION = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_CONNECTION
+        private const val STEP_CARPLAY = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_CARPLAY
+        private const val STEP_VIDEO = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_VIDEO
+        private const val STEP_DISPLAY = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_DISPLAY
+        private const val STEP_DPI = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_DPI
+        private const val STEP_AUDIO = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_AUDIO
+        private const val STEP_AUTOMATION = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_AUTOMATION
+        private const val STEP_LAUNCHER = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_LAUNCHER
+        private const val STEP_GPS = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_GPS
+        private const val STEP_VEHICLE = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_VEHICLE
+        private const val STEP_PERMISSIONS = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_PERMISSIONS
+        private const val STEP_READY = com.andrerinas.openheadunit.utils.OnboardingStepPolicy.STEP_READY
 
         // The manufacturer half of the Desktop Head Unit identity we report by default.
         private const val DHU_MAKE = "Google"

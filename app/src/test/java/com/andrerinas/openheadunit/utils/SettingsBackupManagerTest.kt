@@ -32,7 +32,7 @@ class SettingsBackupManagerTest {
         val migrationKeys = setOf(
             "wifi-launcher-mode", "native-aa-wireless", "debug-force-p2p-band-24",
             "p2p-legacy-5ghz", "p2p-legacy-5ghz-upper", "stand-down-station-for-wifi-direct",
-            "start-in-fullscreen-mode", "auto-start-bt-mac"
+            "start-in-fullscreen-mode", "auto-start-bt-mac", "forced_scale"
         )
         // Read by the screen and cleared by a reset, but deliberately never exported or imported.
         val grantKeys = SettingsBackupManager.resetOnlyKeys

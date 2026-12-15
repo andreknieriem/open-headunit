@@ -1,7 +1,6 @@
 package com.andrerinas.openheadunit.main
 
 import android.app.AlertDialog
-import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -22,6 +21,8 @@ import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.main.settings.SettingItem
 import com.andrerinas.openheadunit.main.settings.SettingsAdapter
+import com.andrerinas.openheadunit.main.settings.confirmRemoveScreenOffGrant
+import com.andrerinas.openheadunit.main.settings.requestScreenOffGrant
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.app.BtAutoDisconnectPolicy
 import com.andrerinas.openheadunit.app.ExternalPowerDisconnectPolicy
@@ -507,7 +508,10 @@ class AutoStartFragment : Fragment() {
                     stableId = "externalPowerScreenGrant",
                     nameResId = R.string.external_power_grant_label,
                     value = getString(if (granted) R.string.external_power_grant_allowed else R.string.external_power_grant_missing),
-                    onClick = { if (granted) confirmRemoveScreenGrant() else requestScreenGrant() }
+                    onClick = {
+                        if (granted) confirmRemoveScreenOffGrant(this@AutoStartFragment, "AutoStartFragment") { updateSettingsList() }
+                        else requestScreenOffGrant(requireContext(), "AutoStartFragment")
+                    }
                 ))
                 items.add(SettingItem.InfoBanner(
                     stableId = "externalPowerScreenGrantHint",
@@ -705,35 +709,6 @@ class AutoStartFragment : Fragment() {
         )
         dialog.show()
         input.requestFocus()
-    }
-
-    private fun requestScreenGrant() {
-        val intent = Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
-            putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, ScreenPower.adminComponent(requireContext()))
-            putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.external_power_grant_explanation))
-        }
-        try {
-            startActivity(intent)
-        } catch (e: Exception) {
-            AppLog.w("AutoStartFragment: device admin prompt unavailable: ${e.message}")
-        }
-    }
-
-    private fun confirmRemoveScreenGrant() {
-        MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
-            .setTitle(R.string.external_power_grant_label)
-            .setMessage(R.string.external_power_grant_remove_message)
-            .setPositiveButton(R.string.external_power_grant_remove) { _, _ ->
-                try {
-                    val dpm = requireContext().getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
-                    dpm.removeActiveAdmin(ScreenPower.adminComponent(requireContext()))
-                } catch (e: Exception) {
-                    AppLog.w("AutoStartFragment: could not remove the device admin: ${e.message}")
-                }
-                updateSettingsList()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     private fun showBluetoothPermissionDeniedDialog() {

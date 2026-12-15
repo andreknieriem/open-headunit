@@ -75,3 +75,4 @@ app/src/main/java/com/andrerinas/openheadunit/aap/AapVersionNegotiation.kt
 app/src/main/java/com/andrerinas/openheadunit/decoder/audio/PcmSourceTimeline.kt
 app/src/main/java/com/andrerinas/openheadunit/utils/CheckedLong.kt
 app/src/main/java/com/andrerinas/openheadunit/utils/ProjectionMargins.kt
+app/src/main/java/com/andrerinas/openheadunit/input/MediaKeyReclaimPolicy.kt

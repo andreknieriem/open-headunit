@@ -35,7 +35,7 @@ data class DeviceHackDefinition(
     val unavailableResId: Int,
     val isAvailable: () -> Boolean,
     val scope: DeviceHackScope,
-    val create: (ProjectionVideoControl) -> DeviceHack
+    val create: (Context, ProjectionVideoControl) -> DeviceHack
 )
 
 data class DeviceProfile(
@@ -61,7 +61,25 @@ object DeviceProfiles {
                 unavailableResId = R.string.device_specific_mcu_unavailable,
                 isAvailable = AdayoMcuGearSource::canAccessMcu,
                 scope = DeviceHackScope.PROJECTION_SESSION,
-                create = { video -> AdayoReverseCameraHack(video) }
+                create = { _, video -> AdayoReverseCameraHack(video) }
+            ))
+        ),
+        DeviceProfile(
+            "lynk_co",
+            R.string.device_specific_model_lynk_co,
+            listOf(DeviceHackDefinition(
+                id = LynkCoWifiHack.ID,
+                titleResId = R.string.device_specific_lynk_co_wifi,
+                descriptionResId = R.string.device_specific_lynk_co_wifi_summary,
+                helpResId = R.string.device_specific_lynk_co_wifi_help,
+                preferenceKey = "device-specific-lynk-co-wifi-ipcp",
+                checkingResId = R.string.device_specific_mcu_checking,
+                unavailableResId = R.string.device_specific_mcu_unavailable,
+                // Nothing to probe: the flag is either in this ROM's WifiManager or it is not,
+                // and in the latter case the hack simply does nothing.
+                isAvailable = { true },
+                scope = DeviceHackScope.SERVICE,
+                create = { context, _ -> LynkCoWifiHack(context) }
             ))
         )
     )
@@ -69,8 +87,8 @@ object DeviceProfiles {
     fun selected(settings: DeviceSpecificHeadUnitSettings): DeviceProfile =
         all.firstOrNull { it.id == settings.modelKey } ?: all.first()
 
-    fun enabledHacks(settings: DeviceSpecificHeadUnitSettings): List<DeviceHackSpec> =
+    fun enabledHacks(context: Context, settings: DeviceSpecificHeadUnitSettings): List<DeviceHackSpec> =
         selected(settings).hacks.filter { settings.isEnabled(it) }.map { hack ->
-            DeviceHackSpec(hack.id, scope = hack.scope, create = hack.create)
+            DeviceHackSpec(hack.id, scope = hack.scope, create = { video -> hack.create(context, video) })
         }
 }

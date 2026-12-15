@@ -24,9 +24,13 @@ import com.andrerinas.openheadunit.connection.wifi.direct.StoredP2pIdentity
 import com.andrerinas.openheadunit.aap.AapService
 
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiBandCapability
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.suding.SudingAaCarrier
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.suding.SudingPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.suding.SudingProbe
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zjsocket.ZjSocketCarrier
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zjsocket.ZjSocketPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zjsocket.ZjSocketProbe
+import com.andrerinas.openheadunit.utils.OemAppManager
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtDiscovery
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtDiscoveryPolicy
 import com.andrerinas.openheadunit.utils.BluetoothAddressSeedPolicy
@@ -162,7 +166,9 @@ class NativeAaHandshakeManager(
                 fytModuleEvidence = BluetoothHelper.fytModuleEvidence,
                 hctServiceAvailable = HctServiceObserver.available(context),
                 zjSocketEnabled = settings.externalBtZjSocketTransport,
-                zjSocketConnects = ZjSocketProbe.answer()
+                zjSocketConnects = ZjSocketProbe.answer(),
+                sudingEnabled = settings.externalBtSudingTransport,
+                sudingSocketConnects = SudingProbe.answer()
             )
         }
 
@@ -177,7 +183,9 @@ class NativeAaHandshakeManager(
                 fytModuleEvidence = BluetoothHelper.fytModuleEvidence,
                 hctServiceAvailable = HctServiceObserver.available(context),
                 zjSocketEnabled = settings.externalBtZjSocketTransport,
-                zjSocketConnects = ZjSocketProbe.answer()
+                zjSocketConnects = ZjSocketProbe.answer(),
+                sudingEnabled = settings.externalBtSudingTransport,
+                sudingSocketConnects = SudingProbe.answer()
             )
         }
 
@@ -192,7 +200,9 @@ class NativeAaHandshakeManager(
                 fytModuleEvidence = BluetoothHelper.fytModuleEvidence,
                 hctServiceAvailable = HctServiceObserver.available(context),
                 zjSocketEnabled = settings.externalBtZjSocketTransport,
-                zjSocketConnects = ZjSocketProbe.answer()
+                zjSocketConnects = ZjSocketProbe.answer(),
+                sudingEnabled = settings.externalBtSudingTransport,
+                sudingSocketConnects = SudingProbe.answer()
             )
         }
 
@@ -206,6 +216,11 @@ class NativeAaHandshakeManager(
                 // The raw Unix domain socket (/dev/socket/zj_bt_socket) directly carries RFCOMM frames.
                 ExternalBtTransportPolicy.Route.ZJ_SOCKET -> {
                     AppLog.i("NativeAA: Bluetooth runs over raw Unix domain socket (/dev/socket/zj_bt_socket), compatibility check SUCCESS.")
+                    return true
+                }
+                // Suding's sdsdk816 relays AT state on /dev/rf_serial and raw RFCOMM on /dev/socket/goc_rfcom.
+                ExternalBtTransportPolicy.Route.SUDING -> {
+                    AppLog.i("NativeAA: Bluetooth runs over Suding external module (${SudingProbe.path()}), compatibility check SUCCESS.")
                     return true
                 }
                 // The module has its own listener and its own compatibility, established by the
@@ -366,6 +381,10 @@ class NativeAaHandshakeManager(
      */
     @Volatile
     var userConfiguringProvider: () -> Boolean = { false }
+
+    /** Told the phone's address when the credentials are handed over, so a later session can name its phone. */
+    @Volatile
+    var handoffPeerListener: ((String) -> Unit)? = null
 
     // Said once per run of deferred passes, so a long stay in settings is one line rather than one
     // every fifteen seconds.
@@ -1102,8 +1121,8 @@ class NativeAaHandshakeManager(
         resumeAfterDaemonMeasurement(generation, arm)
     }
 
-    /** The socket is asked only once the ZBT daemon has refused and nothing else decided. */
-    private fun wantsZjSocketProbe(): Boolean {
+    /** The sockets are asked only once the ZBT daemon has refused and nothing else decided. */
+    private fun wantsSocketProbe(): Boolean {
         val after = ZbtDiscovery.snapshot()
         return after.reachable == false && ExternalBtTransportPolicy.needsDaemonMeasurement(
             after,
@@ -1113,14 +1132,18 @@ class NativeAaHandshakeManager(
             fytModuleEvidence = BluetoothHelper.fytModuleEvidence,
             hctServiceAvailable = HctServiceObserver.available(context),
             zjSocketEnabled = settings.externalBtZjSocketTransport,
-            zjSocketConnects = ZjSocketProbe.answer()
+            zjSocketConnects = ZjSocketProbe.answer(),
+            sudingEnabled = settings.externalBtSudingTransport,
+            sudingSocketConnects = SudingProbe.answer()
         )
     }
 
     /** Runs inside the ZBT window, after each refusal: the measurement's own gates already passed. */
-    private fun zjSocketEndsZbtWait(refusals: Int): Boolean {
+    private fun socketEndsZbtWait(refusals: Int): Boolean {
         if (ZjSocketPolicy.probesDuringZbtWait(refusals, ZjSocketProbe.answer())) ZjSocketProbe.measure()
-        return ZjSocketPolicy.endsZbtWait(refusals, ZjSocketProbe.answer())
+        if (ZjSocketPolicy.endsZbtWait(refusals, ZjSocketProbe.answer())) return true
+        if (SudingPolicy.probesDuringZbtWait(refusals, SudingProbe.answer())) SudingProbe.measure()
+        return SudingPolicy.endsZbtWait(refusals, SudingProbe.answer())
     }
 
     fun start() = start(resumingMeasurement = false)
@@ -1132,6 +1155,7 @@ class NativeAaHandshakeManager(
         if (!resumingMeasurement) {
             ZbtDiscovery.beginArming()
             ZjSocketProbe.beginArming()
+            SudingProbe.beginArming()
             // Retain start()'s original fresh-arming reset: a cancellation from the previous
             // attempt must not reject every new phone, or leave the new session stood down.
             // Measurement completion belongs to the same arming, so preserve a phone selected
@@ -1160,7 +1184,9 @@ class NativeAaHandshakeManager(
                 fytModuleEvidence = BluetoothHelper.fytModuleEvidence,
                 hctServiceAvailable = HctServiceObserver.available(context),
                 zjSocketEnabled = settings.externalBtZjSocketTransport,
-                zjSocketConnects = ZjSocketProbe.answer()
+                zjSocketConnects = ZjSocketProbe.answer(),
+                sudingEnabled = settings.externalBtSudingTransport,
+                sudingSocketConnects = SudingProbe.answer()
             )
         ) {
             notStartedReason = "the vendor Bluetooth daemon is still being asked whether it will carry Android Auto."
@@ -1171,15 +1197,17 @@ class NativeAaHandshakeManager(
                 val measurement = ZbtDiscovery.measurement(discovery.decision)
                 val completion = measurement.awaitResolution(
                     keepTrying = { measuringDaemon && measureGeneration == generation },
-                    refusalIsFinal = ::zjSocketEndsZbtWait
+                    refusalIsFinal = ::socketEndsZbtWait
                 )
                 // A socket refused early in the window may be up by its end, so ask it again.
                 ZjSocketProbe.forgetNegative()
+                SudingProbe.forgetNegative()
                 // Only after ZBT refused, so a daemon that answers is never joined by a second dial.
                 if (completion != ZbtDiscovery.Measurement.Completion.CANCELLED &&
-                    measuringDaemon && measureGeneration == generation && wantsZjSocketProbe()
+                    measuringDaemon && measureGeneration == generation && wantsSocketProbe()
                 ) {
-                    ZjSocketProbe.measure()
+                    if (ZjSocketProbe.answer() == null) ZjSocketProbe.measure()
+                    if (ZjSocketProbe.answer() != true && SudingProbe.answer() == null) SudingProbe.measure()
                 }
                 withContext(Dispatchers.Main.immediate) {
                     completeDaemonMeasurement(generation, discovery.decision, completion)
@@ -1202,6 +1230,11 @@ class NativeAaHandshakeManager(
             // The raw Unix domain socket (/dev/socket/zj_bt_socket) carries the RFCOMM stream directly.
             ExternalBtTransportPolicy.Route.ZJ_SOCKET -> {
                 startOverZjSocket()
+                return
+            }
+            // Suding's sdsdk816: AT state on /dev/rf_serial + raw RFCOMM on /dev/socket/goc_rfcom.
+            ExternalBtTransportPolicy.Route.SUDING -> {
+                startOverSudingModule()
                 return
             }
             // The module carries the handshake instead, over its own channel. None of the RFCOMM
@@ -2854,6 +2887,13 @@ class NativeAaHandshakeManager(
                     }
                     PokeReadinessPolicy.Step.POKE -> {}
                 }
+                if (settings.nativeDriverSelectionMode == NativeDriverSelectionPolicy.Mode.ALWAYS &&
+                    pendingSelectionTargetMac == null
+                ) {
+                    AppLog.i("NativeAA: Driver selection is ALWAYS — waiting for explicit user pick instead of auto-poking.")
+                    ConnectionStageTracker.retreat(ConnectionStage.WAKING_PHONE, ConnectionStage.WAITING_FOR_PHONE)
+                    break
+                }
                 // Asked of the screen, never of the settings, and on every pass rather than once on
                 // entry: deferring on shouldShowSelector() stranded a unit nobody was in front of,
                 // and deciding it on entry made the deadline wait for the next credential delivery,
@@ -2933,7 +2973,22 @@ class NativeAaHandshakeManager(
                 // Only these phones can leave the refusing pick out; a pick the driver named keeps its slow asks.
                 val unplannedPick = HandsFreeRefusalPolicy.unplannedAsk(refusingPick.reference, plannedDevices.map { it.address })
                     ?.let { mac -> try { adapter.getRemoteDevice(mac) } catch (_: Exception) { null } }
-                val devicesToPoke = plannedDevices + listOfNotNull(unplannedPick)
+                val carPlayEnabled = settings.showsCarPlay() &&
+                    com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring.enabled(context)
+                val knownCarPlayMacs = if (carPlayEnabled) {
+                    com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager.knownPhoneMacs(context)
+                } else emptySet()
+                val devicesToPoke = (plannedDevices + listOfNotNull(unplannedPick)).filterNot { dev ->
+                    carPlayEnabled && DriverPlatformPolicy.detectPlatform(
+                        mac = dev.address,
+                        name = runCatching { dev.name }.getOrNull(),
+                        uuids = runCatching { dev.uuids?.map { it.uuid.toString() } }.getOrNull(),
+                        knownCarPlayMacs = knownCarPlayMacs,
+                        provenAaMacs = settings.nativeProvenPhones,
+                        carPlayEnabled = true,
+                        androidAutoEnabled = settings.showsAndroidAuto(),
+                    ) == DriverPlatformPolicy.Platform.CARPLAY
+                }
                 if (candidates.offered.isEmpty()) {
                     AppLog.w(
                         "NativeAA: no paired device advertises the Audio Gateway record, so nothing " +
@@ -3688,6 +3743,58 @@ class NativeAaHandshakeManager(
         }
     }
 
+    private fun startOverSudingModule() {
+        isRunning = true
+        notStartedReason = null
+        aaListenersClosedForSession = false
+        val socketPath = SudingProbe.path()
+        localRadioName = "Suding module ($socketPath)"
+        val moduleAddress = ExternalBtPolicy.SUDING_MODULE_ADDRESS_PROPERTIES
+            .firstNotNullOfOrNull { key -> SystemProperties.get(key, "").trim().ifEmpty { null } }
+        if (moduleAddress != null) {
+            seedBluetoothAddressFromModule(moduleAddress)
+        } else {
+            AppLog.i(
+                "NativeAA: [Suding] Neither ${ExternalBtPolicy.SUDING_MODULE_ADDRESS_PROPERTIES.joinToString(" nor ")} is set; " +
+                    "will query local Bluetooth address via AT#VE on ${ExternalBtPolicy.SUDING_CONTROL_NODE}."
+            )
+        }
+        AppLog.i(
+            "NativeAA: [Suding] module transport is on (${BluetoothHelper.externalBtEvidence}); " +
+                "watching ${ExternalBtPolicy.SUDING_CONTROL_NODE} and attaching $socketPath."
+        )
+        val carrier = SudingAaCarrier(
+            controlNodePath = ExternalBtPolicy.SUDING_CONTROL_NODE,
+            socketPath = socketPath,
+            serve = { link ->
+                ConnectionStageTracker.report(ConnectionStage.PHONE_ANSWERED)
+                handleHandshake(link)
+            },
+            isRunning = { isRunning },
+            isSessionConnected = { commManager.isConnected },
+            isHandshakeInFlight = { isHandshakeInFlight() },
+            isSettling = { isHandoffSettling() },
+            mayServeHandshake = { NativeHandoffPolicy.shouldServeHandshake(consecutiveHandshakeFailures) },
+            onPhoneEvidence = { resetHandshakeBackoff() },
+            onLocalAddress = { addr -> seedBluetoothAddressFromModule(addr) },
+            servedRefusals = { consecutiveJoinRefusals },
+            stockSpeedPlayEnabled = {
+                OemAppManager.isPackageEnabled(context, ExternalBtPolicy.SUDING_STOCK_PACKAGE)
+            }
+        )
+        moduleCarrier = carrier
+        wakeAwaitingModule = false
+        scope.launch(Dispatchers.IO + CoroutineName("NativeAa-SudingCarrier")) {
+            try {
+                carrier.run()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.e("NativeAA: [Suding] carrier stopped unexpectedly: ${e.message}", e)
+            }
+        }
+    }
+
     private fun refuseWhileBackedOff(link: HandshakeLink): Boolean {
         if (NativeHandoffPolicy.shouldServeHandshake(consecutiveHandshakeFailures)) return false
         if (!loggedHandshakeBackoff) {
@@ -4041,6 +4148,7 @@ class NativeAaHandshakeManager(
                         if (remoteMac.isNotEmpty()) {
                             if (moduleCarrier != null) settings.lastExternalModulePhoneMac = remoteMac
                             else settings.lastConnectedNativeMac = remoteMac
+                            ifOwner(link) { handoffPeerListener?.invoke(remoteMac) }
                         }
                         ifOwner(link) {
                             // The exchange is done; the phone's work is not — it still has to
@@ -4157,11 +4265,9 @@ class NativeAaHandshakeManager(
                 if (readerClosed) {
                     delay(budgetMs)
                 } else {
-                    // Polled with tryReceive() rather than awaited with a timeout around
-                    // receive(): cancelling a suspended receive can consume the element it was
-                    // about to hand over, and losing the phone's Type 2 that way would stall the
-                    // handshake until its stage deadline for no visible reason. tryReceive()
-                    // cannot lose anything; 25 ms of latency costs nothing here.
+                    // tryReceive(), not receive() under a timeout: cancelling a suspended receive
+                    // can consume the phone's Type 2 and stall the handshake to its deadline.
+                    // The step comes from the session: 25 ms in the exchange, one tick when held.
                     val deadline = SystemClock.elapsedRealtime() + budgetMs
                     var msg: ProtobufMessage? = null
                     while (true) {
@@ -4177,7 +4283,7 @@ class NativeAaHandshakeManager(
                             break
                         }
                         if (SystemClock.elapsedRealtime() >= deadline) break
-                        delay(25)
+                        delay(session.pollStepMs())
                     }
                     if (msg != null) {
                         AppLog.i("NativeAA: [RX] Received Type ${msg.type} (Payload size: ${msg.payload.size})")
@@ -4689,10 +4795,19 @@ class NativeAaHandshakeManager(
         alreadyAdvertised: NativeNetworkCredentials?,
     ): NativeNetworkCredentials? {
         val snapshot = credentials
+        // Resolved once: the endpoint below and the channel list further down describe the same
+        // group, and an endpoint is only advertised for a channel the phone can match.
+        val sessionChannel = WppSessionChannelPolicy.resolve(
+            groupFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
+            stationFrequencyMhz = WifiBandCapability.stationFrequencyMhz(context),
+            associated = WifiBandCapability.stationAssociated(context),
+        )
         val decision = WppEndpointPolicy.decide(
             transport,
             wppTcpServer?.listeningPort,
             snapshot?.identity ?: GroupIdentityStability.UNPROVEN,
+            sessionChannel,
+            settings.wppRefusedChannelMhz,
         )
         // A repeat after the network changed: the phone may already hold the first endpoint, so
         // this one must not quietly become the exchange's new baseline. The check before Type 1
@@ -4716,8 +4831,18 @@ class NativeAaHandshakeManager(
             else -> null
         }
         val channelType = WppChannelTypePolicy.forHeadUnit(WifiBandCapability.supports5Ghz(context))
-        val channels = WppChannelListPolicy.forGroup(WifiBandCapability.sessionFrequencyMhz())
-        AppLog.i("NativeAA: [TX] version request channel type=$channelType channels=$channels")
+        // The endpoint gate above still sees Unavailable and withholds WPP. For the Bluetooth
+        // handoff, this 2.4-GHz-only unit can truthfully advertise its supported capability list
+        // even though the legacy API cannot report the current group's one channel. Keep this list
+        // separate from endpoint policy: it is not a claim about the group frequency.
+        val channels = WppBluetoothCapabilityPolicy.channelsFor(
+            sessionChannel,
+            WifiBandCapability.supports5Ghz(context),
+        )
+        AppLog.i(
+            "NativeAA: [TX] version request channel type=$channelType channels=$channels" +
+                if (channelType == null || channels.isEmpty()) " ($sessionChannel)" else ""
+        )
         val request = WppMessages.versionRequest(carInfo(), endpoint, channelType, channels)
         sendProtobuf(output, request.toByteArray(), WppMessageType.VERSION_REQUEST)
         return snapshot.takeIf { endpoint != null }

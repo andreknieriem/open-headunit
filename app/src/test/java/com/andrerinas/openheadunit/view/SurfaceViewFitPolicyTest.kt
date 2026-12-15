@@ -8,11 +8,11 @@ import org.junit.Test
 class SurfaceViewFitPolicyTest {
 
     private fun decide(
-        sdkInt: Int = 19, isSurfaceView: Boolean = true, forcedScale: Boolean = false,
+        sdkInt: Int = 19, isSurfaceView: Boolean = true,
         paddingLeft: Int = 0, paddingTop: Int = 0, contentWidth: Int = 1280, contentHeight: Int = 800,
         scaleX: Float = 1.5005862f, scaleY: Float = 1.3508443f,
     ) = SurfaceViewFitPolicy.decide(
-        sdkInt, isSurfaceView, forcedScale, paddingLeft, paddingTop, contentWidth, contentHeight, scaleX, scaleY,
+        sdkInt, isSurfaceView, paddingLeft, paddingTop, contentWidth, contentHeight, scaleX, scaleY,
     )
 
     @Test fun roundOneOnDSam() {
@@ -35,9 +35,8 @@ class SurfaceViewFitPolicyTest {
         assertEquals(SurfaceViewFitPolicy.Fit.ViewScale, decide(sdkInt = 24))
     }
 
-    @Test fun otherBackendsAndForcedStayOnScale() {
+    @Test fun otherBackendsStayOnScale() {
         assertEquals(SurfaceViewFitPolicy.Fit.ViewScale, decide(isSurfaceView = false))
-        assertEquals(SurfaceViewFitPolicy.Fit.ViewScale, decide(forcedScale = true))
     }
 
     @Test fun noParentYet() {

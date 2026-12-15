@@ -36,6 +36,8 @@ internal class RecoveringPcmOutput(
     val retryReady get() = terminal && !isParked
     override val hasPendingRecovery get() = !pending.isEmpty || delegate?.hasPendingRecovery == true
     override val name get() = delegate?.name ?: metadata.name
+    /** Null while recovery has no open device; [name] still reports the retired one. */
+    val liveName: String? get() = delegate?.name
     override val capacityFrames get() = delegate?.capacityFrames ?: metadata.capacityFrames
     override val bufferFrames get() = delegate?.bufferFrames ?: metadata.bufferFrames
     override val burstFrames get() = delegate?.burstFrames ?: metadata.burstFrames

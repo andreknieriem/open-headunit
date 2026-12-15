@@ -8,6 +8,7 @@ import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.main.MainActivity
 import com.andrerinas.openheadunit.main.SettingsActivity
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.CarLink
 import com.andrerinas.openheadunit.utils.Settings
 import android.os.UserManager
 import android.os.Build
@@ -19,11 +20,29 @@ class AutoStartReceiver : BroadcastReceiver() {
         // Use device-protected storage so the BT MACs are readable during locked boot
         val targetMacs = Settings.getAutoStartBtMacs(context)
 
-        if (targetMacs.isEmpty()) return
-        
         val isLocked = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && 
                       !(context.getSystemService(Context.USER_SERVICE) as UserManager).isUserUnlocked
         
+        // The car's own Bluetooth is how the next session knows it is in the car, and with the head
+        // unit not running this receiver is the only one that hears it connect. After the first
+        // unlock only: that list lives in credential storage.
+        if (!isLocked && action == BluetoothDevice.ACTION_ACL_CONNECTED) {
+            try {
+                val linked: BluetoothDevice? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                }
+                CarLink.onAclEvent(
+                    context, com.andrerinas.openheadunit.App.provide(context).settings, linked?.address, connected = true)
+            } catch (e: Exception) {
+                AppLog.w("AutoStartReceiver: could not note the car's Bluetooth: ${e.message}")
+            }
+        }
+
+        if (targetMacs.isEmpty()) return
+
         // Before the first unlock there is no credential storage, which both the session and the
         // object graph read, so there is nothing to start yet. Nothing replays this event either,
         // so a phone that connected at the lock screen has to reconnect once the user is in.

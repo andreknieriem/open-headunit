@@ -5,6 +5,7 @@ import com.andrerinas.openheadunit.main.HomePrimaryPolicy
 import com.andrerinas.openheadunit.main.HomePrimaryPolicy.Connection
 import com.andrerinas.openheadunit.main.HomePrimaryPolicy.Status
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class HomeUiHelperDongleLabelsTest {
@@ -24,11 +25,11 @@ class HomeUiHelperDongleLabelsTest {
     }
 
     @Test
-    fun `usb ready uses wireless labels when dongle option is on`() {
+    fun `usb ready avoids repeating wireless labels when dongle option is on`() {
         val d = decision(Connection.USB, Status.READY)
-        assertEquals(R.string.home_kicker_wireless, HomeUiHelper.kickerRes(d, usbAsWireless = true))
-        assertEquals(R.string.home_subtitle_usb_dongle, HomeUiHelper.subtitleRes(d, usbAsWireless = true))
-        assertEquals(R.string.home_action_connect_wireless_dongle, HomeUiHelper.actionRes(d, usbAsWireless = true))
+        assertEquals(R.string.home_kicker_active, HomeUiHelper.kickerRes(d, usbAsWireless = true))
+        assertNull(HomeUiHelper.subtitleRes(d, usbAsWireless = true))
+        assertEquals(R.string.home_action_connect_now, HomeUiHelper.actionRes(d, usbAsWireless = true))
     }
 
     @Test

@@ -7,6 +7,7 @@ import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.IntentFilter
 import android.view.KeyEvent
 import com.andrerinas.openheadunit.aap.AapProjectionActivity
+import com.andrerinas.openheadunit.aap.protocol.messages.LocationSourceAnnouncementPolicy
 import com.andrerinas.openheadunit.aap.protocol.messages.LocationUpdateEvent
 import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.contract.KeyIntent
@@ -41,7 +42,9 @@ class AapBroadcastReceiver : BroadcastReceiver() {
             // Feed the single source of truth for geofence / night-by-area evaluation.
             com.andrerinas.openheadunit.location.LocationHolder.update(location)
 
-            if (component.settings.useGpsForNavigation) {
+            if (LocationSourceAnnouncementPolicy.announcesLocation(
+                    component.settings.useGpsForNavigation,
+                    component.commManager.isLoopbackSession)) {
                 component.commManager.send(LocationUpdateEvent(location))
             }
 
@@ -67,7 +70,12 @@ class AapBroadcastReceiver : BroadcastReceiver() {
                 )
             }
         } else if (intent.action == ProjectionActivityRequest.action){
-            if (component.commManager.connectionState.value is CommManager.ConnectionState.TransportStarted) {
+            val screenless = com.andrerinas.openheadunit.aap.AapService.screenlessSession
+            if (screenless) {
+                com.andrerinas.openheadunit.utils.AppLog.i("AapBroadcastReceiver: not raising the projection, this session was asked for with no_ui")
+            }
+            if (com.andrerinas.openheadunit.aap.ScreenlessSessionPolicy.followsProjectionRequest(
+                    screenless, component.commManager.connectionState.value is CommManager.ConnectionState.TransportStarted)) {
                 val aapIntent = Intent(context, AapProjectionActivity::class.java)
                 aapIntent.putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
                 aapIntent.flags = FLAG_ACTIVITY_NEW_TASK

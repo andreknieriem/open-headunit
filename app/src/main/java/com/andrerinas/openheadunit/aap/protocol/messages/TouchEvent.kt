@@ -3,12 +3,16 @@ package com.andrerinas.openheadunit.aap.protocol.messages
 import android.view.MotionEvent
 import com.andrerinas.openheadunit.aap.AapMessage
 import com.andrerinas.openheadunit.aap.protocol.Channel
+import com.andrerinas.openheadunit.aap.protocol.MsgType
 import com.andrerinas.openheadunit.aap.protocol.proto.Input
 import com.andrerinas.openheadunit.input.RemoteTouchPolicy
-import com.google.protobuf.Message
 
-class TouchEvent(timeStamp: Long, action: Input.TouchEvent.PointerAction, actionIndex: Int, pointerData: Iterable<Triple<Int, Int, Int>>)
-    : AapMessage(Channel.ID_INP, Input.MsgType.EVENT_VALUE, makeProto(timeStamp, action, actionIndex, pointerData)) {
+class TouchEvent private constructor(frame: ByteArray)
+    : AapMessage(Channel.ID_INP, frame[1], Input.MsgType.EVENT_VALUE, HEADER_SIZE + MsgType.SIZE, frame.size, frame) {
+
+    constructor(timeStamp: Long, action: Input.TouchEvent.PointerAction, actionIndex: Int, pointerData: Iterable<Triple<Int, Int, Int>>)
+        : this(TouchReportEncoder.frame(Channel.ID_INP, flags(Channel.ID_INP, Input.MsgType.EVENT_VALUE),
+            Input.MsgType.EVENT_VALUE, timeStamp * 1_000_000L, action.number, actionIndex, pointerData))
 
     constructor(timeStamp: Long, action: Int, actionIndex: Int, pointerData: Iterable<Triple<Int, Int, Int>>)
         : this(timeStamp, Input.TouchEvent.PointerAction.forNumber(action), actionIndex, pointerData)
@@ -37,26 +41,6 @@ class TouchEvent(timeStamp: Long, action: Input.TouchEvent.PointerAction, action
                 MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_OUTSIDE -> null
                 else -> null
             }
-        }
-
-        private fun makeProto(timeStamp: Long, action: Input.TouchEvent.PointerAction, actionIndex: Int, pointerData: Iterable<Triple<Int, Int, Int>>): Message {
-            val touchEvent = Input.TouchEvent.newBuilder()
-                    .also {
-                        pointerData.forEach { data ->
-                            it.addPointerData(
-                                    Input.TouchEvent.Pointer.newBuilder().also { pointer ->
-                                        pointer.pointerId = data.first
-                                        pointer.x = data.second
-                                        pointer.y = data.third
-                                    })
-                        }
-                        it.actionIndex = actionIndex
-                        it.action = action
-                    }
-
-            return Input.InputReport.newBuilder()
-                    .setTimestamp(timeStamp * 1000000L)
-                    .setTouchEvent(touchEvent).build()
         }
     }
 }

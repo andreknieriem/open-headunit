@@ -4,9 +4,11 @@ import android.app.Application
 import android.content.Context
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
+import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.aap.AapSslContext
 import com.andrerinas.openheadunit.aap.DimState
 import com.andrerinas.openheadunit.aap.AaPresentationSession
+import com.andrerinas.openheadunit.aap.InboundRateMonitor
 import com.andrerinas.openheadunit.aap.AapTransport
 import com.andrerinas.openheadunit.aap.NarrowBandProfilePolicy
 import com.andrerinas.openheadunit.input.InputAction
@@ -26,6 +28,8 @@ import com.andrerinas.openheadunit.utils.ConnectionIssues
 import com.andrerinas.openheadunit.main.BackgroundNotification
 import com.andrerinas.openheadunit.ssl.SingleKeyKeyManager
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.connection.self.SelfLaunchRoutePolicy
+import com.andrerinas.openheadunit.connection.self.SelfLauncherManager
 import com.andrerinas.openheadunit.utils.HeadUnitScreenConfig
 import com.andrerinas.openheadunit.utils.ProjectionHealthPolicy
 import com.andrerinas.openheadunit.utils.ProjectionHealthRecorder
@@ -52,6 +56,7 @@ import com.andrerinas.openheadunit.connection.projection.SocketProjectionConnect
 import com.andrerinas.openheadunit.connection.projection.StandardUsbProjectionConnection
 import com.andrerinas.openheadunit.connection.usb.UsbRecoveryDevice
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
+import com.andrerinas.openheadunit.connection.wifi.direct.WifiBandCapability
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.NearbySocket
 
 /**
@@ -98,7 +103,14 @@ class CommManager(
     // Single AapSslContext for the lifetime of this CommManager. Its internal SSLContext holds
     // JSSE's ClientSessionContext session cache, which survives transport recreations and enables
     // abbreviated TLS handshakes on reconnect (session resumption).
-    private val aapSslContext: AapSslContext = AapSslContext(SingleKeyKeyManager(context))
+    private val aapSslContext: AapSslContext by lazy { AapSslContext(SingleKeyKeyManager(context)) }
+
+    init {
+        // The key parse and the context cost a slow unit 0.2 s of start, so a worker pays it.
+        Thread({
+            try { aapSslContext } catch (e: Exception) { AppLog.e("CommManager: TLS context warm-up failed", e) }
+        }, "TlsWarm").start()
+    }
 
     enum class DisconnectReason { CONNECTION_ENDED, SETTINGS_RESTART, PROJECTION_UNRAISED }
 
@@ -216,8 +228,13 @@ class CommManager(
         /** AAP handshake complete; the transport is ready to send and receive messages. */
         object TransportStarted : ConnectionState()
 
-        /** A non-fatal error occurred. The manager transitions to [Disconnected] immediately after. */
-        data class Error(val message: String) : ConnectionState()
+        /**
+         * A non-fatal error occurred. The manager transitions to [Disconnected] immediately after.
+         * Not a data class: StateFlow drops an equal value, so a repeated failure must still emit.
+         */
+        class Error(val message: String) : ConnectionState() {
+            override fun toString() = "Error(message=$message)"
+        }
     }
 
     /** IO-bound coroutine scope for all async connection work. SupervisorJob prevents one
@@ -239,6 +256,18 @@ class CommManager(
 
     /** Whether the keymap screen is learning a key. Null in tests that build no AppComponent. */
     var keyLearning: (() -> Boolean)? = null
+
+    /** A CarPlay box session: it takes the keys while it is live and no Android Auto transport runs. */
+    interface BoxKeyTarget {
+        val isLive: Boolean
+        fun sendKey(logicalCode: Int, isPress: Boolean)
+    }
+
+    /** Set by AapService when it makes the box manager. */
+    @Volatile var boxKeys: BoxKeyTarget? = null
+
+    private fun liveBoxKeys(): BoxKeyTarget? =
+        if (_connectionState.value is ConnectionState.TransportStarted) null else boxKeys?.takeIf { it.isLive }
 
     /** Callback for audio focus state changes (isPlaying). Set by AapService. */
     var onAudioFocusStateChanged: ((Boolean) -> Unit)? = null
@@ -333,8 +362,31 @@ class CommManager(
     /** The endpoint an attempt holds a claim for, until SSL; null outside that window. */
     private val claimedEndpoint: String? get() = claimedEndpointOwner?.second
     @Volatile private var starvedSessionStreak = 0
+    // The link this session runs on, read once at the handshake while the socket is live.
+    @Volatile private var sessionLink: Pair<ProjectionConnection, VideoStarvationPolicy.Link>? = null
+    @Volatile private var starvedStreakLink: VideoStarvationPolicy.Link? = null
+
+    /** The earned cap, for this session's link only. A link not read yet keeps the old rule: every link. */
+    val linkProvedTooSlow: Boolean
+        get() {
+            if (!settings.videoProfileStarvationCapStored) return false
+            val link = sessionLink?.takeIf { it.first === _connection }?.second ?: return true
+            return VideoStarvationPolicy.capsLink(true, settings.videoProfileStarvationCapLinks, link)
+        }
+
+    private fun readSessionLink(conn: ProjectionConnection): VideoStarvationPolicy.Link? =
+        if (conn is SocketProjectionConnection && !conn.isLoopbackPeer) SessionLinkReader.read(context, conn) else null
 
     private val _backgroundNotification = BackgroundNotification(context)
+
+    /** Counts each Connected, so a collector that missed a whole session can still tell it ended. */
+    @Volatile var connectedSerial = 0L
+        private set
+
+    private fun markConnected() {
+        connectedSerial++
+        _connectionState.value = ConnectionState.Connected
+    }
 
     /** Public read-only view of [_connectionState]. */
     val connectionState = _connectionState.asStateFlow()
@@ -360,6 +412,14 @@ class CommManager(
      */
     val lastAapMessageMs: Long
         get() = _transport?.lastMessageReceivedMs ?: 0L
+
+    /** Running inbound payload totals for the overlay's Link line, or null without a transport. */
+    val inboundTotals: InboundRateMonitor.Totals? get() = _transport?.inboundTotals
+
+    /** The totals at the last inbound window close; see [InboundRateMonitor.windowEdge]. */
+    val inboundWindowEdge: InboundRateMonitor.Totals? get() = _transport?.inboundWindowEdge
+
+    internal fun usbIdleProbeTimedOut(): Boolean = _transport?.usbIdleProbeTimedOut() == true
 
     /**
      * `true` while a connection exists **or** one is being set up.
@@ -648,7 +708,7 @@ class CommManager(
                     settings.saveLastConnection(type = Settings.CONNECTION_TYPE_USB, usbDevice = UsbDeviceCompat.getUniqueName(currentDevice))
                     if (publishIfOwned {
                         physicalConnectionReached = true
-                        _connectionState.value = ConnectionState.Connected
+                        markConnected()
                     }) return@synchronized
                 }
                 disconnect(sendByeBye = false, isUserExit = false, honorKillOnDisconnect = false, settingsRetryOwner = expectedState)
@@ -752,7 +812,7 @@ class CommManager(
                         physicalConnectionReached = true
                         disconnectRequested = false
                         _connection = candidate
-                        _connectionState.value = ConnectionState.Connected
+                        markConnected()
                         true
                     }
                 },
@@ -835,7 +895,7 @@ class CommManager(
                     if (socket !is NearbySocket) {
                         settings.saveLastConnection(type = Settings.CONNECTION_TYPE_WIFI, ip = socket.inetAddress?.hostAddress ?: "")
                     }
-                    _connectionState.value = ConnectionState.Connected
+                    markConnected()
                 } else {
                     disconnect(sendByeBye = false, isUserExit = false, honorKillOnDisconnect = false)
                 }
@@ -930,7 +990,7 @@ class CommManager(
                 if (opened) {
                     physicalConnectionReached = true
                     settings.saveLastConnection(type = Settings.CONNECTION_TYPE_WIFI, ip = ip)
-                    _connectionState.value = ConnectionState.Connected
+                    markConnected()
                 } else {
                     disconnect(sendByeBye = false, isUserExit = false, honorKillOnDisconnect = false)
                 }
@@ -1080,6 +1140,7 @@ class CommManager(
                 val shook = transport.startHandshake(conn, usbIdentity)
                 if (_connection !== conn || (shook && _transport !== transport)) return@withContext
                 if (shook) {
+                    val link = readSessionLink(conn)
                     val live = withLiveTransport(transport, ConnectionState.StartingTransport) {
                         // A session that got this far had a working link to carry video on. See
                         // VideoStarvationPolicy for what it means when one ends without carrying any.
@@ -1087,11 +1148,13 @@ class CommManager(
                         recoveryOwner = usbRecoveryOwner
                         usbSaveOwner = null
                         sessionReachedHandshake = true
+                        sessionLink = link?.let { conn to it }
                         videoDecoder.beginSession()
                         ProjectionHealthRecorder.reset()
                         silentPeerFailures = 0
                         // The peer answered, which is what the deaf-server record claims it cannot.
                         ConnectionIssues.clear(context, ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING)
+                        noteSelfModeSessionFormed()
                         settleSessionClaim(formed = true)
                         _connectionState.value = ConnectionState.HandshakeComplete
                     }
@@ -1141,32 +1204,58 @@ class CommManager(
             else { action(); true }
         }
 
+    /** A loopback 5277 session formed: the role record is disproved, and the install is remembered. */
+    private fun noteSelfModeSessionFormed() {
+        if (!isLoopbackSession || lastAttemptedEndpoint?.endsWith(":5277") != true) return
+        ConnectionIssues.clear(context, ConnectionIssue.AA_LACKS_PROJECTION_ROLE)
+        val reads = SelfLauncherManager.aaRoleReads(context) ?: return
+        if (settings.selfModeFormedAaUpdateTime == reads.aaUpdateTime &&
+            settings.selfModeFormedSdk == Build.VERSION.SDK_INT) return
+        settings.selfModeFormedAaUpdateTime = reads.aaUpdateTime
+        settings.selfModeFormedSdk = Build.VERSION.SDK_INT
+        AppLog.i("CommManager: Self Mode formed a session; remembering Android Auto update " +
+            "${reads.aaUpdateTime} on API ${Build.VERSION.SDK_INT}")
+    }
+
     /**
      * Updates [silentPeerFailures] after a failed handshake, and explains the situation once when
      * the streak reaches the point where the retry cadence drops.
      */
     private fun noteHandshakeOutcome(silent: Boolean) {
+        val endpoint = lastAttemptedEndpoint
         if (!silent) {
             // Any other failure means this is not the deaf-peer case, so the streak — and the
             // backoff resting on it — starts over.
             silentPeerFailures = 0
-            return
+        } else {
+            silentPeerFailures =
+                UnresponsivePeerPolicy.countAfterSilentFailure(silentPeerFailures, silentPeerEndpoint, endpoint)
+            silentPeerEndpoint = endpoint
         }
-        val endpoint = lastAttemptedEndpoint
-        silentPeerFailures =
-            UnresponsivePeerPolicy.countAfterSilentFailure(silentPeerFailures, silentPeerEndpoint, endpoint)
-        silentPeerEndpoint = endpoint
+        val loopback = isLoopbackSession
+        val reads = if (loopback && endpoint?.endsWith(":5277") == true) SelfLauncherManager.aaRoleReads(context) else null
+        val lacksRole = SelfLaunchRoutePolicy.lacksProjectionRole(Build.VERSION.SDK_INT, reads)
+        val formed = SelfLaunchRoutePolicy.formedBefore(
+            reads, Build.VERSION.SDK_INT, settings.selfModeFormedAaUpdateTime, settings.selfModeFormedSdk)
+        val record = SelfLaunchRoutePolicy.failureRecord(endpoint, loopback, silent, lacksRole, formed)
+        if (record == ConnectionIssue.AA_LACKS_PROJECTION_ROLE && reads != null) {
+            AppLog.i("CommManager: Self Mode failed on $endpoint while Android Auto lacks the car projection role " +
+                "(profile=${SelfLauncherManager.grantName(reads.profileGranted)} " +
+                "selfManaged=${SelfLauncherManager.grantName(reads.selfManagedGranted)}), and no session formed here before. " +
+                "Raising AA_LACKS_PROJECTION_ROLE.")
+        }
         // Only Android Auto's head unit server — the peer on 5277, so the discovery path and Self
         // Mode — is something the user can restart. The phone dialling our own server on 5288 and
         // the Nearby helper can both reach this branch, and sending their users off to force stop
         // Android Auto after a switch they never turned on would be worse than saying nothing.
-        if (endpoint?.endsWith(":5277") == true) {
+        if (record != null) {
             // On the first one, not on the third the log explanation waits for: the record is
             // cleared the moment a handshake succeeds, so a premature banner self-heals, while a
             // missing one leaves the user a failed connection and no remedy.
-            ConnectionIssues.raise(context, ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING)
+            ConnectionIssues.raise(context, record)
         }
-        if (UnresponsivePeerPolicy.shouldExplain(silentPeerFailures) && endpoint?.endsWith(":5277") == true) {
+        if (record == ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING &&
+            UnresponsivePeerPolicy.shouldExplain(silentPeerFailures)) {
             AppLog.e(
                 "CommManager: $endpoint has accepted $silentPeerFailures connections in a row " +
                     "without answering any of them. Slowing discovery to one attempt every " +
@@ -1215,7 +1304,8 @@ class CommManager(
                         mode = mode,
                         staticAudioFocus = true,
                         audioSinkEnabled = true,
-                        btMediaLinkActive = btMediaLinkActive)) {
+                        btMediaLinkActive = btMediaLinkActive,
+                        isLoopbackSession = isLoopbackSession)) {
                     transport.aapAudio?.postProtocolFocusChange(
                         AudioManager.STREAM_MUSIC,
                         AudioManager.AUDIOFOCUS_GAIN,
@@ -1223,7 +1313,7 @@ class CommManager(
                     )
                 } else {
                     AppLog.i("CommManager: Static Audio Focus - leaving system audio focus alone " +
-                            "(mode=$mode, bluetoothMedia=$btMediaLinkActive)")
+                            "(mode=$mode, bluetoothMedia=$btMediaLinkActive, selfMode=$isLoopbackSession)")
                 }
             }
             transport.startReading()
@@ -1343,21 +1433,26 @@ class CommManager(
      * @param source   where this delivery came from, for the log. One press reaching several
      *                 sources is the normal case on these head units, and naming them is what makes
      *                 a user's log readable.
+     * @return `false` only when [MediaKeyRoutingPolicy] left this key to another consumer and the
+     *         caller's own `KeyEvent` is the right one to pass on, so the system can route it.
+     *         Self Mode hands the key to the system here and returns `true`.
+     *         A de-duplicated press still returns `true`: that key is ours and we chose not to
+     *         re-send it, and passing it on would be the double skip the de-duplication exists for.
      */
-    fun sendKey(keyCode: Int, isPress: Boolean, downTime: Long? = null, source: String = "unknown") {
-        if (_connectionState.value !is ConnectionState.TransportStarted) {
-            return
+    fun sendKey(keyCode: Int, isPress: Boolean, downTime: Long? = null, source: String = "unknown"): Boolean {
+        if (_connectionState.value !is ConnectionState.TransportStarted && liveBoxKeys() == null) {
+            return true
         }
 
         if (KeyLearnPolicy.holdsFromWire(keyLearning?.invoke() == true, source)) {
             AppLog.d("CommManager: Holding key $keyCode for the keymap screen (src=$source)")
-            return
+            return true
         }
 
         val stored = settings.keyBindings
         if (ProjectionKeyPolicy.isIgnored(stored, keyCode, source)) {
             AppLog.d("CommManager: Dropping ignored key $keyCode (src=$source)")
-            return
+            return true
         }
         // An ignored key from a command or a notification goes on as if it had no binding.
         val bindings = if (stored[keyCode] == InputAction.Ignore) stored - keyCode else stored
@@ -1365,20 +1460,20 @@ class CommManager(
         // A volume key nobody bound stays on the head unit; sending it moves Android Auto's focus.
         if (ProjectionKeyPolicy.isLocalKey(keyCode, bindings, settings.volumeKeysToPhone, source)) {
             AppLog.d("CommManager: Keeping key $keyCode local (src=$source)")
-            return
+            return true
         }
         if (ProjectionKeyPolicy.lockKeepsKey(keyCode, LockedInputPolicy.engaged)) {
             AppLog.d("CommManager: Keeping key $keyCode local, the unit is locked (src=$source)")
-            return
+            return true
         }
 
         // 1. Bindings (physical key -> action). An unbound key goes on as itself.
         val logicalCode = when (val resolution = KeyBindingPolicy.resolve(bindings, keyCode, isPress)) {
             is KeyBindingPolicy.Resolution.SendToAa -> resolution.logicalCode
-            is KeyBindingPolicy.Resolution.Swallow -> return
+            is KeyBindingPolicy.Resolution.Swallow -> return true
             is KeyBindingPolicy.Resolution.Run -> {
                 runBoundAction(resolution.action, keyCode)
-                return
+                return true
             }
             KeyBindingPolicy.Resolution.Unbound -> {
                 // 2. Proprietary Key Filtering
@@ -1386,21 +1481,27 @@ class CommManager(
                 // bound in the Keymap settings, and Android Auto would read them as KEYCODE_UNKNOWN.
                 if (keyCode >= 1000) {
                     AppLog.v("CommManager: Ignoring unmapped proprietary key $keyCode")
-                    return
+                    return true
                 }
                 keyCode
             }
         }
-        sendLogicalKey(logicalCode, isPress, downTime, source)
+        return sendLogicalKey(logicalCode, isPress, downTime, source, keyCode)
     }
 
     /**
      * Sends an Android Auto key as is, without looking at key bindings. For gestures bound to an
      * Android Auto key, and for [sendKey] once a binding was resolved.
      */
-    fun sendLogicalKey(code: Int, isPress: Boolean, downTime: Long? = null, source: String = "unknown") {
-        if (_connectionState.value !is ConnectionState.TransportStarted) {
-            return
+    fun sendLogicalKey(
+        code: Int,
+        isPress: Boolean,
+        downTime: Long? = null,
+        source: String = "unknown",
+        physicalCode: Int? = null
+    ): Boolean {
+        if (_connectionState.value !is ConnectionState.TransportStarted && liveBoxKeys() == null) {
+            return true
         }
         var logicalCode = code
 
@@ -1415,12 +1516,19 @@ class CommManager(
         // 3. Routing: a media button the head unit's own Bluetooth side is already acting on must
         // not be sent again, or one press performs the action twice. See MediaKeyRoutingPolicy.
         // Only media keys can be held back, so nothing else pays for the Bluetooth probe.
+        var toSystem = false
         if (isMedia) {
             val routing = settings.mediaKeyRouting
-            if (source != "auto-resume" && !MediaKeyRoutingPolicy.shouldForward(routing, true, btMediaLinkForKeys())) {
-                AppLog.v("CommManager: Not sending media key $logicalCode to Android Auto " +
-                        "(routing=$routing, src=$source)")
-                return
+            val loopback = isLoopbackSession
+            if (source != "auto-resume" &&
+                !MediaKeyRoutingPolicy.shouldForward(routing, true, btMediaLinkForKeys(), loopback)) {
+                AppLog.i("CommManager: Not sending media key $logicalCode to Android Auto " +
+                        "(routing=$routing, selfMode=$loopback, src=$source)")
+                when (MediaKeyRoutingPolicy.onDeclined(loopback, logicalCode != physicalCode)) {
+                    MediaKeyRoutingPolicy.Declined.DISPATCH -> toSystem = true
+                    MediaKeyRoutingPolicy.Declined.FALL_THROUGH -> return false
+                    MediaKeyRoutingPolicy.Declined.DROP -> return true
+                }
             }
         }
 
@@ -1437,7 +1545,22 @@ class CommManager(
 
         if (!decision.forward) {
             AppLog.v("CommManager: Dropping key $logicalCode (isPress=$isPress, src=$source) - ${decision.dropReason}")
-            return
+            return true
+        }
+
+        // After the de-duplication: one press arrives by several routes, and each copy sent on is a
+        // skip. A copy the system hands back to our own receivers is dropped there too.
+        if (toSystem) {
+            if (decision.releaseFirst) dispatchToSystem(logicalCode, false, downTime)
+            dispatchToSystem(logicalCode, isPress, downTime)
+            return true
+        }
+
+        val box = liveBoxKeys()
+        if (box != null) {
+            if (decision.releaseFirst) box.sendKey(logicalCode, false)
+            box.sendKey(logicalCode, isPress)
+            return true
         }
 
         if (decision.releaseFirst) {
@@ -1447,6 +1570,7 @@ class CommManager(
 
         AppLog.i("CommManager: TX Key -> AA=$logicalCode (isPress=$isPress) src=$source")
         _transport?.send(logicalCode, isPress)
+        return true
     }
 
     private fun runBoundAction(action: InputAction, keyCode: Int) {
@@ -1471,7 +1595,7 @@ class CommManager(
      * enough that toggling media audio on the phone's Bluetooth entry takes effect without
      * reconnecting, which is how this gets tested.
      */
-    private fun btMediaLinkForKeys(): Boolean? {
+    internal fun btMediaLinkForKeys(): Boolean? {
         val now = SystemClock.elapsedRealtime()
         // Nullable rather than a zero stamp: a head unit that starts projecting seconds after boot
         // has an elapsedRealtime small enough to look like a fresh cache entry.
@@ -1485,16 +1609,16 @@ class CommManager(
         return state
     }
 
-    private fun isMediaKey(code: Int): Boolean {
-        return code == KeyEvent.KEYCODE_MEDIA_NEXT ||
-               code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ||
-               code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
-               code == KeyEvent.KEYCODE_MEDIA_PLAY ||
-               code == KeyEvent.KEYCODE_MEDIA_PAUSE ||
-               code == KeyEvent.KEYCODE_MEDIA_STOP ||
-               code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD ||
-               code == KeyEvent.KEYCODE_MEDIA_REWIND
+    private fun dispatchToSystem(code: Int, isPress: Boolean, downTime: Long?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) return
+        val now = SystemClock.uptimeMillis()
+        val action = if (isPress) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP
+        AppLog.i("CommManager: Media key -> system=$code (isPress=$isPress)")
+        (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager)
+            .dispatchMediaKeyEvent(KeyEvent(downTime ?: now, now, action, code, 0))
     }
+
+    private fun isMediaKey(code: Int): Boolean = ProjectionKeyPolicy.isMediaKey(code)
 
     /**
      * [Legacy] Internal transport send. Use sendKey() for physical button inputs.
@@ -1637,8 +1761,20 @@ class CommManager(
         }
     }
 
+    /** Same guard as [retakeVideoFocusForKeyframe]: only a started transport has live outputs. */
+    fun requestMediaKeyReclaim(): Int {
+        if (_connectionState.value !is ConnectionState.TransportStarted) return 0
+        return _transport?.aapAudio?.requestMediaKeyReclaim() ?: 0
+    }
+
     fun pauseForSleep() {
         _transport?.pauseForSleep()
+    }
+
+    /** A keyframe for the second display only; a no-op before its stream exists. */
+    fun requestAuxKeyframe(reason: String) {
+        if (_connectionState.value !is ConnectionState.TransportStarted) return
+        _transport?.requestAuxKeyframe(reason)
     }
 
     fun updateAudioGains() {
@@ -1665,6 +1801,17 @@ class CommManager(
     fun restartAudio(): Unit = synchronized(transportLifecycleLock) {
         _transport?.aapAudio?.restartAudio()
         Unit
+    }
+
+    /**
+     * The phone reads the vehicle type once, at session start, so a change reaches it only
+     * through a new session. Taken like a Save: the session ends and is brought straight back.
+     */
+    fun restartForVehicleType(): Unit = synchronized(transportLifecycleLock) {
+        if (_transport == null) return@synchronized
+        AppLog.i("CommManager: the vehicle type changed; reconnecting the projection session")
+        disconnect(isUserExit = false, honorKillOnDisconnect = false,
+            reason = DisconnectReason.SETTINGS_RESTART)
     }
 
     // -----------------------------------------------------------------------------------------
@@ -1771,6 +1918,7 @@ class CommManager(
         byeByeReason: com.andrerinas.openheadunit.aap.protocol.proto.Control.ByeByeReason = com.andrerinas.openheadunit.aap.protocol.proto.Control.ByeByeReason.USER_SELECTION,
         reason: DisconnectReason = DisconnectReason.CONNECTION_ENDED,
     ) {
+        var endedLink: VideoStarvationPolicy.Link? = null
         val (transport, connection, closeAudio) = synchronized(transportLifecycleLock) {
             // destroy() also reaches this path without a preceding disconnect(). Retire an
             // unpublished candidate before the owner-null fast path, just like an active owner.
@@ -1786,6 +1934,8 @@ class CommManager(
             val connection = _connection
             if (transport == null && connection == null) return
             val session = audioDecoder.captureCleanup()
+            endedLink = sessionLink?.takeIf { it.first === _connection }?.second
+            sessionLink = null
             _transport = null
             _connection = null
             Triple(transport, connection, session)
@@ -1802,7 +1952,8 @@ class CommManager(
         // nothing.
         recordProjectionHealth()
         dimState.resetForNewSession()
-        noteSessionEnded(renderedAnyFrame = videoDecoder.framesRenderedThisSession > 0L, deliberateEnd = reason != DisconnectReason.CONNECTION_ENDED)
+        noteSessionEnded(renderedAnyFrame = videoDecoder.framesRenderedThisSession > 0L, deliberateEnd = reason != DisconnectReason.CONNECTION_ENDED,
+            link = endedLink)
         // The close is in its own phase because it is the one that must happen: a throw from the
         // ByeBye send or either decoder stop used to skip it, leaving the phone's head unit server
         // holding a peer that never came back. See TeardownGuard.
@@ -1821,8 +1972,13 @@ class CommManager(
                         transport?.awaitTermination()
                     }
 
-                    // Explicitly stop and release decoders to prevent MediaCodec finalize() timeouts
-                    videoDecoder.stop("CommManager: doDisconnect")
+                    try {
+                        // Explicitly stop and release decoders to prevent MediaCodec finalize() timeouts
+                        videoDecoder.stop("CommManager: doDisconnect")
+                    } finally {
+                        // The second screen's decoder is a process singleton too; its failure state must not reach the next session.
+                        App.provide(context).auxVideoDecoder?.stop("CommManager: doDisconnect (second screen)")
+                    }
                 } finally {
                     closeAudio()
                 }
@@ -1844,20 +2000,28 @@ class CommManager(
      * retired there**: capping is what made that session render, so releasing it on the same event
      * would uncap, starve three more times and earn it again forever. Only the user changing the
      * resolution or the frame rate takes it off (`SettingsFragment`).
+     * The cap covers only the links it was earned on (VideoStarvationPolicy.Link); the banner clears on any render, as before.
      */
-    private fun noteSessionEnded(renderedAnyFrame: Boolean, deliberateEnd: Boolean = false) {
+    private fun noteSessionEnded(renderedAnyFrame: Boolean, deliberateEnd: Boolean = false, link: VideoStarvationPolicy.Link? = null) {
         val reachedHandshake = sessionReachedHandshake
         sessionReachedHandshake = false
         // An intentional end says nothing about the link's ability to carry video.
-        if (deliberateEnd) return
+        // Nor does a session with no radio link (USB, Self Mode): it has no link to judge or to clear.
+        if (deliberateEnd || link == null) return
+        val sameLink = starvedStreakLink?.let { VideoStarvationPolicy.sameRoute(it, link) } ?: true
         starvedSessionStreak = VideoStarvationPolicy.nextStreak(
-            starvedSessionStreak, reachedHandshake, renderedAnyFrame
+            starvedSessionStreak, reachedHandshake, renderedAnyFrame, sameLink = sameLink
         )
+        if (reachedHandshake) starvedStreakLink = link
         if (reachedHandshake && renderedAnyFrame) {
             ConnectionIssues.clear(context, ConnectionIssue.VIDEO_LINK_TOO_SLOW)
         }
         if (VideoStarvationPolicy.shouldCap(starvedSessionStreak)) {
-            settings.videoProfileStarvationCap = true
+            val capped = settings.videoProfileStarvationCapStored
+            val links = settings.videoProfileStarvationCapLinks
+            val next = VideoStarvationPolicy.linksAfterCap(capped, links, link)
+            if (next != links) settings.videoProfileStarvationCapLinks = next
+            if (!capped) settings.videoProfileStarvationCapStored = true
         }
         if (VideoStarvationPolicy.shouldAdvise(starvedSessionStreak)) {
             AppLog.w(
@@ -1865,9 +2029,10 @@ class CommManager(
                     "frame arriving. The phone is connecting and then giving up on the video stream, " +
                     "which is what a WiFi link too slow to carry it looks like. The next connection " +
                     "is offered at most ${NarrowBandProfilePolicy.CAPPED_RESOLUTION.resName} and " +
-                    "${NarrowBandProfilePolicy.CAPPED_FRAME_RATE} fps with AAC audio instead of what " +
+                    "${NarrowBandProfilePolicy.CAPPED_FRAME_RATE} fps${if (WifiBandCapability.platformCannotAsk()) "" else " with AAC audio"} instead of what " +
                     "Video settings say. Changing the resolution or the frame rate yourself takes " +
-                    "that back off; moving the access point to 5 GHz is the other fix."
+                    "that back off; moving the access point to 5 GHz is the other fix. " +
+                    "(this link: ${link.route}, ${link.band ?: "band unknown"})"
             )
             ConnectionIssues.raise(context, ConnectionIssue.VIDEO_LINK_TOO_SLOW)
         }

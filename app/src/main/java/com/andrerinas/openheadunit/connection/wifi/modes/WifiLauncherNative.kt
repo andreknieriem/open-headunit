@@ -26,6 +26,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeCredenti
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApCredentialsProvider
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApEndpointStabilityPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.suding.SudingProbe
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zjsocket.ZjSocketProbe
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtDiscovery
 import com.andrerinas.openheadunit.main.SettingsActivity
@@ -103,6 +104,8 @@ class WifiLauncherNative : WifiLauncher {
         // The wake poke wakes the phone, and a phone that answers takes over the screen. Doing that
         // to somebody who is in the middle of changing settings loses whatever they were reading.
         handshakeManager?.userConfiguringProvider = { SettingsActivity.isForeground }
+        // Set here, not in setupWifiDirect(): the hotspot strategy never reaches that.
+        handshakeManager?.handoffPeerListener = { service.noteHandoffPeer(it) }
         softApCredentialsProvider = SoftApCredentialsProvider(
             service, service.serviceScope, settings, hotspotSource, { P2pTeardownTracker.latest }
         )
@@ -123,7 +126,9 @@ class WifiLauncherNative : WifiLauncher {
             fytModuleEvidence = BluetoothHelper.fytModuleEvidence,
             hctServiceAvailable = HctServiceObserver.available(service),
             zjSocketEnabled = settings.externalBtZjSocketTransport,
-            zjSocketConnects = ZjSocketProbe.answer()
+            zjSocketConnects = ZjSocketProbe.answer(),
+            sudingEnabled = settings.externalBtSudingTransport,
+            sudingSocketConnects = SudingProbe.answer()
         )
         refusedModuleAtStart = blockedByExternalBt
         if (blockedByExternalBt) NativeAaHandshakeManager.externalBtDiagnostic(discovery)?.let { AppLog.e(it) }

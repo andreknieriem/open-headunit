@@ -4,18 +4,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AudioTrackWritePacerTest {
-    @Test fun `full ring retries are bounded by reserve and reset immediately on progress`() {
+    @Test fun `a full ring waits one cycle within a quarter of the reserve`() {
         val pacer = AudioTrackWritePacer()
         val delays = (1..6).map { pacer.full(4800); pacer.delayMs }
-        assertEquals(listOf(1L, 2L, 4L, 4L, 4L, 4L), delays)
-        pacer.full(384)
-        assertEquals(2L, pacer.delayMs)
-        pacer.full(48)
-        assertEquals(1L, pacer.delayMs)
+        assertEquals(List(6) { 10L }, delays)
+        for ((queued, want) in listOf(1920L to 10L, 1919L to 9L, 384L to 2L, 191L to 1L, 0L to 1L)) {
+            pacer.full(queued)
+            assertEquals(want, pacer.delayMs)
+        }
         pacer.reset()
         assertEquals(1L, pacer.delayMs)
         pacer.full(4800)
-        assertEquals(1L, pacer.delayMs)
+        assertEquals(10L, pacer.delayMs)
     }
 
     @Test fun `retry loop preserves partial tail and cancellation during backed off wait`() {
@@ -34,7 +34,7 @@ class AudioTrackWritePacerTest {
             }
         }, {}, { sleeps += pacer.delayMs }))
         assertEquals(pcm.toList(), accepted)
-        assertEquals(listOf(1L, 2L, 4L, 4L), sleeps)
+        assertEquals(listOf(10L, 10L, 10L, 10L), sleeps)
         var running = true
         assertEquals(0, AudioWriteLoop.writeFully(6, { running }, { _, _ -> 0 }, {}, { running = false }))
     }

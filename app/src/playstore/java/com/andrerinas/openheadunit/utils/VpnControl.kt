@@ -31,6 +31,8 @@ object VpnControl {
 
     fun isVpnAvailable(): Boolean = false
 
+    fun isDummyVpnUp(): Boolean = false
+
     /**
      * No copy, because the strings live in the github flavor's resources and this build has none.
      * Nothing reads these: every caller checks [isVpnAvailable] first.

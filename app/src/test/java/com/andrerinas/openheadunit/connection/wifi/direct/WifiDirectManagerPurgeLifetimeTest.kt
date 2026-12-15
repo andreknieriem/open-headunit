@@ -99,7 +99,40 @@ class WifiDirectManagerPurgeLifetimeTest {
         assertEquals(0, f.creates)
     }
 
-    private class Fixture(rotationPending: Boolean = true, retirementOwed: Boolean = false) {
+    @Test
+    @Config(sdk = [29])
+    fun `a group answer after stop does not bring its frequency back`() {
+        WifiBandCapability.reportSessionFrequency(0)
+        try {
+            val f = Fixture(frequencyMhz = 5180)
+            f.groupInfo()
+            assertEquals(5180, WifiBandCapability.sessionFrequencyMhz())
+            f.owner.stop()
+            assertEquals(0, WifiBandCapability.sessionFrequencyMhz())
+            f.groupInfo()
+            assertEquals(0, WifiBandCapability.sessionFrequencyMhz())
+        } finally {
+            WifiBandCapability.reportSessionFrequency(0)
+        }
+    }
+
+    @Test
+    @Config(sdk = [29])
+    fun `the next bring-up reports its group again`() {
+        WifiBandCapability.reportSessionFrequency(0)
+        try {
+            val f = Fixture(rotationPending = false, frequencyMhz = 2437)
+            f.owner.stop()
+            f.owner.startNativeAaQuietHost()
+            f.groupInfo()
+            assertEquals(2437, WifiBandCapability.sessionFrequencyMhz())
+            f.owner.stop()
+        } finally {
+            WifiBandCapability.reportSessionFrequency(0)
+        }
+    }
+
+    private class Fixture(rotationPending: Boolean = true, retirementOwed: Boolean = false, frequencyMhz: Int = 0) {
         val deleted = mutableListOf<Int>()
         var creates = 0
         var removals = 0
@@ -110,6 +143,7 @@ class WifiDirectManagerPurgeLifetimeTest {
                 "isGroupOwner" -> true
                 "getNetworkName" -> kept.networkName
                 "getPassphrase" -> kept.passphrase
+                "getFrequency" -> frequencyMhz
                 else -> RETURNS_DEFAULTS.answer(call)
             }
         })
@@ -187,6 +221,8 @@ class WifiDirectManagerPurgeLifetimeTest {
             WifiDirectManager::class.java.getDeclaredField("isReceiverRegistered").apply { isAccessible = true }
                 .set(owner, true)
         }
+
+        fun groupInfo() = owner.onGroupInfoAvailable(liveGroup)
 
         fun startRotation() {
             WifiDirectManager::class.java.getDeclaredMethod("recreateNativeGroup", Boolean::class.javaPrimitiveType)

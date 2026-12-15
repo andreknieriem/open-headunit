@@ -470,10 +470,14 @@ class RecoveringPcmOutputTest {
         var opens = 0
         val first = Device(-6)
         val output = RecoveringPcmOutput(first, { opens++; error("no route") }, { now }, {})
+        assertEquals("AudioTrack", output.liveName)
         val count = AudioWriteLoop.writeFully(960, { true }, { offset, remaining ->
             output.write(ShortArray(960), offset, remaining)
         }, {}, { now++ })
         assertEquals(-6, count)
+        // A failed reopen keeps the retired name, but no live device can take a media key reclaim.
+        assertEquals("AudioTrack", output.name)
+        assertEquals(null, output.liveName)
         output.close()
         assertEquals(2, opens)
         assertEquals(1, first.closes)

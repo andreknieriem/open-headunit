@@ -492,6 +492,8 @@ object BluetoothHelper {
         "vendor.bt.bdaddr",
         "persist.zj.BTmac",
         "persist.zlink.carplay.mac",
+        "persist.suding.bt.mac",
+        "sys.suding.bluetooth.local.mac",
         "sys.bt.bdaddr"
     )
 
@@ -632,6 +634,15 @@ object BluetoothHelper {
             bluetoothServices.add(0, "bluetooth_manager")
         }
         return bluetoothServices.distinct()
+    }
+
+    /** The raw binder a [android.os.ServiceManager] service name holds, or null. */
+    fun serviceBinder(serviceName: String): IBinder? = try {
+        val getServiceMethod = Class.forName("android.os.ServiceManager").getMethod("getService", String::class.java)
+        getServiceMethod.invoke(null, serviceName) as? IBinder
+    } catch (e: Exception) {
+        AppLog.d("BluetoothHelper: serviceBinder($serviceName) failed: ${e.message}")
+        null
     }
 
     fun getAdapterDescription(context: Context, serviceName: String): String {

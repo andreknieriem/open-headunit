@@ -34,6 +34,7 @@ object WirelessRearmPolicy {
         val externalBtZbtTransport: Boolean,
         val externalBtBlinkTransport: Boolean,
         val externalBtZjSocketTransport: Boolean,
+        val externalBtSudingTransport: Boolean,
         val nativeAaIgnoreExternalBt: Boolean,
         /** A saved relay overrides the switches above at the handshake's start. */
         val esp32Relay: Boolean,
@@ -58,6 +59,7 @@ object WirelessRearmPolicy {
         externalBtZbtTransport = settings.externalBtZbtTransport,
         externalBtBlinkTransport = settings.externalBtBlinkTransport,
         externalBtZjSocketTransport = settings.externalBtZjSocketTransport,
+        externalBtSudingTransport = settings.externalBtSudingTransport,
         nativeAaIgnoreExternalBt = settings.nativeAaIgnoreExternalBt,
         nativeAaEnableBluetooth = settings.nativeAaEnableBluetooth,
         esp32Relay = esp32Relay,

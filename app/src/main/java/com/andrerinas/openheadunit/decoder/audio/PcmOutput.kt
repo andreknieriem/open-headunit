@@ -50,8 +50,10 @@ internal class AudioTrackPcmOutput(stream: Int, attachHwDsp: Boolean) : PcmOutpu
         ByteBuffer.allocateDirect(1920).order(ByteOrder.nativeOrder()) else null
     private val shortBuffer = byteBuffer?.asShortBuffer()
     override val minimumBufferFrames: Int
-    override val name = "AudioTrack"
+    override val name = NAME
     override val burstFrames = 480 // tuning step, not a measured HAL burst
+
+    companion object { const val NAME = "AudioTrack" }
 
     init {
         val minimum = AudioTrack.getMinBufferSize(48000, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)

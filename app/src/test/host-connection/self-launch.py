@@ -94,7 +94,8 @@ scan_sources = [SRC / 'connection/wifi/scan/ScanControlPolicy.kt',
                 HERE / 'audio-stubs/WifiLauncherNative.kt',
                 HERE / 'audio-stubs/WifiScanControl.kt',
                 HERE / 'audio-stubs/VideoFocusEvent.kt',
-                HERE / 'audio-stubs/XyAutoMediaSession.kt']
+                HERE / 'audio-stubs/XyAutoMediaSession.kt',
+                HERE / 'audio-stubs/CarLink.kt']
 subprocess.run(['java', '-cp', cp, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler',
                 '-no-stdlib', '-no-reflect', '-nowarn', '-classpath', cp,
                 '-d', str(OUT / 'regression.jar'), *map(str, sorted(OUT.glob('*.kt')) + scan_sources)],

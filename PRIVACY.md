@@ -35,6 +35,7 @@ Open Headunit requests specific system permissions exclusively to fulfill its co
   - **No Recording or Storage:** Voice audio is streamed directly through the local protocol connection. Open Headunit **never** saves, records to disk, analyzes, or transmits audio data to any third-party or remote server.
 - **Location (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`):**
   - **Purpose:** If the "GPS for Navigation" setting is enabled, Open Headunit reads the vehicle/tablet hardware GPS fix and speed to pass it to Android Auto on your phone, providing more accurate navigation in tunnels or poor reception areas.
+  - **Background location (`ACCESS_BACKGROUND_LOCATION`, GitHub builds only):** Declared so that you can choose "Allow all the time" in the system's permission settings. Android 10 and newer otherwise give no location to a session that starts while Open Headunit is not on screen (auto-start at boot, automation). The app never asks for it by itself, and it is used for the same purpose only: passing the GPS fix to Android Auto during a session.
   - **No Tracking:** Location data is processed strictly in real-time. We **never** store, log, track, or share your location or movement history.
 - **Foreground Service (`FOREGROUND_SERVICE_CONNECTED_DEVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `FOREGROUND_SERVICE_MICROPHONE`):**
   - Required by Android to maintain the active projection session, audio playback, and temporary microphone capture in the background while in use.

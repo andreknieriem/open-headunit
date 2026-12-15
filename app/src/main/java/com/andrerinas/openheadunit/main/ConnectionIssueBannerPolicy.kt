@@ -76,8 +76,10 @@ object ConnectionIssueBannerPolicy {
         // Keyed on its endpoint rather than on a mode or on wireless being chosen: it is raised
         // only when the peer we dialled was Android Auto's own head unit server, so its presence
         // already proves the route that produces it ran. Self Mode reaches it either way.
+        // AA_LACKS_PROJECTION_ROLE is raised only on the loopback :5277 endpoint.
         val anyMode = setOf(
             ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING,
+            ConnectionIssue.AA_LACKS_PROJECTION_ROLE,
             ConnectionIssue.STALE_USB_ACCESSORY
         )
         // A cable-only unit never brings the wireless stack up, so none of the rest can be the
@@ -129,6 +131,7 @@ object ConnectionIssueBannerPolicy {
      * frame rate is deliberately not a remedy here: it is a guess at the ceiling, and only a
      * session that renders proves it was enough. `HEADUNIT_SERVER_NOT_ANSWERING` has no entry
      * either: its remedy is on the phone, and a handshake that completes disproves it.
+     * `AA_LACKS_PROJECTION_ROLE` has none: the role is outside the app.
      * `HANDS_FREE_HELD_ELSEWHERE` has none for the same shape of reason: the lever is the other
      * device, and the next wake pass that reads the link free retires it. `PHONE_REFUSED_HANDS_FREE`
      * is its mirror: the lever is one of the phone's other audio devices, and a hands-free

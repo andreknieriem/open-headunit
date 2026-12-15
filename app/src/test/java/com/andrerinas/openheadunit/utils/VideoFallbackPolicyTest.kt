@@ -4,6 +4,7 @@ import com.andrerinas.openheadunit.aap.protocol.proto.Control
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -83,5 +84,18 @@ class VideoFallbackPolicyTest {
         assertFalse(VideoFallbackPolicy.adopts(0, offered = true))
         assertFalse(VideoFallbackPolicy.adopts(1, offered = false))
         assertFalse(VideoFallbackPolicy.adopts(2, offered = true))
+    }
+
+    @Test
+    fun `every resolution type reads its size from its name`() {
+        for (type in R.values()) {
+            val parts = type.name.removePrefix("_").split("x")
+            assertEquals(Pair(parts[0].toInt(), parts[1].toInt()), VideoFallbackPolicy.sizeOf(type))
+        }
+    }
+
+    @Test
+    fun `the size of a type is read from a table, not parsed again`() {
+        assertSame(VideoFallbackPolicy.sizeOf(R._1920x1080), VideoFallbackPolicy.sizeOf(R._1920x1080))
     }
 }

@@ -132,9 +132,22 @@ class CarKeyBroadcastReceiver : BroadcastReceiver(), CarKeyReceiver {
         // the firmware must act on.
         if (isOrderedBroadcast) {
             val app = App.provide(context)
-            val keepsKey = ProjectionKeyPolicy.firmwareKeepsKey(keyCodeIn(action, intent),
-                app.settings.keyBindings, app.settings.volumeKeysToPhone, LockedInputPolicy.engaged,
-                app.commManager.keyLearning?.invoke() == true)
+            val keyCode = keyCodeIn(action, intent)
+            val routing = app.settings.mediaKeyRouting
+            val btLink = if (keyCode != null && ProjectionKeyPolicy.isMediaKey(keyCode)) {
+                app.commManager.btMediaLinkForKeys()
+            } else {
+                null
+            }
+            val keepsKey = ProjectionKeyPolicy.firmwareKeepsKey(
+                keyCode = keyCode,
+                bindings = app.settings.keyBindings,
+                volumeToPhone = app.settings.volumeKeysToPhone,
+                locked = LockedInputPolicy.engaged,
+                learning = app.commManager.keyLearning?.invoke() == true,
+                mediaKeyRouting = routing,
+                btMediaLinkActive = btLink,
+            )
             if (app.commManager.isConnected && !keepsKey) {
                 abortBroadcast()
             }

@@ -91,6 +91,11 @@ class StandardUsbProjectionConnection(
                 } else {
                     connection = usbMgr.openDevice(device)
                     if (connection != null) break
+                    val present = try { usbMgr.deviceList?.containsKey(device.deviceName) } catch (_: Throwable) { null }
+                    if (present == false) {
+                        AppLog.w("USB device ${device.deviceName} detached during openDevice; aborting retries")
+                        break
+                    }
                 }
             } catch (t: Throwable) {
                 lastError = t

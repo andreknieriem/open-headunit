@@ -54,6 +54,11 @@ class AudioDecoder {
         val track = audioTracks[channel] ?: return true
         return track.playbackOwner !== owner || track.isQuiescent(nowMs)
     }
+    /** True when a drain poll can release [owner]: its input closed, or it lost the channel. */
+    internal fun mayDrain(channel: Int, owner: Any): Boolean {
+        val track = audioTracks[channel] ?: return true
+        return track.playbackOwner !== owner || track.isInputClosed
+    }
     @Synchronized fun getTrack(channel: Int, session: PlaybackSession = activeSession): AudioTrackWrapper? {
         if (!accepts(session)) return null
         val track = audioTracks[channel] ?: return null
@@ -93,6 +98,19 @@ class AudioDecoder {
         audioTracks.values.forEach { it.stopPlayback() }
         audioTracks.clear()
         releaseMixer()
+    }
+
+    @Synchronized internal fun liveOutputCount(session: PlaybackSession): Int =
+        if (accepts(session)) audioTracks.values.count { it.isOutputOwnerAlive() } else 0
+
+    /** Static focus shares one mixer across channels: ask each mixer once, or it plays and logs twice. */
+    internal fun requestMediaKeyReclaim(session: PlaybackSession): Int {
+        val mixers = synchronized(this) {
+            if (accepts(session)) audioTracks.values.filter { it.isOutputOwnerAlive() }.map { it.mixer }.distinct()
+            else emptyList()
+        }
+        mixers.forEach { it.requestMediaKeyReclaim() }
+        return mixers.size
     }
 
     /** Park a channel the phone stopped, keeping its track. See [AudioTrackWrapper.pauseForIdle]. */

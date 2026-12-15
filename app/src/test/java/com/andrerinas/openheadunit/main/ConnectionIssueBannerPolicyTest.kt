@@ -150,7 +150,11 @@ class ConnectionIssueBannerPolicyTest {
         for (transport in NativeTransport.values()) {
             assertEquals(
                 transport.name,
-                setOf(ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING, ConnectionIssue.STALE_USB_ACCESSORY),
+                setOf(
+                    ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING,
+                    ConnectionIssue.AA_LACKS_PROJECTION_ROLE,
+                    ConnectionIssue.STALE_USB_ACCESSORY
+                ),
                 ConnectionIssueBannerPolicy.relevantNow(3, transport, wirelessSelected = false)
             )
         }
@@ -164,7 +168,11 @@ class ConnectionIssueBannerPolicyTest {
             for (transport in NativeTransport.values()) {
                 assertEquals(
                     "mode=$mode transport=$transport",
-                    setOf(ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING, ConnectionIssue.STALE_USB_ACCESSORY),
+                    setOf(
+                    ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING,
+                    ConnectionIssue.AA_LACKS_PROJECTION_ROLE,
+                    ConnectionIssue.STALE_USB_ACCESSORY
+                ),
                     ConnectionIssueBannerPolicy.relevantNow(
                         mode = mode, transport = transport, wirelessSelected = true
                     )
@@ -414,6 +422,29 @@ class ConnectionIssueBannerPolicyTest {
         assertFalse(
             ConnectionIssue.STALE_USB_ACCESSORY in
                 ConnectionIssueBannerPolicy.remedyApplied("a name", "a password", "02:00:00:00:00:01", "02:00:00:00:00:02")
+        )
+    }
+
+    @Test
+    fun `the projection role record is relevant on every route and has no remedy`() {
+        for (wireless in listOf(false, true)) {
+            for (mode in 0..3) {
+                for (transport in NativeTransport.values()) {
+                    assertTrue(
+                        "wireless=$wireless mode=$mode transport=$transport",
+                        ConnectionIssue.AA_LACKS_PROJECTION_ROLE in
+                            ConnectionIssueBannerPolicy.relevantNow(mode, transport, wireless)
+                    )
+                }
+            }
+        }
+        assertFalse(
+            ConnectionIssue.AA_LACKS_PROJECTION_ROLE in
+                ConnectionIssueBannerPolicy.remedyApplied("a name", "a password", "02:00:00:00:00:01", "02:00:00:00:00:02")
+        )
+        assertFalse(
+            ConnectionIssue.AA_LACKS_PROJECTION_ROLE in
+                ConnectionIssueBannerPolicy.remedyApplied("", "", null)
         )
     }
 

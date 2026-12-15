@@ -83,4 +83,22 @@ class NavigationRoadPolicyTest {
     @Test fun nullPositionIsUnknown() {
         assertNull(NavigationRoadPolicy.currentRoad(null))
     }
+
+    private fun stateTo(vararg addresses: String?): NavigationStatus.NavigationState =
+        NavigationStatus.NavigationState.newBuilder().apply {
+            addresses.forEach { a ->
+                addDestinations(NavigationStatus.NavigationDestination.newBuilder().apply { a?.let { setAddress(it) } })
+            }
+        }.build()
+
+    @Test fun firstDestinationAddressIsTheDestination() {
+        assertEquals("Example Street 1, Town", NavigationRoadPolicy.destination(stateTo("Example Street 1, Town", "Later Stop")))
+    }
+
+    @Test fun missingOrBlankDestinationIsUnknown() {
+        assertNull(NavigationRoadPolicy.destination(null))
+        assertNull(NavigationRoadPolicy.destination(stateTo()))
+        assertNull(NavigationRoadPolicy.destination(stateTo(null)))
+        assertNull(NavigationRoadPolicy.destination(stateTo("  ")))
+    }
 }

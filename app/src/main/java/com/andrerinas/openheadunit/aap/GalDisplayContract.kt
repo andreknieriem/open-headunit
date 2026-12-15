@@ -4,7 +4,12 @@ import com.andrerinas.openheadunit.aap.protocol.proto.Media
 import com.andrerinas.openheadunit.aap.protocol.proto.Control
 import com.andrerinas.openheadunit.utils.ProjectionMargins
 
-internal data class GalDisplaySettings(val hideClock: Boolean, val hideBattery: Boolean, val hideSignal: Boolean)
+internal data class GalDisplaySettings(
+    val hideClock: Boolean,
+    val hideBattery: Boolean,
+    val hideSignal: Boolean,
+    val hideExitButton: Boolean = false,
+)
 
 /** Immutable visibility settings for discovery and subsequent UI updates in one session. */
 internal class GalDisplayContract(private val settings: GalDisplaySettings, private val modern: Boolean) {
@@ -21,6 +26,7 @@ internal class GalDisplayContract(private val settings: GalDisplaySettings, priv
         if (modern && settings.hideClock) add(Media.UiConfig.UiElement.CLOCK)
         if (modern && settings.hideBattery) add(Media.UiConfig.UiElement.BATTERY_LEVEL)
         if (modern && settings.hideSignal) add(Media.UiConfig.UiElement.PHONE_SIGNAL)
+        if (modern && settings.hideExitButton) add(Media.UiConfig.UiElement.NATIVE_UI_AFFORDANCE)
     }
 
     fun initial(width: Int, height: Int): Media.UiConfig? =

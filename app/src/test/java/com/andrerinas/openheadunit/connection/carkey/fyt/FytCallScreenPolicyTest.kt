@@ -27,13 +27,6 @@ class FytCallScreenPolicyTest {
     }
 
     @Test
-    fun `the setting shows in Self Mode or on an FYT unit`() {
-        assertTrue(FytCallScreenPolicy.showsSetting(showsSelf = true, fytUnit = false))
-        assertTrue(FytCallScreenPolicy.showsSetting(showsSelf = false, fytUnit = true))
-        assertFalse(FytCallScreenPolicy.showsSetting(showsSelf = false, fytUnit = false))
-    }
-
-    @Test
     fun `the ask repeats faster than a call can follow a call`() {
         assertTrue(FytCallScreenPolicy.REPEAT_MS in 250L..1_000L)
     }

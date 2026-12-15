@@ -129,6 +129,7 @@ object HeadUnitScreenConfig {
         val dpiPixelDensity: Int,
         val displaySizePreset: String?,
         val dpiFloorOverride: Boolean,
+        val dpiPortraitOverride: Boolean,
         val dpiAutoLayout: String,
     )
 
@@ -348,7 +349,7 @@ object HeadUnitScreenConfig {
         val anchor = ProjectionCanvasPolicy.anchor(choice.width, choice.height, left + right, top + bottom)
         val capturedSettings = GeometrySettings(
             settings.resolutionId, settings.pixelAspectRatioE4, settings.dpiPixelDensity,
-            settings.displaySizePreset, settings.dpiFloorOverride, settings.dpiAutoLayout,
+            settings.displaySizePreset, settings.dpiFloorOverride, settings.dpiPortraitOverride, settings.dpiAutoLayout,
         )
         if (isInitialized && realScreenWidthPx == anchor.width && realScreenHeightPx == anchor.height &&
             lastSettingsHash == currentHash && systemInsetLeft == left && systemInsetTop == top &&
@@ -823,7 +824,7 @@ object HeadUnitScreenConfig {
             captured.dpiPixelDensity, preset,
             getNegotiatedWidth() - getWidthMargin(), getNegotiatedHeight() - getHeightMargin(),
             getPixelAspectRatioE4(), captured.dpiFloorOverride, screenWidthPx, screenHeightPx,
-            DisplayLayoutPolicy.Pane.fromStored(captured.dpiAutoLayout)
+            DisplayLayoutPolicy.Pane.fromStored(captured.dpiAutoLayout), portraitOverride = captured.dpiPortraitOverride
         )
     }
 

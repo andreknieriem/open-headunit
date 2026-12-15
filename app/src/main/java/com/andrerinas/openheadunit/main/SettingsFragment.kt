@@ -3798,7 +3798,8 @@ class SettingsFragment : Fragment() {
             fit, ow, oh, res.width, res.height, pendingPixelAspectRatioE4 ?: settings.pixelAspectRatioE4
         )
         val d = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.decide(
-            stored, preset, vw, vh, par, settings.dpiFloorOverride, ow, oh, settings.dpiAutoLayoutPane
+            stored, preset, vw, vh, par, settings.dpiFloorOverride, ow, oh, settings.dpiAutoLayoutPane,
+            portraitOverride = settings.dpiPortraitOverride
         )
         val (sw, sh) = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.phoneCanvas(vw, vh, par)
         val cw = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.canvasDp(sw, d.announced)

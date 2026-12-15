@@ -46,6 +46,22 @@ object AnnouncedDensityPolicy {
     }
 
     /**
+     * The highest density that still gives the narrow portrait layout: where "Use anyway" stops.
+     * Above it Android Auto picks a layout nobody measured. Never below the touch cap.
+     */
+    fun portraitOverrideLimit(canvasW: Int, canvasH: Int, t: Thresholds = Thresholds.DEFAULT): Int {
+        val cap = portraitMaxDpi(canvasW, t)
+        for (d in DisplayLayoutPolicy.SLIDER_MAX downTo cap + 1) {
+            if (DisplayLayoutPolicy.layoutOf(canvasW, canvasH, d, t) == DisplayLayoutPolicy.Layout.PORTRAIT_NARROW) return d
+        }
+        return cap
+    }
+
+    /** The density a layout sketch draws: in portrait never past the limit, which no press sends past. */
+    fun sketchDensity(canvasW: Int, canvasH: Int, portrait: Boolean, d: Int): Int =
+        if (portrait) minOf(d, portraitOverrideLimit(canvasW, canvasH)) else d
+
+    /**
      * The highest density a picker or Automatic may use: the touch cap in portrait, the HUIG floor otherwise.
      * Both read the canvas the phone lays out, so a stretched axis counts at its stretched size.
      */
@@ -85,15 +101,17 @@ object AnnouncedDensityPolicy {
     /** The panel as the projection holds it: a settings screen can be held the other way round. */
     fun orientPanel(w: Int, h: Int, portrait: Boolean): Pair<Int, Int> = if ((h > w) == portrait) w to h else h to w
 
-    /** Only an explicit portrait setting projects in portrait; every other choice previews landscape. */
-    fun projectsPortrait(o: Settings.ScreenOrientation): Boolean =
-        o == Settings.ScreenOrientation.PORTRAIT || o == Settings.ScreenOrientation.PORTRAIT_REVERSE
+    /** The rule connect uses: System and Auto project the way this app's window is held. */
+    fun projectsPortrait(o: Settings.ScreenOrientation, windowPortrait: Boolean): Boolean =
+        ScreenOrientationPolicy.normalisation(o, !windowPortrait, windowPortrait) ==
+            ScreenOrientationPolicy.Normalisation.PORTRAIT
 
     /** [projectsPortrait], but a forced setting the system ignores follows the window it really gets. */
     fun previewPortrait(
         o: Settings.ScreenOrientation, sdkInt: Int, smallestWidthDp: Int, multiWindow: Boolean, windowPortrait: Boolean,
     ): Boolean =
-        if (ScreenOrientationPolicy.effective(o, sdkInt, smallestWidthDp, multiWindow) != o) windowPortrait else projectsPortrait(o)
+        if (ScreenOrientationPolicy.effective(o, sdkInt, smallestWidthDp, multiWindow) != o) windowPortrait
+        else projectsPortrait(o, windowPortrait)
 
     /**
      * The area Android Auto draws in for a resolution on this panel: turned to the panel's
@@ -111,7 +129,8 @@ object AnnouncedDensityPolicy {
     fun decide(
         stored: Int, preset: DisplaySizePreset, visibleW: Int, visibleH: Int,
         parE4: Int = ProjectionGeometryPolicy.SQUARE_PIXELS_E4, floorOverride: Boolean = false,
-        panelW: Int = 0, panelH: Int = 0, autoLayout: DisplayLayoutPolicy.Pane?, t: Thresholds = Thresholds.DEFAULT
+        panelW: Int = 0, panelH: Int = 0, autoLayout: DisplayLayoutPolicy.Pane?, t: Thresholds = Thresholds.DEFAULT,
+        portraitOverride: Boolean = false
     ): Decision {
         if (visibleW <= 0 || visibleH <= 0) {
             return if (stored > 0) Decision(stored, stored, Reason.AS_STORED)
@@ -124,13 +143,18 @@ object AnnouncedDensityPolicy {
             if (choice != null) return Decision(DisplayLayoutPolicy.autoDensity(choice), 0, Reason.AUTO_LAYOUT)
         }
         if (visibleH > visibleW) {
-            val max = portraitMaxDpi(phoneCanvas(visibleW, visibleH, parE4).first, t)
+            val (cw, ch) = phoneCanvas(visibleW, visibleH, parE4)
+            val max = portraitMaxDpi(cw, t)
             if (stored <= 0) {
                 val auto = OnboardingDisplayPolicy.recommendedDpi(preset, visibleW, visibleH, true)
                 return Decision(minOf(auto, max), 0, Reason.PORTRAIT)
             }
-            // Above the cap Maps takes no touch, so "Use anyway" never lifts it in portrait.
-            return if (stored <= max) Decision(stored, stored, Reason.PORTRAIT) else Decision(max, stored, Reason.PORTRAIT_FLOOR)
+            // Above the cap Maps takes no touch, so only the portrait "Use anyway" lifts it, for a stored value.
+            return when {
+                stored <= max -> Decision(stored, stored, Reason.PORTRAIT)
+                portraitOverride -> Decision(minOf(stored, portraitOverrideLimit(cw, ch, t)), stored, Reason.FLOOR_OVERRIDE)
+                else -> Decision(max, stored, Reason.PORTRAIT_FLOOR)
+            }
         }
         if (stored <= 0) {
             // The codec-based value is too small on a dense panel, so Automatic never goes below the panel's own,
@@ -150,6 +174,16 @@ object AnnouncedDensityPolicy {
         if (floorOverride) return Decision(stored, stored, Reason.FLOOR_OVERRIDE)
         val heightBound = canvasH * 160 / HUIG_MIN_HEIGHT_DP < canvasW * 160 / HUIG_MIN_WIDTH_DP
         return Decision(max, stored, if (heightBound) Reason.HEIGHT_FLOOR else Reason.WIDTH_FLOOR)
+    }
+
+    enum class Note { NONE, CLAMPED, OVERRIDDEN, PORTRAIT_CLAMPED, PORTRAIT_OVERRIDDEN }
+
+    /** What the DPI screen says under a manual pick; null [picked] is Auto or a layout pick. */
+    fun noteFor(picked: Int?, d: Decision, portrait: Boolean): Note = when {
+        picked == null -> Note.NONE
+        d.reason == Reason.FLOOR_OVERRIDE -> if (portrait) Note.PORTRAIT_OVERRIDDEN else Note.OVERRIDDEN
+        d.announced != picked -> if (portrait) Note.PORTRAIT_CLAMPED else Note.CLAMPED
+        else -> Note.NONE
     }
 
     /** The fallback keeps the primary's dp canvas: its margins scale by the same width ratio. */
@@ -199,7 +233,8 @@ object AnnouncedDensityPolicy {
             Reason.HEIGHT_FLOOR -> "clamped to the $HUIG_MIN_HEIGHT_DP dp height floor"
             Reason.PORTRAIT -> "portrait, within the ${t.narrowW} dp width floor"
             Reason.PORTRAIT_FLOOR -> "clamped to the ${t.narrowW} dp portrait width floor"
-            Reason.FLOOR_OVERRIDE -> "the ${HUIG_MIN_WIDTH_DP}x$HUIG_MIN_HEIGHT_DP dp HUIG floor overridden"
+            Reason.FLOOR_OVERRIDE -> if (visibleH > visibleW) "the ${t.narrowW} dp portrait width floor overridden"
+            else "the ${HUIG_MIN_WIDTH_DP}x$HUIG_MIN_HEIGHT_DP dp HUIG floor overridden"
             Reason.AUTO_LAYOUT -> "top of the ${layoutName(decision, visibleW, visibleH, parE4, t)} layout"
         }
         val (w, h) = phoneCanvas(visibleW, visibleH, parE4)

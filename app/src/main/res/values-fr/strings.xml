@@ -207,6 +207,9 @@
     <string name="dpi_row_auto_format">Automatique : %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, envoyé comme %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto exige une zone d\'au moins 748x450 dp. Les %1$d DPI sont donc envoyés comme %2$d.</string>
+    <string name="dpi_clamped_note_portrait">En mode portrait, Google Maps sur Android Auto ignore le toucher sur une zone de moins de 730 dp de large. Les %1$d DPI sont donc envoyés comme %2$d.</string>
+    <string name="dpi_portrait_override_note">Envoyé comme %1$d DPI. En portrait au-dessus de %2$d DPI, Google Maps sur Android Auto ne prend plus le toucher et la carte multimédia sous la carte disparaît.</string>
+    <string name="dpi_layout_above_cap">Au-dessus de la limite tactile</string>
     <string name="dpi_floor_override_note">Les %1$d DPI sont envoyés tels que choisis. Au-delà de %2$d DPI, la zone est plus petite que les 748x450 dp requis par Android Auto, et l\'affichage peut être réduit.</string>
     <string name="dpi_value_format">%1$d DPI</string>
     <string name="dpi_input_hint">DPI</string>

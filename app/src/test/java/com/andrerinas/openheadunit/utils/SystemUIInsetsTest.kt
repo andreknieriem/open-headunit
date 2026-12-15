@@ -1035,4 +1035,23 @@ class SystemUIInsetsTest {
         assertEquals(0, HeadUnitScreenConfig.getWidthMargin())
         assertEquals(293, HeadUnitScreenConfig.getHeightMargin())
     }
+
+    @Test
+    @Config(qualifiers = "w600dp-h1000dp-port-mdpi")
+    fun `the portrait override reaches the wire and the landscape one does not`() {
+        for (o in listOf(Settings.ScreenOrientation.PORTRAIT, Settings.ScreenOrientation.SYSTEM, Settings.ScreenOrientation.AUTO)) {
+            val settings = prepareProjection(width = 600, height = 1000, orientation = o)
+            fun wire(): Int {
+                dispatch(insets(cutout = Insets.NONE))
+                completeFrame(600, 1000)
+                return primary(announce()).density
+            }
+            settings.dpiPixelDensity = 640
+            settings.dpiPortraitOverride = false
+            settings.dpiFloorOverride = true
+            assertEquals(o.name, 168, wire())
+            settings.dpiPortraitOverride = true
+            assertEquals(o.name, 301, wire())
+        }
+    }
 }

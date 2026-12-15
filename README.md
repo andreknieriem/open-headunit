@@ -128,6 +128,7 @@ Open Headunit supports three ways to run CarPlay:
 
 ## Changelog
 ### 4.2.1
+- Audio: add opt-in "Maps Audio Only" profile (off by default, across all 26 locales) that keeps system and navigation speech audio while omitting the media sink and hands-free Bluetooth service so music and calls stay on the phone (#1352), thanks to @benzntech
 - Topway: move the `com.ts.MainUI` audio handback broadcast into an opt-in Device-Specific hack (`TopwayAudioHandbackHack`) so Topway units stay on Android Auto when projection opens (#1453, fixes #1431), thanks to @o-jcardenass
 - Apple CarPlay Box & Settings: detect bare `1314:1521` Carlinkit CPC200-CCPA dongles (`Magic Communication Tec.` / `Auto Box`) as CarPlay boxes without affecting unnamed `1314:1521` Android Auto devices, and guard `SettingsFragment.checkCarPlayNative()` against detached fragments (#1443, fixes #1442)
 - Native AA: add external Bluetooth transport support for Suding / Carlinkit Tbox units running `sdsdk816` (`/dev/rf_serial` + `/dev/socket/goc_rfcom`) (#1441), thanks to @savaha

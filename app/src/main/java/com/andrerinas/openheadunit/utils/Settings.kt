@@ -2281,7 +2281,8 @@ class Settings(private val context: Context) {
         SCREEN_BRIGHTNESS(5),
         CAR_SIGNAL(6),
         LOCATION(7),
-        SYSTEM(8);
+        SYSTEM(8),
+        SYSTEM_SIGNAL(9);
 
         companion object {
             private val map = NightMode.values().associateBy(NightMode::value)

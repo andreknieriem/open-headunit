@@ -354,6 +354,7 @@
     <string name="car_signal_headlights_on">On</string>
     <string name="car_signal_headlights_off">Off</string>
     <string name="car_signal_calibration_saved">ILL+ calibration saved and applied</string>
+    <string name="theme_signal_title">System theme signal</string>
     <string name="theme_signal_profile">Signal profile</string>
     <string name="theme_signal_profile_baic_bj30">BAIC BJ30 / BJ30E</string>
     <string name="theme_signal_profile_custom">Custom</string>

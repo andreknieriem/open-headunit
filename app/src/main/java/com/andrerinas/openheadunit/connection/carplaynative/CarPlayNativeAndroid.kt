@@ -149,7 +149,12 @@ object CarPlayNativeWiring {
 
     private fun optionsFor(context: Context, settings: com.andrerinas.openheadunit.utils.Settings): CarPlayNativeOptions {
         val uiMode = context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
-        val systemNight = uiMode == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        var systemNight = uiMode == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        if (settings.nightMode == com.andrerinas.openheadunit.utils.Settings.NightMode.SYSTEM_SIGNAL) {
+            // The unit's own theme key, not the Android night mode, which it never changes.
+            val profile = settings.themeSignalProfile
+            profile?.resolve(profile.read(context.contentResolver))?.let { systemNight = it }
+        }
         val icons = if (settings.hideExitButton) emptyList() else CarPlayOemIcons.load(context)
         return CarPlayNativeOptions.fromSettings(settings, systemNight, icons)
     }

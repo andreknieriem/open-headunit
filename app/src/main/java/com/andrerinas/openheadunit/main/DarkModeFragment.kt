@@ -507,6 +507,12 @@ class DarkModeFragment : Fragment(), SensorEventListener {
         if (settings.appTheme == Settings.AppTheme.SYSTEM_SIGNAL) {
             AppThemeManager.reapply(requireContext(), settings)
         }
+        if (settings.nightMode == Settings.NightMode.SYSTEM_SIGNAL) {
+            // The projection night mode re-reads the profile and moves its observer.
+            requireContext().sendBroadcast(
+                Intent(AapService.ACTION_REQUEST_NIGHT_MODE_UPDATE).setPackage(requireContext().packageName)
+            )
+        }
         refreshThemeSignalObserver()
         updateSettingsList()
     }
@@ -982,8 +988,6 @@ class DarkModeFragment : Fragment(), SensorEventListener {
             }
         }
 
-        if (pendingAppTheme == Settings.AppTheme.SYSTEM_SIGNAL) addThemeSignalOptions(items)
-
         // "Use Extreme Dark" toggle for auto modes
         if (pendingAppTheme != Settings.AppTheme.CLEAR &&
             pendingAppTheme != Settings.AppTheme.DARK &&
@@ -1295,6 +1299,12 @@ class DarkModeFragment : Fragment(), SensorEventListener {
         // --- Location group (shown when either selector uses Location) ---
         if (pendingAppTheme == Settings.AppTheme.LOCATION || pendingNightMode == Settings.NightMode.LOCATION) {
             addLocationGroup(items)
+        }
+
+        // --- Theme signal profile (shown once when either selector uses the system theme signal) ---
+        if (pendingAppTheme == Settings.AppTheme.SYSTEM_SIGNAL || pendingNightMode == Settings.NightMode.SYSTEM_SIGNAL) {
+            items.add(SettingItem.CategoryHeader("themeSignal", R.string.theme_signal_title))
+            addThemeSignalOptions(items)
         }
 
         // --- ILL+ calibration (shown once when either selector uses Car Signal) ---

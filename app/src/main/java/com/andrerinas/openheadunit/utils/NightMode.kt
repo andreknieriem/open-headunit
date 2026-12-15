@@ -49,6 +49,7 @@ class NightMode(private val settings: Settings, val hasGPSLocation: Boolean) {
                 Settings.NightMode.CAR_SIGNAL -> false // Handled directly in NightModeManager
                 Settings.NightMode.LOCATION -> false // Handled directly in NightModeManager
                 Settings.NightMode.SYSTEM -> false // Handled directly in NightModeManager
+                Settings.NightMode.SYSTEM_SIGNAL -> false // Handled directly in NightModeManager
             }
         }
 
@@ -69,6 +70,7 @@ class NightMode(private val settings: Settings, val hasGPSLocation: Boolean) {
             Settings.NightMode.CAR_SIGNAL -> "NightMode: Car ILL+ signal"
             Settings.NightMode.LOCATION -> "NightMode: Location (by area)"
             Settings.NightMode.SYSTEM -> "NightMode: System"
+            Settings.NightMode.SYSTEM_SIGNAL -> "NightMode: System theme signal"
         }
     }
 

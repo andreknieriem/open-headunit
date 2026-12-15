@@ -9,6 +9,7 @@
         <item>Signál světlometů auta (ILL+)</item>
         <item>Poloha (podle oblasti)</item>
         <item>Automaticky (Systém)</item>
+        <item>System theme signal</item>
 </string-array>
 
     <string-array name="app_theme">        <item>Automaticky (Systém)</item>

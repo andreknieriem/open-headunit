@@ -2022,9 +2022,13 @@
     <string name="hide_exit_button_summary">请求 Android Auto 隐藏状态栏中的返回车机箭头。</string>
     <string name="hide_exit_button_help">请求 Android Auto 不在侧边栏顶部显示返回车机箭头按钮（GAL 5.0+）。将在下次连接时生效。</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_topway">Topway</string>
     <string name="device_specific_lynk_co_wifi">修复此车机的 Wi-Fi</string>
     <string name="device_specific_lynk_co_wifi_summary">允许此应用使用车机内置的 Wi-Fi。</string>
     <string name="device_specific_lynk_co_wifi_help">仅在领克 09（Lynk &amp; Co 09）上测试过。</string>
+    <string name="device_specific_topway_audio_handback">从 Topway 屏幕收回扬声器</string>
+    <string name="device_specific_topway_audio_handback_summary">返回时向设备请求扬声器。若 Android Auto 跳到主屏幕，请关闭。</string>
+    <string name="device_specific_topway_audio_handback_help">在 Topway 设备上，原车屏幕关闭后仍占用扬声器。开启后，每次 Android Auto 回到前台时，Open Headunit 都会请求设备归还扬声器。部分固件收到该请求时还会打开主屏幕，导致 Android Auto 不断离开屏幕。仅当原车屏幕之后声音仍留在车上时才开启。</string>
     <string name="carplay_native_wireless_listening">无线：等待连接</string>
     <string name="carplay_native_wireless_connected">无线：已连接</string>
     <string name="carplay_native_wireless_bt_mac_hint">无线：Android 隐藏了蓝牙 MAC — 请在设置中填写蓝牙地址</string>

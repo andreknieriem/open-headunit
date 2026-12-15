@@ -2026,9 +2026,13 @@
     <string name="hide_exit_button_summary">ステータスバーの車へ戻る矢印を非表示にするようAndroid Autoに要求します。</string>
     <string name="hide_exit_button_help">レール上部の車へ戻る矢印ボタンを表示しないようAndroid Autoに要求します（GAL 5.0+）。次回の接続から適用されます。</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_topway">Topway</string>
     <string name="device_specific_lynk_co_wifi">このヘッドユニットのWi-Fiを修正</string>
     <string name="device_specific_lynk_co_wifi_summary">アプリがヘッドユニット内蔵のWi-Fiを使用できるようにします。</string>
     <string name="device_specific_lynk_co_wifi_help">Lynk &amp; Co 09 でのみテスト済みです。</string>
+    <string name="device_specific_topway_audio_handback">Topway画面からスピーカーを取り戻す</string>
+    <string name="device_specific_topway_audio_handback_summary">戻るときにユニットへスピーカーを要求します。Android Autoがホームに移る場合はオフにしてください。</string>
+    <string name="device_specific_topway_audio_handback_help">Topwayユニットでは、純正のカー画面が閉じた後もスピーカーを保持します。オンにすると、Android Autoが前面に表示されるたびに、Open Headunitがユニットへスピーカーの返却を要求します。一部のファームウェアでは、この要求でホーム画面も開くため、Android Autoが何度も画面から離れます。純正画面の後も音声が車側に残る場合のみ、オンにしてください。</string>
     <string name="carplay_native_wireless_listening">ワイヤレス: 待機中</string>
     <string name="carplay_native_wireless_connected">ワイヤレス: 接続済み</string>
     <string name="carplay_native_wireless_bt_mac_hint">ワイヤレス: AndroidがBluetooth MACを非表示にしています — 設定でBluetoothアドレスを入力してください</string>

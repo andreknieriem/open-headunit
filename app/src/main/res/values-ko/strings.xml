@@ -2018,9 +2018,13 @@
     <string name="hide_exit_button_summary">상태 표시줄의 차량으로 돌아가기 화살표를 숨기도록 Android Auto에 요청합니다.</string>
     <string name="hide_exit_button_help">레일 상단의 차량으로 돌아가기 화살표 버튼을 표시하지 않도록 Android Auto에 요청합니다(GAL 5.0+). 다음 연결부터 적용됩니다.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_topway">Topway</string>
     <string name="device_specific_lynk_co_wifi">이 헤드유닛의 Wi-Fi 수정</string>
     <string name="device_specific_lynk_co_wifi_summary">앱이 헤드유닛의 내장 Wi-Fi와 함께 작동하도록 합니다.</string>
     <string name="device_specific_lynk_co_wifi_help">Lynk &amp; Co 09에서만 테스트되었습니다.</string>
+    <string name="device_specific_topway_audio_handback">Topway 화면에서 스피커 되찾기</string>
+    <string name="device_specific_topway_audio_handback_summary">돌아올 때 유닛에 스피커를 요청합니다. Android Auto가 홈으로 이동하면 끄세요.</string>
+    <string name="device_specific_topway_audio_handback_help">Topway 유닛에서는 기본 차량 화면이 닫힌 뒤에도 스피커를 계속 점유합니다. 이 옵션을 켜면 Android Auto가 전면에 올 때마다 Open Headunit이 유닛에 스피커 반환을 요청합니다. 일부 펌웨어는 이 요청 시 홈 화면도 열어서 Android Auto가 계속 화면을 벗어납니다. 기본 화면 이후에도 소리가 차량에 남을 때만 켜세요.</string>
     <string name="carplay_native_wireless_listening">무선: 대기 중</string>
     <string name="carplay_native_wireless_connected">무선: 연결됨</string>
     <string name="carplay_native_wireless_bt_mac_hint">무선: Android가 Bluetooth MAC을 숨김 — 설정에서 Bluetooth 주소를 입력하세요</string>

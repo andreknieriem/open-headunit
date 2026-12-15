@@ -2024,9 +2024,13 @@
     <string name="hide_exit_button_summary">Požádat Android Auto o skrytí šipky návratu do auta ve stavovém řádku.</string>
     <string name="hide_exit_button_help">Požádá Android Auto, aby nezobrazovalo tlačítko se šipkou návratu do auta v horní části lišty (GAL 5.0+). Platí od příštího připojení.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_topway">Topway</string>
     <string name="device_specific_lynk_co_wifi">Opravit Wi-Fi pro tuto jednotku</string>
     <string name="device_specific_lynk_co_wifi_summary">Umožní aplikaci pracovat s interní Wi-Fi této jednotky.</string>
     <string name="device_specific_lynk_co_wifi_help">Testováno pouze na Lynk &amp; Co 09.</string>
+    <string name="device_specific_topway_audio_handback">Převzít reproduktory od obrazovky Topway</string>
+    <string name="device_specific_topway_audio_handback_summary">Při návratu požádá o reproduktory. Vypněte, když Android Auto skočí domů.</string>
+    <string name="device_specific_topway_audio_handback_help">U jednotek Topway si původní obrazovka vozu ponechá reproduktory i po zavření. Když je volba zapnutá, Open Headunit požádá jednotku o jejich vrácení pokaždé, když se Android Auto zobrazí v popředí. Některé verze firmwaru při tomto požadavku otevřou i domovskou obrazovku, takže Android Auto stále opouští obrazovku. Zapněte jen tehdy, když zvuk po původní obrazovce zůstává ve voze.</string>
     <string name="carplay_native_wireless_listening">Bezdrátově: naslouchá</string>
     <string name="carplay_native_wireless_connected">Bezdrátově: připojeno</string>
     <string name="carplay_native_wireless_bt_mac_hint">Bezdrátově: Android skrývá Bluetooth MAC — zadejte adresu Bluetooth v nastavení</string>

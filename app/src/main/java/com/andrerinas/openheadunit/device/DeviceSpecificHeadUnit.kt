@@ -81,6 +81,24 @@ object DeviceProfiles {
                 scope = DeviceHackScope.SERVICE,
                 create = { context, _ -> LynkCoWifiHack(context) }
             ))
+        ),
+        DeviceProfile(
+            "topway",
+            R.string.device_specific_model_topway,
+            listOf(DeviceHackDefinition(
+                id = TopwayAudioHandbackHack.ID,
+                titleResId = R.string.device_specific_topway_audio_handback,
+                descriptionResId = R.string.device_specific_topway_audio_handback_summary,
+                helpResId = R.string.device_specific_topway_audio_handback_help,
+                preferenceKey = "device-specific-topway-audio-handback",
+                checkingResId = R.string.device_specific_mcu_checking,
+                unavailableResId = R.string.device_specific_mcu_unavailable,
+                // Nothing to probe: without MainUI the request is never sent.
+                isAvailable = { true },
+                // The projection screen can resume before the session starts, so not PROJECTION_SESSION.
+                scope = DeviceHackScope.SERVICE,
+                create = { _, _ -> TopwayAudioHandbackHack() }
+            ))
         )
     )
 

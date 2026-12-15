@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.1
+- Topway: move the `com.ts.MainUI` audio handback broadcast into an opt-in Device-Specific hack (`TopwayAudioHandbackHack`) so Topway units stay on Android Auto when projection opens (#1453, fixes #1431), thanks to @o-jcardenass
 - Apple CarPlay Box & Settings: detect bare `1314:1521` Carlinkit CPC200-CCPA dongles (`Magic Communication Tec.` / `Auto Box`) as CarPlay boxes without affecting unnamed `1314:1521` Android Auto devices, and guard `SettingsFragment.checkCarPlayNative()` against detached fragments (#1443, fixes #1442)
 - Native AA: add external Bluetooth transport support for Suding / Carlinkit Tbox units running `sdsdk816` (`/dev/rf_serial` + `/dev/socket/goc_rfcom`) (#1441), thanks to @savaha
 - Apple CarPlay Box & Keys: forward steering-wheel & keymap buttons to USB CarPlay boxes (`CarPlayBoxKeyPolicy`) and native CarPlay, and show a waiting screen before the phone connects (#1436, fixes #1435), thanks to @o-jcardenass

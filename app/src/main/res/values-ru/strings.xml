@@ -2068,6 +2068,8 @@ Open Headunit предоставляется «как есть» без каки
     <string name="bg_color_green">Зелёный</string>
     <string name="bg_color_blue">Синий</string>
     <string name="bg_color_hex_hint">Цвет (#RRGGBB)</string>
+    <string name="maps_audio_only_summary">Только навигационные подсказки: без музыки и звонков на этом устройстве.</string>
+    <string name="maps_audio_only_description">Объявляет каналы подсказок и системных звуков, но не медиаканал, поэтому телефон не отправляет музыку и ни одно медиаприложение не играет на этом устройстве. Адрес громкой связи также не объявляется, поэтому Android Auto оставляет телефонию отключённой, а звонки остаются на телефоне. Ответы ассистента используют тот же канал подсказок и по-прежнему слышны.</string>
     <string name="hide_exit_button_label">Скрыть кнопку выхода</string>
     <string name="hide_exit_button_summary">Попросить Android Auto скрыть стрелку возврата к системе авто.</string>
     <string name="hide_exit_button_help">Просит Android Auto не показывать кнопку со стрелкой возврата в систему автомобиля вверху панели (GAL 5.0+). Применится при следующем подключении.</string>

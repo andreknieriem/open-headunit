@@ -549,6 +549,10 @@ class DarkModeFragment : Fragment(), SensorEventListener {
 
     private var detectDialog: androidx.appcompat.app.AlertDialog? = null
 
+    // Set when the user has just chosen the system theme signal: the next list build scrolls to its
+    // group and puts the focus on its first row, which sits below the selectors.
+    private var focusThemeSignalGroup = false
+
     /** Step 1: ask which theme the unit shows now and take the first snapshot of its settings. */
     private fun startThemeSignalDetect() {
         val ctx = requireContext()
@@ -951,6 +955,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                     .setTitle(R.string.change_app_theme)
                     .setSingleChoiceItems(appThemeTitles, pendingAppTheme!!.value) { dialog, which ->
                         pendingAppTheme = Settings.AppTheme.fromInt(which)
+                        if (pendingAppTheme == Settings.AppTheme.SYSTEM_SIGNAL) focusThemeSignalGroup = true
                         if (pendingAppTheme != Settings.AppTheme.LOCATION) restoreAppTheme = pendingAppTheme!!
                         // Reset useExtremeDarkMode for static modes
                         if (pendingAppTheme == Settings.AppTheme.CLEAR ||
@@ -980,6 +985,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                         settings.themeSignalProfileId = detected.id
                         pendingAppTheme = Settings.AppTheme.SYSTEM_SIGNAL
                         restoreAppTheme = Settings.AppTheme.SYSTEM_SIGNAL
+                        focusThemeSignalGroup = true
                         checkChanges()
                         refreshThemeSignalObserver()
                         updateSettingsList()
@@ -1126,6 +1132,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                     .setTitle(nightModeLabelRes)
                     .setSingleChoiceItems(nightModeTitles, pendingNightMode!!.value) { dialog, which ->
                         pendingNightMode = Settings.NightMode.fromInt(which)!!
+                        if (pendingNightMode == Settings.NightMode.SYSTEM_SIGNAL) focusThemeSignalGroup = true
                         if (pendingNightMode != Settings.NightMode.LOCATION) restoreNightMode = pendingNightMode!!
                         checkChanges()
                         dialog.dismiss()
@@ -1313,8 +1320,22 @@ class DarkModeFragment : Fragment(), SensorEventListener {
             addCarSignalCalibration(items)
         }
 
+        val focusGroup = focusThemeSignalGroup
+        focusThemeSignalGroup = false
         settingsAdapter.submitList(items) {
             scrollState?.let { recyclerView.layoutManager?.onRestoreInstanceState(it) }
+            if (focusGroup) {
+                val header = items.indexOfFirst { it.stableId == "themeSignal" }
+                val row = items.indexOfFirst { it.stableId == "themeSignalProfile" }
+                if (header >= 0 && row >= 0) {
+                    (recyclerView.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)
+                        ?.scrollToPositionWithOffset(header, 0)
+                    // The row exists only after the scroll has been laid out.
+                    recyclerView.post {
+                        recyclerView.findViewHolderForAdapterPosition(row)?.itemView?.requestFocus()
+                    }
+                }
+            }
         }
     }
 

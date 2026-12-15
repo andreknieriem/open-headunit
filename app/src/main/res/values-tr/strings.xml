@@ -2021,13 +2021,13 @@
     <string name="hide_exit_button_summary">Android Auto\'dan durum çubuğundaki araca dönüş okunu gizlemesini iste.</string>
     <string name="hide_exit_button_help">Android Auto\'dan çubuğun üstündeki araca dönüş ok düğmesini göstermemesini ister (GAL 5.0+). Sonraki bağlantıda geçerli olur.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
-    <string name="device_specific_model_topway">Topway</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_lynk_co_wifi">Bu ana ünite için Wi-Fi\'ı düzelt</string>
     <string name="device_specific_lynk_co_wifi_summary">Bu uygulamanın ana ünitenin dahili Wi-Fi\'ı ile çalışmasını sağlar.</string>
     <string name="device_specific_lynk_co_wifi_help">Yalnızca Lynk &amp; Co 09 üzerinde test edildi.</string>
-    <string name="device_specific_topway_audio_handback">Hoparlörleri Topway ekranından geri al</string>
-    <string name="device_specific_topway_audio_handback_summary">Dönüşte üniteden hoparlörleri ister. Android Auto ana ekrana atlıyorsa kapatın.</string>
-    <string name="device_specific_topway_audio_handback_help">Topway ünitelerinde orijinal araç ekranı kapandıktan sonra da hoparlörleri tutar. Bu seçenek açıkken Open Headunit, Android Auto öne her geldiğinde üniteden hoparlörleri geri vermesini ister. Bazı üretici yazılımı sürümleri bu istekte ana ekranı da açar, bu yüzden Android Auto ekrandan çıkıp durur. Yalnızca orijinal ekrandan sonra ses araçta kalıyorsa açın.</string>
+    <string name="device_specific_tengshi_sound">Android Auto\'dan ses gelmemesini düzelt</string>
+    <string name="device_specific_tengshi_sound_summary">Ünitenin sesini radyodan Android Auto\'ya geçirir.</string>
+    <string name="device_specific_tengshi_sound_help">Android Auto bağlandığı hâlde ses gelmiyorsa veya radyo çalmaya devam ediyorsa açın. Android Auto her açıldığında Open Headunit ünitenin sesini Android\'e geçirir. Aracın kendi Bluetooth\'u üzerinden dinliyorsanız kapalı bırakın.</string>
     <string name="carplay_native_wireless_listening">Kablosuz: dinleniyor</string>
     <string name="carplay_native_wireless_connected">Kablosuz: bağlı</string>
     <string name="carplay_native_wireless_bt_mac_hint">Kablosuz: Bluetooth MAC Android tarafından gizleniyor — Ayarlar\'da Bluetooth Adresini girin</string>

@@ -2024,13 +2024,13 @@
     <string name="hide_exit_button_summary">Cere Android Auto să ascundă săgeata de revenire la mașină.</string>
     <string name="hide_exit_button_help">Cere Android Auto să nu afișeze butonul cu săgeata de revenire la mașină în partea de sus a barei (GAL 5.0+). Se aplică la următoarea conectare.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
-    <string name="device_specific_model_topway">Topway</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_lynk_co_wifi">Repară Wi-Fi pentru această unitate</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite aplicației să folosească Wi-Fi-ul intern al unității.</string>
     <string name="device_specific_lynk_co_wifi_help">Testat doar pe Lynk &amp; Co 09.</string>
-    <string name="device_specific_topway_audio_handback">Preia difuzoarele de la ecranul Topway</string>
-    <string name="device_specific_topway_audio_handback_summary">Cere difuzoarele la revenire. Oprește dacă Android Auto sare la start.</string>
-    <string name="device_specific_topway_audio_handback_help">La unitățile Topway, ecranul original al mașinii păstrează difuzoarele după ce se închide. Când opțiunea este activă, Open Headunit cere unității să le returneze de fiecare dată când Android Auto trece în prim-plan. Unele versiuni de firmware deschid și ecranul principal la această cerere, așa că Android Auto continuă să părăsească ecranul. Activeaz-o doar dacă sunetul rămâne în mașină după ecranul original.</string>
+    <string name="device_specific_tengshi_sound">Remediază lipsa sunetului Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Comută sunetul unității de la radio la Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Activează opțiunea dacă Android Auto se conectează, dar nu auzi niciun sunet, sau dacă radioul continuă să cânte. La fiecare deschidere a Android Auto, Open Headunit comută sunetul unității pe Android. Las-o dezactivată dacă asculți prin Bluetooth-ul propriu al mașinii.</string>
     <string name="carplay_native_wireless_listening">Wireless: în așteptare</string>
     <string name="carplay_native_wireless_connected">Wireless: conectat</string>
     <string name="carplay_native_wireless_bt_mac_hint">Wireless: adresa MAC Bluetooth este ascunsă de Android — setează Adresa Bluetooth în Setări</string>

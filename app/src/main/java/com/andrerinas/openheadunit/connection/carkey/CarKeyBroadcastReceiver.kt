@@ -54,7 +54,7 @@ class CarKeyBroadcastReceiver : BroadcastReceiver(), CarKeyReceiver {
                 || action == "cn.kuwo.kwmusicauto.action.MEDIA_BUTTON"
 
         /**
-         * Topway MainUI fires irkeyDown, never irkeyUp, with its own ids 45/46 on a track skip. Android
+         * Tengshi MainUI fires irkeyDown, never irkeyUp, with its own ids 45/46 on a track skip. Android
          * Auto reads them as Q/R held down and shows the focus cursor; the real key arrives as a key event.
          */
         internal fun leftToMainUi(action: String, keyCode: Int, mainUiPresent: Boolean): Boolean =
@@ -124,7 +124,7 @@ class CarKeyBroadcastReceiver : BroadcastReceiver(), CarKeyReceiver {
         })
 
         if (leftToMainUi(action, intent.getIntExtra("keyCode", -1), TsMainUiAudioChannel.isPresent(context))) {
-            AppLog.i("CarKeyReceiver: Leaving $action ${intent.getIntExtra("keyCode", -1)} to Topway MainUI, the real key arrives as a key event")
+            AppLog.i("CarKeyReceiver: Leaving $action ${intent.getIntExtra("keyCode", -1)} to Tengshi MainUI, the real key arrives as a key event")
             return
         }
 

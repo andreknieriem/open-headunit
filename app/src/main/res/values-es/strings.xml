@@ -2035,13 +2035,13 @@
     <string name="hide_exit_button_summary">Pedir a Android Auto que oculte la flecha para volver al coche.</string>
     <string name="hide_exit_button_help">Pide a Android Auto que no muestre el botón de flecha para volver al coche en la parte superior de la barra (GAL 5.0+). Se aplica en la próxima conexión.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
-    <string name="device_specific_model_topway">Topway</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_lynk_co_wifi">Corregir Wi-Fi para esta unidad</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que la app use el Wi-Fi interno de la unidad principal.</string>
     <string name="device_specific_lynk_co_wifi_help">Probado solo en Lynk &amp; Co 09.</string>
-    <string name="device_specific_topway_audio_handback">Recuperar los altavoces de la pantalla Topway</string>
-    <string name="device_specific_topway_audio_handback_summary">Pide los altavoces al volver. Desactívalo si Android Auto salta al inicio.</string>
-    <string name="device_specific_topway_audio_handback_help">En las unidades Topway, la pantalla original del auto conserva los altavoces después de cerrarse. Con esta opción activada, Open Headunit le pide a la unidad que los devuelva cada vez que Android Auto pasa al primer plano. Algunas versiones de firmware también abren la pantalla de inicio con esta solicitud, así que Android Auto sigue saliendo de la pantalla. Actívala solo si el sonido se queda en el auto después de la pantalla original.</string>
+    <string name="device_specific_tengshi_sound">Corregir la falta de sonido de Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Cambia el sonido de la unidad de la radio a Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Activa esta opción si Android Auto se conecta pero no escuchas nada, o si la radio sigue sonando. Cada vez que se abre Android Auto, Open Headunit cambia el sonido de la unidad a Android. Déjala desactivada si escuchas por el Bluetooth propio del auto.</string>
     <string name="carplay_native_wireless_listening">Inalámbrico: escuchando</string>
     <string name="carplay_native_wireless_connected">Inalámbrico: conectado</string>
     <string name="carplay_native_wireless_bt_mac_hint">Inalámbrico: Android oculta la MAC Bluetooth — configura la dirección Bluetooth en Ajustes</string>

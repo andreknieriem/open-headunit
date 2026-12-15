@@ -2056,13 +2056,13 @@
     <string name="hide_exit_button_summary">Попросити Android Auto сховати стрілку повернення до авто.</string>
     <string name="hide_exit_button_help">Просить Android Auto не показувати кнопку зі стрілкою повернення до системи авто вгорі панелі (GAL 5.0+). Застосується під час наступного підключення.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
-    <string name="device_specific_model_topway">Topway</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_lynk_co_wifi">Виправити Wi-Fi для цього головного пристрою</string>
     <string name="device_specific_lynk_co_wifi_summary">Дозволяє додатку працювати із вбудованим Wi-Fi пристрою.</string>
     <string name="device_specific_lynk_co_wifi_help">Перевірено лише на Lynk &amp; Co 09.</string>
-    <string name="device_specific_topway_audio_handback">Забирати динаміки в екрана Topway</string>
-    <string name="device_specific_topway_audio_handback_summary">При поверненні просить динаміки. Вимкніть, якщо Android Auto йде на головний.</string>
-    <string name="device_specific_topway_audio_handback_help">На пристроях Topway штатний екран авто тримає динаміки після закриття. Коли опцію ввімкнено, Open Headunit просить пристрій повернути їх щоразу, коли Android Auto виходить на передній план. Деякі версії прошивки під час цього запиту також відкривають головний екран, тому Android Auto постійно полишає екран. Вмикайте, лише якщо після штатного екрана звук залишається в авто.</string>
+    <string name="device_specific_tengshi_sound">Виправити відсутність звуку Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Перемикає звук пристрою з радіо на Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Увімкніть, якщо Android Auto під’єднується, але звуку немає, або якщо радіо продовжує грати. Під час кожного відкриття Android Auto застосунок Open Headunit перемикає звук пристрою на Android. Залиште вимкненим, якщо слухаєте через власний Bluetooth автомобіля.</string>
     <string name="carplay_native_wireless_listening">Бездротово: очікування</string>
     <string name="carplay_native_wireless_connected">Бездротово: підключено</string>
     <string name="carplay_native_wireless_bt_mac_hint">Бездротово: Android приховує Bluetooth MAC — вкажіть адресу Bluetooth у Налаштуваннях</string>

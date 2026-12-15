@@ -2026,13 +2026,13 @@
     <string name="hide_exit_button_summary">Pedir ao Android Auto para ocultar a seta de retorno ao carro.</string>
     <string name="hide_exit_button_help">Pede ao Android Auto para não exibir o botão de seta de retorno ao carro no topo da barra (GAL 5.0+). Aplica-se na próxima conexão.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
-    <string name="device_specific_model_topway">Topway</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_lynk_co_wifi">Corrigir Wi-Fi para esta central</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que o app use o Wi-Fi interno da central multimídia.</string>
     <string name="device_specific_lynk_co_wifi_help">Testado apenas no Lynk &amp; Co 09.</string>
-    <string name="device_specific_topway_audio_handback">Retomar os alto-falantes da tela Topway</string>
-    <string name="device_specific_topway_audio_handback_summary">Pede os alto-falantes ao voltar. Desative se o Android Auto pular para o início.</string>
-    <string name="device_specific_topway_audio_handback_help">Em unidades Topway, a tela original do carro mantém os alto-falantes depois de fechar. Com esta opção ativada, o Open Headunit pede à unidade que os devolva sempre que o Android Auto vai para o primeiro plano. Algumas versões de firmware também abrem a tela inicial com esse pedido, e o Android Auto continua saindo da tela. Ative somente se o som ficar no carro depois da tela original.</string>
+    <string name="device_specific_tengshi_sound">Corrigir a falta de som do Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Muda o som da unidade do rádio para o Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Ative se o Android Auto conectar, mas não houver som, ou se o rádio continuar tocando. Sempre que o Android Auto abre, o Open Headunit muda o som da unidade para o Android. Deixe desativado se você ouve pelo Bluetooth do próprio carro.</string>
     <string name="carplay_native_wireless_listening">Sem fio: aguardando</string>
     <string name="carplay_native_wireless_connected">Sem fio: conectado</string>
     <string name="carplay_native_wireless_bt_mac_hint">Sem fio: MAC Bluetooth oculto pelo Android — defina o Endereço Bluetooth nas Configurações</string>

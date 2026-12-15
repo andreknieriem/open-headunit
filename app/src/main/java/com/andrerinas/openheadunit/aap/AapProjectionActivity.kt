@@ -1590,8 +1590,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         closeCallRaiseEpisode("the projection is back in front")
         AppLog.i("AapProjectionActivity: onResume")
         applyOverlaySettings()
-        // Coming back from the stock car screen on a Topway unit leaves the speakers on the car.
-        // Sends nothing unless the Topway device profile turned the handback on.
+        // Coming back from the stock car screen on a Tengshi unit leaves the speakers on the car.
+        // Sends nothing unless the Tengshi device profile turned the handback on.
         TsMainUiAudioChannel.restore(this, "projection resumed", settings.enableAudioSink)
         showAuxDisplay()
         // Show the one-time rename notice even here, on top of an active projection.

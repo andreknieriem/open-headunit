@@ -2067,13 +2067,13 @@
     <string name="hide_exit_button_summary">Demander à Android Auto de masquer la flèche de retour à la voiture.</string>
     <string name="hide_exit_button_help">Demande à Android Auto de ne pas afficher le bouton flèche de retour à la voiture en haut de la barre (GAL 5.0+). S\'applique à la prochaine connexion.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
-    <string name="device_specific_model_topway">Topway</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_lynk_co_wifi">Corriger le Wi-Fi pour cet autoradio</string>
     <string name="device_specific_lynk_co_wifi_summary">Permet à l\'application d\'utiliser le Wi-Fi interne de l\'autoradio.</string>
     <string name="device_specific_lynk_co_wifi_help">Testé uniquement sur Lynk &amp; Co 09.</string>
-    <string name="device_specific_topway_audio_handback">Reprendre les haut-parleurs à l\'écran Topway</string>
-    <string name="device_specific_topway_audio_handback_summary">Demande les haut-parleurs au retour. Désactivez si Android Auto va à l\'accueil.</string>
-    <string name="device_specific_topway_audio_handback_help">Sur les unités Topway, l\'écran d\'origine du véhicule garde les haut-parleurs après sa fermeture. Si l\'option est activée, Open Headunit demande à l\'unité de les rendre chaque fois qu\'Android Auto passe au premier plan. Certaines versions du firmware ouvrent aussi l\'écran d\'accueil à cette demande, et Android Auto quitte alors sans cesse l\'écran. Activez l\'option seulement si le son reste sur le véhicule après l\'écran d\'origine.</string>
+    <string name="device_specific_tengshi_sound">Corriger l\'absence de son d\'Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Bascule le son de l\'autoradio de la radio vers Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Activez cette option si Android Auto se connecte sans aucun son, ou si la radio continue de jouer. À chaque ouverture d\'Android Auto, Open Headunit bascule le son de l\'autoradio vers Android. Laissez-la désactivée si vous écoutez via le Bluetooth d\'origine du véhicule.</string>
     <string name="carplay_native_wireless_listening">Sans fil : en écoute</string>
     <string name="carplay_native_wireless_connected">Sans fil : connecté</string>
     <string name="carplay_native_wireless_bt_mac_hint">Sans fil : adresse MAC Bluetooth masquée par Android — renseignez l\'adresse Bluetooth dans les paramètres</string>

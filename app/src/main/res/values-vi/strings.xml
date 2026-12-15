@@ -2028,13 +2028,13 @@
     <string name="hide_exit_button_summary">Yêu cầu Android Auto ẩn mũi tên quay lại xe trên thanh trạng thái.</string>
     <string name="hide_exit_button_help">Yêu cầu Android Auto không hiển thị nút mũi tên quay lại xe ở đầu thanh (GAL 5.0+). Áp dụng cho lần kết nối tiếp theo.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
-    <string name="device_specific_model_topway">Topway</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_lynk_co_wifi">Sửa Wi-Fi cho đầu phát này</string>
     <string name="device_specific_lynk_co_wifi_summary">Cho phép ứng dụng hoạt động với Wi-Fi tích hợp của đầu phát.</string>
     <string name="device_specific_lynk_co_wifi_help">Chỉ mới thử nghiệm trên Lynk &amp; Co 09.</string>
-    <string name="device_specific_topway_audio_handback">Lấy lại loa từ màn hình Topway</string>
-    <string name="device_specific_topway_audio_handback_summary">Yêu cầu trả loa khi quay lại. Tắt nếu Android Auto nhảy về màn hình chính.</string>
-    <string name="device_specific_topway_audio_handback_help">Trên thiết bị Topway, màn hình xe gốc vẫn giữ loa sau khi đóng. Khi bật, Open Headunit yêu cầu thiết bị trả loa mỗi lần Android Auto lên trước. Một số phiên bản firmware cũng mở màn hình chính khi nhận yêu cầu này, nên Android Auto liên tục rời khỏi màn hình. Chỉ bật khi âm thanh vẫn ở lại xe sau màn hình gốc.</string>
+    <string name="device_specific_tengshi_sound">Khắc phục Android Auto không có tiếng</string>
+    <string name="device_specific_tengshi_sound_summary">Chuyển âm thanh của thiết bị từ radio sang Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Bật nếu Android Auto đã kết nối nhưng không có tiếng, hoặc nếu radio vẫn phát. Mỗi khi Android Auto mở, Open Headunit chuyển âm thanh của thiết bị sang Android. Hãy để tắt nếu bạn nghe qua Bluetooth của chính chiếc xe.</string>
     <string name="carplay_native_wireless_listening">Không dây: đang chờ</string>
     <string name="carplay_native_wireless_connected">Không dây: đã kết nối</string>
     <string name="carplay_native_wireless_bt_mac_hint">Không dây: Android ẩn địa chỉ MAC Bluetooth — hãy nhập Địa chỉ Bluetooth trong Cài đặt</string>

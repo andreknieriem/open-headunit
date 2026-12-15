@@ -2027,13 +2027,13 @@
     <string name="hide_exit_button_summary">Poproś Android Auto o ukrycie strzałki powrotu do auta na pasku stanu.</string>
     <string name="hide_exit_button_help">Prosi Android Auto o niepokazywanie przycisku strzałki powrotu do auta na górze paska (GAL 5.0+). Zacznie działać przy następnym połączeniu.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
-    <string name="device_specific_model_topway">Topway</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_lynk_co_wifi">Napraw Wi-Fi dla tej jednostki</string>
     <string name="device_specific_lynk_co_wifi_summary">Pozwala aplikacji korzystać z wbudowanego Wi-Fi jednostki.</string>
     <string name="device_specific_lynk_co_wifi_help">Przetestowano tylko na Lynk &amp; Co 09.</string>
-    <string name="device_specific_topway_audio_handback">Przejmij głośniki od ekranu Topway</string>
-    <string name="device_specific_topway_audio_handback_summary">Przy powrocie prosi o głośniki. Wyłącz, gdy Android Auto skacze do ekranu start.</string>
-    <string name="device_specific_topway_audio_handback_help">W jednostkach Topway fabryczny ekran samochodu zatrzymuje głośniki po zamknięciu. Gdy opcja jest włączona, Open Headunit prosi jednostkę o ich zwrot za każdym razem, gdy Android Auto przechodzi na pierwszy plan. Niektóre wersje firmware\'u otwierają przy tej prośbie także ekran główny, więc Android Auto stale opuszcza ekran. Włącz tylko wtedy, gdy dźwięk po fabrycznym ekranie zostaje w samochodzie.</string>
+    <string name="device_specific_tengshi_sound">Napraw brak dźwięku Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Przełącza dźwięk stacji z radia na Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Włącz, jeśli Android Auto łączy się, ale nie słychać dźwięku, albo jeśli radio nadal gra. Przy każdym otwarciu Android Auto aplikacja Open Headunit przełącza dźwięk stacji na Androida. Pozostaw wyłączone, jeśli słuchasz przez własny Bluetooth samochodu.</string>
     <string name="carplay_native_wireless_listening">Bezprzewodowo: nasłuchiwanie</string>
     <string name="carplay_native_wireless_connected">Bezprzewodowo: połączono</string>
     <string name="carplay_native_wireless_bt_mac_hint">Bezprzewodowo: Android ukrywa adres MAC Bluetooth — wpisz adres Bluetooth w Ustawieniach</string>

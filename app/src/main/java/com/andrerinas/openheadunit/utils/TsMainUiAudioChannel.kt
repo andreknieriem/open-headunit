@@ -11,7 +11,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * Topway units with `com.ts.MainUI` move the speakers to the car while its stock screen shows. Work
+ * Tengshi units with `com.ts.MainUI` move the speakers to the car while its stock screen shows. Work
  * mode 0 hands them back to Android. This sets it through MainUI's service, because the
  * `CLOSEMEDIA` broadcast also starts HOME on some builds and throws the projection off.
  */
@@ -27,7 +27,7 @@ object TsMainUiAudioChannel {
     /** MainUI can still be closing its own screen when the projection resumes, so check once more. */
     private const val SECOND_CHECK_DELAY_MS = 1000L
 
-    /** Set by [com.andrerinas.openheadunit.device.TopwayAudioHandbackHack] while it runs. */
+    /** Set by [com.andrerinas.openheadunit.device.TengshiAudioHandbackHack] while it runs. */
     @Volatile internal var handbackEnabled = false
     @Volatile private var present: Boolean? = null
     /** MainUI can be slow to answer, so no call to it runs on the main thread. */

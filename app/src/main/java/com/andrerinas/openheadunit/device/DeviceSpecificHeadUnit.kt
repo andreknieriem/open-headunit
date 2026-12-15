@@ -83,21 +83,21 @@ object DeviceProfiles {
             ))
         ),
         DeviceProfile(
-            "topway",
-            R.string.device_specific_model_topway,
+            "tengshi_mainui",
+            R.string.device_specific_model_tengshi,
             listOf(DeviceHackDefinition(
-                id = TopwayAudioHandbackHack.ID,
-                titleResId = R.string.device_specific_topway_audio_handback,
-                descriptionResId = R.string.device_specific_topway_audio_handback_summary,
-                helpResId = R.string.device_specific_topway_audio_handback_help,
-                preferenceKey = "device-specific-topway-audio-handback",
+                id = TengshiAudioHandbackHack.ID,
+                titleResId = R.string.device_specific_tengshi_sound,
+                descriptionResId = R.string.device_specific_tengshi_sound_summary,
+                helpResId = R.string.device_specific_tengshi_sound_help,
+                preferenceKey = "device-specific-tengshi-audio-handback",
                 checkingResId = R.string.device_specific_mcu_checking,
                 unavailableResId = R.string.device_specific_mcu_unavailable,
                 // Nothing to probe: without MainUI the request is never sent.
                 isAvailable = { true },
                 // The projection screen can resume before the session starts, so not PROJECTION_SESSION.
                 scope = DeviceHackScope.SERVICE,
-                create = { _, _ -> TopwayAudioHandbackHack() }
+                create = { _, _ -> TengshiAudioHandbackHack() }
             ))
         )
     )

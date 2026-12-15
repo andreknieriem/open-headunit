@@ -1172,6 +1172,9 @@ Open Headunit предоставляется «как есть» без каки
     <string name="dpi_row_auto_format">Автоматически: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, отправляется как %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto требуется холст не менее 748x450 dp, поэтому %1$d DPI отправляется как %2$d.</string>
+    <string name="dpi_clamped_note_portrait">В портретной ориентации Google Maps в Android Auto игнорирует касания на холсте уже 730 dp, поэтому %1$d DPI отправляется как %2$d.</string>
+    <string name="dpi_portrait_override_note">Отправляется как %1$d DPI. В портретной ориентации выше %2$d DPI Google Maps в Android Auto не принимает касания, а карточка медиа под картой пропадает.</string>
+    <string name="dpi_layout_above_cap">Выше предела касания</string>
     <string name="dpi_floor_override_note">%1$d DPI отправляется так, как выбрано. Выше %2$d DPI холст меньше, чем нужно Android Auto (748x450 dp), и может появиться упрощённый макет.</string>
     <string name="onb_conn_usb_label">USB (или адаптер)</string>
     <string name="onb_connection_self_detail">Автономный режим запускает Android Auto на этом устройстве без телефона.</string>

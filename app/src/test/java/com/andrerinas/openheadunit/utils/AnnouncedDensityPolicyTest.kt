@@ -3,8 +3,10 @@ package com.andrerinas.openheadunit.utils
 import com.andrerinas.openheadunit.aap.protocol.proto.Control
 import com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.Reason
 import com.andrerinas.openheadunit.utils.SystemOptimizer.DisplaySizePreset
+import com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.Note
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,9 +18,10 @@ class AnnouncedDensityPolicyTest {
         stored: Int, preset: DisplaySizePreset, visibleW: Int, visibleH: Int,
         parE4: Int = ProjectionGeometryPolicy.SQUARE_PIXELS_E4, floorOverride: Boolean = false,
         panelW: Int = 0, panelH: Int = 0, autoLayout: DisplayLayoutPolicy.Pane? = null,
-        t: DisplayLayoutPolicy.Thresholds = DisplayLayoutPolicy.Thresholds.DEFAULT
+        t: DisplayLayoutPolicy.Thresholds = DisplayLayoutPolicy.Thresholds.DEFAULT,
+        portraitOverride: Boolean = false
     ) = AnnouncedDensityPolicy.decide(
-        stored, preset, visibleW, visibleH, parE4, floorOverride, panelW, panelH, autoLayout, t
+        stored, preset, visibleW, visibleH, parE4, floorOverride, panelW, panelH, autoLayout, t, portraitOverride
     )
 
     @Test
@@ -244,8 +247,22 @@ class AnnouncedDensityPolicyTest {
     }
 
     @Test
-    fun `the override never lifts the portrait touch cap`() {
-        val d = decide(198, small, 720, 1280, 11111, floorOverride = true)
+    fun `the override lifts the portrait touch cap`() {
+        val d = decide(198, small, 720, 1280, 11111, portraitOverride = true)
+        assertEquals(AnnouncedDensityPolicy.Decision(198, 198, Reason.FLOOR_OVERRIDE), d)
+        assertEquals(
+            "198 (dp canvas 646x1034, requested 198, the 730 dp portrait width floor overridden)",
+            AnnouncedDensityPolicy.describe(d, 720, 1280, 11111)
+        )
+        assertEquals(
+            AnnouncedDensityPolicy.Decision(451, 640, Reason.FLOOR_OVERRIDE),
+            decide(640, small, 1080, 1920, portraitOverride = true)
+        )
+    }
+
+    @Test
+    fun `without the override portrait stays at the touch cap`() {
+        val d = decide(198, small, 720, 1280, 11111)
         assertEquals(AnnouncedDensityPolicy.Decision(175, 198, Reason.PORTRAIT_FLOOR), d)
         assertEquals(
             "175 (dp canvas 731x1170, requested 198, clamped to the 730 dp portrait width floor)",
@@ -254,15 +271,59 @@ class AnnouncedDensityPolicyTest {
     }
 
     @Test
+    fun `a landscape override flag does not lift the portrait cap`() {
+        assertEquals(
+            AnnouncedDensityPolicy.Decision(175, 198, Reason.PORTRAIT_FLOOR),
+            decide(198, small, 720, 1280, 11111, floorOverride = true)
+        )
+        assertEquals(
+            AnnouncedDensityPolicy.Decision(170, 171, Reason.HEIGHT_FLOOR),
+            decide(171, small, 800, 480, portraitOverride = true)
+        )
+    }
+
+    @Test
+    fun `a 2400x1080 panel in FILL mode has a landscape floor of 384 not 307`() {
+        val mode = Settings.VideoFitMode.FILL
+        val (w, h) = AnnouncedDensityPolicy.visibleSize(mode, 2400, 1080, 1920, 1080)
+        val par = AnnouncedDensityPolicy.pixelAspectE4(mode, 2400, 1080, 1920, 1080, 0)
+        assertEquals(1920 to 1080, w to h)
+        assertEquals(
+            AnnouncedDensityPolicy.Decision(384, 450, Reason.HEIGHT_FLOOR),
+            decide(450, small, w, h, par, panelW = 2400, panelH = 1080)
+        )
+    }
+
+    @Test
+    fun `the portrait override limit ends with the narrow layout`() {
+        fun limit(w: Int, h: Int) = AnnouncedDensityPolicy.portraitOverrideLimit(w, h)
+        assertEquals(listOf(225, 338, 406, 451), listOf(limit(720, 960), limit(1080, 1440), limit(1080, 1728), limit(1080, 1920)))
+        for ((w, h) in listOf(720 to 960, 1080 to 1440, 1080 to 1728, 1080 to 1920)) {
+            val l = limit(w, h)
+            for (d in AnnouncedDensityPolicy.portraitMaxDpi(w) + 1..l)
+                assertEquals("$w x $h at $d", DisplayLayoutPolicy.Layout.PORTRAIT_NARROW, DisplayLayoutPolicy.layoutOf(w, h, d))
+            assertNotEquals(DisplayLayoutPolicy.Layout.PORTRAIT_NARROW, DisplayLayoutPolicy.layoutOf(w, h, l + 1))
+        }
+        assertEquals(315, limit(1440, 1280))
+        assertEquals(AnnouncedDensityPolicy.portraitMaxDpi(1440), limit(1440, 1280))
+    }
+
+    @Test
     fun `the override leaves a value under the floor and Automatic alone`() {
-        assertEquals(
-            AnnouncedDensityPolicy.Decision(160, 160, Reason.PORTRAIT),
-            decide(160, small, 720, 1280, 11111, floorOverride = true)
-        )
-        assertEquals(
-            decide(0, small, 720, 1280, 11111),
-            decide(0, small, 720, 1280, 11111, floorOverride = true)
-        )
+        for (flags in listOf(true to false, false to true)) {
+            assertEquals(
+                AnnouncedDensityPolicy.Decision(160, 160, Reason.PORTRAIT),
+                decide(160, small, 720, 1280, 11111, floorOverride = flags.first, portraitOverride = flags.second)
+            )
+            assertEquals(
+                decide(0, small, 720, 1280, 11111),
+                decide(0, small, 720, 1280, 11111, floorOverride = flags.first, portraitOverride = flags.second)
+            )
+        }
+        val pane = DisplayLayoutPolicy.choices(1080, 1920, 236).first().pane
+        val auto = decide(0, small, 1080, 1920, autoLayout = pane)
+        assertEquals(236, auto.announced)
+        assertEquals(auto, decide(0, small, 1080, 1920, autoLayout = pane, portraitOverride = true))
     }
 
     @Test
@@ -350,11 +411,41 @@ class AnnouncedDensityPolicyTest {
     }
 
     @Test
-    fun `only an explicit portrait setting projects in portrait`() {
-        for (o in Settings.ScreenOrientation.values()) {
-            val portrait = o == Settings.ScreenOrientation.PORTRAIT || o == Settings.ScreenOrientation.PORTRAIT_REVERSE
-            assertEquals(o.name, portrait, AnnouncedDensityPolicy.projectsPortrait(o))
+    fun `System and Auto project the way the window is held`() {
+        for (o in listOf(Settings.ScreenOrientation.SYSTEM, Settings.ScreenOrientation.AUTO)) {
+            assertTrue(o.name, AnnouncedDensityPolicy.projectsPortrait(o, windowPortrait = true))
+            assertFalse(o.name, AnnouncedDensityPolicy.projectsPortrait(o, windowPortrait = false))
         }
+        for (held in listOf(true, false)) {
+            for (o in listOf(Settings.ScreenOrientation.PORTRAIT, Settings.ScreenOrientation.PORTRAIT_REVERSE))
+                assertTrue(o.name, AnnouncedDensityPolicy.projectsPortrait(o, held))
+            for (o in listOf(Settings.ScreenOrientation.LANDSCAPE, Settings.ScreenOrientation.LANDSCAPE_REVERSE))
+                assertFalse(o.name, AnnouncedDensityPolicy.projectsPortrait(o, held))
+        }
+    }
+
+    @Test
+    fun `portrait override note state`() {
+        val capped = decide(300, small, 1080, 1920)
+        assertEquals(Note.PORTRAIT_CLAMPED, AnnouncedDensityPolicy.noteFor(300, capped, true))
+        val lifted = decide(300, small, 1080, 1920, portraitOverride = true)
+        assertEquals(Note.PORTRAIT_OVERRIDDEN, AnnouncedDensityPolicy.noteFor(300, lifted, true))
+        val high = decide(640, small, 1080, 1920, portraitOverride = true)
+        assertEquals(451, high.announced)
+        assertEquals(Note.PORTRAIT_OVERRIDDEN, AnnouncedDensityPolicy.noteFor(640, high, true))
+        val atCap = decide(236, small, 1080, 1920, portraitOverride = true)
+        assertEquals(Note.NONE, AnnouncedDensityPolicy.noteFor(236, atCap, true))
+        assertEquals(Note.NONE, AnnouncedDensityPolicy.noteFor(null, lifted, true))
+        assertEquals(Note.CLAMPED, AnnouncedDensityPolicy.noteFor(171, decide(171, small, 800, 480), false))
+        assertEquals(Note.OVERRIDDEN, AnnouncedDensityPolicy.noteFor(171, decide(171, small, 800, 480, floorOverride = true), false))
+    }
+
+    @Test
+    fun `the sketch draws the narrow layout above the cap and stops at the limit`() {
+        fun drawn(d: Int) = AnnouncedDensityPolicy.sketchDensity(864, 1920, true, d)
+        assertEquals(listOf(189, 300, 451), listOf(189, 300, 640).map { drawn(it) })
+        assertEquals(DisplayLayoutPolicy.Layout.PORTRAIT_NARROW, DisplayLayoutPolicy.layoutOf(864, 1920, drawn(300)))
+        assertEquals(640, AnnouncedDensityPolicy.sketchDensity(1920, 1080, false, 640))
     }
 
     @Test
@@ -525,13 +616,13 @@ class AnnouncedDensityPolicyTest {
 
     @Test
     fun `every other case previews as the setting says`() {
-        for (o in Settings.ScreenOrientation.values()) {
-            val expected = AnnouncedDensityPolicy.projectsPortrait(o)
-            assertEquals(o.name, expected, AnnouncedDensityPolicy.previewPortrait(o, 35, 700, multiWindow = false, windowPortrait = !expected))
-            assertEquals(o.name, expected, AnnouncedDensityPolicy.previewPortrait(o, 36, 599, multiWindow = false, windowPortrait = !expected))
+        for (o in Settings.ScreenOrientation.values()) for (held in listOf(true, false)) {
+            val expected = AnnouncedDensityPolicy.projectsPortrait(o, held)
+            assertEquals(o.name, expected, AnnouncedDensityPolicy.previewPortrait(o, 35, 700, multiWindow = false, windowPortrait = held))
+            assertEquals(o.name, expected, AnnouncedDensityPolicy.previewPortrait(o, 36, 599, multiWindow = false, windowPortrait = held))
         }
         for (o in listOf(Settings.ScreenOrientation.AUTO, Settings.ScreenOrientation.SYSTEM)) {
-            assertFalse(o.name, AnnouncedDensityPolicy.previewPortrait(o, 36, 700, multiWindow = false, windowPortrait = true))
+            assertTrue(o.name, AnnouncedDensityPolicy.previewPortrait(o, 36, 700, multiWindow = false, windowPortrait = true))
         }
     }
 }

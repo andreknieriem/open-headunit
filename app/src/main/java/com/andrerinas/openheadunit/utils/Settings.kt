@@ -591,10 +591,22 @@ class Settings(private val context: Context) {
 
     val dpiAutoLayoutPane: DisplayLayoutPolicy.Pane? get() = DisplayLayoutPolicy.Pane.fromStored(dpiAutoLayout)
 
-    /** The DPI screen's "Use anyway": send a stored DPI above the canvas floor (HUIG or portrait) as is. */
+    /** The DPI screen's landscape "Use anyway": send a stored DPI above the HUIG canvas floor as is. */
     var dpiFloorOverride: Boolean
         get() = prefs.getBoolean("dpi-floor-override", false)
         set(value) { prefs.edit().putBoolean("dpi-floor-override", value).apply() }
+
+    /** The DPI screen's "Use anyway" in portrait: send a stored DPI above the touch cap. */
+    var dpiPortraitOverride: Boolean
+        get() = prefs.getBoolean("dpi-portrait-override", false)
+        set(value) { prefs.edit().putBoolean("dpi-portrait-override", value).apply() }
+
+    /** The "Use anyway" flag of one orientation; neither orientation reads the other's. */
+    fun dpiOverride(portrait: Boolean): Boolean = if (portrait) dpiPortraitOverride else dpiFloorOverride
+
+    fun setDpiOverride(portrait: Boolean, value: Boolean) {
+        if (portrait) dpiPortraitOverride = value else dpiFloorOverride = value
+    }
 
     /** The wizard's screen size, a [SystemOptimizer.DisplaySizePreset] name; null until picked. */
     var displaySizePreset: String?

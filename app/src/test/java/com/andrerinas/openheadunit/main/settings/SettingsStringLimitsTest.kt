@@ -200,6 +200,22 @@ class SettingsStringLimitsTest {
     }
 
     @Test
+    fun `every portrait override string exists in every locale`() {
+        val keys = listOf("dpi_clamped_note_portrait", "dpi_portrait_override_note", "dpi_layout_above_cap")
+        val bad = mutableListOf<String>()
+        val dirs = listOf(File(res, "values")) + localeDirs().filter { "dpi_floor_override_note" in strings(File(it, "strings.xml")) }
+        dirs.forEach { dir ->
+            val have = strings(File(dir, "strings.xml"))
+            keys.forEach { if (it !in have) bad.add("${dir.name}: $it missing") }
+            listOf("dpi_clamped_note_portrait", "dpi_portrait_override_note").forEach { key ->
+                val text = have[key] ?: return@forEach
+                if (!text.contains("%1\$d") || !text.contains("%2\$d")) bad.add("${dir.name}: $key lost a placeholder")
+            }
+        }
+        assertTrue("portrait override strings (${bad.size}): ${bad.take(30)}", bad.isEmpty())
+    }
+
+    @Test
     fun `the experimental label is gone from the AAC and AAudio strings`() {
         val keys = listOf("use_aac_audio_description", "use_aac_audio_summary", "aaudio_output")
         val bad = mutableListOf<String>()

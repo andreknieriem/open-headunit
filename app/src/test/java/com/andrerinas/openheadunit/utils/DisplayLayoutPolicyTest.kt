@@ -178,7 +178,22 @@ class DisplayLayoutPolicyTest {
             assertEquals(clamp, choices[0].high)
         }
         assertEquals(236, DisplayLayoutPolicy.sliderMax(true, 236))
+        assertEquals(451, DisplayLayoutPolicy.sliderMax(true, 236, 451))
         assertEquals(DisplayLayoutPolicy.SLIDER_MAX, DisplayLayoutPolicy.sliderMax(false, 236))
+        assertEquals(DisplayLayoutPolicy.SLIDER_MAX, DisplayLayoutPolicy.sliderMax(false, 236, null))
+        assertTrue(DisplayLayoutPolicy.sizeSteps(DisplayLayoutPolicy.choices(1080, 1920, 236)[0]).all { it <= 236 })
+    }
+
+    @Test
+    fun `above the cap no card is checked`() {
+        for (d in listOf(237, 300, 451, 640)) {
+            assertTrue("$d", DisplayLayoutPolicy.aboveCap(true, 236, d))
+            assertNull("$d", DisplayLayoutPolicy.checkedPane(Pane.MAP_OVER_MEDIA, true, 236, d))
+        }
+        assertEquals(false, DisplayLayoutPolicy.aboveCap(true, 236, 236))
+        assertEquals(Pane.MAP_OVER_MEDIA, DisplayLayoutPolicy.checkedPane(Pane.MAP_OVER_MEDIA, true, 236, 236))
+        assertEquals(false, DisplayLayoutPolicy.aboveCap(false, 236, 640))
+        assertEquals(Pane.ONE_APP, DisplayLayoutPolicy.checkedPane(Pane.ONE_APP, false, 236, 640))
     }
 
     @Test

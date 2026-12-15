@@ -119,8 +119,16 @@ object DisplayLayoutPolicy {
         return if (auto != null && all.any { it.pane == auto }) auto else all.firstOrNull()?.pane
     }
 
-    /** In portrait the slider stops at the touch cap. */
-    fun sliderMax(portrait: Boolean, clamp: Int): Int = if (portrait) maxOf(SLIDER_MIN, clamp) else SLIDER_MAX
+    /** In portrait the slider stops at the touch cap, or at [overrideLimit] on a screen that offers "Use anyway". */
+    fun sliderMax(portrait: Boolean, clamp: Int, overrideLimit: Int? = null): Int =
+        if (portrait) maxOf(SLIDER_MIN, overrideLimit ?: clamp) else SLIDER_MAX
+
+    /** True above the portrait touch cap, where no card names the layout and no card is checked. */
+    fun aboveCap(portrait: Boolean, clamp: Int, d: Int): Boolean = portrait && d > clamp
+
+    /** The card to check for a pick at [d]. */
+    fun checkedPane(pane: Pane?, portrait: Boolean, clamp: Int, d: Int): Pane? =
+        if (aboveCap(portrait, clamp, d)) null else pane
 
     /**
      * What a Save writes, each value null when it does not change. A confirmed, untouched Auto

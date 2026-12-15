@@ -1149,6 +1149,9 @@
     <string name="dpi_row_auto_format">자동: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, 전송값 %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto에는 최소 748x450 dp 캔버스가 필요하므로 %1$d DPI가 %2$d(으)로 전송됩니다.</string>
+    <string name="dpi_clamped_note_portrait">세로 모드에서 Android Auto의 Google Maps는 730 dp보다 좁은 캔버스에서 터치를 무시하므로 %1$d DPI가 %2$d(으)로 전송됩니다.</string>
+    <string name="dpi_portrait_override_note">%1$d DPI로 전송됩니다. 세로 모드에서 %2$d DPI를 넘으면 Android Auto의 Google Maps가 터치를 받지 않고 지도 아래 미디어 카드도 사라집니다.</string>
+    <string name="dpi_layout_above_cap">터치 한계 초과</string>
     <string name="dpi_floor_override_note">%1$d DPI는 선택한 값 그대로 전송됩니다. %2$d DPI를 넘으면 캔버스가 Android Auto에 필요한 748x450 dp보다 작아져 축소된 레이아웃이 표시될 수 있습니다.</string>
     <string name="connection_kind_all">모두</string>
     <string name="onb_connection_all_detail">USB와 Wi-Fi 설정을 모두 표시합니다.</string>

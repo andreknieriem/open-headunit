@@ -2051,7 +2051,11 @@
     <string name="home_wifi_hotspot_hint">Ist der Hotspot des Handys an?</string>
     <string name="home_wifi_off_hint">Zum Verbinden einschalten</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_topway">Topway</string>
     <string name="device_specific_lynk_co_wifi">WLAN für diese Headunit beheben</string>
     <string name="device_specific_lynk_co_wifi_summary">Ermöglicht der App die Nutzung des internen WLANs der Headunit.</string>
     <string name="device_specific_lynk_co_wifi_help">Nur auf Lynk &amp; Co 09 getestet.</string>
+    <string name="device_specific_topway_audio_handback">Lautsprecher vom Topway-Bildschirm zurückholen</string>
+    <string name="device_specific_topway_audio_handback_summary">Holt bei Rückkehr die Lautsprecher. Aus, wenn Android Auto zum Start springt.</string>
+    <string name="device_specific_topway_audio_handback_help">Bei Topway-Geräten behält der Original-Fahrzeugbildschirm die Lautsprecher, nachdem er geschlossen wurde. Ist die Option an, bittet Open Headunit das Gerät jedes Mal um die Rückgabe, wenn Android Auto in den Vordergrund kommt. Manche Firmware-Versionen öffnen bei dieser Anfrage auch den Startbildschirm, sodass Android Auto immer wieder verlassen wird. Aktiviere die Option nur, wenn der Ton nach dem Original-Bildschirm im Fahrzeug bleibt.</string>
 </resources>

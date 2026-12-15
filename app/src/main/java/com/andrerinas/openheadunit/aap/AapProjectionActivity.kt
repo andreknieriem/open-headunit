@@ -1591,8 +1591,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         AppLog.i("AapProjectionActivity: onResume")
         applyOverlaySettings()
         // Coming back from the stock car screen on a Topway unit leaves the speakers on the car.
-        // Only ask MainUI for Android audio when Audio Sink is enabled; when audio stays on OEM
-        // car Bluetooth, sending CLOSEMEDIA forces iDrive/NTG5.2 to switch away to AUX/radio.
+        // Sends nothing unless the Topway device profile turned the handback on.
         TsMainUiAudioChannel.restore(this, "projection resumed", settings.enableAudioSink)
         showAuxDisplay()
         // Show the one-time rename notice even here, on top of an active projection.

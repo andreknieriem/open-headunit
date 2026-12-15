@@ -2070,9 +2070,13 @@
     <string name="hide_exit_button_summary">Android Auto से स्टेटस बार में कार पर लौटने का तीर छिपाने को कहें।</string>
     <string name="hide_exit_button_help">Android Auto से रेल के शीर्ष पर कार पर लौटने का तीर बटन न दिखाने का अनुरोध करता है (GAL 5.0+)। अगले कनेक्शन पर लागू होता है।</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_topway">Topway</string>
     <string name="device_specific_lynk_co_wifi">इस हेड यूनिट के लिए Wi-Fi ठीक करें</string>
     <string name="device_specific_lynk_co_wifi_summary">इस ऐप को हेड यूनिट के आंतरिक Wi-Fi के साथ काम करने देता है।</string>
     <string name="device_specific_lynk_co_wifi_help">केवल Lynk &amp; Co 09 पर परीक्षण किया गया।</string>
+    <string name="device_specific_topway_audio_handback">Topway स्क्रीन से स्पीकर वापस लें</string>
+    <string name="device_specific_topway_audio_handback_summary">लौटने पर यूनिट से स्पीकर माँगता है। Android Auto होम पर चला जाए तो बंद करें।</string>
+    <string name="device_specific_topway_audio_handback_help">Topway यूनिट पर, कार की मूल स्क्रीन बंद होने के बाद भी स्पीकर अपने पास रखती है। चालू होने पर, Android Auto के सामने आने पर हर बार Open Headunit यूनिट से स्पीकर लौटाने को कहता है। कुछ फ़र्मवेयर इस अनुरोध पर होम स्क्रीन भी खोल देते हैं, जिससे Android Auto बार-बार स्क्रीन छोड़ देता है। इसे तभी चालू करें जब मूल स्क्रीन के बाद आवाज़ कार में ही रह जाए।</string>
     <string name="carplay_native_wireless_listening">वायरलेस: प्रतीक्षा में</string>
     <string name="carplay_native_wireless_connected">वायरलेस: कनेक्टेड</string>
     <string name="carplay_native_wireless_bt_mac_hint">वायरलेस: Android द्वारा Bluetooth MAC छिपाया गया — सेटिंग्स में Bluetooth पता दर्ज करें</string>

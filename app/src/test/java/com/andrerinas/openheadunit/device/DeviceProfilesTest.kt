@@ -3,6 +3,7 @@ package com.andrerinas.openheadunit.device
 import android.content.Context
 import android.content.SharedPreferences
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.utils.TsMainUiAudioChannel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -63,6 +64,28 @@ class DeviceProfilesTest {
         val spec = DeviceProfiles.enabledHacks(mock(), settings).single()
         assertEquals(DeviceHackScope.SERVICE, spec.scope)
         assertTrue(store["device-specific-lynk-co-wifi-ipcp"] as Boolean)
+    }
+
+    // #1431: some MainUI builds start HOME on the request, so it needs the profile and its switch.
+    @Test
+    fun `Topway speaker request is off by default and follows its switch before any projection`() {
+        val store = mutableMapOf<String, Any>()
+        val settings = settings(store)
+        settings.modelKey = "topway"
+        assertTrue(DeviceProfiles.enabledHacks(mock(), settings).isEmpty())
+        assertFalse(TsMainUiAudioChannel.handbackEnabled)
+
+        settings.setEnabled(DeviceProfiles.selected(settings).hacks.single(), true)
+        val manager = DeviceHackManager(mock())
+        try {
+            manager.reconcile(DeviceProfiles.enabledHacks(mock(), settings), projectionActive = false)
+            assertTrue(TsMainUiAudioChannel.handbackEnabled)
+            settings.modelKey = "none"
+            manager.reconcile(DeviceProfiles.enabledHacks(mock(), settings), projectionActive = false)
+            assertFalse(TsMainUiAudioChannel.handbackEnabled)
+        } finally {
+            manager.stop()
+        }
     }
 
     @Test

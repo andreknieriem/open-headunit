@@ -2025,9 +2025,13 @@
     <string name="hide_exit_button_summary">اطلب من Android Auto إخفاء سهم العودة إلى السيارة في شريط الحالة.</string>
     <string name="hide_exit_button_help">يطلب من Android Auto عدم إظهار زر سهم العودة إلى السيارة في أعلى الشريط (GAL 5.0+). يطبّق عند الاتصال التالي.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_topway">Topway</string>
     <string name="device_specific_lynk_co_wifi">إصلاح Wi-Fi لهذه الوحدة الرئيسية</string>
     <string name="device_specific_lynk_co_wifi_summary">يتيح لهذا التطبيق العمل مع شبكة Wi-Fi الداخلية للوحدة.</string>
     <string name="device_specific_lynk_co_wifi_help">تم اختباره على Lynk &amp; Co 09 فقط.</string>
+    <string name="device_specific_topway_audio_handback">استعادة السماعات من شاشة Topway</string>
+    <string name="device_specific_topway_audio_handback_summary">يطلب السماعات من الجهاز عند العودة. أوقفه إذا عاد Android Auto للرئيسية.</string>
+    <string name="device_specific_topway_audio_handback_help">في أجهزة Topway، تبقي الشاشة الأصلية للسيارة السماعات بعد إغلاقها. عند التشغيل، يطلب Open Headunit من الجهاز إعادتها في كل مرة يظهر فيها Android Auto. بعض إصدارات البرنامج الثابت تفتح الشاشة الرئيسية عند هذا الطلب، فيغادر Android Auto الشاشة باستمرار. شغّل هذا الخيار فقط إذا بقي الصوت في السيارة بعد الشاشة الأصلية.</string>
     <string name="carplay_native_wireless_listening">لاسلكي: جاهز للاستقبال</string>
     <string name="carplay_native_wireless_connected">لاسلكي: متصل</string>
     <string name="carplay_native_wireless_bt_mac_hint">لاسلكي: عنوان Bluetooth MAC مخفي بواسطة Android — أدخل عنوان Bluetooth في الإعدادات</string>

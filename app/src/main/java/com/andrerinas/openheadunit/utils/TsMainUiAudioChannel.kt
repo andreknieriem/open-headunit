@@ -7,8 +7,9 @@ import android.os.Looper
 
 /**
  * Topway units with `com.ts.MainUI` move the speakers to the car while its stock screen shows, and
- * move them back only for MainUI's own apps. `forfan.intent.action.CLOSEMEDIA` with the int `mode` 1
- * hands them back to Android without opening MainUI's launcher.
+ * move them back only for MainUI's own apps. `forfan.intent.action.CLOSEMEDIA` hands them back, but
+ * some MainUI builds also start HOME on it, which throws the projection off. So it is opt-in, through
+ * the Topway device profile.
  */
 object TsMainUiAudioChannel {
 
@@ -19,6 +20,8 @@ object TsMainUiAudioChannel {
     /** MainUI can still be closing its own screen when the projection resumes, so ask once more. */
     private const val RETRY_DELAY_MS = 1000L
 
+    /** Set by [com.andrerinas.openheadunit.device.TopwayAudioHandbackHack] while it runs. */
+    @Volatile internal var handbackEnabled = false
     @Volatile private var present: Boolean? = null
     private val handler: Handler by lazy { Handler(Looper.getMainLooper()) }
     @Volatile private var retryPending = false
@@ -28,16 +31,15 @@ object TsMainUiAudioChannel {
     }.isSuccess.also { present = it }
 
     /**
-     * Only ask MainUI for Android speakers when Open Headunit itself outputs audio (Audio Sink on).
-     * When audio stays on the car's own Bluetooth / OEM system, sending `CLOSEMEDIA` forces OEM
-     * interfaces (e.g. BMW iDrive, Mercedes NTG5.2) to switch away from car Bluetooth to AUX/radio.
+     * Ask only when the user turned the handback on and this app plays the audio (Audio Sink on).
+     * With Audio Sink off, `CLOSEMEDIA` moves OEM systems (iDrive, NTG5.2) off car Bluetooth.
      */
-    internal fun shouldRestore(mainUiPresent: Boolean, audioSinkEnabled: Boolean): Boolean =
-        mainUiPresent && audioSinkEnabled
+    internal fun shouldRestore(mainUiPresent: Boolean, audioSinkEnabled: Boolean, handbackEnabled: Boolean): Boolean =
+        mainUiPresent && audioSinkEnabled && handbackEnabled
 
-    /** Asks MainUI to hand the speakers back to Android when Audio Sink is enabled. */
+    /** Asks MainUI to hand the speakers back to Android, when [shouldRestore] allows it. */
     fun restore(context: Context, reason: String, audioSinkEnabled: Boolean) {
-        if (!shouldRestore(isPresent(context), audioSinkEnabled)) return
+        if (!shouldRestore(isPresent(context), audioSinkEnabled, handbackEnabled)) return
         val app = context.applicationContext
         send(app)
         retryPending = true

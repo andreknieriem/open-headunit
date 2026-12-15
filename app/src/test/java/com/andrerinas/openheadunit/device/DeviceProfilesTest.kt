@@ -66,7 +66,7 @@ class DeviceProfilesTest {
         assertTrue(store["device-specific-lynk-co-wifi-ipcp"] as Boolean)
     }
 
-    // #1431: some MainUI builds start HOME on the request, so it needs the profile and its switch.
+    // #1379: the request moves some units off car Bluetooth, so it needs the profile and its switch.
     @Test
     fun `Topway speaker request is off by default and follows its switch before any projection`() {
         val store = mutableMapOf<String, Any>()

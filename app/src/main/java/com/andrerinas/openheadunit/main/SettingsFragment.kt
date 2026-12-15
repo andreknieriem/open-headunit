@@ -456,7 +456,8 @@ class SettingsFragment : Fragment() {
         // Applied once the list is rendered (see renderSettings). Restoring it onto the still
         // empty list lost the position, so after a recreate (e.g. saving the theme) the screen
         // jumped back to the first group.
-        restoredScroll = savedInstanceState?.getParcelable("recycler_scroll")
+        restoredScroll = savedInstanceState?.getParcelable("recycler_scroll") ?: carriedScroll
+        carriedScroll = null
 
         setupHeader(view)
 
@@ -486,11 +487,22 @@ class SettingsFragment : Fragment() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        if (::settingsRecyclerView.isInitialized) {
-            settingsRecyclerView.layoutManager?.onSaveInstanceState()?.let {
-                outState.putParcelable("recycler_scroll", it)
-            }
+        // While a sub-screen is open this view is destroyed; use the position kept then.
+        val state = (if (view != null && ::settingsRecyclerView.isInitialized)
+            settingsRecyclerView.layoutManager?.onSaveInstanceState() else null) ?: lastScroll
+        state?.let {
+            outState.putParcelable("recycler_scroll", it)
+            carriedScroll = it
         }
+    }
+
+    private var lastScroll: android.os.Parcelable? = null
+
+    override fun onDestroyView() {
+        if (::settingsRecyclerView.isInitialized && settingsRecyclerView.childCount > 0) {
+            lastScroll = settingsRecyclerView.layoutManager?.onSaveInstanceState()
+        }
+        super.onDestroyView()
     }
 
     private var restoredScroll: android.os.Parcelable? = null
@@ -5759,6 +5771,15 @@ class SettingsFragment : Fragment() {
 
     companion object {
         private val SAVE_ITEM_ID = 1001
+
+        /**
+         * List position carried across an activity recreate. SettingsActivity rebuilds its nav
+         * graph on recreate, which starts a fresh instance of this fragment without its saved
+         * state, so the position (and with it the highlighted group) is handed over here.
+         * SettingsActivity clears it on a normal open.
+         */
+        @JvmStatic
+        var carriedScroll: android.os.Parcelable? = null
 
         /**
          * The external-Bluetooth probe runs here rather than on the fragment's scope, and its

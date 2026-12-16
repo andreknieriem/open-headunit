@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.main
 
+import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.NativeTransport
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApBssidPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApCredentials
@@ -139,6 +140,17 @@ class ConnectionIssueBannerPolicyTest {
         }
     }
 
+    @Test
+    fun `the hotspot-off banner opens the system screen only where an app cannot start the hotspot`() {
+        val cannot = ConnectionIssueBannerPolicy.hotspotOff(cannotStart = true)
+        assertEquals(R.string.connection_issue_banner_hotspot_cannot_start, cannot.text)
+        assertTrue(cannot.opensSystemScreen)
+
+        val may = ConnectionIssueBannerPolicy.hotspotOff(cannotStart = false)
+        assertEquals(R.string.connection_issue_banner_hotspot_off, may.text)
+        assertFalse(may.opensSystemScreen)
+    }
+
     // Which conditions the selected route can be blocked by.
 
     /**
@@ -161,9 +173,9 @@ class ConnectionIssueBannerPolicyTest {
     }
 
     @Test
-    fun `outside Native AA only the head unit server condition is relevant`() {
-        // Every other condition is raised on a Native AA branch. This one is keyed on the endpoint
-        // dialled rather than the mode, and every mode can dial Android Auto's own server.
+    fun `outside Native AA only the head unit server, USB and unit Bluetooth conditions are relevant`() {
+        // The rest are raised on a Native AA branch. The unit's Bluetooth retry loop costs any
+        // wireless mode its airtime, so it is keyed to wireless rather than to a mode.
         for (mode in listOf(0, 1, 2)) {
             for (transport in NativeTransport.values()) {
                 assertEquals(
@@ -171,7 +183,8 @@ class ConnectionIssueBannerPolicyTest {
                     setOf(
                     ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING,
                     ConnectionIssue.AA_LACKS_PROJECTION_ROLE,
-                    ConnectionIssue.STALE_USB_ACCESSORY
+                    ConnectionIssue.STALE_USB_ACCESSORY,
+                    ConnectionIssue.UNIT_BLUETOOTH_RETRY_LOOP
                 ),
                     ConnectionIssueBannerPolicy.relevantNow(
                         mode = mode, transport = transport, wirelessSelected = true

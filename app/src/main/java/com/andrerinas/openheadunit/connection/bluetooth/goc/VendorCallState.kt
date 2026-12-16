@@ -23,6 +23,6 @@ class VendorCallState {
         const val ACTION_ONLINE = "com.bt.ACTION_BT_BEGIN_CALL_ONLINE"
         const val ACTION_END = "com.bt.ACTION_BT_END_CALL"
         const val ACTION_HFP_ESTABLISHED = "com.bt.ACTION_BT_HFP_ESTABLISHED"
-        const val ACTION_HFP_RELEASE = "com.bt.ACTION_BT_HFP_RELEASE"
+        const val ACTION_HFP_RELEASE = VendorBtRetryLoopDetector.ACTION_HFP_RELEASE
     }
 }

@@ -16,6 +16,7 @@ import com.andrerinas.openheadunit.contract.KeyIntent
 import com.andrerinas.openheadunit.contract.LocationUpdateIntent
 import com.andrerinas.openheadunit.contract.MediaKeyIntent
 import com.andrerinas.openheadunit.contract.ProjectionActivityRequest
+import com.andrerinas.openheadunit.location.LastKnownLocationStorePolicy
 import android.os.UserManager
 import android.os.Build
 
@@ -51,11 +52,11 @@ class AapBroadcastReceiver : BroadcastReceiver() {
             }
 
             if (location.latitude != 0.0 && location.longitude != 0.0) {
-                // Only on change: a parked head unit delivers the same coordinates every few
-                // seconds, and each write rewrites the whole preferences file. Same position in,
-                // nothing to store.
+                // Only after a real move: each write rewrites the whole preferences file, and a
+                // fix arrives every second. See LastKnownLocationStorePolicy.
                 val stored = component.settings.lastKnownLocation
-                if (stored.latitude != location.latitude || stored.longitude != location.longitude) {
+                if (LastKnownLocationStorePolicy.shouldStore(
+                        stored.latitude, stored.longitude, location.latitude, location.longitude)) {
                     component.settings.lastKnownLocation = location
                 }
             }

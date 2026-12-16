@@ -1495,6 +1495,7 @@ class AapService : Service() {
         }
         registerReceivers()
         carKeysManager.registerIdleReceivers(this)
+        com.andrerinas.openheadunit.connection.bluetooth.goc.VendorBtWatch.start(this)
 
         MicRecorder.foregroundClaim = object : MicRecorder.ForegroundMicrophoneClaim {
             override fun claim() = promoteForMicrophone()
@@ -4198,6 +4199,7 @@ class AapService : Service() {
         usbLauncherManager.unregister()
         try { unregisterReceiver(mediaButtonReceiver) } catch (_: Exception) {}
         try { unregisterReceiver(wakeDetectReceiver) } catch (_: Exception) {}
+        com.andrerinas.openheadunit.connection.bluetooth.goc.VendorBtWatch.stop(this)
         sleepReplayJob?.cancel()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
             try { unregisterReceiver(legacyWifiJoinReceiver) } catch (_: Exception) {}

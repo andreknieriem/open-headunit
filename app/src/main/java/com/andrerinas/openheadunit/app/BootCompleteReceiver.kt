@@ -27,6 +27,8 @@ class BootCompleteReceiver : BroadcastReceiver() {
             return
         }
 
+        FrameworkRestartWatch.onBootBroadcast(context, action)
+
         val settings = Settings(context)
         val bootEnabled = Settings.isAutoStartOnBootEnabled(context)
         val screenOnEnabled = Settings.isAutoStartOnScreenOnEnabled(context)

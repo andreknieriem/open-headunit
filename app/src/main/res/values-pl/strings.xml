@@ -1393,6 +1393,7 @@
     <string name="use_system_hotspot">Użyj hotspotu systemowego</string>
     <string name="use_system_hotspot_summary">Wył.: aplikacja uruchamia własny hotspot i nie wymaga konfiguracji.</string>
     <string name="use_system_hotspot_help">Wył.: w Androidzie 8 i nowszym aplikacja uruchamia własny lokalny hotspot i nie trzeba nic konfigurować. Wiersze nazwy, hasła, interfejsu i kanału nic wtedy nie robią, więc są ukryte. Twoje wartości pozostają zapisane. Wł.: aplikacja używa hotspotu tej stacji jak dawniej, a nazwę, hasło i interfejs możesz ustawić ręcznie.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android na tym urządzeniu uruchomił się ponownie, gdy telefon był w jego sieci WiFi Direct. Dotknij, aby użyć jego hotspotu.</string>
     <string name="connection_issue_banner_wifi_direct_refused">To urządzenie nie mogło utworzyć sieci WiFi Direct dla telefonu. Spróbuj odłączyć je od innej sieci WiFi lub dotknij, aby użyć jego hotspotu.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Inna aplikacja wciąż wyłącza WiFi Direct, zwykle jest to fabrycznie zainstalowana aplikacja do projekcji, taka jak ZLink lub CarLife. Wyłącz ją lub dotknij, aby użyć hotspotu.</string>
     <string name="connection_issue_banner_hotspot_config">To urządzenie nie udostępnia aplikacji nazwy i hasła hotspotu. Dotknij, aby wprowadzić je ręcznie.</string>

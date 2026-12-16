@@ -1388,6 +1388,7 @@
     <string name="use_system_hotspot">Rendszer-hotspot használata</string>
     <string name="use_system_hotspot_summary">Ki: az alkalmazás saját hotspotot indít, és nem igényel beállítást.</string>
     <string name="use_system_hotspot_help">Ki: Android 8 és újabb rendszeren az alkalmazás saját helyi hotspotot indít, és semmit sem kell beállítani. A név, a jelszó, a felület és a csatorna sora ekkor hatástalan, ezért rejtett. Az értékei megmaradnak. Be: az alkalmazás az egység saját hotspotját használja, mint korábban, a nevet, a jelszót és a felületet pedig kézzel állíthatja be.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Az egységen az Android újraindult, miközben a telefon a Wi-Fi Direct hálózatán volt. Érintse meg a hotspotja használatához.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Az egység nem tudta létrehozni a Wi-Fi Direct hálózatot a telefon számára. Próbálja leválasztani más Wi-Fi-hálózatokról, vagy érintse meg a hotspotja használatához.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Egy másik alkalmazás folyamatosan kikapcsolja a Wi-Fi Directet, általában egy előre telepített vetítőalkalmazás, például a ZLink vagy a CarLife. Tiltsa le, vagy érintse meg a hotspot használatához.</string>
     <string name="connection_issue_banner_hotspot_config">Az egység nem osztja meg a hotspot nevét és jelszavát az alkalmazással. Érintse meg a kézi megadásukhoz.</string>

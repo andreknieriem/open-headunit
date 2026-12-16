@@ -1388,6 +1388,7 @@
     <string name="use_system_hotspot">使用系统热点</string>
     <string name="use_system_hotspot_summary">已关闭：应用启动自己的热点，无需设置。</string>
     <string name="use_system_hotspot_help">已关闭：在 Android 8 及更高版本上，应用会启动自己的本地热点，无需任何设置。此时名称、密码、接口和信道这几行不起作用，因此已隐藏。您已填的值仍会保留。已开启：应用像以前一样使用本机的热点，您可以手动设置名称、密码和接口。</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">本机的 Android 在手机连接其 Wi-Fi Direct 网络时重启了。点按改用本机热点。</string>
     <string name="connection_issue_banner_wifi_direct_refused">本机无法为手机创建 Wi-Fi Direct 网络。请尝试让本机断开其他 WLAN，或点按改用本机热点。</string>
     <string name="connection_issue_banner_wifi_direct_cycled">另一个应用不断关闭 Wi-Fi Direct，通常是预装的投屏应用，如 ZLink 或 CarLife。请停用该应用，或点按改用热点。</string>
     <string name="connection_issue_banner_hotspot_config">本机不向应用提供其热点名称和密码。点按即可手动输入。</string>

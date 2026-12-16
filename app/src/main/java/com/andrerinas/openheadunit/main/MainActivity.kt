@@ -1466,6 +1466,8 @@ class MainActivity : BaseActivity() {
                     R.string.connection_issue_banner_wifi_direct_cycled
                 ConnectionIssue.WIFI_DIRECT_STACK_STUCK ->
                     R.string.connection_issue_banner_wifi_direct_stuck
+                ConnectionIssue.WIFI_DIRECT_RESTARTS_UNIT ->
+                    R.string.connection_issue_banner_wifi_direct_restarts_unit
                 ConnectionIssue.WIFI_RADIO_OFF ->
                     R.string.connection_issue_banner_wifi_radio_off
                 ConnectionIssue.VIDEO_LINK_TOO_SLOW ->
@@ -1586,6 +1588,7 @@ class MainActivity : BaseActivity() {
             ConnectionIssue.LOCAL_HOTSPOT_FAILED -> getString(R.string.use_system_hotspot)
             ConnectionIssue.WIFI_DIRECT_GROUP_REFUSED -> getString(R.string.native_ap_transport)
             ConnectionIssue.WIFI_DIRECT_STACK_CYCLED -> getString(R.string.native_ap_transport)
+            ConnectionIssue.WIFI_DIRECT_RESTARTS_UNIT -> getString(R.string.native_ap_transport)
             ConnectionIssue.WIFI_RADIO_OFF -> getString(R.string.native_ap_transport)
             ConnectionIssue.VIDEO_LINK_TOO_SLOW -> getString(R.string.fps_limit)
             ConnectionIssue.FIVE_GHZ_CHANNEL_REFUSED -> getString(R.string.wifi_direct_band)

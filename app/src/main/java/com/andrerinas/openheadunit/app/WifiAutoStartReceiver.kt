@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.app
 
+import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -89,6 +90,8 @@ class WifiAutoStartReceiver : BroadcastReceiver() {
                     AppLog.i("WifiAutoStartReceiver: the settings screen is on show, so the home screen is not raised.")
                     return
                 }
+
+                if (!ProjectionRaiseGate.allows(SelfModeCallRaisePolicy.Trigger.WIFI_AUTO_START, opensProjection = false)) return
 
                 val launchIntent = Intent(context, MainActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)

@@ -113,6 +113,7 @@ class SettingsBackupManagerTest {
             "device-specific-head-unit-model" to "adayo_haval",
             "device-specific-pause-projection-on-reverse" to true,
             "device-specific-tengshi-audio-handback" to true,
+            "device-specific-tengshi-pause-projection-on-reverse" to true,
             "use-fixed-sun-location" to true,
             "fixed-sun-latitude" to (51.123456789).toRawBits(),
             "fixed-sun-longitude" to (-122.123456789).toRawBits(),

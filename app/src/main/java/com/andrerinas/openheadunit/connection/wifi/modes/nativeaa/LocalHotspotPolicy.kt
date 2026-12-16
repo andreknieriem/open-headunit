@@ -38,6 +38,16 @@ object LocalHotspotPolicy {
     fun source(sdkInt: Int, useSystemHotspot: Boolean): Source =
         if (sdkInt >= MIN_SDK && !useSystemHotspot) Source.LOCAL_ONLY else Source.SYSTEM
 
+    /** `Build.BOARD` values whose Android restarts once a phone joins our WiFi Direct group (#774, #1457). */
+    private val RESTARTS_ON_WIFI_DIRECT = setOf("tb8163p3_bsp")
+
+    /**
+     * The transport where the user chose none. Only a default: WiFi Direct stays selectable. Below
+     * [MIN_SDK] the hotspot needs a name and password typed, so nothing moves.
+     */
+    fun defaultTransport(board: String?, sdkInt: Int): NativeStrategy =
+        if (sdkInt >= MIN_SDK && board in RESTARTS_ON_WIFI_DIRECT) NativeStrategy.HOTSPOT else NativeStrategy.DEFAULT
+
     fun showsUseSystemRow(sdkInt: Int, mode: WifiLauncherMode, transport: NativeStrategy): Boolean =
         sdkInt >= MIN_SDK && mode == WifiLauncherMode.NATIVE && transport == NativeStrategy.HOTSPOT
 

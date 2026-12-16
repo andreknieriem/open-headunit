@@ -51,6 +51,7 @@ import com.andrerinas.openheadunit.connection.wifi.direct.StationStandDownReasse
 import com.andrerinas.openheadunit.connection.wifi.direct.StoredP2pIdentity
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.HelperStrategy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.LocalHotspotPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
 import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLink
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAddressRecord
@@ -3150,7 +3151,11 @@ class Settings(private val context: Context) {
     // means something different in every one of its five values. A wireless mode that reuses
     // another mode's selector is how the two call sites of the old usesWifiDirect() drifted apart.
     var nativeApStrategy: NativeStrategy
-        get() = NativeStrategy.byIdOrDefault(prefs.getInt("native-ap-transport", -1))
+        get() = if (prefs.contains("native-ap-transport")) {
+            NativeStrategy.byIdOrDefault(prefs.getInt("native-ap-transport", -1))
+        } else {
+            LocalHotspotPolicy.defaultTransport(Build.BOARD, Build.VERSION.SDK_INT)
+        }
         set(value) = prefs.edit().putInt("native-ap-transport", value.id).apply()
 
     var nativeDriverSelectionMode: NativeDriverSelectionPolicy.Mode

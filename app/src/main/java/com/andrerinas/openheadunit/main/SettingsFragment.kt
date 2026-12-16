@@ -1850,6 +1850,7 @@ class SettingsFragment : Fragment() {
             nameResId = R.string.dpi,
             helpResId = R.string.dpi_screen_help,
             value = dpiRowValue(),
+            searchKeywords = if (settings.showsCarPlay()) "dpi density scale carplay apple" else "dpi density scale",
             onClick = {
                 try {
                     findNavController().navigate(R.id.action_settingsFragment_to_dpiSettingsFragment)
@@ -3667,8 +3668,31 @@ class SettingsFragment : Fragment() {
         updateSettingsList()
     }
 
-    /** The row shows what Android Auto receives and its dp canvas, after the margins. */
+    /** The row shows what Android Auto and/or Apple CarPlay receive. */
     private fun dpiRowValue(): String {
+        val showAa = settings.showsAndroidAuto()
+        val showCp = settings.showsCarPlay()
+        val aaValue = if (showAa) androidAutoDpiRowValue() else null
+        val cpValue = if (showCp) carPlayDpiRowValue() else null
+        return when {
+            aaValue != null && cpValue != null -> getString(R.string.dpi_row_both_format, aaValue, cpValue)
+            cpValue != null -> cpValue
+            else -> aaValue ?: getString(R.string.auto)
+        }
+    }
+
+    private fun carPlayDpiRowValue(): String {
+        val stored = settings.carPlayDpi
+        if (stored > 0) return getString(R.string.carplay_dpi_row_value_format, stored)
+        val (pw, ph) = realPanelResolution()
+        val preset = com.andrerinas.openheadunit.utils.OnboardingDisplayPolicy.initialPreset(
+            settings.displaySizePreset, com.andrerinas.openheadunit.utils.SystemOptimizer.DisplaySizePreset.STANDARD_9_10
+        )
+        val rec = com.andrerinas.openheadunit.utils.CarPlayDpiPolicy.recommendedDpi(pw, ph, preset)
+        return getString(R.string.carplay_dpi_row_auto_format, rec)
+    }
+
+    private fun androidAutoDpiRowValue(): String {
         val stored = pendingDpi ?: 0
         val chosen = Settings.Resolution.fromId(pendingResolution ?: settings.resolutionId)
         val (pw, ph) = realPanelResolution()

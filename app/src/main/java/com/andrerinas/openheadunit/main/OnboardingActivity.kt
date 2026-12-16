@@ -112,6 +112,7 @@ class OnboardingActivity : BaseActivity() {
     private var selectedSize = SystemOptimizer.DisplaySizePreset.STANDARD_9_10
     private var selectedPortrait = false
     private var dpiPicker: com.andrerinas.openheadunit.view.DpiLayoutPickerView? = null
+    private var carPlayDpiPicker: com.andrerinas.openheadunit.view.CarPlayDpiPickerView? = null
 
     private var videoPreview: VideoPreviewLayout? = null
     private var videoJob: Job? = null
@@ -420,6 +421,7 @@ class OnboardingActivity : BaseActivity() {
                 if (cleaned != settings.connectionModes) settings.connectionModes = cleaned
             }
             updateConnectionPlatformVisibility()
+            updateDpiPlatformVisibility()
             updateStepperDots()
         }
 
@@ -500,7 +502,10 @@ class OnboardingActivity : BaseActivity() {
         // Two-step DPI picker: a layout, then a size. Seeded from the saved DPI when one is set,
         // else from the widest layout the screen reaches. A size tap re-seeds it until it is touched.
         dpiPicker = findViewById(R.id.onb_dpi_picker)
+        carPlayDpiPicker = findViewById(R.id.onb_carplay_dpi_picker)
         configureDpiPicker(fresh = true)
+        configureCarPlayDpiPicker(fresh = true)
+        updateDpiPlatformVisibility()
         updateDpiOverPanelWarning()
 
         // --- Appearance: full theme + night-mode pickers; more options live in Settings ---
@@ -1383,10 +1388,36 @@ class OnboardingActivity : BaseActivity() {
         return OnboardingDisplayPolicy.estimatePreset(m.widthPixels, m.heightPixels, m.xdpi, m.ydpi, m.densityDpi)
     }
 
-    /** The size, orientation and applied video test change what the screen reaches, so the picker follows them. */
+    /** The size, orientation and applied video test change what the screen reaches, so the pickers follow them. */
     private fun followSizeWithPicker() {
-        val picker = dpiPicker ?: return
-        configureDpiPicker(fresh = !picker.hasUserInteracted)
+        dpiPicker?.let { configureDpiPicker(fresh = !it.hasUserInteracted) }
+        carPlayDpiPicker?.let { configureCarPlayDpiPicker(fresh = !it.hasUserInteracted) }
+    }
+
+    private fun configureCarPlayDpiPicker(fresh: Boolean) {
+        val picker = carPlayDpiPicker ?: return
+        val m = realMetrics()
+        val (pw, ph) = AnnouncedDensityPolicy.orientPanel(m.widthPixels, m.heightPixels, selectedPortrait)
+        val stored = if (fresh) settings.carPlayDpi else picker.selectedDpi
+        picker.configure(pw, ph, selectedSize, stored, fresh)
+    }
+
+    private fun updateDpiPlatformVisibility() {
+        val showAa = settings.showsAndroidAuto()
+        val showCp = settings.showsCarPlay()
+        val showBoth = showAa && showCp
+        findViewById<TextView>(R.id.onb_dpi_title)?.setText(
+            when {
+                showBoth -> R.string.onb_both_dpi_label
+                showCp -> R.string.onb_carplay_dpi_label
+                else -> R.string.onb_display_dpi_label
+            }
+        )
+        findViewById<View>(R.id.onb_aa_dpi_section)?.visibility = if (showAa) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.onb_aa_dpi_header)?.visibility = if (showBoth) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.onb_dpi_section_divider)?.visibility = if (showBoth) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.onb_carplay_dpi_section)?.visibility = if (showCp) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.onb_carplay_dpi_header)?.visibility = if (showBoth) View.VISIBLE else View.GONE
     }
 
     private fun configureDpiPicker(fresh: Boolean) {
@@ -1502,15 +1533,26 @@ class OnboardingActivity : BaseActivity() {
         }
         // Next is a button, so it never takes focus off the DPI field; without this a value the
         // user typed and did not confirm would be dropped in favour of the previous one.
-        dpiPicker?.commitPendingInput()
-        // Next on the DPI step confirms a preselected layout; the display step has not shown it yet.
-        dpiPicker?.let {
-            val w = DisplayLayoutPolicy.writes(
-                it.pick, it.hasUserInteracted, step == STEP_DPI, settings.dpiPixelDensity, settings.dpiAutoLayout,
-                it.reachablePanes
-            )
-            w.dpi?.let { v -> settings.dpiPixelDensity = v }
-            w.layout?.let { v -> settings.dpiAutoLayout = v }
+        if (settings.showsAndroidAuto()) {
+            dpiPicker?.commitPendingInput()
+            // Next on the DPI step confirms a preselected layout; the display step has not shown it yet.
+            dpiPicker?.let {
+                val w = DisplayLayoutPolicy.writes(
+                    it.pick, it.hasUserInteracted, step == STEP_DPI, settings.dpiPixelDensity, settings.dpiAutoLayout,
+                    it.reachablePanes
+                )
+                w.dpi?.let { v -> settings.dpiPixelDensity = v }
+                w.layout?.let { v -> settings.dpiAutoLayout = v }
+            }
+        }
+        if (settings.showsCarPlay()) {
+            carPlayDpiPicker?.commitPendingInput()
+            carPlayDpiPicker?.let {
+                if (it.hasUserInteracted || step == STEP_DPI) {
+                    val v = it.selectedDpi
+                    if (settings.carPlayDpi != v) settings.carPlayDpi = v
+                }
+            }
         }
         if (settings.displaySizePreset != selectedSize.name) settings.displaySizePreset = selectedSize.name
         settings.commit()

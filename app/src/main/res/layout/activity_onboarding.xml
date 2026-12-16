@@ -531,30 +531,91 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
                 <TextView
+                    android:id="@+id/onb_dpi_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/onb_display_dpi_label"
                     android:textAppearance="?attr/textAppearanceHeadline5"
                     android:textStyle="bold" />
-                <TextView
+
+                <LinearLayout
+                    android:id="@+id/onb_aa_dpi_section"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/onb_dpi_help"
-                    android:textAppearance="?attr/textAppearanceBody2" />
-                <com.andrerinas.openheadunit.view.DpiLayoutPickerView
-                    android:id="@+id/onb_dpi_picker"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/onb_aa_dpi_header"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/projection_platform_android_auto"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/onb_dpi_help"
+                        android:textAppearance="?attr/textAppearanceBody2" />
+
+                    <com.andrerinas.openheadunit.view.DpiLayoutPickerView
+                        android:id="@+id/onb_dpi_picker"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" />
+
+                    <TextView
+                        android:id="@+id/onb_dpi_over_panel_warning"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="?attr/colorError"
+                        android:textAppearance="?attr/textAppearanceCaption"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <View
+                    android:id="@+id/onb_dpi_section_divider"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp" />
-                <TextView
-                    android:id="@+id/onb_dpi_over_panel_warning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textColor="?attr/colorError"
-                    android:textAppearance="?attr/textAppearanceCaption"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="?android:attr/listDivider"
                     android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/onb_carplay_dpi_section"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/onb_carplay_dpi_header"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/projection_platform_carplay"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/carplay_dpi_help"
+                        android:textAppearance="?attr/textAppearanceBody2" />
+
+                    <com.andrerinas.openheadunit.view.CarPlayDpiPickerView
+                        android:id="@+id/onb_carplay_dpi_picker"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" />
+                </LinearLayout>
+
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

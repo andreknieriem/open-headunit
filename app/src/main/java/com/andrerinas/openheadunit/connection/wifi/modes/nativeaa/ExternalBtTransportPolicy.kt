@@ -195,9 +195,13 @@ object ExternalBtTransportPolicy {
         route == Route.ZBT || route == Route.BLINK || route == Route.HCT ||
             route == Route.ZJ_SOCKET || route == Route.SUDING
 
-    /** BLINK, HCT, the ZJ socket and Suding rearm through their module, never through Android RFCOMM. */
+    /**
+     * BLINK, HCT, ZBT, the ZJ socket and Suding rearm through their module, never through Android
+     * RFCOMM. ZBT included: its phone is bonded to the module, so a listener on the Android radio
+     * after a session is never reached, while the carrier keeps watching the vendor daemon.
+     */
     fun rearmsWithoutAndroidRadio(route: Route): Boolean =
-        route == Route.BLINK || route == Route.HCT || route == Route.ZJ_SOCKET || route == Route.SUDING
+        route == Route.BLINK || route == Route.ZBT || route == Route.HCT || route == Route.ZJ_SOCKET || route == Route.SUDING
 
     /** The switches [route] reads, plus the ESP32 relay's, which overrides them all. */
     data class RouteSwitches(

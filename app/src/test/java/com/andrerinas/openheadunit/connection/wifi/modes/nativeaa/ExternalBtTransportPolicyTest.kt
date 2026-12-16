@@ -422,10 +422,10 @@ class ExternalBtTransportPolicyTest {
     }
 
     @Test
-    fun `only BLINK re-arms without Android Bluetooth listeners`() {
+    fun `only module routes re-arm without Android Bluetooth listeners`() {
         assertFalse(ExternalBtTransportPolicy.rearmsWithoutAndroidRadio(Route.NORMAL))
         assertFalse(ExternalBtTransportPolicy.rearmsWithoutAndroidRadio(Route.BLOCKED))
-        assertFalse(ExternalBtTransportPolicy.rearmsWithoutAndroidRadio(Route.ZBT))
+        assertTrue(ExternalBtTransportPolicy.rearmsWithoutAndroidRadio(Route.ZBT))
         assertTrue(ExternalBtTransportPolicy.rearmsWithoutAndroidRadio(Route.ZJ_SOCKET))
         assertTrue(ExternalBtTransportPolicy.rearmsWithoutAndroidRadio(Route.BLINK))
     }

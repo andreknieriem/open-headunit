@@ -221,4 +221,12 @@ class ZbtAttemptPolicyTest {
         assertFalse(ZbtAttemptPolicy.mayAttemptBlind(blind, everSawPresence = true))
         assertTrue(ZbtAttemptPolicy.mayAttemptBlind(blind, everSawPresence = false))
     }
+
+    @Test
+    fun `after a session only a return of the phone allows an attempt`() {
+        assertTrue(ZbtAttemptPolicy.mayAttemptAfterSession(afterSession = false, freshArrival = false, phoneBytes = false))
+        assertFalse(ZbtAttemptPolicy.mayAttemptAfterSession(afterSession = true, freshArrival = false, phoneBytes = false))
+        assertTrue(ZbtAttemptPolicy.mayAttemptAfterSession(afterSession = true, freshArrival = true, phoneBytes = false))
+        assertTrue(ZbtAttemptPolicy.mayAttemptAfterSession(afterSession = true, freshArrival = false, phoneBytes = true))
+    }
 }

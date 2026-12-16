@@ -8,6 +8,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.io.InputStream
@@ -37,7 +41,6 @@ import com.andrerinas.openheadunit.utils.BluetoothHelper
 class ZbtAaCarrier(
     private val serve: suspend (HandshakeLink) -> Unit,
     private val isRunning: () -> Boolean,
-    private val isFinishedForSession: () -> Boolean,
     private val isSessionConnected: () -> Boolean,
     private val isSettling: () -> Boolean,
     private val isHandshakeInFlight: () -> Boolean,
@@ -62,7 +65,22 @@ class ZbtAaCarrier(
     },
     private val now: () -> Long = { SystemClock.elapsedRealtime() },
     private val elapsedNow: () -> Long = { SystemClock.elapsedRealtime() },
+    /** How often [serveOnce] checks whether the handshake it runs has landed a session. */
+    private val sessionCheckEveryMs: Long = 500L,
 ) : ExternalModuleCarrier {
+
+    /**
+     * The carrier outlives the session, so the session's end re-arms through it and not through
+     * listeners on the Android radio, which a phone bonded to the module never reaches.
+     */
+    override val rearmsWithoutAndroidRadio: Boolean get() = true
+
+    /**
+     * A session landed on this carrier and the phone has not come back on the module since. See
+     * [ZbtAttemptPolicy.mayAttemptAfterSession].
+     */
+    @Volatile
+    private var afterSession = false
 
     companion object {
         /** How often to repeat "there is still nothing listening" at a level a default log keeps. */
@@ -94,6 +112,7 @@ class ZbtAaCarrier(
         // Progress belongs to this channel/link, not just the wake queued at receipt.
         // Only an explicit link disconnect or channel replacement releases this guard.
         @Volatile var sawRfcomm = false
+        @Volatile var freshArrival = false
         var wakeSuppressionLogged = false
     }
 
@@ -328,6 +347,10 @@ class ZbtAaCarrier(
                     "this costs nothing if no phone is there."
             )
         }
+        if (afterSession) {
+            afterSession = false
+            AppLog.i("NativeAA: [ZBT] the phone came back on the module after the last session; starting Android Auto again.")
+        }
         val link = ZbtLink(
             channel = open,
             peerName = seen?.phoneName,
@@ -337,8 +360,19 @@ class ZbtAaCarrier(
             moduleMac = observed.moduleMac,
             peerReportedPresent = seen?.usable == true
         )
+        var landed = false
         try {
-            serve(link)
+            coroutineScope {
+                // serve() runs for the whole session. This only notes whether one landed, so the
+                // next attempt after it waits for the phone to come back on the module.
+                val watcher = launch {
+                    while (isActive) {
+                        if (isSessionConnected()) { landed = true; break }
+                        delay(sessionCheckEveryMs)
+                    }
+                }
+                try { serve(link) } finally { watcher.cancel() }
+            }
         } catch (e: CancellationException) {
             // Cancellation is the manager stopping us, not a failed attempt. Swallowing it here
             // would leave this coroutine running inside a scope that has already been cancelled.
@@ -347,10 +381,18 @@ class ZbtAaCarrier(
             AppLog.w("NativeAA: [ZBT] handshake attempt ended: ${e.javaClass.simpleName}: ${e.message}")
         } finally {
             lastAttemptEndedAt = now()
+            if (landed && !stopped) {
+                afterSession = true
+                AppLog.i(
+                    "NativeAA: [ZBT] session over, still watching the module. Android Auto starts again " +
+                        "when the phone reconnects on the module (e.g. from the head unit's Bluetooth app)."
+                )
+            }
         }
     }
 
     private fun shouldAttemptNow(openedAt: Long, observed: ChannelObservation): Boolean =
+        ZbtAttemptPolicy.mayAttemptAfterSession(afterSession, observed.freshArrival, observed.sawRfcomm) &&
         ZbtAttemptPolicy.shouldAttempt(
         phonePresent = observed.presence?.usable == true || observed.sawRfcomm,
         attemptInFlight = isHandshakeInFlight(),
@@ -454,8 +496,10 @@ class ZbtAaCarrier(
         }
     }
 
+    // Not ended when the session lands: after a session this carrier is the only thing that
+    // can see the phone come back, because nothing on the Android radio ever will.
     private fun keepRunning(): Boolean =
-        !stopped && isRunning() && !isFinishedForSession() && carrierJob?.isActive != false
+        !stopped && isRunning() && carrierJob?.isActive != false
 
     // -----------------------------------------------------------------------------------------
     // Frames in
@@ -497,6 +541,7 @@ class ZbtAaCarrier(
                 "NativeAA: [ZBT] the phone" + (read.phoneName?.let { " ($it)" } ?: "") +
                     " arrived on the module."
             )
+            observed.freshArrival = true
             // A phone that has just connected is a fresh chance, not a continuation of whatever
             // failed before it. Clearing the backoff here is what stops a run of empty attempts
             // from making the one attempt that could have worked never happen.

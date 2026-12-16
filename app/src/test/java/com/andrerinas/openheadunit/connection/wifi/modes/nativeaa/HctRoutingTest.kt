@@ -100,7 +100,7 @@ class HctRoutingTest {
         assertFalse(ExternalBtTransportPolicy.usesExternalModule(Route.NORMAL))
         assertFalse(ExternalBtTransportPolicy.usesExternalModule(Route.BLOCKED))
         assertFalse(ExternalBtTransportPolicy.rearmsWithoutAndroidRadio(Route.NORMAL))
-        assertFalse(ExternalBtTransportPolicy.rearmsWithoutAndroidRadio(Route.ZBT))
+        assertTrue(ExternalBtTransportPolicy.rearmsWithoutAndroidRadio(Route.ZBT))
     }
     @Test
     fun `an HCT service alone counts as a module, so this unit's own Bluetooth is offered`() {

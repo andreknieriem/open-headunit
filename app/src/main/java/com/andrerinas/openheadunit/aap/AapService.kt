@@ -1305,6 +1305,9 @@ class AapService : Service() {
         isDestroying = true
         microphoneTypeClaimed = false
         stopForeground(true)
+        runCatching {
+            (getSystemService(NOTIFICATION_SERVICE) as? NotificationManager)?.cancelAll()
+        }
     }
 
     // Refresh the current claim rather than starting a new capture. In particular, a task-removal

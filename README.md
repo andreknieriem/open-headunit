@@ -128,6 +128,7 @@ Open Headunit supports three ways to run CarPlay:
 
 ## Changelog
 ### 4.2.1
+- Exit: clear all remaining Open Headunit notifications (`NotificationManager.cancelAll()`) on service shutdown so no stale notification stays in the shade when exiting (fixes #1458), thanks to @FasteryXD
 - TS / Tengshi / Topway units: keep Android Auto off the reverse camera across repeated gear shifts (`TengshiReverseCameraHack`, #1425, fixes #1393), restore Android Auto sound via `com.ts.MainUI` work mode without bouncing back to the launcher (#1453, #1456, fixes #1431, #1455), thanks to @o-jcardenass
 - GPS: store the last known location only after a real move rather than on every GPS fix to reduce preference/flash writes (#1454), thanks to @andreanicoletto
 - Audio: add opt-in "Maps Audio Only" profile (off by default, across all 26 locales) that keeps system and navigation speech audio while omitting the media sink and hands-free Bluetooth service so music and calls stay on the phone (#1352), thanks to @benzntech

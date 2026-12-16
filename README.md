@@ -128,6 +128,7 @@ Open Headunit supports three ways to run CarPlay:
 
 ## Changelog
 ### 4.2.2 (unreleased)
+- Apple CarPlay: add a dedicated CarPlay DPI setting (`carplay-dpi`, independent from Android Auto DPI) for Native CarPlay and USB CarPlay boxes, with quick Small / Medium / Large / Auto presets and collapsible slider/input in both Settings → Graphic → DPI and the Setup Wizard across all 26 locales (#1464), thanks to @o-jcardenass for testing and edge-case fixes
 - Apple CarPlay: support Native CarPlay down to Android 4.2 (API 17, via libusb) and add Wireless CarPlay over the head unit's own hotspot as a second wireless transport alongside Wi-Fi Direct (#1446), thanks to @o-jcardenass
 - Dark mode: support the "System theme signal" (e.g. BAIC BJ30 / BJ30E `key_c52x_skin` or custom key) for Android Auto and Native CarPlay night mode as well (#1462), thanks to @V-Ad
 - Settings: preserve the current scroll position and active category in the Settings list after saving a theme change (#1461), thanks to @V-Ad

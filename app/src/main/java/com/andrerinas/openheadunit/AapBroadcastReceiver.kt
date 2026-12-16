@@ -1,6 +1,6 @@
 package com.andrerinas.openheadunit
 
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
+import com.andrerinas.openheadunit.app.ProjectionCoverPolicy
 import com.andrerinas.openheadunit.app.ProjectionRaiseGate
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -79,7 +79,7 @@ class AapBroadcastReceiver : BroadcastReceiver() {
             }
             if (com.andrerinas.openheadunit.aap.ScreenlessSessionPolicy.followsProjectionRequest(
                     screenless, component.commManager.connectionState.value is CommManager.ConnectionState.TransportStarted) &&
-                ProjectionRaiseGate.allows(SelfModeCallRaisePolicy.Trigger.SINK_SETUP, opensProjection = true)
+                ProjectionRaiseGate.allows(ProjectionCoverPolicy.Trigger.SINK_SETUP, opensProjection = true)
             ) {
                 val aapIntent = Intent(context, AapProjectionActivity::class.java)
                 aapIntent.putExtra(AapProjectionActivity.EXTRA_FOCUS, true)

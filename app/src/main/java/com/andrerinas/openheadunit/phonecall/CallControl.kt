@@ -1,13 +1,13 @@
-package com.andrerinas.openheadunit.connection.bluetooth
+package com.andrerinas.openheadunit.phonecall
 
 import android.annotation.SuppressLint
 import android.content.Context
 import com.andrerinas.openheadunit.aap.GalHandsFreeLink
-import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtService
-import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy
-import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.Dialect
-import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.Failure
-import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.Marker
+import com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtService
+import com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtServicePolicy
+import com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtServicePolicy.Dialect
+import com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtServicePolicy.Failure
+import com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtServicePolicy.Marker
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import kotlinx.coroutines.CoroutineScope

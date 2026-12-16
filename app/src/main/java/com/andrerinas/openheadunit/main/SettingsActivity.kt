@@ -16,7 +16,7 @@ import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.app.BaseActivity
 import com.andrerinas.openheadunit.app.ProjectionRaiseGate
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
+import com.andrerinas.openheadunit.app.ProjectionCoverPolicy
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.SystemUI
@@ -195,7 +195,7 @@ class SettingsActivity : BaseActivity() {
         val userLeft = userLeftDeliberately
         userLeftDeliberately = false
         val covered = coverPause(userLeft)
-        val raises = SelfModeCallRaisePolicy.raisesAfterSettingsPause(
+        val raises = ProjectionCoverPolicy.raisesAfterSettingsPause(
             sessionConnected, covered, selfMode, callRaiseEnabled
         )
         if (sessionConnected && !raises) {

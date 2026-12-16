@@ -74,9 +74,9 @@ import com.andrerinas.openheadunit.view.AuxDisplayPresentation
 import com.andrerinas.openheadunit.secondscreen.SecondScreenOutputPolicy
 import com.andrerinas.openheadunit.secondscreen.SecondScreenHub
 import com.andrerinas.openheadunit.decoder.video.AuxDisplayProfilePolicy
-import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreen
-import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreenPolicy
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
+import com.andrerinas.openheadunit.phonecall.fyt.FytCallScreen
+import com.andrerinas.openheadunit.app.ProjectionCoverPolicy
+import com.andrerinas.openheadunit.phonecall.CallRaiseController
 import com.andrerinas.openheadunit.connection.usb.UsbSwitchClaim
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
@@ -176,14 +176,30 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
      */
     private var userLeftDeliberately = false
 
-    /** The open call-raise episode, or null when the projection is not covered by a call. */
-    private var callRaiseEpisode: SelfModeCallRaisePolicy.Episode? = null
-
-    /** What the last episode spent, so a call screen that relaunches cannot keep buying more. */
-    private var lastCallRaiseAttempts = 0
-    private var lastCallRaiseAtMs = 0L
-
-    private val callRaiseTick = Runnable { tickCallRaise() }
+    private val callRaise = CallRaiseController(object : CallRaiseController.Host {
+        override fun nowMs() = SystemClock.elapsedRealtime()
+        override fun post(delayMs: Long, task: Runnable) { watchdogHandler.postDelayed(task, delayMs) }
+        override fun cancel(task: Runnable) = watchdogHandler.removeCallbacks(task)
+        override fun audioMode() = audioModeOrNormal()
+        override fun holdsCommunicationMode() = MicRecorder.holdsCommunicationMode
+        override fun selfMode() = isCallRaiseSelfMode()
+        override fun sessionConnected() = commManager.isConnected
+        override fun pipActive() = App.isPiPActive
+        override fun raiseEnabled() = settings.raiseProjectionDuringCall
+        override fun isForeground() = Companion.isForeground
+        override fun userLeft() = userLeftDeliberately
+        override fun exitCounts(): Boolean {
+            val appExit = ProjectionCoverPolicy.exitCounts(exitActionAtMs, exitActionCovered, SystemClock.elapsedRealtime())
+            if (appExit) exitActionCovered = true
+            return appExit
+        }
+        override fun callControlVerdict() = AapService.instance?.callControlVerdict() ?: "no service"
+        override fun raiseProjection() = requestProjectionRaise()
+        override fun suppressFytCallScreen() =
+            FytCallScreen.suppress(this@AapProjectionActivity, settings.raiseProjectionDuringCall, Companion.isForeground)
+        override fun restoreFytCallScreen() = FytCallScreen.restore(this@AapProjectionActivity)
+        override fun log(message: String) = AppLog.i(message)
+    })
 
     /**
      * Ken Burns scale animation applied to a static image loading screen.
@@ -491,14 +507,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             watchdogHandler.postDelayed(appIdReadbackRunnable, MediaKeyReclaimPolicy.APP_ID_READBACK_MS)
         }
     }
-    // The unit forgets the ask at every call end, so it repeats while the projection is in front.
-    private val fytCallScreenRunnable = object : Runnable {
-        override fun run() {
-            if (!FytCallScreen.suppress(this@AapProjectionActivity, settings.raiseProjectionDuringCall, isForeground)) return
-            watchdogHandler.postDelayed(this, FytCallScreenPolicy.REPEAT_MS)
-        }
-    }
-
     private val returnRearmRunnable = Runnable {
         // A kept TextureView can return without a surface callback. Consume the same stop
         // generation here so a later callback cannot grant another recovery cycle.
@@ -1515,10 +1523,10 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         watchdogHandler.removeCallbacks(videoWatchdogRunnable)
         watchdogHandler.removeCallbacks(reconnectingWatchdog)
         watchdogHandler.removeCallbacks(exitRunnable)
-        watchdogHandler.removeCallbacks(fytCallScreenRunnable)
+        callRaise.stopFytRepeat()
         watchdogHandler.removeCallbacks(mediaKeyReclaimRunnable)
         watchdogHandler.removeCallbacks(appIdReadbackRunnable)
-        FytCallScreen.restore(this)
+        callRaise.restoreFytCallScreen()
         TsMainUiAudioChannel.cancel()
         if (isOrientationReceiverRegistered) {
             unregisterReceiver(orientationReceiver)
@@ -1537,7 +1545,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             isSettingsReceiverRegistered = false
         }
         // After the removeCallbacks above, never before: the tick posts on the same handler.
-        maybeOpenCallRaiseEpisode()
+        callRaise.onCovered()
         ProjectionRaiseGate.onPaused(this, "AapProjectionActivity", userLeftDeliberately)
     }
 
@@ -1595,7 +1603,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         refreshLockedInput("resume")
         keyBindingSnapshot.reload()
         armIdleRelock()
-        closeCallRaiseEpisode("the projection is back in front")
+        callRaise.close("the projection is back in front")
         AppLog.i("AapProjectionActivity: onResume")
         applyOverlaySettings()
         // Coming back from the stock car screen on a Tengshi unit leaves the speakers on the car.
@@ -1622,8 +1630,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         watchdogHandler.postDelayed(watchdogRunnable, 2000)
         watchdogHandler.postDelayed(videoWatchdogRunnable, 3000)
         watchdogHandler.postDelayed(reconnectingWatchdog, 5000)
-        watchdogHandler.removeCallbacks(fytCallScreenRunnable)
-        watchdogHandler.post(fytCallScreenRunnable)
+        callRaise.startFytRepeat()
 
 
         if (!isKeyEventReceiverRegistered) {
@@ -2510,107 +2517,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
     }
 
-    /**
-     * Opens a call-raise episode when something covers the projection, in Self Mode or on any
-     * connected session. The audio mode is the first observation, not a condition, because the
-     * call screen covers us before the call registers.
-     */
-    private fun maybeOpenCallRaiseEpisode(fromModeChange: Boolean = false) {
-        if (!fromModeChange) closeCallRaiseEpisode("covered again")
-
-        val appExit = SelfModeCallRaisePolicy.exitCounts(exitActionAtMs, exitActionCovered, SystemClock.elapsedRealtime())
-        if (appExit) exitActionCovered = true
-        val verdict = SelfModeCallRaisePolicy.coverVerdict(
-            userLeft = userLeftDeliberately,
-            selfMode = isCallRaiseSelfMode(),
-            sessionConnected = commManager.isConnected,
-            pipActive = App.isPiPActive,
-            enabled = settings.raiseProjectionDuringCall,
-            episodeOpen = callRaiseEpisode != null,
-            appExit = appExit,
-        )
-        val callControl = AapService.instance?.callControlVerdict() ?: "no service"
-        if (verdict != SelfModeCallRaisePolicy.CoverVerdict.OPEN) {
-            // Every cover accounts for itself, or a raise that never happens leaves nothing to read
-            // in the log. A later look at the same cover has nothing new to say.
-            if (!fromModeChange) {
-                AppLog.i("AapProjectionActivity: leaving this cover alone - ${verdict.reason} (callControl=$callControl)")
-            }
-            return
-        }
-
-        val audioMode = audioModeOrNormal()
-        val callActive = SelfModeCallRaisePolicy.isCallMode(
-            audioMode, MicRecorder.holdsCommunicationMode, isCallRaiseSelfMode()
-        )
-        val nowMs = SystemClock.elapsedRealtime()
-        val carried = SelfModeCallRaisePolicy.carriedAttempts(lastCallRaiseAttempts, lastCallRaiseAtMs, nowMs)
-        val what = if (callActive) "covered during a call" else "covered, watching for a call"
-        AppLog.i("AapProjectionActivity: $what (audioMode=$audioMode, $carried attempts already spent, callControl=$callControl)")
-        callRaiseEpisode = SelfModeCallRaisePolicy.Episode(
-            startedAtMs = nowMs,
-            sawCallActive = callActive,
-            attempts = carried,
-            lastAttemptAtMs = if (carried > 0) lastCallRaiseAtMs else 0L,
-        )
-        watchdogHandler.postDelayed(callRaiseTick, SelfModeCallRaisePolicy.TICK_MS)
-    }
-
-    /**
-     * Ends an open episode. The reason is logged only when there was one, because a successful raise
-     * ends the episode from onResume before the tick that would otherwise have reported it can run.
-     */
-    private fun closeCallRaiseEpisode(reason: String) {
-        if (callRaiseEpisode != null) {
-            AppLog.i("AapProjectionActivity: call raise finished - $reason")
-        }
-        callRaiseEpisode = null
-        watchdogHandler.removeCallbacks(callRaiseTick)
-    }
-
-    private fun tickCallRaise() {
-        val episode = callRaiseEpisode ?: return
-        val nowMs = SystemClock.elapsedRealtime()
-        val selfMode = isCallRaiseSelfMode()
-        val sessionConnected = commManager.isConnected
-        val callActive = SelfModeCallRaisePolicy.isCallMode(
-            audioModeOrNormal(), MicRecorder.holdsCommunicationMode, selfMode
-        )
-        val observed = SelfModeCallRaisePolicy.observe(episode, nowMs, callActive)
-        val action = SelfModeCallRaisePolicy.decide(
-            nowMs = nowMs,
-            episode = observed,
-            callActive = callActive,
-            isForeground = isForeground,
-            pipActive = App.isPiPActive,
-            selfMode = selfMode,
-            sessionConnected = sessionConnected,
-        )
-        val reason = SelfModeCallRaisePolicy.describe(
-            action, observed, callActive, isForeground,
-            SelfModeCallRaisePolicy.sessionEnded(selfMode, sessionConnected),
-        )
-
-        val next = when (action) {
-            SelfModeCallRaisePolicy.Action.DONE -> {
-                AppLog.i("AapProjectionActivity: call raise finished - $reason")
-                callRaiseEpisode = null
-                return
-            }
-            SelfModeCallRaisePolicy.Action.RAISE -> {
-                AppLog.i("AapProjectionActivity: raising the projection - $reason")
-                requestProjectionRaise()
-                SelfModeCallRaisePolicy.onRaised(observed, nowMs, callActive).also {
-                    lastCallRaiseAttempts = it.attempts
-                    lastCallRaiseAtMs = nowMs
-                }
-            }
-            SelfModeCallRaisePolicy.Action.WAIT -> observed
-        }
-        callRaiseEpisode = next
-        watchdogHandler.postDelayed(callRaiseTick, SelfModeCallRaisePolicy.nextTickDelayMs(next))
-    }
-
     private fun isCallRaiseSelfMode(): Boolean = AapService.instance?.isSelfModeActive() == true
 
     /** The service owns the overlay trampoline, and a paused activity cannot start itself. */
@@ -2637,10 +2543,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     private fun registerAudioModeListener() {
         audioModeWatcher = AudioModeWatcher.start(this) { mode ->
-            val callish = SelfModeCallRaisePolicy.isCallish(
-                mode, MicRecorder.holdsCommunicationMode, isCallRaiseSelfMode()
-            )
-            if (!isForeground && callish) maybeOpenCallRaiseEpisode(fromModeChange = true)
+            callRaise.onAudioModeChanged(mode)
         }
     }
 
@@ -3340,7 +3243,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         HeadUnitScreenConfig.onMarginsDiverged = null
         HeadUnitScreenConfig.onFallbackAdopted = null
         HeadUnitScreenConfig.clearAnnouncedMargins()
-        closeCallRaiseEpisode("the projection is going away")
+        callRaise.close("the projection is going away")
         unregisterAudioModeListener()
         if (isFinishReceiverRegistered) {
             unregisterReceiver(finishReceiver)
@@ -3410,8 +3313,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             val activity = live?.get() ?: return
             activity.watchdogHandler.post {
                 // An open episode means the projection is covered, so no onPause marks this exit: mark it here.
-                if (activity.callRaiseEpisode != null) exitActionCovered = true
-                activity.closeCallRaiseEpisode(SelfModeCallRaisePolicy.CoverVerdict.APP_EXIT.reason)
+                if (activity.callRaise.isEpisodeOpen) exitActionCovered = true
+                activity.callRaise.close(ProjectionCoverPolicy.CoverVerdict.APP_EXIT.reason)
             }
         }
 

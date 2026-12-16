@@ -2,8 +2,8 @@ package com.andrerinas.openheadunit.device
 
 import com.andrerinas.openheadunit.utils.TsMainUiAudioChannel
 
-/** Lets the app ask Topway's MainUI for the speakers. Does nothing on a unit without MainUI. */
-internal class TopwayAudioHandbackHack : DeviceHack {
+/** Lets the app ask Tengshi's MainUI for the speakers. Does nothing on a unit without MainUI. */
+internal class TengshiAudioHandbackHack : DeviceHack {
     override val id = ID
 
     override fun start() {
@@ -16,6 +16,6 @@ internal class TopwayAudioHandbackHack : DeviceHack {
     }
 
     companion object {
-        const val ID = "topway.audio_handback"
+        const val ID = "tengshi_mainui.audio_handback"
     }
 }

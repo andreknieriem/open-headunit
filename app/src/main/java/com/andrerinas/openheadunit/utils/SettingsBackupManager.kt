@@ -121,7 +121,7 @@ object SettingsBackupManager {
         "device-specific-head-unit-model" to ValueType.STRING,
         "device-specific-pause-projection-on-reverse" to ValueType.BOOLEAN,
         "device-specific-lynk-co-wifi-ipcp" to ValueType.BOOLEAN,
-        "device-specific-topway-audio-handback" to ValueType.BOOLEAN,
+        "device-specific-tengshi-audio-handback" to ValueType.BOOLEAN,
         "wifi-scan-enabled" to ValueType.BOOLEAN,
         "wifi-scan-fyt-auto-start" to ValueType.BOOLEAN,
         "allow-devices" to ValueType.STRING_SET,
@@ -400,7 +400,7 @@ object SettingsBackupManager {
         "device-specific-head-unit-model",
         "device-specific-pause-projection-on-reverse",
         "device-specific-lynk-co-wifi-ipcp",
-        "device-specific-topway-audio-handback",
+        "device-specific-tengshi-audio-handback",
         "wifi-scan-enabled",
         "wifi-scan-fyt-auto-start"
     )

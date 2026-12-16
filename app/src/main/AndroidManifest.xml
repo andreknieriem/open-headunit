@@ -17,7 +17,7 @@
         <package android:name="com.roadrover.carinfo" />
         <package android:name="com.dftc.carinput" />
         <package android:name="com.olaelectric.hmiclient" />
-        <!-- Topway stock UI: asked to hand the speakers back after its car screen. -->
+        <!-- Tengshi stock UI: asked to hand the speakers back after its car screen. -->
         <package android:name="com.ts.MainUI" />
         <intent>
             <action android:name="android.intent.action.MAIN" />

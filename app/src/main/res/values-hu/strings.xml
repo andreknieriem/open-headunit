@@ -2022,13 +2022,13 @@
     <string name="hide_exit_button_summary">Az Android Auto megkérése a vissza az autóhoz nyíl elrejtésére.</string>
     <string name="hide_exit_button_help">Megkéri az Android Autót, hogy ne jelenítse meg a sáv tetején lévő vissza az autóhoz nyíl gombot (GAL 5.0+). A következő csatlakozástól érvényes.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
-    <string name="device_specific_model_topway">Topway</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_lynk_co_wifi">Wi-Fi javítása ehhez a fejegységhez</string>
     <string name="device_specific_lynk_co_wifi_summary">Lehetővé teszi, hogy az alkalmazás a fejegység belső Wi-Fi-jét használja.</string>
     <string name="device_specific_lynk_co_wifi_help">Csak Lynk &amp; Co 09 modellen tesztelve.</string>
-    <string name="device_specific_topway_audio_handback">Hangszórók visszavétele a Topway képernyőtől</string>
-    <string name="device_specific_topway_audio_handback_summary">Visszatéréskor elkéri a hangszórókat. Kapcsold ki, ha az Android Auto kilép.</string>
-    <string name="device_specific_topway_audio_handback_help">Topway egységeken a gyári autós képernyő a bezárása után is megtartja a hangszórókat. Bekapcsolva az Open Headunit minden alkalommal kéri az egységet a visszaadásukra, amikor az Android Auto előtérbe kerül. Egyes firmware-verziók ennél a kérésnél a kezdőképernyőt is megnyitják, így az Android Auto folyton elhagyja a képernyőt. Csak akkor kapcsold be, ha a hang a gyári képernyő után az autón marad.</string>
+    <string name="device_specific_tengshi_sound">Hiányzó Android Auto-hang javítása</string>
+    <string name="device_specific_tengshi_sound_summary">Az egység hangját a rádióról az Android Autóra kapcsolja.</string>
+    <string name="device_specific_tengshi_sound_help">Kapcsolja be, ha az Android Auto csatlakozik, de nincs hang, vagy ha a rádió tovább szól. Az Android Auto minden megnyitásakor az Open Headunit az egység hangját az Androidra kapcsolja. Hagyja kikapcsolva, ha az autó saját Bluetooth-kapcsolatán hallgatja a hangot.</string>
     <string name="carplay_native_wireless_listening">Vezeték nélküli: figyelés</string>
     <string name="carplay_native_wireless_connected">Vezeték nélküli: csatlakoztatva</string>
     <string name="carplay_native_wireless_bt_mac_hint">Vezeték nélküli: az Android elrejti a Bluetooth MAC-et — add meg a Bluetooth-címet a Beállításokban</string>

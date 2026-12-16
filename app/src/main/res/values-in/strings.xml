@@ -2073,13 +2073,13 @@
     <string name="hide_exit_button_summary">Minta Android Auto menyembunyikan panah kembali ke mobil di bilah status.</string>
     <string name="hide_exit_button_help">Meminta Android Auto untuk tidak menampilkan tombol panah kembali ke mobil di bagian atas bilah (GAL 5.0+). Berlaku pada koneksi berikutnya.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
-    <string name="device_specific_model_topway">Topway</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_lynk_co_wifi">Perbaiki Wi-Fi untuk head unit ini</string>
     <string name="device_specific_lynk_co_wifi_summary">Memungkinkan aplikasi ini bekerja dengan Wi-Fi internal head unit.</string>
     <string name="device_specific_lynk_co_wifi_help">Hanya diuji pada Lynk &amp; Co 09.</string>
-    <string name="device_specific_topway_audio_handback">Ambil kembali speaker dari layar Topway</string>
-    <string name="device_specific_topway_audio_handback_summary">Meminta speaker saat kembali. Matikan jika Android Auto lompat ke layar utama.</string>
-    <string name="device_specific_topway_audio_handback_help">Pada unit Topway, layar mobil bawaan tetap memegang speaker setelah ditutup. Jika diaktifkan, Open Headunit meminta unit mengembalikannya setiap kali Android Auto muncul di depan. Beberapa versi firmware juga membuka layar utama saat menerima permintaan ini, sehingga Android Auto terus keluar dari layar. Aktifkan hanya jika suara tetap di mobil setelah layar bawaan.</string>
+    <string name="device_specific_tengshi_sound">Perbaiki suara Android Auto yang hilang</string>
+    <string name="device_specific_tengshi_sound_summary">Mengalihkan suara unit dari radio ke Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Aktifkan jika Android Auto terhubung tetapi tidak ada suara, atau jika radio tetap menyala. Setiap kali Android Auto dibuka, Open Headunit mengalihkan suara unit ke Android. Biarkan nonaktif jika Anda mendengarkan lewat Bluetooth bawaan mobil.</string>
     <string name="carplay_native_wireless_listening">Nirkabel: menunggu</string>
     <string name="carplay_native_wireless_connected">Nirkabel: terhubung</string>
     <string name="carplay_native_wireless_bt_mac_hint">Nirkabel: MAC Bluetooth disembunyikan Android — atur Alamat Bluetooth di Pengaturan</string>

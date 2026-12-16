@@ -2007,13 +2007,13 @@
     <string name="hide_exit_button_summary">სთხოვეთ Android Auto-ს დამალოს მანქანაში დაბრუნების ისარი.</string>
     <string name="hide_exit_button_help">სთხოვს Android Auto-ს არ აჩვენოს მანქანაში დაბრუნების ისრის ღილაკი პანელის ზედა ნაწილში (GAL 5.0+). ამოქმედდება შემდეგი დაკავშირებისას.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
-    <string name="device_specific_model_topway">Topway</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_lynk_co_wifi">Wi-Fi-ს გასწორება ამ მოწყობილობისთვის</string>
     <string name="device_specific_lynk_co_wifi_summary">აპლიკაციას საშუალებას აძლევს გამოიყენოს მოწყობილობის შიდა Wi-Fi.</string>
     <string name="device_specific_lynk_co_wifi_help">შემოწმებულია მხოლოდ Lynk &amp; Co 09-ზე.</string>
-    <string name="device_specific_topway_audio_handback">დინამიკების დაბრუნება Topway-ის ეკრანისგან</string>
-    <string name="device_specific_topway_audio_handback_summary">დაბრუნებისას დინამიკებს ითხოვს. გამორთეთ, თუ Android Auto მთავარზე გადადის.</string>
-    <string name="device_specific_topway_audio_handback_help">Topway-ის ბლოკებზე მანქანის ორიგინალი ეკრანი დახურვის შემდეგაც ინარჩუნებს დინამიკებს. ჩართვისას Open Headunit ბლოკს სთხოვს მათ დაბრუნებას, როცა Android Auto წინა პლანზე გადმოდის. ზოგი პროგრამული უზრუნველყოფა ამ მოთხოვნისას მთავარ ეკრანსაც ხსნის, ამიტომ Android Auto ეკრანს განუწყვეტლივ ტოვებს. ჩართეთ მხოლოდ მაშინ, თუ ორიგინალი ეკრანის შემდეგ ხმა მანქანაში რჩება.</string>
+    <string name="device_specific_tengshi_sound">Android Auto-ს ხმის არარსებობის გასწორება</string>
+    <string name="device_specific_tengshi_sound_summary">მაგნიტოლის ხმას რადიოდან Android Auto-ზე გადართავს.</string>
+    <string name="device_specific_tengshi_sound_help">ჩართეთ, თუ Android Auto უკავშირდება, მაგრამ ხმა არ ისმის, ან თუ რადიო კვლავ უკრავს. Android Auto-ს ყოველ გახსნაზე Open Headunit მაგნიტოლის ხმას Android-ზე გადართავს. დატოვეთ გამორთული, თუ მანქანის საკუთარი Bluetooth-ით უსმენთ.</string>
     <string name="carplay_native_wireless_listening">უსადენო: მოლოდინში</string>
     <string name="carplay_native_wireless_connected">უსადენო: დაკავშირებულია</string>
     <string name="carplay_native_wireless_bt_mac_hint">უსადენო: Android მალავს Bluetooth MAC-ს — მიუთითეთ Bluetooth მისამართი პარამეტრებში</string>

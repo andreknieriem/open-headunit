@@ -3892,25 +3892,34 @@ class SettingsFragment : Fragment() {
 
     private fun shareSettingsBackup(file: File) {
         val context = requireContext()
-        // getUriForFile is inside the try: a file outside the provider's declared roots throws
-        // IllegalArgumentException, and out of a click handler that kills the app. Naming the path
-        // is the same answer as having no app to share with, so both land in the one dialog.
-        try {
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                type = SettingsBackupManager.MIME_TYPE
-                putExtra(Intent.EXTRA_STREAM, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // The saved file stays a full backup for restoring on this unit; what leaves it
+                // through a share sheet is the redacted copy (no Wi-Fi passphrases, no paired
+                // device identifiers).
+                val shared = withContext(Dispatchers.IO) {
+                    SettingsBackupManager.redactedCopyForSharing(context, file)
+                }
+                // getUriForFile is inside the try: a file outside the provider's declared roots throws
+                // IllegalArgumentException, and out of a click handler that kills the app. Naming the path
+                // is the same answer as having no app to share with, so both land in the one dialog.
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", shared)
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = SettingsBackupManager.MIME_TYPE
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(shareIntent, getString(R.string.share_settings_backup)))
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (e !is ActivityNotFoundException && e !is IllegalArgumentException) throw e
+                AppLog.w("SettingsFragment: could not share ${file.absolutePath}: ${e.message}")
+                MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+                    .setTitle(R.string.settings_exported)
+                    .setMessage(getString(R.string.settings_backup_saved_to, file.absolutePath))
+                    .setNegativeButton(R.string.close, null)
+                    .show()
             }
-            startActivity(Intent.createChooser(shareIntent, getString(R.string.share_settings_backup)))
-        } catch (e: Exception) {
-            if (e !is ActivityNotFoundException && e !is IllegalArgumentException) throw e
-            AppLog.w("SettingsFragment: could not share ${file.absolutePath}: ${e.message}")
-            MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
-                .setTitle(R.string.settings_exported)
-                .setMessage(getString(R.string.settings_backup_saved_to, file.absolutePath))
-                .setNegativeButton(R.string.close, null)
-                .show()
         }
     }
 

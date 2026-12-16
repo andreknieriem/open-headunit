@@ -285,4 +285,48 @@ class SettingsBackupManagerTest {
         assertTrue(SettingsBackupManager.requiresProjectionRestart(setOf("dpi-auto-layout")))
         assertEquals(1, JSONObject(json).getJSONObject("settings").length())
     }
+
+    @Test fun `external configuration survives export but is never applied on import`() {
+        val key = Settings.KEY_ALLOW_EXTERNAL_CONFIGURATION
+        val json = SettingsBackupManager.exportToJson(mapOf(key to true), "test", 1)
+        // Exported, so a reinstall backup carries it...
+        assertTrue(JSONObject(json).getJSONObject("settings").has(key))
+        // ...but importing that backup must not turn the gate on by itself: the file came from
+        // somewhere else, the toggle in Settings is the user's own hand.
+        val result = SettingsBackupManager.importFromJson(context, json, applyTheme = false)
+        assertFalse(prefs.getBoolean(key, false))
+        assertEquals(0, result.importedKeys)
+        assertEquals(1, result.skippedKeys)
+    }
+
+    @Test fun `a legacy stretch backup drops the stored fit mode it would lose to`() {
+        assertEquals(setOf("video-fit-mode"), SettingsBackupManager.supersededKeys(setOf("stretch_to_fill")))
+        prefs.edit().putInt("video-fit-mode", 2).commit()
+        val json = SettingsBackupManager.exportToJson(mapOf("stretch_to_fill" to false), "test", 1)
+        SettingsBackupManager.importFromJson(context, json, applyTheme = false)
+        assertFalse(prefs.contains("video-fit-mode"))
+        assertFalse(prefs.getBoolean("stretch_to_fill", true))
+    }
+
+    @Test fun `an oversized backup is refused instead of read whole`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            SettingsBackupManager.readImportText(
+                java.io.StringReader("x".repeat(SettingsBackupManager.MAX_IMPORT_CHARS + 1))
+            )
+        }
+        assertEquals("{}", SettingsBackupManager.readImportText(java.io.StringReader("{}")))
+    }
+
+    @Test fun `the shared copy strips credentials the saved backup keeps`() {
+        val values = mapOf<String, Any>("hotspot-password" to "secret123", "show-home-clock" to true)
+        val saved = SettingsBackupManager.writeBackupFile(
+            java.io.File(context.cacheDir, "saved-backup.json"),
+            SettingsBackupManager.exportToJson(values, "test", 1)
+        )
+        val shared = SettingsBackupManager.redactedCopyForSharing(context, saved)
+        val sharedSettings = JSONObject(shared.readText()).getJSONObject("settings")
+        assertFalse(sharedSettings.has("hotspot-password"))
+        assertTrue(sharedSettings.getBoolean("show-home-clock"))
+        assertTrue(JSONObject(saved.readText()).getJSONObject("settings").has("hotspot-password"))
+    }
 }

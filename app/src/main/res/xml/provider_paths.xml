@@ -3,6 +3,8 @@
     <cache-path name="cache" path="." />
     <external-files-path name="external_files" path="." />
     <!-- Below Android 10 the Downloads log location is the public directory, which no root above
-         covers, so sharing a log from there threw out of the click handler and killed the app. -->
-    <external-path name="external_storage" path="." />
+         covers, so sharing a log from there threw out of the click handler and killed the app.
+         Scoped to Download/: that is where legacy log captures and Downloads-exported backups
+         live; the rest of external storage is never handed out. -->
+    <external-path name="external_storage" path="Download/" />
 </paths>

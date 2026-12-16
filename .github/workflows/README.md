@@ -6,8 +6,8 @@ Runs on every pull request and on pushes to `main`. The jobs run in parallel:
 
 | Check                         | What it does                                                                                                                                         | Intended to block? |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------: |
-| **Build (github debug)**      | `./gradlew :app:assembleGithubDebug` — compiles the app (including native code and the `:contract` module) and uploads the debug APK as an artifact. |        Yes         |
-| **Unit tests (github debug)** | Runs `./gradlew :app:testGithubDebugUnitTest`, then the connection lifecycle harness. Failing tests show as PR annotations. Uploads JVM reports and harness diagnostics.                   |        Yes         |
+| **Build (github debug)**      | `./gradlew :app:assembleGithubDebug`, `:app:assemblePlaystoreDebug` and an unsigned minified `:app:assembleGithubRelease` — compiles the app in both flavors (including native code and the `:contract` module), exercises the shipped R8 path, and uploads the APKs as artifacts. |        Yes         |
+| **Unit tests (github debug)** | Runs `./gradlew :app:testGithubDebugUnitTest`, then the connection lifecycle and host-audio harnesses. Failing tests show as PR annotations. Uploads JVM reports and harness diagnostics.                   |        Yes         |
 | **Lint (old Android APIs, format strings)** | `./gradlew :app:lintGithubDebug -PlintGate`: runs only the API level, format string and new-Android crash checks listed in `app/build.gradle.kts`, and fails on a finding not in `app/lint-baseline-gate.xml`. | Yes |
 | **Source checks (workflows, generated protobuf)** | `actionlint` and `zizmor` on `.github/workflows` (`.github/zizmor.yml` accepts actions pinned to tags), then protoc 25.1 on each `.proto`, failing if the committed Java in `aap/protocol/proto` changes. Seconds, no Gradle. | Yes |
 | **Dex API check (java.* above minSdk)** | After Build, reads the APK's dex and fails on a call from `com.andrerinas` code to a `java.*` API newer than minSdk 16 that `app/dex-api-baseline.txt` does not list. Seconds. | Yes |
@@ -39,12 +39,10 @@ these status checks:
   and Self launch ownership without a device. Failure fails the unit-test job; the
   `host-connection-diagnostics` artifact includes the log, extracted sources and metadata.
   Gradle alone does not invoke this harness.
-- **`github` flavor only.** CI builds the `github` flavor. The `playstore`
-  flavor also builds (`./gradlew :app:assemblePlaystoreDebug`); it is simply
-  not part of the CI job yet.
-- **`main` may show red** on `Build`/`Unit tests` until the known
-  `SettingsFragment.kt:767` smart-cast compile error (issue #659) is fixed.
-  This is expected, not a CI misconfiguration.
+- **Both flavors, plus an unsigned release.** The build job assembles
+  `assembleGithubDebug`, `assemblePlaystoreDebug` and an unsigned minified
+  `assembleGithubRelease`. The release runs without a keystore on purpose: it is the only
+  CI exercise of the R8/shrink-resources path the shipped APK goes through.
 - **Lint gate.** A full lint run stays advisory (`abortOnError = false`). The
   CI job passes `-PlintGate`, which narrows lint to two groups of checks and
   makes them fail the build:

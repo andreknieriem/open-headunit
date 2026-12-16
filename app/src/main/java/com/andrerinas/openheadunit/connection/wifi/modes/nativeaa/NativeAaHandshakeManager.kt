@@ -72,6 +72,7 @@ import com.andrerinas.openheadunit.utils.ExternalBtPolicy
 import com.andrerinas.openheadunit.utils.SystemProperties
 import java.io.DataInputStream
 import java.io.OutputStream
+import java.net.InetAddress
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
@@ -4917,6 +4918,12 @@ class NativeAaHandshakeManager(
 
             override fun noteEndpointAdvertised(credentials: NativeNetworkCredentials) =
                 recordAdvertisedEndpoint(launcher.strategy, credentials)
+        }, resolveBindAddress = {
+            // The same address the phone is told to dial for the projection on 5288: bind the
+            // credential-handout listener to the offered network's interface, not every one.
+            credentials?.ip?.takeIf { it.isNotBlank() }?.let { ip ->
+                runCatching { InetAddress.getByName(ip) }.getOrNull()
+            }
         })
         wppTcpServer = server
         server.start()

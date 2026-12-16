@@ -53,11 +53,18 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # github flavor only: the playstore flavor cannot compile because
-      # VpnControl.kt lives solely in app/src/github. When that source-set
-      # split is fixed, add an assemblePlaystoreDebug build here.
+      # Both flavors build as debug. The release assembly runs unsigned on purpose: this job
+      # has no keystore, and an unsigned minified release is what exercises the R8/shrink path
+      # (the root build script pins an R8 newer than AGP's bundled one for Kotlin 2.4 metadata,
+      # a workaround CI previously never executed).
       - name: Assemble github debug APK
         run: ./gradlew :app:assembleGithubDebug --stacktrace
+
+      - name: Assemble playstore debug APK
+        run: ./gradlew :app:assemblePlaystoreDebug --stacktrace
+
+      - name: Assemble github release APK (unsigned, minified)
+        run: ./gradlew :app:assembleGithubRelease --stacktrace
 
       - name: Upload debug APK
         if: always()
@@ -65,6 +72,22 @@ jobs:
         with:
           name: app-github-debug-apk
           path: app/build/outputs/apk/github/debug/*.apk
+          if-no-files-found: warn
+
+      - name: Upload playstore debug APK
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-playstore-debug-apk
+          path: app/build/outputs/apk/playstore/debug/*.apk
+          if-no-files-found: warn
+
+      - name: Upload unsigned release APK
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-github-release-unsigned-apk
+          path: app/build/outputs/apk/github/release/*.apk
           if-no-files-found: warn
 
   unit-test:
@@ -111,6 +134,15 @@ jobs:
         run: |
           mkdir -p build
           python3 -u app/src/test/host-connection/run.py 2>&1 | tee build/host-connection.log
+
+      # Production audio owners against JVM doubles; needs the same Gradle cache the unit
+      # tests above populated, so it runs in this job after them.
+      - name: Run host audio harness
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          mkdir -p build
+          python3 -u app/src/test/host-audio/run.py 2>&1 | tee build/host-audio.log
 
       - name: Upload connection lifecycle diagnostics
         if: always()
@@ -216,8 +248,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # -PlintGate runs NewApi, InlinedApi, StringFormatMatches and StringFormatInvalid only,
-      # and fails on any finding not in app/lint-baseline-gate.xml (see app/build.gradle.kts).
+      # -PlintGate runs the gate set in app/build.gradle.kts (API-level and format-string
+      # checks, plus the targetSdk-36 crash checks) and fails on any finding not in
+      # app/lint-baseline-gate.xml.
       - name: Run lint gate
         run: ./gradlew :app:lintGithubDebug -PlintGate --stacktrace
 

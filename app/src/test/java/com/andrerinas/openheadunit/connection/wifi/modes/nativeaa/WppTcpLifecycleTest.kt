@@ -6,15 +6,20 @@ import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
 import org.mockito.Mockito.*
+import org.mockito.kotlin.argumentCaptor
 import java.io.ByteArrayOutputStream
 import java.io.PipedInputStream
 import java.io.PipedOutputStream
+import java.net.BindException
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketAddress
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 import kotlin.coroutines.Continuation
@@ -46,6 +51,69 @@ class WppTcpLifecycleTest {
             assertTrue("the unpublished listener must not leak after stop", closed.await(3, TimeUnit.SECONDS))
             assertNull(server.listeningPort)
             verify(listener, never()).accept()
+            Unit
+        } finally { resume.countDown(); server.stop(); owner.cancel() }
+    }
+
+    @Test fun `listener binds to the resolved group address not every interface`() = runBlocking {
+        val owner = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val listener = mock(ServerSocket::class.java)
+        val bound = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        doAnswer {
+            bound.countDown()
+            check(resume.await(3, TimeUnit.SECONDS))
+            null
+        }.`when`(listener).bind(any())
+        val address = InetAddress.getByName("192.168.49.1")
+        val server = WppTcpServer(
+            mock(Context::class.java), owner, mock(WppTcpServer.Callbacks::class.java),
+            createServerSocket = { listener }, createTlsFactory = { mock(SSLSocketFactory::class.java) },
+            resolveBindAddress = { address }
+        )
+        try {
+            server.start()
+            assertTrue(bound.await(3, TimeUnit.SECONDS))
+            server.stop()
+            resume.countDown()
+            val captor = argumentCaptor<SocketAddress>()
+            verify(listener).bind(captor.capture())
+            val boundAddress = captor.firstValue as InetSocketAddress
+            assertEquals("192.168.49.1", boundAddress.address.hostAddress)
+            assertEquals(WppTcpServer.PORT, boundAddress.port)
+            Unit
+        } finally { resume.countDown(); server.stop(); owner.cancel() }
+    }
+
+    @Test fun `a group address that cannot bind falls back to every interface`() = runBlocking {
+        val owner = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val listener = mock(ServerSocket::class.java)
+        val attempts = AtomicInteger(0)
+        val bound = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        doAnswer {
+            if (attempts.incrementAndGet() == 1) throw BindException("cannot assign requested address")
+            bound.countDown()
+            check(resume.await(5, TimeUnit.SECONDS))
+            null
+        }.`when`(listener).bind(any())
+        val address = InetAddress.getByName("192.168.49.1")
+        val server = WppTcpServer(
+            mock(Context::class.java), owner, mock(WppTcpServer.Callbacks::class.java),
+            createServerSocket = { listener }, createTlsFactory = { mock(SSLSocketFactory::class.java) },
+            resolveBindAddress = { address }
+        )
+        try {
+            server.start()
+            assertTrue(bound.await(5, TimeUnit.SECONDS))
+            server.stop()
+            resume.countDown()
+            val captor = argumentCaptor<SocketAddress>()
+            verify(listener, times(2)).bind(captor.capture())
+            val addresses = captor.allValues.map { it as InetSocketAddress }
+            assertEquals("192.168.49.1", addresses[0].address.hostAddress)
+            assertTrue(addresses[1].address.isAnyLocalAddress)
+            assertEquals(WppTcpServer.PORT, addresses[1].port)
             Unit
         } finally { resume.countDown(); server.stop(); owner.cancel() }
     }

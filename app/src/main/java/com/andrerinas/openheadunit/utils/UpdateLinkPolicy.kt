@@ -35,6 +35,24 @@ object UpdateLinkPolicy {
     fun choices(apkUrl: String?): Pair<Choice, Choice?> =
         if (apkUrl != null) Choice.APK to Choice.RELEASE_PAGE else Choice.RELEASE_PAGE to null
 
+    /**
+     * Whether [url] is a GitHub/Play host an update link may be opened on. The URLs arrive over
+     * TLS from the GitHub API, but the browser is handed whatever the JSON named; an allowlist
+     * keeps a compromised or spoofed response from steering the user to a lookalike download.
+     */
+    fun isAllowedExternalUrl(url: String): Boolean {
+        val uri = runCatching { java.net.URI(url) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase() ?: return false
+        return uri.scheme == "https" && host in ALLOWED_EXTERNAL_HOSTS
+    }
+
+    private val ALLOWED_EXTERNAL_HOSTS = setOf(
+        "github.com",
+        "objects.githubusercontent.com",
+        "api.github.com",
+        "play.google.com",
+    )
+
     /** A published release as the API lists it, with (name, url) pairs for its uploaded assets. */
     data class Release(val tag: String, val pageUrl: String, val assets: List<Pair<String, String>>)
 

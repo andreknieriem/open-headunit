@@ -58,6 +58,10 @@ object LockdownTlsEngineFactory {
         }
     }
 
+    // Accepted risk, recorded here rather than discovered later: this channel talks to the paired
+    // iPhone over the local USB/Wi-Fi-Direct link and the pair record made at pairing is the
+    // client identity, so no server-certificate validation is attempted (the same stance as
+    // upstream xcertplay). An impostor already on that local link is outside the connection model.
     @SuppressLint("CustomX509TrustManager", "TrustAllX509TrustManager")
     private object TrustAnyDevice : X509TrustManager {
         override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit

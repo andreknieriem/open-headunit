@@ -17,7 +17,7 @@ Thank you for contributing to Open Headunit! To keep reviews fast and regression
 - Features that rely on restricted permissions, root/ADB helpers, or sharing location/navigation data with third-party apps should be scoped to the `github` flavor when they could conflict with Google Play policies.
 
 ## 4. Checks to Run Before Opening a PR
-Run these locally before pushing:
+Use JDK 21 (the version CI uses; the Gradle 8.14 wrapper does not run on newer JDKs). Run these locally before pushing:
 
 ```bash
 ./gradlew :app:testGithubDebugUnitTest

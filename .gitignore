@@ -40,6 +40,11 @@ captures/
 
 # Keystore files
 *.jks
+*.jkc
+*.keystore
+key.properties
+headunit-release-key.jks
+headunit-release-key.keystore
 
 # Secrets configuration file
 secrets.properties

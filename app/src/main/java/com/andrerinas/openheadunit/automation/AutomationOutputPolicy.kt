@@ -8,9 +8,11 @@ package com.andrerinas.openheadunit.automation
 object AutomationOutputPolicy {
 
     /**
-     * Settings withheld from an exported copy: the AP and WiFi Direct passphrases in clear text, and
-     * the keys naming the car's network and the phones paired to it. An export is `prefs.all`, so a
-     * credential added anywhere reaches it unless it is named here.
+     * Settings withheld from an exported copy: the AP and WiFi Direct passphrases in clear text, the
+     * keys naming the car's network and the phones paired to it, and the location/identity keys
+     * (geofences, a fixed sunrise position, this unit's and the car's Bluetooth addresses, the
+     * vehicle id). An export is `prefs.all`, so a credential added anywhere reaches it unless it
+     * is named here.
      */
     val WITHHELD_KEYS = setOf(
         "hotspot-password",
@@ -31,7 +33,17 @@ object AutomationOutputPolicy {
         "native-phones",
         "native-learned-phones",
         "static-bssid",
-        "static-p2p-bssid"
+        "static-p2p-bssid",
+        // Where the car sleeps and what it is: persistent location and identifiers, not credentials
+        // the export's reader needs to reproduce the settings.
+        "geofence-locations",
+        "fixed-sun-latitude",
+        "fixed-sun-longitude",
+        "bt-address",
+        "allow-devices",
+        "vehicle-car-bt-macs",
+        "vehicle-id",
+        "usb-blacklist"
     )
 
     /** Directory names an automation command may write into, relative to external storage. */

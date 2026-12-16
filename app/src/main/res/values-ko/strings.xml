@@ -936,6 +936,7 @@
     <string name="share_hotspot_qr_error">현재 Wi-Fi 핫스팟의 연결 정보를 가져올 수 없습니다. 핫스팟과 위치 기능이 켜져 있는지 확인하세요.</string>
     <string name="carplay_box_title">CarPlay 박스(실험용)</string>
     <string name="carplay_box_plug_phone">iPhone을 CarPlay 박스에 연결하세요</string>
+    <string name="carplay_box_bt_name">또는 블루투스로 휴대전화를 %1$s에 페어링하세요</string>
     <string name="carplay_box_description">연결된 CarPlay 박스를 엽니다. 이 앱을 열어 두세요. iPhone에서는 테스트하지 않았습니다.</string>
     <string name="carplay_native_header">네이티브 CarPlay(실험용)</string>
     <string name="carplay_native_title">USB 기반 네이티브 CarPlay</string>

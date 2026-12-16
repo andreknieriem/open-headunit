@@ -880,6 +880,7 @@
     <string name="share_hotspot_qr_error">無法取得目前無線基地台的登入資訊。請確認無線基地台已開啟，且已啟用位置資訊。</string>
     <string name="carplay_box_title">CarPlay 盒(實驗性)</string>
     <string name="carplay_box_plug_phone">請將 iPhone 連接到 CarPlay 盒</string>
+    <string name="carplay_box_bt_name">或透過 Bluetooth 將手機與 %1$s 配對</string>
     <string name="carplay_box_description">開啟已插入的 CarPlay 盒。請保持此應用程式開啟。尚未在 iPhone 上測試。</string>
     <string name="carplay_native_header">原生 CarPlay(實驗性)</string>
     <string name="carplay_native_title">透過 USB 使用原生 CarPlay</string>

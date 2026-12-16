@@ -14,6 +14,8 @@ object CarPlayBoxMessages {
     const val TYPE_VIDEO = 0x06
     const val TYPE_AUDIO = 0x07
     const val TYPE_COMMAND = 0x08
+    /** The box's Bluetooth name, sent once after it starts: UTF-8, NUL-ended, 16 bytes at most. */
+    const val TYPE_BOX_BT_NAME = 0x0D
     const val TYPE_MULTI_TOUCH = 0x17
     const val TYPE_BOX_SETTINGS = 0x19
     const val TYPE_SEND_FILE = 0x99
@@ -104,6 +106,12 @@ object CarPlayBoxMessages {
 
     fun parseSoftwareVersion(payload: ByteArray): String =
         String(payload, Charsets.UTF_8).trimEnd('\u0000').trim()
+
+    /** The box's Bluetooth name, or null when it is empty or longer than the box allows. */
+    fun parseBoxName(payload: ByteArray): String? {
+        if (payload.size > 16) return null
+        return String(payload, Charsets.UTF_8).trimEnd('\u0000').trim().ifEmpty { null }
+    }
 
     /** The display rounded down to even values, which the box's encoder needs. */
     fun openSize(displayW: Int, displayH: Int): Pair<Int, Int> =

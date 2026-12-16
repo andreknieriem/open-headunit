@@ -56,6 +56,9 @@ class CarPlayBoxManager(
     val state: StateFlow<Phase> get() = phaseFlow
     private val videoSizeFlow = MutableStateFlow<Pair<Int, Int>?>(null)
     val videoSize: StateFlow<Pair<Int, Int>?> get() = videoSizeFlow
+    private val boxBtNameFlow = MutableStateFlow<String?>(null)
+    /** The name a wireless box shows to phones over Bluetooth, once the box has sent it. */
+    val boxBtName: StateFlow<String?> get() = boxBtNameFlow
     private val hostUiRequestsFlow = MutableStateFlow(0)
     /** Incremented when the user taps the OEM "Return to Car" icon inside CarPlay on the dongle. */
     val hostUiRequests: StateFlow<Int> get() = hostUiRequestsFlow
@@ -84,6 +87,7 @@ class CarPlayBoxManager(
             encryptedLogged = false
             lastVideoSize = null
             videoSizeFlow.value = null
+            boxBtNameFlow.value = null
             touchFlags = 2
             phaseFlow.value = Phase.Idle
         }
@@ -213,6 +217,11 @@ class CarPlayBoxManager(
             CarPlayBoxMessages.TYPE_UNPLUGGED -> feed(Event.PhoneGone)
             CarPlayBoxMessages.TYPE_SOFTWARE_VERSION ->
                 feed(Event.VersionSeen(CarPlayBoxMessages.parseSoftwareVersion(frame.payload)))
+            CarPlayBoxMessages.TYPE_BOX_BT_NAME -> {
+                val name = CarPlayBoxMessages.parseBoxName(frame.payload) ?: return
+                AppLog.i("CarPlayBox: box Bluetooth name $name")
+                boxBtNameFlow.value = name
+            }
             CarPlayBoxMessages.TYPE_COMMAND -> {
                 val n = CarPlayBoxMessages.parseCommand(frame.payload) ?: return
                 if (n != CarPlayBoxLinkSession.BOX_CMD_MIC_ON && n != CarPlayBoxLinkSession.BOX_CMD_MIC_OFF) {

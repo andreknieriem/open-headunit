@@ -1576,6 +1576,7 @@
     <string name="share_hotspot_qr_error">ไม่สามารถดึงข้อมูลประจำตัวฮอตสปอต Wi-Fi ที่ใช้งานอยู่ได้ ตรวจสอบว่าเปิดฮอตสปอตและตำแหน่งแล้ว</string>
     <string name="carplay_box_title">กล่อง CarPlay (ทดลอง)</string>
     <string name="carplay_box_plug_phone">เสียบ iPhone เข้ากับกล่อง CarPlay</string>
+    <string name="carplay_box_bt_name">หรือจับคู่โทรศัพท์กับ %1$s ผ่าน Bluetooth</string>
     <string name="carplay_box_description">เปิดกล่อง CarPlay ที่เสียบอยู่ เปิดแอปนี้ค้างไว้ ยังไม่ได้ทดสอบกับ iPhone</string>
     <string name="carplay_native_header">CarPlay แบบเนทีฟ (ทดลอง)</string>
     <string name="carplay_native_title">CarPlay แบบเนทีฟผ่าน USB</string>

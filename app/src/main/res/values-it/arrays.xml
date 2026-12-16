@@ -9,6 +9,7 @@
         <item>Segnale fari auto (ILL+)</item>
         <item>Posizione (per area)</item>
         <item>Automatico (Sistema)</item>
+        <item>System theme signal</item>
 </string-array>
 
     <string-array name="app_theme">

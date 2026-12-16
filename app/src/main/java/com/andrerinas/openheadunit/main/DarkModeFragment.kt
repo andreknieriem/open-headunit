@@ -504,8 +504,15 @@ class DarkModeFragment : Fragment(), SensorEventListener {
 
     /** A saved change of the profile: the running theme engine picks it up at once. */
     private fun onThemeSignalProfileChanged() {
+        commitThemeSignalMode()
         if (settings.appTheme == Settings.AppTheme.SYSTEM_SIGNAL) {
             AppThemeManager.reapply(requireContext(), settings)
+        }
+        if (settings.nightMode == Settings.NightMode.SYSTEM_SIGNAL) {
+            // The projection night mode re-reads the profile and moves its observer.
+            requireContext().sendBroadcast(
+                Intent(AapService.ACTION_REQUEST_NIGHT_MODE_UPDATE).setPackage(requireContext().packageName)
+            )
         }
         refreshThemeSignalObserver()
         updateSettingsList()
@@ -543,6 +550,10 @@ class DarkModeFragment : Fragment(), SensorEventListener {
 
     private var detectDialog: androidx.appcompat.app.AlertDialog? = null
 
+    // Set when the user has just chosen the system theme signal: the next list build scrolls to its
+    // group and puts the focus on its first row, which sits below the selectors.
+    private var focusThemeSignalGroup = false
+
     /** Step 1: ask which theme the unit shows now and take the first snapshot of its settings. */
     private fun startThemeSignalDetect() {
         val ctx = requireContext()
@@ -557,6 +568,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
     }
 
     private fun beginThemeSignalDetect(wasDark: Boolean) {
+        commitThemeSignalMode()
         ThemeSignalDetector.pending = ThemeSignalDetector.Pending(
             wasDark, ThemeSignalDetector.snapshot(requireContext().contentResolver)
         )
@@ -571,30 +583,65 @@ class DarkModeFragment : Fragment(), SensorEventListener {
         val pending = ThemeSignalDetector.pending ?: return
         if (detectDialog?.isShowing == true) return
         val ctx = requireContext()
+        val changes = pending.changes
+        if (changes != null) {
+            showThemeSignalPick(pending, changes)
+            return
+        }
         detectDialog = MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
             .setTitle(R.string.theme_signal_detect)
             .setMessage(R.string.theme_signal_detect_switch)
             .setCancelable(false)
             .setPositiveButton(R.string.theme_signal_detect_done) { _, _ ->
-                ThemeSignalDetector.pending = null
-                val changes = ThemeSignalDetector.diff(pending.before, ThemeSignalDetector.snapshot(ctx.contentResolver))
-                when (changes.size) {
-                    0 -> ToastUtils.showToast(ctx, getString(R.string.theme_signal_detect_none), Toast.LENGTH_LONG, force = true)
-                    1 -> applyDetectedThemeSignal(changes[0], pending.wasDark)
+                val found = ThemeSignalDetector.diff(pending.before, ThemeSignalDetector.snapshot(ctx.contentResolver))
+                when (found.size) {
+                    0 -> {
+                        ThemeSignalDetector.pending = null
+                        ToastUtils.showToast(ctx, getString(R.string.theme_signal_detect_none), Toast.LENGTH_LONG, force = true)
+                    }
+                    1 -> {
+                        ThemeSignalDetector.pending = null
+                        applyDetectedThemeSignal(found[0], pending.wasDark)
+                    }
                     else -> {
-                        val labels = changes.map {
-                            "${it.entry.key} (${namespaceLabel(it.entry.namespace)}): ${it.before} → ${it.after}"
-                        }.toTypedArray()
-                        MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
-                            .setTitle(R.string.theme_signal_detect_pick)
-                            .setItems(labels) { _, which -> applyDetectedThemeSignal(changes[which], pending.wasDark) }
-                            .setNegativeButton(R.string.cancel, null)
-                            .show()
+                        // Kept outside the screen: the theme may still be switching and recreate it,
+                        // and the list has to come back instead of vanishing.
+                        pending.changes = found
+                        showThemeSignalPick(pending, found)
                     }
                 }
             }
             .setNegativeButton(R.string.cancel) { _, _ -> ThemeSignalDetector.pending = null }
             .show()
+    }
+
+    private fun showThemeSignalPick(pending: ThemeSignalDetector.Pending, changes: List<ThemeSignalDetector.Change>) {
+        val labels = changes.map {
+            "${it.entry.key} (${namespaceLabel(it.entry.namespace)}): ${it.before} → ${it.after}"
+        }.toTypedArray()
+        detectDialog = MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+            .setTitle(R.string.theme_signal_detect_pick)
+            .setCancelable(false)
+            .setItems(labels) { _, which ->
+                ThemeSignalDetector.pending = null
+                applyDetectedThemeSignal(changes[which], pending.wasDark)
+            }
+            .setNegativeButton(R.string.cancel) { _, _ -> ThemeSignalDetector.pending = null }
+            .show()
+    }
+
+    /**
+     * Saves the chosen system-theme-signal selection right away: detecting the signal switches the
+     * unit's theme, which recreates this screen and would drop an unsaved selection.
+     */
+    private fun commitThemeSignalMode() {
+        if (pendingAppTheme == Settings.AppTheme.SYSTEM_SIGNAL && settings.appTheme != pendingAppTheme) {
+            settings.appTheme = Settings.AppTheme.SYSTEM_SIGNAL
+        }
+        if (pendingNightMode == Settings.NightMode.SYSTEM_SIGNAL && settings.nightMode != pendingNightMode) {
+            settings.nightMode = Settings.NightMode.SYSTEM_SIGNAL
+        }
+        checkChanges()
     }
 
     private fun applyDetectedThemeSignal(change: ThemeSignalDetector.Change, wasDark: Boolean) {
@@ -610,6 +657,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
 
     /** Every integer setting of the unit with a filter, as a fallback to the detection. */
     private fun showThemeSignalBrowser() {
+        commitThemeSignalMode()
         val ctx = requireContext()
         val all = ThemeSignalDetector.snapshot(ctx.contentResolver).entries
             .sortedBy { it.key.key.lowercase() }
@@ -945,6 +993,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                     .setTitle(R.string.change_app_theme)
                     .setSingleChoiceItems(appThemeTitles, pendingAppTheme!!.value) { dialog, which ->
                         pendingAppTheme = Settings.AppTheme.fromInt(which)
+                        if (pendingAppTheme == Settings.AppTheme.SYSTEM_SIGNAL) focusThemeSignalGroup = true
                         if (pendingAppTheme != Settings.AppTheme.LOCATION) restoreAppTheme = pendingAppTheme!!
                         // Reset useExtremeDarkMode for static modes
                         if (pendingAppTheme == Settings.AppTheme.CLEAR ||
@@ -974,6 +1023,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                         settings.themeSignalProfileId = detected.id
                         pendingAppTheme = Settings.AppTheme.SYSTEM_SIGNAL
                         restoreAppTheme = Settings.AppTheme.SYSTEM_SIGNAL
+                        focusThemeSignalGroup = true
                         checkChanges()
                         refreshThemeSignalObserver()
                         updateSettingsList()
@@ -981,8 +1031,6 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                 ))
             }
         }
-
-        if (pendingAppTheme == Settings.AppTheme.SYSTEM_SIGNAL) addThemeSignalOptions(items)
 
         // "Use Extreme Dark" toggle for auto modes
         if (pendingAppTheme != Settings.AppTheme.CLEAR &&
@@ -1122,6 +1170,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                     .setTitle(nightModeLabelRes)
                     .setSingleChoiceItems(nightModeTitles, pendingNightMode!!.value) { dialog, which ->
                         pendingNightMode = Settings.NightMode.fromInt(which)!!
+                        if (pendingNightMode == Settings.NightMode.SYSTEM_SIGNAL) focusThemeSignalGroup = true
                         if (pendingNightMode != Settings.NightMode.LOCATION) restoreNightMode = pendingNightMode!!
                         checkChanges()
                         dialog.dismiss()
@@ -1297,14 +1346,34 @@ class DarkModeFragment : Fragment(), SensorEventListener {
             addLocationGroup(items)
         }
 
+        // --- Theme signal profile (shown once when either selector uses the system theme signal) ---
+        if (pendingAppTheme == Settings.AppTheme.SYSTEM_SIGNAL || pendingNightMode == Settings.NightMode.SYSTEM_SIGNAL) {
+            items.add(SettingItem.CategoryHeader("themeSignal", R.string.theme_signal_title))
+            addThemeSignalOptions(items)
+        }
+
         // --- ILL+ calibration (shown once when either selector uses Car Signal) ---
         if (pendingAppTheme == Settings.AppTheme.CAR_SIGNAL || pendingNightMode == Settings.NightMode.CAR_SIGNAL) {
             items.add(SettingItem.CategoryHeader("carSignalCalibration", R.string.car_signal_calibration_title))
             addCarSignalCalibration(items)
         }
 
+        val focusGroup = focusThemeSignalGroup
+        focusThemeSignalGroup = false
         settingsAdapter.submitList(items) {
             scrollState?.let { recyclerView.layoutManager?.onRestoreInstanceState(it) }
+            if (focusGroup) {
+                val header = items.indexOfFirst { it.stableId == "themeSignal" }
+                val row = items.indexOfFirst { it.stableId == "themeSignalProfile" }
+                if (header >= 0 && row >= 0) {
+                    (recyclerView.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)
+                        ?.scrollToPositionWithOffset(header, 0)
+                    // The row exists only after the scroll has been laid out.
+                    recyclerView.post {
+                        recyclerView.findViewHolderForAdapterPosition(row)?.itemView?.requestFocus()
+                    }
+                }
+            }
         }
     }
 

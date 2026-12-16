@@ -115,6 +115,7 @@
     <string name="car_signal_headlights_on">Увімкнені</string>
     <string name="car_signal_headlights_off">Вимкнені</string>
     <string name="car_signal_calibration_saved">Калібрування ILL+ збережено й застосовано</string>
+    <string name="theme_signal_title">Системний сигнал теми</string>
     <string name="theme_signal_profile">Профіль сигналу</string>
     <string name="theme_signal_profile_baic_bj30">BAIC BJ30 / BJ30E</string>
     <string name="theme_signal_profile_custom">Власний</string>

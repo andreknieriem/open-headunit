@@ -10,6 +10,7 @@
         <item>차량 전조등 신호(ILL+)</item>
         <item>장소별 설정</item>
         <item>자동(시스템 설정)</item>
+        <item>System theme signal</item>
     </string-array>
 
     <string-array name="app_theme">

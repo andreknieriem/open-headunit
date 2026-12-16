@@ -9,6 +9,7 @@
         <item>Сигнал фар (ILL+)</item>
         <item>Местоположение (по региону)</item>
         <item>Автоматически (Система)</item>
+        <item>Системный сигнал темы (профиль)</item>
 </string-array>
 
     <string-array name="app_theme">

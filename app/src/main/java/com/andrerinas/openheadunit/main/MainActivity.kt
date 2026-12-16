@@ -282,9 +282,9 @@ class MainActivity : BaseActivity() {
             startPlainService()
         }
 
-        if (launchSource == "USB auto-start") {
+        if (launchSource == LAUNCH_SOURCE_USB) {
             findViewById<View>(R.id.splash_overlay)?.visibility = View.GONE
-            beginAutoConnect("USB auto-start", ConnectionUiMode.OVERLAY)
+            beginUsbAutoConnect()
         } else if (launchSource == LAUNCH_SOURCE_BLUETOOTH) {
             // The connect pill and the Self Mode launch are raised from handleLaunchIntent, so a
             // warm activity handed the same intent behaves the same way.
@@ -384,6 +384,22 @@ class MainActivity : BaseActivity() {
         // null) so a stale value from a prior attempt can't leak across.
         AapProjectionActivity.pendingStatusText = customStatusText
         showAutoConnectUi()
+    }
+
+    /**
+     * A plugged-in phone opened the app: the loading screen goes up at once, not the home (#808).
+     *
+     * For the two places a launch arrives, not for [handleLaunchIntent]: a recreated activity runs
+     * that again with the intent it was first opened with, long after the phone was plugged in.
+     */
+    private fun beginUsbAutoConnect() {
+        if (autoConnectInProgress && !App.provide(this).commManager.isConnected &&
+            AutoConnectAttemptPolicy.usbLaunchReplaces(autoConnectMode)
+        ) {
+            AppLog.i("Auto-connect: a phone was plugged in, replacing the attempt in the status pill")
+            endAutoConnect(success = false)
+        }
+        beginAutoConnect(LAUNCH_SOURCE_USB, ConnectionUiMode.OVERLAY)
     }
 
     /**
@@ -1140,6 +1156,7 @@ class MainActivity : BaseActivity() {
         }
         applyTurnScreenOn(intent)
         handleLaunchIntent(intent)
+        if (intent.getStringExtra(EXTRA_LAUNCH_SOURCE) == LAUNCH_SOURCE_USB) beginUsbAutoConnect()
     }
 
     /**
@@ -1737,11 +1754,12 @@ class MainActivity : BaseActivity() {
         const val EXTRA_LAUNCH_SOURCE = "launch_source"
         const val EXTRA_TURN_SCREEN_ON = "turn_screen_on"
         const val LAUNCH_SOURCE_BLUETOOTH = "Bluetooth auto-start"
+        const val LAUNCH_SOURCE_USB = "USB auto-start"
         const val EXTRA_SHOW_DRIVER_SELECTOR = "show_driver_selector"
 
         /** Launch sources that mean the app opened itself, with nobody necessarily watching. */
         private val AUTOMATIC_LAUNCH_SOURCES = setOf(
-            "Boot auto-start", "USB auto-start", "WiFi auto-start", LAUNCH_SOURCE_BLUETOOTH
+            "Boot auto-start", LAUNCH_SOURCE_USB, "WiFi auto-start", LAUNCH_SOURCE_BLUETOOTH
         )
 
         private const val STAGE_TEXT_ALPHA = 0.8f

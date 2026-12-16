@@ -1381,6 +1381,7 @@
     <string name="connection_issue_banner_bt_silent">휴대전화가 블루투스로 연결되었지만 이 기기의 블루투스로 휴대전화에 데이터를 전송하지 못했습니다. 블루투스가 필요 없는 모드(예: Wireless Helper)를 선택하려면 탭하세요.</string>
     <string name="connection_issue_banner_bssid">이 기기의 Wi-Fi 주소를 확인할 수 없어 휴대전화에 연결할 네트워크 정보를 보내지 못했습니다. 위치 서비스를 켜거나, 주소를 직접 입력하려면 탭하세요.</string>
     <string name="connection_issue_banner_hotspot_off">이 기기의 핫스팟이 꺼져 있어 휴대전화가 연결할 네트워크가 없었습니다. 핫스팟을 켜거나, 앱이 대신 켜게 하려면 탭하세요.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">이 기기에서는 앱이 핫스팟을 시작할 수 없습니다. 탭하여 핫스팟 설정을 열고 켜 둔 상태로 두세요.</string>
     <string name="connection_issue_banner_local_hotspot">이 기기가 자체 핫스팟을 시작하지 못해 휴대전화가 연결할 네트워크가 없었습니다. \'시스템 핫스팟 사용\'을 사용 설정하려면 탭하세요.</string>
     <string name="use_system_hotspot">시스템 핫스팟 사용</string>
     <string name="use_system_hotspot_summary">사용 중지: 앱이 자체 핫스팟을 시작하며 별도 설정이 필요 없습니다.</string>
@@ -1722,6 +1723,7 @@
     <string name="exit_dialog_end_stay_armed_note">Android Auto 연결을 종료했습니다. Wi-Fi 네트워크는 유지되므로 휴대전화가 자동으로 다시 연결될 수 있습니다.</string>
     <string name="connection_issue_banner_stale_endpoint">휴대전화가 이 기기의 이전 네트워크 주소로 연결을 시도하고 있습니다. 연결되지 않으면 휴대전화의 Android Auto에서 이 기기를 삭제한 뒤 다시 연결하세요.</string>
     <string name="connection_issue_banner_hands_free_record_refused">이 기기의 블루투스가 Android Auto에 필요한 핸즈프리 설정을 거부해 무선 연결이 시작되지 않을 수 있습니다. 케이블이나 다른 무선 모드를 사용하면 이 설정이 필요하지 않습니다.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">이 기기의 블루투스가 페어링된 휴대전화에 계속 연결을 시도하지만 연결되지 않으며, 시도할 때마다 무선 Android Auto가 끊길 수 있습니다. 휴대전화를 이 기기의 블루투스로 연결하거나, 기기의 블루투스 목록에서 마지막으로 연결된 휴대전화를 삭제하세요.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Android Auto를 사용하는 동안 이 기기가 집 Wi-Fi에 계속 다시 연결되어 화면이 끊길 수 있습니다. 주로 2.4 GHz 기기에서 발생합니다. 해당 네트워크의 자동 재연결을 끄려면 탭하거나, 네트워크 범위를 벗어날 때까지 기다리세요.</string>
     <string name="connection_issue_banner_stale_usb_accessory">휴대전화의 Android Auto가 USB로 응답하지 않으며, 앱에서 다시 시작하지 못했습니다. 휴대전화를 분리하고 5초 기다린 뒤 다시 연결하세요.</string>
     <string name="native_aa_wake_remeasure">블루투스 깨우기 재측정</string>

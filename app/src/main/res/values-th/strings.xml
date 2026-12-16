@@ -1502,6 +1502,7 @@
     <string name="connection_issue_banner_bt_silent">โทรศัพท์ของคุณเชื่อมต่อผ่านบลูทูธแล้ว แต่บลูทูธของยูนิตนี้ส่งข้อมูลไปให้ไม่ได้ แตะเพื่อเลือกโหมดที่ไม่ต้องใช้บลูทูธ เช่น Wireless Helper</string>
     <string name="connection_issue_banner_bssid">โทรศัพท์ของคุณไม่ทราบว่าต้องเข้าร่วมเครือข่ายใด เพราะยูนิตนี้ไม่เปิดเผยที่อยู่ Wi-Fi ของตัวเอง เปิดตำแหน่งที่ตั้ง หรือแตะเพื่อป้อนที่อยู่ด้วยตนเอง</string>
     <string name="connection_issue_banner_hotspot_off">ฮอตสปอตของยูนิตนี้ปิดอยู่ โทรศัพท์จึงไม่มีเครือข่ายให้เข้าร่วม เปิดฮอตสปอต หรือแตะเพื่อให้แอปเปิดให้</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">ยูนิตนี้ไม่อนุญาตให้แอปเปิดฮอตสปอต แตะเพื่อเปิดการตั้งค่าฮอตสปอตและเปิดทิ้งไว้</string>
     <string name="connection_issue_banner_local_hotspot">ยูนิตนี้เริ่มฮอตสปอตของตัวเองไม่ได้ โทรศัพท์จึงไม่มีเครือข่ายให้เข้าร่วม แตะเพื่อเปิด “ใช้ฮอตสปอตของระบบ”</string>
     <string name="use_system_hotspot">ใช้ฮอตสปอตของระบบ</string>
     <string name="use_system_hotspot_summary">ปิด: แอปเริ่มฮอตสปอตของตัวเองและไม่ต้องตั้งค่า</string>
@@ -1523,6 +1524,7 @@
     <string name="connection_issue_banner_stale_endpoint">โทรศัพท์ของคุณกำลังใช้ที่อยู่เครือข่ายเก่าของยูนิตนี้ หากเชื่อมต่อไม่ได้ ให้ลบยูนิตนี้ออกใน Android Auto บนโทรศัพท์ แล้วเชื่อมต่อใหม่</string>
     <string name="connection_issue_banner_hands_free_held">มีอุปกรณ์อื่นใช้การเชื่อมต่อแฮนด์ฟรีของยูนิตนี้อยู่ ซึ่ง Android Auto ต้องใช้ ให้ยกเลิกการเชื่อมต่ออุปกรณ์นั้น แล้วยูนิตนี้จะลองอีกครั้ง</string>
     <string name="connection_issue_banner_hands_free_record_refused">บลูทูธของยูนิตนี้ปฏิเสธการตั้งค่าแฮนด์ฟรีที่ Android Auto ต้องใช้ ระบบไร้สายจึงอาจไม่เริ่มทำงาน หากใช้สายเคเบิลหรือโหมดไร้สายอื่นจะไม่ต้องใช้การตั้งค่านี้</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">บลูทูธของยูนิตนี้พยายามเชื่อมต่อกับโทรศัพท์ที่จับคู่ไว้ซึ่งไม่เคยเชื่อมต่อได้ และการลองแต่ละครั้งอาจทำให้ Android Auto แบบไร้สายกระตุก ให้เชื่อมต่อโทรศัพท์ผ่านบลูทูธของยูนิตนี้ หรือลบโทรศัพท์เครื่องล่าสุดที่เคยเชื่อมต่อออกจากรายการบลูทูธของยูนิต</string>
     <string name="connection_issue_banner_home_wifi_rejoined">ยูนิตนี้เชื่อมต่อ Wi-Fi ที่บ้านซ้ำไปมาขณะใช้ Android Auto ซึ่งอาจทำให้ภาพกระตุก โดยเฉพาะยูนิตที่ใช้ 2.4 GHz แตะเพื่อปิดการเชื่อมต่อใหม่อัตโนมัติสำหรับเครือข่ายนั้น หรือรอจนกว่าคุณจะอยู่นอกระยะ</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto บนโทรศัพท์หยุดตอบสนองผ่าน USB และแอปไม่สามารถเริ่มใหม่ได้ ถอดโทรศัพท์ออก รอห้าวินาที แล้วเสียบกลับเข้าไปใหม่</string>
     <string name="connection_issue_banner_dismiss">ปิด</string>

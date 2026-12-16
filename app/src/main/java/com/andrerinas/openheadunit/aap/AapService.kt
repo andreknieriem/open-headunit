@@ -148,6 +148,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ProjectionQrSn
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SessionEndGroupPolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.NativeGroupKeepPolicy
 import com.andrerinas.openheadunit.utils.HotspotManager
+import com.andrerinas.openheadunit.utils.HotspotRestartPolicy
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherManager
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherStopSequence
@@ -1445,6 +1446,7 @@ class AapService : Service() {
         }
         registerReceivers()
         carKeysManager.registerIdleReceivers(this)
+        com.andrerinas.openheadunit.connection.bluetooth.goc.VendorBtRetryLoopWatch.start(this)
 
         MicRecorder.foregroundClaim = object : MicRecorder.ForegroundMicrophoneClaim {
             override fun claim() = promoteForMicrophone()
@@ -2479,7 +2481,14 @@ class AapService : Service() {
                             val restarted = withContext(Dispatchers.IO) {
                                 HotspotManager.restart(this@AapService)
                             }
-                            if (!restarted) {
+                            if (restarted == HotspotRestartPolicy.Result.SKIPPED) {
+                                // Left alone: nothing was learned about the hardware.
+                                AppLog.w(
+                                    "AapService: The hotspot was left as it is, so the phone stays on the " +
+                                        "network - end the session from the phone's own Android Auto " +
+                                        "notification if that becomes a problem."
+                                )
+                            } else if (restarted == HotspotRestartPolicy.Result.FAILED) {
                                 // The one way to learn that this radio will not host an access point
                                 // again once it has been taken down. Remembered so it costs the user
                                 // one hotspot rather than one per session: from here on this device's
@@ -3989,6 +3998,7 @@ class AapService : Service() {
         usbLauncherManager.unregister()
         try { unregisterReceiver(mediaButtonReceiver) } catch (_: Exception) {}
         try { unregisterReceiver(wakeDetectReceiver) } catch (_: Exception) {}
+        com.andrerinas.openheadunit.connection.bluetooth.goc.VendorBtRetryLoopWatch.stop(this)
         sleepReplayJob?.cancel()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
             try { unregisterReceiver(legacyWifiJoinReceiver) } catch (_: Exception) {}

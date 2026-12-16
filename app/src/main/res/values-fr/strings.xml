@@ -1440,6 +1440,7 @@
     <string name="connection_issue_banner_bt_silent">Votre téléphone s\'est connecté en Bluetooth, mais le Bluetooth de cet appareil n\'a rien pu lui envoyer. Appuyez pour choisir un mode qui n\'en a pas besoin, comme l\'Assistant sans fil.</string>
     <string name="connection_issue_banner_bssid">Le réseau à rejoindre n\'a pas été communiqué à votre téléphone, car cet appareil n\'a pas partagé son adresse Wi-Fi. Activez la localisation ou appuyez pour saisir l\'adresse manuellement.</string>
     <string name="connection_issue_banner_hotspot_off">Le point d\'accès de cet appareil est désactivé : votre téléphone n\'avait aucun réseau à rejoindre. Activez-le ou appuyez pour que l\'application l\'active.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Cet appareil ne permet pas aux applications de démarrer le point d\'accès. Appuyez pour ouvrir ses réglages et laissez-le activé.</string>
     <string name="connection_issue_banner_local_hotspot">Cet appareil n’a pas pu démarrer son propre point d’accès, donc votre téléphone n’avait aucun réseau à rejoindre. Appuyez pour activer « Utiliser le point d’accès du système ».</string>
     <string name="use_system_hotspot">Utiliser le point d’accès du système</string>
     <string name="use_system_hotspot_summary">Désactivé : l’application démarre son propre point d’accès et ne demande aucune configuration.</string>
@@ -1768,6 +1769,7 @@
     <string name="exit_dialog_end_stay_armed_note">Session terminée. Le réseau Wi-Fi reste actif, votre téléphone peut donc se reconnecter de lui-même.</string>
     <string name="connection_issue_banner_stale_endpoint">Votre téléphone essaie une ancienne adresse réseau de cet appareil. S\'il ne parvient pas à se connecter, supprimez cet appareil dans Android Auto sur votre téléphone, puis reconnectez-vous.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Le Bluetooth de cet appareil a refusé la configuration mains libres dont Android Auto a besoin ; le sans-fil risque donc de ne pas démarrer. Un câble ou un autre mode sans fil n\'en a pas besoin.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Le Bluetooth de cet appareil tente sans cesse de joindre un téléphone associé qui ne se connecte jamais, et chaque tentative peut faire saccader Android Auto sans fil. Connectez votre téléphone via le Bluetooth de l\'appareil, ou supprimez de sa liste Bluetooth le dernier téléphone auquel il s\'est connecté.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Cet appareil se reconnecte sans cesse à votre Wi-Fi domestique pendant Android Auto, ce qui peut rendre l\'image saccadée, surtout sur les appareils en 2,4 GHz. Appuyez pour désactiver la reconnexion automatique à ce réseau, ou attendez d\'être hors de sa portée.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto sur le téléphone ne répond plus via USB, et l\'application n\'a pas pu le relancer. Débranchez le téléphone, attendez cinq secondes, puis rebranchez-le.</string>
     <string name="native_aa_wake_remeasure">Remesurer le réveil Bluetooth</string>

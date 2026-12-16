@@ -56,6 +56,7 @@ import com.andrerinas.openheadunit.utils.ConnectionIssue
 import com.andrerinas.openheadunit.utils.ConnectionIssues
 import com.andrerinas.openheadunit.utils.DisplayTargets
 import android.content.res.Configuration
+import com.andrerinas.openheadunit.utils.HotspotManager
 import com.andrerinas.openheadunit.utils.Settings
 import android.os.SystemClock
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
@@ -1452,13 +1453,16 @@ class MainActivity : BaseActivity() {
             loggedBannerIssue = null
             return
         }
+        // Already on screen. The hotspot-off text costs a binder call, so a resume does not read it again.
+        if (issue == loggedBannerIssue && banner.visibility == View.VISIBLE) return
 
         text?.setText(
             when (issue) {
                 ConnectionIssue.BLUETOOTH_SENT_NO_DATA -> R.string.connection_issue_banner_bt_silent
                 ConnectionIssue.BSSID_UNAVAILABLE -> R.string.connection_issue_banner_bssid
                 ConnectionIssue.HOTSPOT_CONFIG_UNREADABLE -> R.string.connection_issue_banner_hotspot_config
-                ConnectionIssue.HOTSPOT_NOT_RUNNING -> R.string.connection_issue_banner_hotspot_off
+                ConnectionIssue.HOTSPOT_NOT_RUNNING ->
+                    ConnectionIssueBannerPolicy.hotspotOff(HotspotManager.cannotStartTethering(this)).text
                 ConnectionIssue.LOCAL_HOTSPOT_FAILED -> R.string.connection_issue_banner_local_hotspot
                 ConnectionIssue.WIFI_DIRECT_GROUP_REFUSED ->
                     R.string.connection_issue_banner_wifi_direct_refused
@@ -1488,6 +1492,8 @@ class MainActivity : BaseActivity() {
                     R.string.connection_issue_banner_home_wifi_rejoined
                 ConnectionIssue.STALE_USB_ACCESSORY ->
                     R.string.connection_issue_banner_stale_usb_accessory
+                ConnectionIssue.UNIT_BLUETOOTH_RETRY_LOOP ->
+                    R.string.connection_issue_banner_unit_bluetooth_retry_loop
             }
         )
         banner.setOnClickListener { openRemedyFor(issue) }
@@ -1522,6 +1528,19 @@ class MainActivity : BaseActivity() {
             if (!ok) {
                 ToastUtils.showToast(this@MainActivity, R.string.wifi_restart_failed, Toast.LENGTH_LONG, force = true)
                 openWifiPanel()
+            }
+        }
+    }
+
+    /** The system hotspot screen, else the wireless settings. */
+    private fun openHotspotScreen() {
+        val tether = Intent().setClassName("com.android.settings", "com.android.settings.TetherSettings")
+        for (intent in listOf(tether, Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS))) {
+            try {
+                startActivity(intent)
+                return
+            } catch (e: Exception) {
+                AppLog.w("MainActivity: could not open ${intent.component ?: intent.action}: ${e.message}")
             }
         }
     }
@@ -1564,6 +1583,8 @@ class MainActivity : BaseActivity() {
             ConnectionIssue.PHONE_REFUSED_HANDS_FREE -> return
             // The remedy is on the phone, and this unit is already applying the one it has.
             ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT -> return
+            // The remedy is in the unit's own Bluetooth app, which no setting here reaches.
+            ConnectionIssue.UNIT_BLUETOOTH_RETRY_LOOP -> return
             // The remedy is a WiFi restart: done here when root or local ADB allows, else the panel.
             ConnectionIssue.WIFI_DIRECT_STACK_STUCK -> {
                 restartWifiFromBanner()
@@ -1582,7 +1603,13 @@ class MainActivity : BaseActivity() {
             ConnectionIssue.BSSID_UNAVAILABLE -> getString(R.string.static_bssid_title)
             ConnectionIssue.HOTSPOT_CONFIG_UNREADABLE ->
                 getString(R.string.connection_issue_remedy_hotspot_query)
-            ConnectionIssue.HOTSPOT_NOT_RUNNING -> getString(R.string.auto_enable_hotspot)
+            ConnectionIssue.HOTSPOT_NOT_RUNNING -> {
+                if (ConnectionIssueBannerPolicy.hotspotOff(HotspotManager.cannotStartTethering(this)).opensSystemScreen) {
+                    openHotspotScreen()
+                    return
+                }
+                getString(R.string.auto_enable_hotspot)
+            }
             ConnectionIssue.LOCAL_HOTSPOT_FAILED -> getString(R.string.use_system_hotspot)
             ConnectionIssue.WIFI_DIRECT_GROUP_REFUSED -> getString(R.string.native_ap_transport)
             ConnectionIssue.WIFI_DIRECT_STACK_CYCLED -> getString(R.string.native_ap_transport)

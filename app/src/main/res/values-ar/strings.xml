@@ -1388,6 +1388,7 @@
     <string name="connection_issue_banner_bt_silent">اتصل هاتفك عبر البلوتوث، لكن بلوتوث هذه الوحدة لم يستطع إرسال أي شيء إليه. انقر لاختيار وضع لا يحتاج إليه، مثل Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">لم يُخبَر هاتفك بأي شبكة عليه الانضمام إليها، لأن هذه الوحدة رفضت مشاركة عنوان WiFi الخاص بها. شغّل خدمة الموقع، أو انقر لإدخال العنوان يدويًا.</string>
     <string name="connection_issue_banner_hotspot_off">نقطة اتصال هذه الوحدة متوقفة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. شغّلها، أو انقر للسماح للتطبيق بتشغيلها.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">هذه الوحدة لا تسمح للتطبيقات بتشغيل نقطة الاتصال. انقر لفتح إعدادات نقطة الاتصال وأبقها قيد التشغيل.</string>
     <string name="connection_issue_banner_local_hotspot">تعذّر على هذه الوحدة تشغيل نقطة اتصالها الخاصة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. انقر لتفعيل «استخدام نقطة اتصال النظام».</string>
     <string name="use_system_hotspot">استخدام نقطة اتصال النظام</string>
     <string name="use_system_hotspot_summary">متوقف: يشغّل التطبيق نقطة اتصاله الخاصة ولا يحتاج إلى أي إعداد.</string>
@@ -1728,6 +1729,7 @@
     <string name="exit_dialog_end_stay_armed_note">انتهت الجلسة. تبقى شبكة WiFi قائمة، لذا قد يعيد هاتفك الاتصال من تلقاء نفسه.</string>
     <string name="connection_issue_banner_stale_endpoint">يحاول هاتفك الوصول إلى هذه الوحدة على عنوان شبكة قديم. إذا لم يتصل، فتناسَ هذه الوحدة في Android Auto على هاتفك ثم اتصل مرة أخرى.</string>
     <string name="connection_issue_banner_hands_free_record_refused">رفض بلوتوث هذه الوحدة إعداد اليدين الحرة الذي يحتاجه Android Auto، لذا قد لا يبدأ الاتصال اللاسلكي. الاتصال بكابل أو بوضع لاسلكي آخر لا يحتاج إلى ذلك.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">يحاول بلوتوث هذه الوحدة الاتصال بهاتف مقترن مرارًا دون أن يتصل أبدًا، وقد تتسبب كل محاولة في تقطّع Android Auto اللاسلكي. اربط هاتفك ببلوتوث الوحدة، أو احذف آخر هاتف اتصلت به الوحدة من قائمة بلوتوث الخاصة بها.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">تعيد هذه الوحدة الاتصال بشبكة WiFi المنزلية باستمرار أثناء Android Auto، مما قد يسبب تقطع الصورة، خصوصاً في الوحدات التي تعمل على 2.4 غيغاهرتز. انقر لإيقاف إعادة الاتصال التلقائي بتلك الشبكة، أو انتظر حتى تبتعد عن نطاقها.</string>
     <string name="connection_issue_banner_stale_usb_accessory">توقف Android Auto على الهاتف عن الاستجابة عبر USB، ولم يتمكن التطبيق من إعادة تشغيله. افصل الهاتف، وانتظر خمس ثوانٍ، ثم أعد توصيله.</string>
     <string name="native_aa_wake_remeasure">إعادة قياس إيقاظ البلوتوث</string>

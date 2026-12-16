@@ -1397,6 +1397,7 @@
     <string name="connection_issue_banner_bt_silent">Tu teléfono se conectó por Bluetooth, pero el Bluetooth de esta unidad no pudo enviarle nada. Toca para elegir un modo que no lo necesite, como Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Tu teléfono no supo a qué red unirse, porque esta unidad no compartió su dirección Wi-Fi. Activa la ubicación o toca para ingresar la dirección a mano.</string>
     <string name="connection_issue_banner_hotspot_off">El punto de acceso de esta unidad está apagado, así que tu teléfono no tenía red a la que unirse. Actívalo, o toca para que la app lo active.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Esta unidad no permite que las apps activen el punto de acceso. Toca para abrir su configuración y déjalo activado.</string>
     <string name="connection_issue_banner_local_hotspot">Esta unidad no pudo iniciar su propio punto de acceso, así que tu teléfono no tenía red a la que unirse. Toca para activar «Usar el punto de acceso del sistema».</string>
     <string name="use_system_hotspot">Usar el punto de acceso del sistema</string>
     <string name="use_system_hotspot_summary">Desactivado: la app inicia su propio punto de acceso y no requiere configuración.</string>
@@ -1786,6 +1787,7 @@
     <string name="exit_dialog_end_stay_armed_note">Sesión terminada. La red Wi-Fi sigue activa, así que tu teléfono puede reconectarse por sí solo.</string>
     <string name="connection_issue_banner_stale_endpoint">Tu teléfono está probando una dirección de red antigua de esta unidad. Si no se conecta, olvida esta unidad en Android Auto en tu teléfono y conéctate de nuevo.</string>
     <string name="connection_issue_banner_hands_free_record_refused">El Bluetooth de esta unidad rechazó la configuración de manos libres que necesita Android Auto, así que puede que la conexión inalámbrica no se inicie. Con un cable u otro modo inalámbrico no hace falta.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">El Bluetooth de esta unidad intenta una y otra vez conectarse a un teléfono vinculado que nunca se conecta, y cada intento puede hacer que Android Auto inalámbrico se entrecorte. Conecta tu teléfono mediante el Bluetooth de la unidad o quita de su lista de Bluetooth el último teléfono al que se conectó.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Esta unidad sigue volviendo a conectarse al Wi-Fi de tu casa durante Android Auto, lo que puede hacer que la imagen se entrecorte, sobre todo en unidades de 2,4 GHz. Toca para desactivar la reconexión automática a esa red, o espera a estar fuera de su alcance.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto en el teléfono dejó de responder por USB y la app no pudo reiniciarlo. Desconecta el teléfono, espera cinco segundos y vuelve a conectarlo.</string>
     <string name="native_aa_wake_remeasure">Volver a medir la activación por Bluetooth</string>

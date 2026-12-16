@@ -1388,6 +1388,7 @@
     <string name="connection_issue_banner_bt_silent">Telefon se připojil přes Bluetooth, ale Bluetooth této jednotky mu nedokázal nic poslat. Klepnutím zvolte režim, který ho nepotřebuje, například Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Telefon se nedozvěděl, ke které síti se má připojit, protože tato jednotka nesdílela svou adresu Wi-Fi. Zapněte polohu, nebo klepnutím zadejte adresu ručně.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspot této jednotky je vypnutý, takže telefon neměl k čemu se připojit. Zapněte ho, nebo klepnutím nechte hotspot zapnout aplikaci.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Tato jednotka aplikacím nedovolí spustit hotspot. Klepnutím otevřete jeho nastavení a nechte hotspot zapnutý.</string>
     <string name="connection_issue_banner_local_hotspot">Toto autorádio nemohlo spustit vlastní hotspot, takže telefon neměl k čemu se připojit. Klepnutím zapnete možnost „Použít systémový hotspot“.</string>
     <string name="use_system_hotspot">Použít systémový hotspot</string>
     <string name="use_system_hotspot_summary">Vypnuto: aplikace spustí vlastní hotspot a nepotřebuje žádné nastavení.</string>
@@ -1727,6 +1728,7 @@
     <string name="exit_dialog_end_stay_armed_note">Relace ukončena. Síť Wi-Fi zůstává aktivní, takže se telefon může znovu připojit sám.</string>
     <string name="connection_issue_banner_stale_endpoint">Váš telefon zkouší starou síťovou adresu této jednotky. Pokud se nepřipojí, zapomeňte tuto jednotku v Android Auto na telefonu a připojte se znovu.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bluetooth této jednotky odmítl nastavení handsfree, které Android Auto potřebuje, takže se bezdrátové připojení nemusí spustit. Kabel ani jiný bezdrátový režim ho nevyžadují.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Bluetooth autorádia se neustále snaží připojit ke spárovanému telefonu, který se nikdy nepřipojí, a každý pokus může způsobit sekání bezdrátového Android Auto. Připojte telefon přes Bluetooth autorádia, nebo ze seznamu Bluetooth autorádia odeberte poslední telefon, ke kterému se připojilo.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Tato jednotka se během Android Auto stále znovu připojuje k vaší domácí síti Wi-Fi, což může způsobit sekání obrazu, hlavně u jednotek na 2,4 GHz. Klepnutím vypněte automatické připojení k této síti, nebo počkejte, až budete mimo její dosah.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto v telefonu přestal přes USB odpovídat a aplikaci se ho nepodařilo znovu spustit. Odpojte telefon, počkejte pět sekund a znovu ho připojte.</string>
     <string name="native_aa_wake_remeasure">Znovu změřit probuzení Bluetooth</string>

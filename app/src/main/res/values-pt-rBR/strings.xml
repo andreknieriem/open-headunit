@@ -1388,6 +1388,7 @@
     <string name="connection_issue_banner_bt_silent">Seu celular conectou via Bluetooth, mas o Bluetooth desta unidade não conseguiu enviar nada. Toque para escolher um modo que não precise disso, como o Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">O celular não recebeu a informação de qual rede usar, porque esta unidade não compartilhou seu endereço Wi-Fi. Ative a localização ou toque para digitar o endereço manualmente.</string>
     <string name="connection_issue_banner_hotspot_off">O ponto de acesso desta unidade está desligado, então seu celular não tinha rede para se conectar. Ative-o, ou toque para deixar o app ativá-lo.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Esta unidade não permite que apps ativem o ponto de acesso. Toque para abrir as configurações dele e deixe-o ativado.</string>
     <string name="connection_issue_banner_local_hotspot">Esta unidade não conseguiu iniciar o próprio ponto de acesso, então seu celular não tinha rede para se conectar. Toque para ativar “Usar o ponto de acesso do sistema”.</string>
     <string name="use_system_hotspot">Usar o ponto de acesso do sistema</string>
     <string name="use_system_hotspot_summary">Desativado: o app inicia o próprio ponto de acesso e não precisa de configuração.</string>
@@ -1729,6 +1730,7 @@
     <string name="exit_dialog_end_stay_armed_note">Sessão encerrada. A rede WiFi continua ativa, então seu celular pode se reconectar sozinho.</string>
     <string name="connection_issue_banner_stale_endpoint">Seu celular está tentando um endereço de rede antigo desta unidade. Se não conectar, esqueça esta unidade no Android Auto do seu celular e conecte novamente.</string>
     <string name="connection_issue_banner_hands_free_record_refused">O Bluetooth desta unidade recusou a configuração de mãos livres de que o Android Auto precisa, então a conexão sem fio pode não iniciar. Com cabo ou outro modo sem fio, isso não é necessário.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">O Bluetooth desta unidade fica tentando alcançar um celular pareado que nunca se conecta, e cada tentativa pode fazer o Android Auto sem fio travar. Conecte seu celular pelo Bluetooth da unidade ou remova da lista de Bluetooth da unidade o último celular ao qual ela se conectou.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Esta unidade fica reconectando ao WiFi da sua casa durante o Android Auto, o que pode fazer a imagem travar, principalmente em unidades de 2,4 GHz. Toque para desativar a reconexão automática a essa rede, ou espere até estar fora do alcance dela.</string>
     <string name="connection_issue_banner_stale_usb_accessory">O Android Auto no celular parou de responder por USB e o app não conseguiu reiniciá-lo. Desconecte o celular, espere cinco segundos e conecte-o de novo.</string>
     <string name="native_aa_wake_remeasure">Medir novamente o despertar por Bluetooth</string>

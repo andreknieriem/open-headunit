@@ -1502,6 +1502,7 @@
     <string name="connection_issue_banner_bt_silent">O telemóvel ligou-se por Bluetooth, mas o Bluetooth desta unidade não conseguiu enviar-lhe nada. Toque para escolher um modo que não o exija, como o Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Não foi indicado ao telemóvel a que rede se ligar, porque esta unidade não partilhou o seu endereço Wi-Fi. Ative a Localização ou toque para introduzir o endereço manualmente.</string>
     <string name="connection_issue_banner_hotspot_off">A zona Wi-Fi desta unidade está desativada, por isso o telemóvel não tinha nenhuma rede a que se ligar. Ative-a ou toque para a app a ativar.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Esta unidade não permite que as apps ativem a zona Wi-Fi. Toque para abrir as respetivas definições e deixe-a ativada.</string>
     <string name="connection_issue_banner_local_hotspot">Esta unidade não conseguiu iniciar a sua própria zona Wi-Fi, por isso o telemóvel não tinha nenhuma rede a que se ligar. Toque para ativar “Usar a zona Wi-Fi do sistema”.</string>
     <string name="use_system_hotspot">Usar a zona Wi-Fi do sistema</string>
     <string name="use_system_hotspot_summary">Desativado: a app inicia a sua própria zona Wi-Fi e não precisa de configuração.</string>
@@ -1523,6 +1524,7 @@
     <string name="connection_issue_banner_stale_endpoint">O telemóvel está a tentar um endereço de rede antigo desta unidade. Se não se ligar, esqueça esta unidade no Android Auto do telemóvel e ligue de novo.</string>
     <string name="connection_issue_banner_hands_free_held">Outro dispositivo está a utilizar a ligação mãos-livres desta unidade, de que o Android Auto precisa. Desligue esse dispositivo e a unidade tentará novamente.</string>
     <string name="connection_issue_banner_hands_free_record_refused">O Bluetooth desta unidade recusou a configuração mãos-livres de que o Android Auto precisa, por isso a ligação sem fios pode não arrancar. Um cabo ou outro modo sem fios não a exige.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">O Bluetooth desta unidade tenta repetidamente ligar-se a um telemóvel emparelhado que nunca se liga, e cada tentativa pode fazer o Android Auto sem fios encravar. Ligue o telemóvel através do Bluetooth da unidade ou remova da lista Bluetooth da unidade o último telemóvel a que esta se ligou.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Esta unidade volta a ligar-se constantemente ao Wi-Fi da sua casa durante o Android Auto, o que pode fazer a imagem encravar, sobretudo em unidades de 2,4 GHz. Toque para desativar a religação automática a essa rede ou aguarde até estar fora do alcance.</string>
     <string name="connection_issue_banner_stale_usb_accessory">O Android Auto no telemóvel deixou de responder por USB e a app não conseguiu reiniciá-lo. Desligue o telemóvel, aguarde cinco segundos e volte a ligá-lo.</string>
     <string name="connection_issue_banner_dismiss">Dispensar</string>

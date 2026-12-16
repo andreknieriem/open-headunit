@@ -1502,6 +1502,7 @@
     <string name="connection_issue_banner_bt_silent">Ponsel Anda terhubung melalui Bluetooth, tetapi Bluetooth unit ini tidak dapat mengirim apa pun kepadanya. Ketuk untuk memilih mode yang tidak memerlukannya, misalnya Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Ponsel Anda tidak diberi tahu jaringan mana yang harus diikuti, karena unit ini tidak membagikan alamat Wi-Fi-nya. Aktifkan Lokasi, atau ketuk untuk memasukkan alamat secara manual.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspot unit ini nonaktif, sehingga ponsel Anda tidak punya jaringan untuk diikuti. Aktifkan hotspot, atau ketuk agar aplikasi mengaktifkannya.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Unit ini tidak mengizinkan aplikasi menjalankan hotspot. Ketuk untuk membuka setelan hotspot dan biarkan tetap aktif.</string>
     <string name="connection_issue_banner_local_hotspot">Unit ini tidak dapat memulai hotspot sendiri, sehingga ponsel Anda tidak punya jaringan untuk diikuti. Ketuk untuk mengaktifkan ‘Gunakan hotspot sistem’.</string>
     <string name="use_system_hotspot">Gunakan hotspot sistem</string>
     <string name="use_system_hotspot_summary">Nonaktif: aplikasi memulai hotspot sendiri dan tidak perlu penyiapan.</string>
@@ -1523,6 +1524,7 @@
     <string name="connection_issue_banner_stale_endpoint">Ponsel Anda mencoba alamat jaringan lama untuk unit ini. Jika tidak terhubung, lupakan unit ini di Android Auto pada ponsel Anda, lalu hubungkan lagi.</string>
     <string name="connection_issue_banner_hands_free_held">Perangkat lain sedang memakai koneksi hands-free unit ini, yang dibutuhkan Android Auto. Putuskan perangkat itu, lalu unit ini akan mencoba lagi.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bluetooth unit ini menolak penyiapan hands-free yang dibutuhkan Android Auto, sehingga mode nirkabel mungkin tidak dapat dimulai. Kabel atau mode nirkabel lain tidak memerlukannya.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Bluetooth unit ini terus mencoba terhubung ke ponsel yang sudah dipasangkan tetapi tidak pernah tersambung, dan setiap percobaan dapat membuat Android Auto nirkabel tersendat. Hubungkan ponsel Anda lewat Bluetooth unit, atau hapus ponsel terakhir yang terhubung dari daftar Bluetooth unit.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Unit ini terus tersambung kembali ke Wi-Fi rumah Anda saat Android Auto berjalan, yang dapat membuat gambar tersendat, terutama pada unit 2,4 GHz. Ketuk untuk mematikan sambung ulang otomatis untuk jaringan itu, atau tunggu sampai Anda berada di luar jangkauannya.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto di ponsel berhenti merespons lewat USB, dan aplikasi tidak dapat memulai ulang. Cabut ponsel, tunggu lima detik, lalu colokkan kembali.</string>
     <string name="connection_issue_banner_dismiss">Tutup</string>

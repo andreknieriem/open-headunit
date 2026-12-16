@@ -1390,6 +1390,7 @@
     <string name="connection_issue_banner_bt_silent">Il telefono si è connesso via Bluetooth, ma il Bluetooth di questa unità non è riuscito a inviargli nulla. Tocca per scegliere una modalità che non ne ha bisogno, come Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Il telefono non ha saputo a quale rete connettersi, perché questa unità non ha condiviso il suo indirizzo WiFi. Attiva la posizione, o tocca per inserire l\'indirizzo a mano.</string>
     <string name="connection_issue_banner_hotspot_off">L\'hotspot di questa unità è spento, quindi il telefono non aveva rete a cui collegarsi. Attivalo, o tocca per lasciare che l\'app lo attivi.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Questa unità non consente alle app di avviare l\'hotspot. Tocca per aprire le impostazioni dell\'hotspot e lascialo attivo.</string>
     <string name="connection_issue_banner_local_hotspot">Questa unità non è riuscita ad avviare un hotspot proprio, quindi il telefono non aveva rete a cui collegarsi. Tocca per attivare «Usa l’hotspot di sistema».</string>
     <string name="use_system_hotspot">Usa l’hotspot di sistema</string>
     <string name="use_system_hotspot_summary">Off: l’app avvia un hotspot proprio e non richiede alcuna configurazione.</string>
@@ -1731,6 +1732,7 @@
     <string name="exit_dialog_end_stay_armed_note">Sessione terminata. La rete WiFi resta attiva, quindi il tuo telefono potrebbe riconnettersi da solo.</string>
     <string name="connection_issue_banner_stale_endpoint">Il telefono sta provando un vecchio indirizzo di rete di questa unità. Se non si connette, rimuovi questa unità da Android Auto sul telefono e connettiti di nuovo.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Il Bluetooth di questa unità ha rifiutato la configurazione vivavoce richiesta da Android Auto, quindi la connessione wireless potrebbe non avviarsi. Un cavo o un\'altra modalità wireless non ne ha bisogno.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Il Bluetooth di questa unità continua a cercare di raggiungere uno smartphone associato che non si collega mai, e ogni tentativo può far scattare Android Auto wireless. Collega il tuo smartphone tramite il Bluetooth dell\'unità oppure rimuovi dall\'elenco Bluetooth dell\'unità l\'ultimo smartphone a cui si è collegata.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Questa unità continua a riconnettersi al WiFi di casa durante Android Auto, il che può far scattare l\'immagine, soprattutto sulle unità a 2,4 GHz. Tocca per disattivare la riconnessione automatica a quella rete, oppure aspetta di essere fuori portata.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto sul telefono ha smesso di rispondere via USB e l\'app non è riuscita a riavviarlo. Scollega il telefono, aspetta cinque secondi e ricollegalo.</string>
     <string name="native_aa_wake_remeasure">Misura di nuovo il risveglio Bluetooth</string>

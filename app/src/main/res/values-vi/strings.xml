@@ -1388,6 +1388,7 @@
     <string name="connection_issue_banner_bt_silent">Điện thoại đã kết nối qua Bluetooth, nhưng Bluetooth của thiết bị này không thể gửi được gì. Nhấn để chọn chế độ không cần đến nó, chẳng hạn như Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Điện thoại không biết cần tham gia mạng nào, vì thiết bị này không chia sẻ địa chỉ WiFi của nó. Bật Vị trí, hoặc nhấn để nhập địa chỉ thủ công.</string>
     <string name="connection_issue_banner_hotspot_off">Điểm phát sóng của thiết bị này đang tắt nên điện thoại không có mạng để kết nối. Hãy bật nó, hoặc nhấn để ứng dụng tự bật.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Thiết bị này không cho ứng dụng bật điểm phát sóng. Hãy nhấn để mở cài đặt điểm phát sóng và để nó luôn bật.</string>
     <string name="connection_issue_banner_local_hotspot">Thiết bị này không thể bật điểm phát sóng riêng nên điện thoại không có mạng để kết nối. Nhấn để bật “Dùng điểm phát sóng của hệ thống”.</string>
     <string name="use_system_hotspot">Dùng điểm phát sóng của hệ thống</string>
     <string name="use_system_hotspot_summary">Đang tắt: ứng dụng tự bật điểm phát sóng riêng và không cần thiết lập.</string>
@@ -1729,6 +1730,7 @@
     <string name="exit_dialog_end_stay_armed_note">Đã kết thúc phiên. Mạng WiFi vẫn bật, nên điện thoại của bạn có thể tự kết nối lại.</string>
     <string name="connection_issue_banner_stale_endpoint">Điện thoại đang thử một địa chỉ mạng cũ của thiết bị này. Nếu không kết nối được, hãy quên thiết bị này trong Android Auto trên điện thoại rồi kết nối lại.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bluetooth của thiết bị này đã từ chối thiết lập rảnh tay mà Android Auto cần, nên kết nối không dây có thể không khởi động. Kết nối bằng cáp hoặc chế độ không dây khác không cần đến nó.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Bluetooth của thiết bị này liên tục thử kết nối với một điện thoại đã ghép nối nhưng không bao giờ kết nối được, và mỗi lần thử có thể làm Android Auto không dây bị giật. Hãy kết nối điện thoại qua Bluetooth của thiết bị, hoặc xóa điện thoại đã kết nối gần nhất khỏi danh sách Bluetooth của thiết bị.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Thiết bị này liên tục kết nối lại WiFi nhà bạn khi dùng Android Auto, có thể làm hình bị giật, nhất là trên thiết bị 2,4 GHz. Nhấn để tắt tự động kết nối lại với mạng đó, hoặc chờ đến khi bạn ra khỏi vùng phủ sóng của mạng.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto trên điện thoại đã ngừng phản hồi qua USB và ứng dụng không thể khởi động lại. Hãy rút điện thoại, chờ năm giây rồi cắm lại.</string>
     <string name="native_aa_wake_remeasure">Đo lại việc đánh thức Bluetooth</string>

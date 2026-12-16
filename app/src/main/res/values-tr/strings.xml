@@ -1381,6 +1381,7 @@
     <string name="connection_issue_banner_bt_silent">Telefonunuz Bluetooth ile bağlandı ancak bu ünitenin Bluetooth\'u ona hiçbir şey gönderemedi. Buna ihtiyaç duymayan, Kablosuz Yardımcı gibi bir mod seçmek için dokunun.</string>
     <string name="connection_issue_banner_bssid">Bu ünite Wi-Fi adresini paylaşmadığından telefonunuz hangi ağa katılacağını öğrenemedi. Konumu açın veya adresi elle girmek için dokunun.</string>
     <string name="connection_issue_banner_hotspot_off">Bu ünitenin erişim noktası kapalı olduğundan telefonunuzun katılacağı bir ağ yoktu. Erişim noktasını açın veya uygulamanın açması için dokunun.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Bu ünite uygulamaların erişim noktasını başlatmasına izin vermiyor. Erişim noktası ayarlarını açmak için dokunun ve açık bırakın.</string>
     <string name="connection_issue_banner_local_hotspot">Bu ünite kendi erişim noktasını başlatamadığından telefonunuzun katılacağı bir ağ yoktu. ‘Sistem erişim noktasını kullan’ seçeneğini açmak için dokunun.</string>
     <string name="use_system_hotspot">Sistem erişim noktasını kullan</string>
     <string name="use_system_hotspot_summary">Kapalı: uygulama kendi erişim noktasını başlatır ve kurulum gerektirmez.</string>
@@ -1722,6 +1723,7 @@
     <string name="exit_dialog_end_stay_armed_note">Oturum sona erdi. Wi-Fi ağı açık kalır, bu yüzden telefonunuz kendiliğinden yeniden bağlanabilir.</string>
     <string name="connection_issue_banner_stale_endpoint">Telefonunuz bu cihazın eski bir ağ adresini deniyor. Bağlanmazsa, telefonunuzdaki Android Auto\'da bu cihazı unutun ve yeniden bağlanın.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bu cihazın Bluetooth\'u, Android Auto\'nun ihtiyaç duyduğu eller serbest kurulumunu reddetti, bu yüzden kablosuz bağlantı başlamayabilir. Bir kablo veya başka bir kablosuz mod buna ihtiyaç duymaz.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Bu ünitenin Bluetooth\'u, hiç bağlanmayan eşleştirilmiş bir telefona sürekli bağlanmaya çalışıyor ve her deneme kablosuz Android Auto\'nun takılmasına yol açabilir. Telefonunuzu ünitenin Bluetooth\'u üzerinden bağlayın veya ünitenin Bluetooth listesinden en son bağlandığı telefonu kaldırın.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Bu ünite Android Auto sırasında ev Wi-Fi ağınıza sürekli yeniden bağlanıyor. Bu, özellikle 2,4 GHz üniteler de görüntünün takılmasına neden olabilir. O ağ için otomatik yeniden bağlanmayı kapatmak üzere dokunun veya ağın menzilinden çıkana kadar bekleyin.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Telefondaki Android Auto USB üzerinden yanıt vermeyi bıraktı ve uygulama onu yeniden başlatamadı. Telefonu çıkarın, beş saniye bekleyin ve tekrar takın.</string>
     <string name="native_aa_wake_remeasure">Bluetooth uyandırmasını yeniden ölç</string>

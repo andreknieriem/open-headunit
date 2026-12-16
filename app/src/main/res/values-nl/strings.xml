@@ -1388,6 +1388,7 @@
     <string name="connection_issue_banner_bt_silent">Je telefoon is via Bluetooth verbonden, maar de Bluetooth van dit apparaat kon niets sturen. Tik om een modus te kiezen die dit niet nodig heeft, zoals Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Je telefoon kreeg niet te horen met welk netwerk hij verbinding moest maken, omdat dit apparaat zijn wifi-adres niet deelde. Zet Locatie aan, of tik om het adres handmatig in te voeren.</string>
     <string name="connection_issue_banner_hotspot_off">De hotspot van dit apparaat staat uit, dus je telefoon had geen netwerk om mee te verbinden. Zet hem aan, of tik om de app hem aan te laten zetten.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Dit apparaat laat apps de hotspot niet starten. Tik om de hotspotinstellingen te openen en laat hem aan.</string>
     <string name="connection_issue_banner_local_hotspot">Dit apparaat kon geen eigen hotspot starten, dus je telefoon had geen netwerk om mee te verbinden. Tik om \'Systeemhotspot gebruiken\' aan te zetten.</string>
     <string name="use_system_hotspot">Systeemhotspot gebruiken</string>
     <string name="use_system_hotspot_summary">Uit: de app start een eigen hotspot en heeft geen instelling nodig.</string>
@@ -1729,6 +1730,7 @@
     <string name="exit_dialog_end_stay_armed_note">Sessie beëindigd. Het wifinetwerk blijft actief, dus je telefoon kan zelf opnieuw verbinding maken.</string>
     <string name="connection_issue_banner_stale_endpoint">Je telefoon probeert een oud netwerkadres van dit apparaat. Verbindt hij niet, vergeet dit apparaat dan in Android Auto op je telefoon en maak opnieuw verbinding.</string>
     <string name="connection_issue_banner_hands_free_record_refused">De Bluetooth van dit apparaat weigerde de handsfree-instelling die Android Auto nodig heeft, dus start de draadloze verbinding mogelijk niet. Een kabel of een andere draadloze modus heeft dit niet nodig.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">De Bluetooth van dit apparaat probeert steeds een gekoppelde telefoon te bereiken die nooit verbinding maakt, en elke poging kan draadloos Android Auto laten haperen. Verbind je telefoon via de Bluetooth van het apparaat, of verwijder de laatst verbonden telefoon uit de Bluetooth-lijst van het apparaat.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Dit apparaat blijft tijdens Android Auto opnieuw verbinding maken met je thuiswifi, waardoor het beeld kan haperen, vooral op apparaten met 2,4 GHz. Tik om automatisch opnieuw verbinden met dat netwerk uit te zetten, of wacht tot je buiten bereik bent.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto op de telefoon reageert niet meer via USB en de app kon het niet opnieuw starten. Koppel de telefoon los, wacht vijf seconden en sluit hem weer aan.</string>
     <string name="native_aa_wake_remeasure">Bluetooth-wekking opnieuw meten</string>

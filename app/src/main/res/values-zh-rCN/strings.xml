@@ -1384,6 +1384,7 @@
     <string name="connection_issue_banner_bt_silent">您的手机已通过蓝牙连接，但本机的蓝牙未能向其发送任何数据。点按可选择无需蓝牙的模式，例如 Wireless Helper。</string>
     <string name="connection_issue_banner_bssid">本机不肯提供其 WLAN 地址，因此手机不知道该加入哪个网络。请开启位置信息，或点按手动输入地址。</string>
     <string name="connection_issue_banner_hotspot_off">本机的热点已关闭，手机没有可加入的网络。请开启热点，或点按让应用为您开启。</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">本机不允许应用启动热点。点按可打开热点设置，请保持热点开启。</string>
     <string name="connection_issue_banner_local_hotspot">本机无法启动自己的热点，手机没有可加入的网络。点按即可开启“使用系统热点”。</string>
     <string name="use_system_hotspot">使用系统热点</string>
     <string name="use_system_hotspot_summary">已关闭：应用启动自己的热点，无需设置。</string>
@@ -1725,6 +1726,7 @@
     <string name="exit_dialog_end_stay_armed_note">会话已结束。WLAN 网络仍保持开启，因此您的手机可能会自行重新连接。</string>
     <string name="connection_issue_banner_stale_endpoint">您的手机正在尝试使用本机的旧网络地址。如果无法连接，请在手机的 Android Auto 中忘记本机，然后重新连接。</string>
     <string name="connection_issue_banner_hands_free_record_refused">本机的蓝牙拒绝了 Android Auto 所需的免提设置，因此无线连接可能无法启动。使用数据线或其他无线模式则不需要它。</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">本设备的蓝牙一直在尝试连接一部始终连不上的已配对手机，每次尝试都可能导致无线 Android Auto 卡顿。请通过本设备的蓝牙连接手机，或从本设备的蓝牙列表中移除上次连接的手机。</string>
     <string name="connection_issue_banner_home_wifi_rejoined">本机在使用 Android Auto 期间不断重新加入您的家用 WLAN，可能导致画面卡顿，在仅支持 2.4 GHz 的主机上尤其明显。点按可关闭该网络的自动重连，或等到您离开其覆盖范围。</string>
     <string name="connection_issue_banner_stale_usb_accessory">手机上的 Android Auto 已停止通过 USB 响应，应用无法将其重新启动。请拔下手机，等待五秒后再重新插入。</string>
     <string name="native_aa_wake_remeasure">重新测量蓝牙唤醒</string>

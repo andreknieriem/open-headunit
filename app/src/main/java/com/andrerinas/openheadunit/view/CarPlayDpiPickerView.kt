@@ -190,6 +190,7 @@ class CarPlayDpiPickerView @JvmOverloads constructor(
             render()
             return
         }
+        if (raw == (if (auto) recommended else manualDpi)) return
         val clamped = CarPlayDpiPolicy.clampInput(raw)
         if (clamped == 0) setAuto() else setManual(clamped)
     }
@@ -226,9 +227,7 @@ class CarPlayDpiPickerView @JvmOverloads constructor(
         val snappedSlider = ((effective.toFloat() / CarPlayDpiPolicy.SLIDER_STEP).roundToInt() *
             CarPlayDpiPolicy.SLIDER_STEP).coerceIn(CarPlayDpiPolicy.SLIDER_MIN, CarPlayDpiPolicy.SLIDER_MAX)
         slider.value = snappedSlider.toFloat()
-        if (!input.hasFocus()) {
-            input.setText(effective.toString())
-        }
+        if (input.text?.toString() != effective.toString()) input.setText(effective.toString())
         renderAdvanced()
         isBinding = false
     }

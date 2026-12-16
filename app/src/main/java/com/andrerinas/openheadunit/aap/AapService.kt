@@ -239,14 +239,12 @@ class AapService : Service() {
             displaySize = { resources.displayMetrics.widthPixels to resources.displayMetrics.heightPixels },
             densityDpi = {
                 val m = resources.displayMetrics
-                val preset = com.andrerinas.openheadunit.utils.SystemOptimizer.DisplaySizePreset.values()
-                    .firstOrNull { it.name == app.settings.displaySizePreset }
                 com.andrerinas.openheadunit.utils.CarPlayDpiPolicy.effectiveDpi(
                     storedCarPlayDpi = app.settings.carPlayDpi,
                     displayWidth = m.widthPixels,
                     displayHeight = m.heightPixels,
                     systemDensityDpi = m.densityDpi,
-                    preset = preset,
+                    preset = com.andrerinas.openheadunit.utils.CarPlayScreenSize.preset(this@AapService, app.settings),
                 )
             },
         ).also {

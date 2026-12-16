@@ -18,6 +18,7 @@ import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.main.settings.SettingHelpDialog
 import com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy
+import com.andrerinas.openheadunit.utils.CarPlayScreenSize
 import com.andrerinas.openheadunit.utils.DisplayLayoutPolicy
 import com.andrerinas.openheadunit.utils.OnboardingDisplayPolicy
 import com.andrerinas.openheadunit.utils.Settings
@@ -141,10 +142,7 @@ class DpiSettingsFragment : Fragment() {
 
     private fun configureCarPlayPicker() {
         val m = realMetrics()
-        val estimated = OnboardingDisplayPolicy.estimatePreset(
-            m.widthPixels, m.heightPixels, m.xdpi, m.ydpi, m.densityDpi
-        )
-        val preset = OnboardingDisplayPolicy.initialPreset(settings.displaySizePreset, estimated)
+        val preset = CarPlayScreenSize.preset(requireContext(), settings)
         carPlayPicker.configure(m.widthPixels, m.heightPixels, preset, settings.carPlayDpi, fresh = true)
     }
 

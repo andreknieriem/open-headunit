@@ -3685,9 +3685,7 @@ class SettingsFragment : Fragment() {
         val stored = settings.carPlayDpi
         if (stored > 0) return getString(R.string.carplay_dpi_row_value_format, stored)
         val (pw, ph) = realPanelResolution()
-        val preset = com.andrerinas.openheadunit.utils.OnboardingDisplayPolicy.initialPreset(
-            settings.displaySizePreset, com.andrerinas.openheadunit.utils.SystemOptimizer.DisplaySizePreset.STANDARD_9_10
-        )
+        val preset = com.andrerinas.openheadunit.utils.CarPlayScreenSize.preset(requireContext(), settings)
         val rec = com.andrerinas.openheadunit.utils.CarPlayDpiPolicy.recommendedDpi(pw, ph, preset)
         return getString(R.string.carplay_dpi_row_auto_format, rec)
     }

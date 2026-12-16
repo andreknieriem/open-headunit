@@ -147,11 +147,13 @@ object CarPlayNativeWiring {
         )
     }
 
-    private fun optionsFor(context: Context, settings: com.andrerinas.openheadunit.utils.Settings): CarPlayNativeOptions {
+    internal fun optionsFor(context: Context, settings: com.andrerinas.openheadunit.utils.Settings): CarPlayNativeOptions {
         val uiMode = context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
         val systemNight = uiMode == android.content.res.Configuration.UI_MODE_NIGHT_YES
         val icons = if (settings.hideExitButton) emptyList() else CarPlayOemIcons.load(context)
-        return CarPlayNativeOptions.fromSettings(settings, systemNight, icons)
+        return CarPlayNativeOptions.fromSettings(
+            settings, systemNight, com.andrerinas.openheadunit.utils.CarPlayScreenSize.preset(context, settings), icons
+        )
     }
 
     /** The Android Auto test the service gives the manager, for the callers that have no service at hand. */

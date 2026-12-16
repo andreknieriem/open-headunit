@@ -37,6 +37,7 @@ data class CarPlayNativeOptions(
         fun fromSettings(
             settings: Settings,
             systemNightNow: Boolean,
+            displaySizePreset: SystemOptimizer.DisplaySizePreset,
             oemIcons: List<InfoPlist.Icon> = emptyList(),
         ): CarPlayNativeOptions {
             val night = when (settings.nightMode) {
@@ -45,15 +46,13 @@ data class CarPlayNativeOptions(
                 else -> systemNightNow
             }
             val showOem = !settings.hideExitButton
-            val preset = SystemOptimizer.DisplaySizePreset.values()
-                .firstOrNull { it.name == settings.displaySizePreset }
             return CarPlayNativeOptions(
                 rightHandDrive = settings.rightHandDrive,
                 nightMode = night,
                 disableAudioOutput = !settings.enableAudioSink,
                 fps = settings.fpsLimit,
                 overrideDpi = settings.carPlayDpi,
-                displaySizePreset = preset,
+                displaySizePreset = displaySizePreset,
                 showOemIcon = showOem,
                 oemIcons = if (showOem) oemIcons else emptyList(),
             )

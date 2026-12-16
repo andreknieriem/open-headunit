@@ -126,6 +126,9 @@ class SettingsActivity : BaseActivity() {
         }
         requestedOrientation = appSettings.screenOrientation.androidOrientation
 
+        // A fresh open starts at the top; only a recreate carries the list position over.
+        if (savedInstanceState == null) SettingsFragment.carriedScroll = null
+
         setContentView(R.layout.activity_settings)
 
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.settings_nav_host) as NavHostFragment

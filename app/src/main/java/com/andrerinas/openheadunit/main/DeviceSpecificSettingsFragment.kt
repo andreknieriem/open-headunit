@@ -1,6 +1,11 @@
 package com.andrerinas.openheadunit.main
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings as SystemSettings
+import android.widget.Toast
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,10 +15,12 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.device.ApplyResult
 import com.andrerinas.openheadunit.device.DeviceProfiles
 import com.andrerinas.openheadunit.device.DeviceSpecificHeadUnitSettings
 import com.andrerinas.openheadunit.main.settings.SettingItem
 import com.andrerinas.openheadunit.main.settings.SettingsAdapter
+import com.andrerinas.openheadunit.utils.ToastUtils
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +33,7 @@ class DeviceSpecificSettingsFragment : Fragment() {
     private val availability = mutableMapOf<String, Boolean>()
     private val checking = mutableSetOf<String>()
     private var checkGeneration = 0
+    private var refreshOnResume = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_device_specific_settings, container, false)
@@ -41,8 +49,23 @@ class DeviceSpecificSettingsFragment : Fragment() {
         view.findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener {
             if (!findNavController().navigateUp()) requireActivity().finish()
         }
+        refreshOnResume = false
         updateSettingsList()
         checkAvailability()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        refreshOnResume = true
+    }
+
+    /** The owner may have edited the unit's list in Car settings or granted write access. The first show already built the rows. */
+    override fun onResume() {
+        super.onResume()
+        if (refreshOnResume) {
+            refreshOnResume = false
+            showRealState()
+        }
     }
 
     private fun updateSettingsList() {
@@ -80,15 +103,26 @@ class DeviceSpecificSettingsFragment : Fragment() {
                 nameResId = hack.titleResId,
                 descriptionResId = hack.descriptionResId,
                 helpResId = hack.helpResId,
-                isChecked = deviceSettings.isEnabled(hack),
-                isEnabled = availability[hack.id] == true || deviceSettings.isEnabled(hack),
+                isChecked = hack.isOn(requireContext(), deviceSettings),
+                // A switch that is already on stays usable, so it can be turned off where unavailable.
+                isEnabled = availability[hack.id] == true || hack.isOn(requireContext(), deviceSettings),
                 descriptionOverride = if (hack.id in checking) {
                     getString(hack.checkingResId)
                 } else {
                     null
                 },
                 onCheckedChanged = { enabled ->
-                    deviceSettings.setEnabled(hack, enabled)
+                    when (val result = hack.change(requireContext(), deviceSettings, enabled)) {
+                        ApplyResult.Done -> Unit
+                        ApplyResult.NeedsGrant -> {
+                            showWriteSettingsDialog()
+                            view?.post { showRealState() }
+                        }
+                        is ApplyResult.Failed -> {
+                            ToastUtils.showToast(requireContext(), result.messageResId, Toast.LENGTH_LONG, force = true)
+                            view?.post { showRealState() }
+                        }
+                    }
                 }
             ))
             if (availability[hack.id] == false) {
@@ -99,6 +133,37 @@ class DeviceSpecificSettingsFragment : Fragment() {
             }
         }
         settingsAdapter.submitList(items)
+    }
+
+    /** The list adapter sees an equal row and keeps the switch as tapped, so the list is cleared first. */
+    private fun showRealState() {
+        settingsAdapter.submitList(null)
+        updateSettingsList()
+    }
+
+    /** Below API 23 the grant comes with the install, and its settings screen does not exist. */
+    private fun showWriteSettingsDialog() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+            .setTitle(R.string.hotspot_permission_title)
+            .setMessage(R.string.nwd_write_settings_message)
+            .setPositiveButton(R.string.open_settings) { dialog, _ ->
+                val packageUri = Uri.parse("package:${requireContext().packageName}")
+                try {
+                    startActivity(Intent(SystemSettings.ACTION_MANAGE_WRITE_SETTINGS).setData(packageUri))
+                } catch (e: Exception) {
+                    try {
+                        startActivity(Intent(SystemSettings.ACTION_MANAGE_WRITE_SETTINGS))
+                    } catch (e2: Exception) {
+                        try {
+                            startActivity(Intent(SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(packageUri))
+                        } catch (_: Exception) {}
+                    }
+                }
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun checkAvailability() {

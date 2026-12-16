@@ -698,6 +698,11 @@
     <string name="kill_on_disconnect_boot_warning">خيار \"البدء عند التشغيل\" مفعّل لديك. إذا أُغلق التطبيق عند قطع الاتصال وكان هذا الجهاز يدخل وضع السبات بدلًا من الإيقاف الكامل، فقد لا يُعاد فتح التطبيق تلقائيًا في دورة التشغيل التالية، لأنه لا يتم إطلاق حدث إقلاع. يستيقظ الجهاز ببساطة من السكون.</string>
     <string name="kill_on_disconnect_screen_on_warning">لديك خيار \"البدء عند تشغيل الشاشة\" مفعّل. هذا الإعداد يفتح التطبيق في كل مرة تُشغّل فيها الشاشة. مع خيار الإغلاق عند قطع الاتصال، سيُغلق التطبيق بعد قطع الاتصال لكنه سيُعاد فتحه فوراً عند تشغيل الشاشة مجدداً، مما يُنشئ حلقة إعادة تشغيل.</string>
     <string name="kill_on_disconnect_conflicts_disabled">تم تعطيل الإعدادات المتعارضة</string>
+    <string name="nwd_keep_running">البقاء قيد التشغيل في الخلفية على هذه الوحدة</string>
+    <string name="nwd_keep_running_summary">يضيف هذا التطبيق إلى قائمة الوحدة للتطبيقات المسموح بتشغيلها في الخلفية.</string>
+    <string name="nwd_whitelist_full">قائمة الوحدة البيضاء ممتلئة. احذف تطبيقًا في إعدادات السيارة، \"Whitelist setting\"، ثم حاول مرة أخرى.</string>
+    <string name="nwd_whitelist_unreadable">لا يستطيع هذا التطبيق قراءة القائمة البيضاء للوحدة. اضبطه في إعدادات السيارة، \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">لم تقبل الوحدة التغيير. اضبطه في إعدادات السيارة، \"Whitelist setting\".</string>
     <string name="wifi_disabled_info">معلومات: Wi-Fi غير مفعَّل.</string>
     <string name="bt_not_enabled">بلوتوث غير مفعَّل</string>
 
@@ -2064,6 +2069,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">جارٍ التحقق من الوصول إلى MainUI…</string>
     <string name="device_specific_mainui_unavailable">الوصول إلى MainUI غير متاح. وظيفة كاميرا الرجوع معطلة على هذا الجهاز.</string>
+    <string name="device_specific_model_nwd">K2001N وما شابهه (البرنامج الثابت NWD)</string>
+    <string name="device_specific_nwd_checking">جارٍ فحص هذه الوحدة…</string>
+    <string name="device_specific_nwd_unavailable">هذه الوحدة لا تحتوي على قائمة بيضاء للتطبيقات في الخلفية، لذا لا يؤدي هذا المفتاح أي وظيفة هنا.</string>
+    <string name="nwd_write_settings_message">يتطلب إبقاء التطبيق قيد التشغيل إذن \"تعديل إعدادات النظام\". يرجى تفعيله في الشاشة التالية.</string>
     <string name="device_specific_lynk_co_wifi">إصلاح Wi-Fi لهذه الوحدة الرئيسية</string>
     <string name="device_specific_lynk_co_wifi_summary">يتيح لهذا التطبيق العمل مع شبكة Wi-Fi الداخلية للوحدة.</string>
     <string name="device_specific_lynk_co_wifi_help">تم اختباره على Lynk &amp; Co 09 فقط.</string>

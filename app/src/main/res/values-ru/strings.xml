@@ -733,6 +733,11 @@ Open Headunit предоставляется «как есть» без каки
     <string name="kill_on_disconnect_boot_warning">У вас включён параметр «Запуск при загрузке». Если приложение закроется при отключении, а устройство перейдёт в спящий режим вместо выключения, приложение может не открыться автоматически при следующем включении зажигания: событие загрузки не возникнет, устройство просто выйдет из сна.</string>
     <string name="kill_on_disconnect_screen_on_warning">У вас включена опция «Запуск при включении экрана». Эта настройка открывает приложение каждый раз при включении экрана. В сочетании с закрытием при отключении приложение закроется после отключения, но сразу откроется снова при включении экрана, создавая цикл перезапуска.</string>
     <string name="kill_on_disconnect_conflicts_disabled">Конфликтующие настройки были отключены</string>
+    <string name="nwd_keep_running">Работа в фоне на этом устройстве</string>
+    <string name="nwd_keep_running_summary">Добавляет приложение в список приложений, которым устройство разрешает работать в фоне.</string>
+    <string name="nwd_whitelist_full">Белый список устройства заполнен. Удалите приложение в разделе \"Настройки автомобиля\", \"Whitelist setting\", и повторите попытку.</string>
+    <string name="nwd_whitelist_unreadable">Приложение не может прочитать белый список устройства. Настройте его в разделе \"Настройки автомобиля\", \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">Устройство не приняло изменение. Настройте его в разделе \"Настройки автомобиля\", \"Whitelist setting\".</string>
     <string name="wifi_disabled_info">Wi-Fi выключен.</string>
     <string name="bt_not_enabled">Bluetooth выключен</string>
 
@@ -1647,6 +1652,10 @@ Open Headunit предоставляется «как есть» без каки
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Проверка доступа к MainUI…</string>
     <string name="device_specific_mainui_unavailable">Нет доступа к MainUI. Функция камеры заднего вида на этом устройстве отключена.</string>
+    <string name="device_specific_model_nwd">K2001N и аналогичные (прошивка NWD)</string>
+    <string name="device_specific_nwd_checking">Проверка устройства…</string>
+    <string name="device_specific_nwd_unavailable">На этом устройстве нет фонового белого списка, поэтому этот переключатель здесь ничего не делает.</string>
+    <string name="nwd_write_settings_message">Чтобы приложение продолжало работать, нужно разрешение «Изменение системных настроек». Включите его на следующем экране.</string>
     <string name="device_specific_lynk_co_wifi">Исправить Wi-Fi для этого головного устройства</string>
     <string name="device_specific_lynk_co_wifi_summary">Позволяет этому приложению работать со встроенным в ГУ Wi-Fi.</string>
     <string name="device_specific_lynk_co_wifi_help">Проверено только на Lynk &amp; Co 09</string>

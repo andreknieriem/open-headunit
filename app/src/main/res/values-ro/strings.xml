@@ -696,6 +696,11 @@
     <string name="kill_on_disconnect_boot_warning">Ai activat „Pornire la boot”. Dacă aplicația se închide la deconectare, iar dispozitivul intră în hibernare în loc să se oprească, aplicația poate să nu se redeschidă automat la următoarea pornire a motorului, deoarece nu apare niciun eveniment de boot: dispozitivul doar iese din repaus.</string>
     <string name="kill_on_disconnect_screen_on_warning">Aveți \"Pornire la aprinderea ecranului\" activată. Această setare deschide aplicația de fiecare dată când ecranul se aprinde. Combinată cu închiderea la deconectare, aplicația se va închide după deconectare, dar se va redeschide imediat când ecranul se aprinde din nou, creând o buclă de repornire.</string>
     <string name="kill_on_disconnect_conflicts_disabled">Setările în conflict au fost dezactivate</string>
+    <string name="nwd_keep_running">Rulează în fundal pe această unitate</string>
+    <string name="nwd_keep_running_summary">Adaugă aplicația în lista unității cu aplicații permise în fundal.</string>
+    <string name="nwd_whitelist_full">Lista albă a unității este plină. Eliminați o aplicație din Setări auto, \"Whitelist setting\", apoi încercați din nou.</string>
+    <string name="nwd_whitelist_unreadable">Aplicația nu poate citi lista albă a unității. Setați-o în Setări auto, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">Unitatea nu a acceptat modificarea. Setați-o în Setări auto, \"Whitelist setting\".</string>
     <string name="wifi_disabled_info">Info: Wi-Fi este dezactivat.</string>
     <string name="bt_not_enabled">Bluetooth este dezactivat</string>
 
@@ -2061,6 +2066,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Se verifică accesul la MainUI…</string>
     <string name="device_specific_mainui_unavailable">Accesul la MainUI nu este disponibil. Funcția camerei de mers înapoi este dezactivată pe acest dispozitiv.</string>
+    <string name="device_specific_model_nwd">K2001N și similare (firmware NWD)</string>
+    <string name="device_specific_nwd_checking">Se verifică această unitate…</string>
+    <string name="device_specific_nwd_unavailable">Această unitate nu are o listă albă pentru aplicațiile din fundal, deci acest comutator nu face nimic aici.</string>
+    <string name="nwd_write_settings_message">Pentru ca aplicația să rămână activă, este necesară permisiunea \"Modificare setări de sistem\". Activați-o în ecranul următor.</string>
     <string name="device_specific_lynk_co_wifi">Repară Wi-Fi pentru această unitate</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite aplicației să folosească Wi-Fi-ul intern al unității.</string>
     <string name="device_specific_lynk_co_wifi_help">Testat doar pe Lynk &amp; Co 09.</string>

@@ -699,6 +699,11 @@
     <string name="kill_on_disconnect_boot_warning">Tienes \"Iniciar al arrancar\" activado. Si la app se cierra al desconectar y este dispositivo hiberna en lugar de apagarse, puede que la app no se reabra automáticamente en el siguiente arranque del coche, porque no se genera ningún evento de arranque: el dispositivo simplemente sale del reposo.</string>
     <string name="kill_on_disconnect_screen_on_warning">Tienes activado \"Iniciar al encender la pantalla\". Esta opción abre la app cada vez que se enciende la pantalla. Combinado con cerrar al desconectar, la app se cerrará tras la desconexión pero se reabrirá inmediatamente cuando la pantalla se encienda de nuevo, creando un bucle de reinicio.</string>
     <string name="kill_on_disconnect_conflicts_disabled">Se han desactivado los ajustes en conflicto</string>
+    <string name="nwd_keep_running">Seguir ejecutándose en segundo plano en esta unidad</string>
+    <string name="nwd_keep_running_summary">Añade esta aplicación a la lista de la unidad de aplicaciones con permiso en segundo plano.</string>
+    <string name="nwd_whitelist_full">La lista blanca de la unidad está llena. Quita una aplicación en Ajustes del coche, \"Ajuste de la lista blanca\", e inténtalo de nuevo.</string>
+    <string name="nwd_whitelist_unreadable">Esta aplicación no puede leer la lista blanca de la unidad. Configúrala en Ajustes del coche, \"Ajuste de la lista blanca\".</string>
+    <string name="nwd_whitelist_failed">La unidad no ha aceptado el cambio. Configúralo en Ajustes del coche, \"Ajuste de la lista blanca\".</string>
     <string name="wifi_disabled_info">Info: El Wi-Fi está desactivado.</string>
     <string name="bt_not_enabled">El Bluetooth está desactivado</string>
 
@@ -2073,6 +2078,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Comprobando el acceso a MainUI…</string>
     <string name="device_specific_mainui_unavailable">El acceso a MainUI no está disponible. La función de la cámara de marcha atrás está desactivada en este dispositivo.</string>
+    <string name="device_specific_model_nwd">K2001N y similares (firmware NWD)</string>
+    <string name="device_specific_nwd_checking">Comprobando esta unidad…</string>
+    <string name="device_specific_nwd_unavailable">Esta unidad no tiene lista blanca de aplicaciones en segundo plano, así que este interruptor no hace nada aquí.</string>
+    <string name="nwd_write_settings_message">Para mantener la app en ejecución se necesita el permiso \"Modificar ajustes del sistema\". Actívalo en la siguiente pantalla.</string>
     <string name="device_specific_lynk_co_wifi">Corregir Wi-Fi para esta unidad</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que la app use el Wi-Fi interno de la unidad principal.</string>
     <string name="device_specific_lynk_co_wifi_help">Probado solo en Lynk &amp; Co 09.</string>

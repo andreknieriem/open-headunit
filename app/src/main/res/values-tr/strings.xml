@@ -696,6 +696,11 @@
     <string name="kill_on_disconnect_disable_and_enable">Devre dışı bırak ve etkinleştir</string>
     <string name="kill_on_disconnect_enable_anyway">Yine de etkinleştir</string>
     <string name="kill_on_disconnect_conflicts_disabled">Çakışan ayarlar devre dışı bırakıldı</string>
+    <string name="nwd_keep_running">Bu ünitede arka planda çalışmaya devam et</string>
+    <string name="nwd_keep_running_summary">Bu uygulamayı ünitenin arka planda çalışabilen uygulamalar listesine ekler.</string>
+    <string name="nwd_whitelist_full">Ünitenin beyaz listesi dolu. Araç ayarları, \"Whitelist setting\" bölümünde bir uygulamayı kaldırıp tekrar deneyin.</string>
+    <string name="nwd_whitelist_unreadable">Bu uygulama ünitenin beyaz listesini okuyamıyor. Araç ayarları, \"Whitelist setting\" bölümünden ayarlayın.</string>
+    <string name="nwd_whitelist_failed">Ünite değişikliği kabul etmedi. Araç ayarları, \"Whitelist setting\" bölümünden ayarlayın.</string>
     <string name="kill_on_disconnect_boot_warning">\"Açılışta başlat\" etkin. Uygulama bağlantı kesilince kapanırsa ve bu cihaz kapanmak yerine hazırda bekleme durumuna geçerse, açılış olayı tetiklenmediği için uygulama bir sonraki kontak açılışında kendiliğinden açılmayabilir. Cihaz yalnızca uykudan uyanır.</string>
     <string name="kill_on_disconnect_screen_on_warning">\"Ekran açıldığında başlat\" etkin. Bu ayar, ekran her açıldığında uygulamayı açar. Bağlantı kesilince kapatma ile birlikte kullanılırsa uygulama bağlantı kesildikten sonra kapanır, ekran tekrar açılınca hemen yeniden açılır ve bir yeniden başlatma döngüsü oluşur.</string>
 
@@ -2058,6 +2063,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">MainUI erişimi denetleniyor…</string>
     <string name="device_specific_mainui_unavailable">MainUI erişimi kullanılamıyor. Geri görüş kamerası işlevi bu cihazda devre dışı.</string>
+    <string name="device_specific_model_nwd">K2001N ve benzerleri (NWD aygıt yazılımı)</string>
+    <string name="device_specific_nwd_checking">Bu ünite denetleniyor…</string>
+    <string name="device_specific_nwd_unavailable">Bu ünitenin arka plan beyaz listesi yok, bu nedenle bu anahtar burada hiçbir şey yapmaz.</string>
+    <string name="nwd_write_settings_message">Uygulamanın çalışır durumda kalması için \"Sistem ayarlarını değiştir\" izni gerekir. Lütfen bir sonraki ekranda bu izni etkinleştirin.</string>
     <string name="device_specific_lynk_co_wifi">Bu ana ünite için Wi-Fi\'ı düzelt</string>
     <string name="device_specific_lynk_co_wifi_summary">Bu uygulamanın ana ünitenin dahili Wi-Fi\'ı ile çalışmasını sağlar.</string>
     <string name="device_specific_lynk_co_wifi_help">Yalnızca Lynk &amp; Co 09 üzerinde test edildi.</string>

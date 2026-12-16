@@ -701,6 +701,11 @@
     <string name="kill_on_disconnect_disable_and_enable">無効にして有効にする</string>
     <string name="kill_on_disconnect_enable_anyway">このまま有効にする</string>
     <string name="kill_on_disconnect_conflicts_disabled">競合する設定を無効にしました</string>
+    <string name="nwd_keep_running">このユニットでバックグラウンド実行を維持</string>
+    <string name="nwd_keep_running_summary">このアプリを、ユニットのバックグラウンド実行を許可するアプリの一覧に追加します。</string>
+    <string name="nwd_whitelist_full">ユニットのホワイトリストがいっぱいです。車の設定の\"Whitelist setting\"でアプリを1つ削除してから、もう一度お試しください。</string>
+    <string name="nwd_whitelist_unreadable">このアプリはユニットのホワイトリストを読み取れません。車の設定の\"Whitelist setting\"で設定してください。</string>
+    <string name="nwd_whitelist_failed">ユニットが変更を受け付けませんでした。車の設定の\"Whitelist setting\"で設定してください。</string>
     <string name="kill_on_disconnect_boot_warning">「起動時に開始」が有効になっています。アプリが切断時に閉じ、このデバイスがシャットダウンせずに休止状態になる場合、起動イベントが発生せず、デバイスがスリープから復帰するだけなので、次回のエンジン始動時にアプリが自動で再開しない可能性があります。</string>
     <string name="kill_on_disconnect_screen_on_warning">「画面オン時に起動」が有効になっています。この設定では、画面がオンになるたびにアプリが起動します。「切断時に終了」と組み合わせると、切断後にアプリは終了しますが、画面が再びオンになるとすぐに再起動するため、再起動ループが発生します。</string>
 
@@ -2065,6 +2070,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">MainUI へのアクセスを確認しています…</string>
     <string name="device_specific_mainui_unavailable">MainUI にアクセスできません。この機器ではバックカメラ機能が無効です。</string>
+    <string name="device_specific_model_nwd">K2001Nなど（NWDファームウェア）</string>
+    <string name="device_specific_nwd_checking">この機器を確認しています…</string>
+    <string name="device_specific_nwd_unavailable">この機器にはバックグラウンドのホワイトリストがないため、このスイッチは機能しません。</string>
+    <string name="nwd_write_settings_message">アプリを動作させ続けるには、「システム設定の変更」権限が必要です。次の画面で有効にしてください。</string>
     <string name="device_specific_lynk_co_wifi">このヘッドユニットのWi-Fiを修正</string>
     <string name="device_specific_lynk_co_wifi_summary">アプリがヘッドユニット内蔵のWi-Fiを使用できるようにします。</string>
     <string name="device_specific_lynk_co_wifi_help">Lynk &amp; Co 09 でのみテスト済みです。</string>

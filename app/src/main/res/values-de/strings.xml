@@ -758,6 +758,11 @@
     <string name="kill_on_disconnect_disable_and_enable">Deaktivieren und aktivieren</string>
     <string name="kill_on_disconnect_enable_anyway">Trotzdem aktivieren</string>
     <string name="kill_on_disconnect_conflicts_disabled">Widersprüchliche Einstellungen wurden deaktiviert</string>
+    <string name="nwd_keep_running">Auf diesem Gerät im Hintergrund weiterlaufen lassen</string>
+    <string name="nwd_keep_running_summary">Fügt die App zur Liste des Geräts mit erlaubten Hintergrund-Apps hinzu.</string>
+    <string name="nwd_whitelist_full">Die Whitelist des Geräts ist voll. Entferne eine App unter Fahrzeugeinstellungen, \"Whitelist setting\", und versuche es erneut.</string>
+    <string name="nwd_whitelist_unreadable">Die App kann die Whitelist des Geräts nicht lesen. Stelle sie unter Fahrzeugeinstellungen, \"Whitelist setting\", ein.</string>
+    <string name="nwd_whitelist_failed">Das Gerät hat die Änderung nicht übernommen. Stelle sie unter Fahrzeugeinstellungen, \"Whitelist setting\", ein.</string>
     <string name="kill_on_disconnect_boot_warning">Du hast „Beim Booten starten“ aktiviert. Wenn die App beim Trennen geschlossen wird und dieses Gerät in den Ruhezustand geht, statt sich auszuschalten, öffnet sich die App beim nächsten Zündungszyklus möglicherweise nicht automatisch, da kein Boot-Ereignis ausgelöst wird. Das Gerät wacht nur aus dem Ruhezustand auf.</string>
     <string name="kill_on_disconnect_screen_on_warning">Du hast \"Bei Bildschirmaktivierung starten\" aktiviert. Diese Einstellung öffnet die App jedes Mal, wenn sich das Display einschaltet. In Kombination mit dem Schließen bei Verbindungstrennung wird die App nach dem Trennen geschlossen, aber sofort wieder geöffnet, sobald sich das Display erneut einschaltet. Das führt zu einer Endlosschleife aus Neustarts.</string>
 
@@ -2090,6 +2095,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">MainUI-Zugriff wird geprüft…</string>
     <string name="device_specific_mainui_unavailable">Kein Zugriff auf MainUI. Die Rückfahrkamera-Funktion ist auf diesem Gerät deaktiviert.</string>
+    <string name="device_specific_model_nwd">K2001N und ähnliche (NWD-Firmware)</string>
+    <string name="device_specific_nwd_checking">Dieses Gerät wird geprüft…</string>
+    <string name="device_specific_nwd_unavailable">Dieses Gerät hat keine Hintergrund-Whitelist, daher bewirkt dieser Schalter hier nichts.</string>
+    <string name="nwd_write_settings_message">Damit die App weiterläuft, braucht sie die Berechtigung „Systemeinstellungen ändern“. Aktiviere sie bitte auf der nächsten Seite.</string>
     <string name="device_specific_lynk_co_wifi">WLAN für diese Headunit beheben</string>
     <string name="device_specific_lynk_co_wifi_summary">Ermöglicht der App die Nutzung des internen WLANs der Headunit.</string>
     <string name="device_specific_lynk_co_wifi_help">Nur auf Lynk &amp; Co 09 getestet.</string>

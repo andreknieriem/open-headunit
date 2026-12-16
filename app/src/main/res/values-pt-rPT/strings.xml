@@ -1304,6 +1304,11 @@
     <string name="kill_on_disconnect_disable_and_enable">Desativar e ativar</string>
     <string name="kill_on_disconnect_enable_anyway">Ativar mesmo assim</string>
     <string name="kill_on_disconnect_conflicts_disabled">As definições em conflito foram desativadas</string>
+    <string name="nwd_keep_running">Manter em execução em segundo plano nesta unidade</string>
+    <string name="nwd_keep_running_summary">Adiciona esta aplicação à lista da unidade de aplicações permitidas em segundo plano.</string>
+    <string name="nwd_whitelist_full">A lista de permissões da unidade está cheia. Remova uma aplicação em Definições do carro, \"Whitelist setting\", e tente novamente.</string>
+    <string name="nwd_whitelist_unreadable">Esta aplicação não consegue ler a lista de permissões da unidade. Defina-a em Definições do carro, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">A unidade não aceitou a alteração. Defina-a em Definições do carro, \"Whitelist setting\".</string>
     <string name="kill_on_disconnect_boot_warning">Tem \"Iniciar no arranque\" ativado. Se a aplicação fechar ao desligar e este dispositivo hibernar em vez de desligar, a aplicação pode não reabrir automaticamente na próxima ignição, porque não ocorre nenhum evento de arranque: o dispositivo apenas sai da suspensão.</string>
     <string name="kill_on_disconnect_screen_on_warning">Tem a opção \"Iniciar ao ligar o ecrã\" ativada. Esta definição abre a app sempre que o ecrã se liga. Combinada com o encerramento ao desligar, a app encerra depois de a ligação terminar, mas volta a abrir logo que o ecrã se acende de novo, o que cria um ciclo de reinícios.</string>
 
@@ -2111,6 +2116,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">A verificar o acesso ao MainUI…</string>
     <string name="device_specific_mainui_unavailable">O acesso ao MainUI não está disponível. A função da câmara de marcha-atrás está desativada neste dispositivo.</string>
+    <string name="device_specific_model_nwd">K2001N e semelhantes (firmware NWD)</string>
+    <string name="device_specific_nwd_checking">A verificar esta unidade…</string>
+    <string name="device_specific_nwd_unavailable">Esta unidade não tem lista de permissões para aplicações em segundo plano, por isso este interruptor não faz nada aqui.</string>
+    <string name="nwd_write_settings_message">Manter a app em execução requer a permissão \"Modificar definições do sistema\". Ative-a no ecrã seguinte.</string>
     <string name="device_specific_lynk_co_wifi">Corrigir Wi-Fi para esta unidade</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que a aplicação utilize o Wi-Fi interno da unidade.</string>
     <string name="device_specific_lynk_co_wifi_help">Testado apenas no Lynk &amp; Co 09.</string>

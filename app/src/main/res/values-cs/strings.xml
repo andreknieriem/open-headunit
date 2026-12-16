@@ -698,6 +698,11 @@
     <string name="kill_on_disconnect_boot_warning">Máte zapnutou volbu „Spustit při startu“. Pokud se aplikace při odpojení zavře a zařízení přejde do hibernace místo vypnutí, nemusí se při dalším nastartování automaticky znovu otevřít, protože nedojde k události spuštění. Zařízení se jednoduše probudí z režimu spánku.</string>
     <string name="kill_on_disconnect_screen_on_warning">Máte zapnutou možnost \"Spustit při zapnutí obrazovky\". Toto nastavení otevře aplikaci při každém zapnutí obrazovky. V kombinaci se zavřením při odpojení se aplikace po odpojení zavře, ale ihned se znovu otevře při dalším zapnutí obrazovky, což vytvoří smyčku restartování.</string>
     <string name="kill_on_disconnect_conflicts_disabled">Konfliktní nastavení byla vypnuta</string>
+    <string name="nwd_keep_running">Nechat běžet na pozadí v této jednotce</string>
+    <string name="nwd_keep_running_summary">Přidá aplikaci do seznamu aplikací, které smí v jednotce běžet na pozadí.</string>
+    <string name="nwd_whitelist_full">Seznam povolených aplikací v jednotce je plný. Odeberte aplikaci v Nastavení vozu, \"Whitelist setting\", a zkuste to znovu.</string>
+    <string name="nwd_whitelist_unreadable">Aplikace nemůže číst seznam povolených aplikací v jednotce. Nastavte ji v Nastavení vozu, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">Jednotka změnu nepřijala. Nastavte ji v Nastavení vozu, \"Whitelist setting\".</string>
     <string name="wifi_disabled_info">Info: Wi-Fi je vypnutá.</string>
     <string name="bt_not_enabled">Bluetooth je vypnutý.</string>
 
@@ -2063,6 +2068,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Kontrola přístupu k MainUI…</string>
     <string name="device_specific_mainui_unavailable">Přístup k MainUI není k dispozici. Funkce zadní kamery je na tomto zařízení vypnutá.</string>
+    <string name="device_specific_model_nwd">K2001N a podobné (firmware NWD)</string>
+    <string name="device_specific_nwd_checking">Kontrola této jednotky…</string>
+    <string name="device_specific_nwd_unavailable">Tato jednotka nemá seznam povolených aplikací na pozadí, takže tento přepínač zde nic nedělá.</string>
+    <string name="nwd_write_settings_message">Aby aplikace mohla stále běžet, potřebuje oprávnění „Změna systémových nastavení“. Povolte ho prosím na další obrazovce.</string>
     <string name="device_specific_lynk_co_wifi">Opravit Wi-Fi pro tuto jednotku</string>
     <string name="device_specific_lynk_co_wifi_summary">Umožní aplikaci pracovat s interní Wi-Fi této jednotky.</string>
     <string name="device_specific_lynk_co_wifi_help">Testováno pouze na Lynk &amp; Co 09.</string>

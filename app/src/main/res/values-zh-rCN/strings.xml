@@ -695,6 +695,11 @@
     <string name="kill_on_disconnect_boot_warning">你已启用“开机时启动”。如果应用在断开连接时关闭，而此设备进入休眠而不是关机，由于不会触发开机事件，设备只是从睡眠中唤醒，下次点火时应用可能不会自动重新打开。</string>
     <string name="kill_on_disconnect_screen_on_warning">您已启用“屏幕开启时启动”。此设置会在每次屏幕亮起时打开应用。与“断开连接时关闭”同时使用时，应用会在断开连接后关闭，却在屏幕再次亮起时立即重新打开，形成重启循环。</string>
     <string name="kill_on_disconnect_conflicts_disabled">已停用冲突的设置</string>
+    <string name="nwd_keep_running">在此设备上保持后台运行</string>
+    <string name="nwd_keep_running_summary">将此应用添加到设备允许后台运行的应用列表。</string>
+    <string name="nwd_whitelist_full">设备的白名单已满。请在汽车设置的\"Whitelist setting\"中移除一个应用，然后重试。</string>
+    <string name="nwd_whitelist_unreadable">此应用无法读取设备的白名单。请在汽车设置的\"Whitelist setting\"中设置。</string>
+    <string name="nwd_whitelist_failed">设备未接受此更改。请在汽车设置的\"Whitelist setting\"中设置。</string>
     <string name="wifi_disabled_info">信息：WLAN 已关闭。</string>
     <string name="bt_not_enabled">蓝牙已关闭</string>
 
@@ -2061,6 +2066,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">正在检查 MainUI 访问权限…</string>
     <string name="device_specific_mainui_unavailable">无法访问 MainUI。此设备上的倒车影像功能已停用。</string>
+    <string name="device_specific_model_nwd">K2001N 及类似型号（NWD 固件）</string>
+    <string name="device_specific_nwd_checking">正在检查本机…</string>
+    <string name="device_specific_nwd_unavailable">本机没有后台白名单，因此此开关在此处无效。</string>
+    <string name="nwd_write_settings_message">要让应用保持运行，需要“修改系统设置”权限。请在下一个屏幕中启用。</string>
     <string name="device_specific_lynk_co_wifi">修复此车机的 Wi-Fi</string>
     <string name="device_specific_lynk_co_wifi_summary">允许此应用使用车机内置的 Wi-Fi。</string>
     <string name="device_specific_lynk_co_wifi_help">仅在领克 09（Lynk &amp; Co 09）上测试过。</string>

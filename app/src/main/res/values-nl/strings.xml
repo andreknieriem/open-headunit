@@ -695,6 +695,11 @@
     <string name="kill_on_disconnect_boot_warning">Je hebt \"Starten bij opstarten\" ingeschakeld. Als de app sluit bij het verbreken van de verbinding en dit apparaat in slaapstand gaat in plaats van uit te schakelen, wordt de app mogelijk niet automatisch geopend bij de volgende start omdat er geen opstartgebeurtenis wordt gegenereerd — het apparaat wordt simpelweg uit de slaapstand gewekt.</string>
     <string name="kill_on_disconnect_screen_on_warning">Je hebt \"Starten bij scherm aan\" ingeschakeld. Door die instelling gaat de app elke keer open als het scherm aangaat. In combinatie met sluiten bij verbreken van de verbinding sluit de app dus na het verbreken, maar opent meteen weer zodra het scherm weer aangaat. Zo ontstaat een herstartlus.</string>
     <string name="kill_on_disconnect_conflicts_disabled">Conflicterende instellingen zijn uitgeschakeld</string>
+    <string name="nwd_keep_running">Op de achtergrond blijven draaien op deze unit</string>
+    <string name="nwd_keep_running_summary">Voegt deze app toe aan de lijst van de unit met apps die op de achtergrond mogen draaien.</string>
+    <string name="nwd_whitelist_full">De whitelist van de unit is vol. Verwijder een app in Auto-instellingen, \"Whitelist setting\", en probeer het opnieuw.</string>
+    <string name="nwd_whitelist_unreadable">Deze app kan de whitelist van de unit niet lezen. Stel het in via Auto-instellingen, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">De unit heeft de wijziging niet geaccepteerd. Stel het in via Auto-instellingen, \"Whitelist setting\".</string>
     <string name="wifi_disabled_info">Info: wifi staat uit.</string>
     <string name="bt_not_enabled">Bluetooth staat uit</string>
 
@@ -2063,6 +2068,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">MainUI-toegang controleren…</string>
     <string name="device_specific_mainui_unavailable">MainUI-toegang is niet beschikbaar. De achteruitrijcamerafunctie is uitgeschakeld op dit apparaat.</string>
+    <string name="device_specific_model_nwd">K2001N en vergelijkbare (NWD-firmware)</string>
+    <string name="device_specific_nwd_checking">Dit apparaat controleren…</string>
+    <string name="device_specific_nwd_unavailable">Dit apparaat heeft geen achtergrond-whitelist, dus deze schakelaar doet hier niets.</string>
+    <string name="nwd_write_settings_message">Om de app actief te houden is de toestemming \"Systeeminstellingen wijzigen\" nodig. Schakel deze in op het volgende scherm.</string>
     <string name="device_specific_lynk_co_wifi">Wi-Fi voor deze headunit herstellen</string>
     <string name="device_specific_lynk_co_wifi_summary">Laat deze app werken met de interne Wi-Fi van de headunit.</string>
     <string name="device_specific_lynk_co_wifi_help">Alleen getest op Lynk &amp; Co 09.</string>

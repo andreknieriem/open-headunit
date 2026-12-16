@@ -716,6 +716,11 @@
     <string name="kill_on_disconnect_disable_and_enable">Tắt chúng và bật</string>
     <string name="kill_on_disconnect_enable_anyway">Vẫn bật</string>
     <string name="kill_on_disconnect_conflicts_disabled">Đã tắt các cài đặt xung đột</string>
+    <string name="nwd_keep_running">Tiếp tục chạy nền trên thiết bị này</string>
+    <string name="nwd_keep_running_summary">Thêm ứng dụng này vào danh sách ứng dụng được phép chạy nền của thiết bị.</string>
+    <string name="nwd_whitelist_full">Danh sách trắng của thiết bị đã đầy. Hãy xóa một ứng dụng trong Cài đặt xe, \"Whitelist setting\", rồi thử lại.</string>
+    <string name="nwd_whitelist_unreadable">Ứng dụng này không đọc được danh sách trắng của thiết bị. Hãy đặt trong Cài đặt xe, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">Thiết bị không chấp nhận thay đổi. Hãy đặt trong Cài đặt xe, \"Whitelist setting\".</string>
     <string name="kill_on_disconnect_boot_warning">Bạn đang bật \"Khởi động khi mở máy\". Nếu ứng dụng đóng khi ngắt kết nối và máy này ngủ đông thay vì tắt, ứng dụng có thể không tự mở lại ở lần khởi động xe tiếp theo, vì không có sự kiện khởi động. Máy chỉ thức dậy từ chế độ ngủ.</string>
     <string name="kill_on_disconnect_screen_on_warning">Bạn đang bật \"Khởi động khi bật màn hình\". Cài đặt này mở ứng dụng mỗi lần màn hình bật. Kết hợp với việc đóng khi ngắt kết nối, ứng dụng sẽ đóng sau khi ngắt nhưng mở lại ngay khi màn hình bật, tạo vòng lặp khởi động lại.</string>
 
@@ -2065,6 +2070,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Đang kiểm tra quyền truy cập MainUI…</string>
     <string name="device_specific_mainui_unavailable">Không thể truy cập MainUI. Chức năng camera lùi bị tắt trên thiết bị này.</string>
+    <string name="device_specific_model_nwd">K2001N và các thiết bị tương tự (firmware NWD)</string>
+    <string name="device_specific_nwd_checking">Đang kiểm tra thiết bị này…</string>
+    <string name="device_specific_nwd_unavailable">Thiết bị này không có danh sách trắng cho ứng dụng chạy nền, nên công tắc này không có tác dụng ở đây.</string>
+    <string name="nwd_write_settings_message">Để ứng dụng luôn chạy cần có quyền \"Thay đổi cài đặt hệ thống\". Vui lòng bật ở màn hình kế tiếp.</string>
     <string name="device_specific_lynk_co_wifi">Sửa Wi-Fi cho đầu phát này</string>
     <string name="device_specific_lynk_co_wifi_summary">Cho phép ứng dụng hoạt động với Wi-Fi tích hợp của đầu phát.</string>
     <string name="device_specific_lynk_co_wifi_help">Chỉ mới thử nghiệm trên Lynk &amp; Co 09.</string>

@@ -1302,6 +1302,11 @@
     <string name="kill_on_disconnect_disable_and_enable">बंद करें और चालू करें</string>
     <string name="kill_on_disconnect_enable_anyway">फिर भी चालू करें</string>
     <string name="kill_on_disconnect_conflicts_disabled">टकराने वाली सेटिंग बंद कर दी गई हैं</string>
+    <string name="nwd_keep_running">इस यूनिट पर बैकग्राउंड में चलते रहें</string>
+    <string name="nwd_keep_running_summary">इस ऐप को यूनिट की बैकग्राउंड में चलने वाले ऐप्स की सूची में जोड़ता है।</string>
+    <string name="nwd_whitelist_full">यूनिट की व्हाइटलिस्ट भरी है। कार सेटिंग, \"Whitelist setting\" में कोई ऐप हटाएं और फिर कोशिश करें।</string>
+    <string name="nwd_whitelist_unreadable">यह ऐप यूनिट की व्हाइटलिस्ट नहीं पढ़ सकता। इसे कार सेटिंग, \"Whitelist setting\" में सेट करें।</string>
+    <string name="nwd_whitelist_failed">यूनिट ने बदलाव स्वीकार नहीं किया। इसे कार सेटिंग, \"Whitelist setting\" में सेट करें।</string>
     <string name="kill_on_disconnect_boot_warning">आपने \"बूट पर शुरू करें\" चालू किया है। अगर ऐप डिसकनेक्ट होने पर बंद हो जाता है और यह डिवाइस बंद होने के बजाय हाइबरनेट हो जाता है, तो अगली बार इग्निशन चालू करने पर ऐप अपने-आप दोबारा नहीं खुल सकता, क्योंकि कोई बूट इवेंट नहीं होता। डिवाइस बस स्लीप से जाग जाता है।</string>
     <string name="kill_on_disconnect_screen_on_warning">आपने \"स्क्रीन चालू होने पर शुरू करें\" चालू किया है। यह सेटिंग हर बार स्क्रीन चालू होने पर ऐप खोलती है। डिसकनेक्ट होने पर बंद करने की सेटिंग के साथ इसका नतीजा यह होगा कि डिसकनेक्ट होते ही ऐप बंद हो जाएगा और स्क्रीन चालू होते ही फिर खुल जाएगा। इससे ऐप बार-बार रीस्टार्ट होता रहेगा।</string>
 
@@ -2109,6 +2114,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">MainUI एक्सेस की जाँच हो रही है…</string>
     <string name="device_specific_mainui_unavailable">MainUI एक्सेस उपलब्ध नहीं है। इस डिवाइस पर रियर कैमरा सुविधा बंद है।</string>
+    <string name="device_specific_model_nwd">K2001N और इसी तरह के (NWD फ़र्मवेयर)</string>
+    <string name="device_specific_nwd_checking">इस यूनिट की जाँच की जा रही है…</string>
+    <string name="device_specific_nwd_unavailable">इस यूनिट में बैकग्राउंड व्हाइटलिस्ट नहीं है, इसलिए यहाँ इस स्विच का कोई असर नहीं होता।</string>
+    <string name="nwd_write_settings_message">ऐप को चालू रखने के लिए \"सिस्टम सेटिंग बदलें\" की अनुमति ज़रूरी है। कृपया अगली स्क्रीन पर इसे चालू करें।</string>
     <string name="device_specific_lynk_co_wifi">इस हेड यूनिट के लिए Wi-Fi ठीक करें</string>
     <string name="device_specific_lynk_co_wifi_summary">इस ऐप को हेड यूनिट के आंतरिक Wi-Fi के साथ काम करने देता है।</string>
     <string name="device_specific_lynk_co_wifi_help">केवल Lynk &amp; Co 09 पर परीक्षण किया गया।</string>

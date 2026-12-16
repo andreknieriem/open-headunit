@@ -695,6 +695,11 @@
     <string name="kill_on_disconnect_boot_warning">你已啟用「開機時啟動」。如果應用程式在中斷連線時關閉，而此裝置進入休眠而非關機，下次點火時應用程式可能不會自動重新開啟，因為不會觸發開機事件，裝置只是從休眠中喚醒。</string>
     <string name="kill_on_disconnect_screen_on_warning">您已啟用「螢幕開啟時啟動」，每次螢幕開啟時都會開啟應用程式。若同時啟用中斷連線時關閉，應用程式會在中斷連線後關閉，但螢幕再次開啟時又立即重新開啟，形成重啟循環。</string>
     <string name="kill_on_disconnect_conflicts_disabled">衝突的設定已被停用</string>
+    <string name="nwd_keep_running">在此裝置上保持背景執行</string>
+    <string name="nwd_keep_running_summary">將此應用程式加入裝置允許背景執行的應用程式清單。</string>
+    <string name="nwd_whitelist_full">裝置的白名單已滿。請在汽車設定的「Whitelist setting」中移除一個應用程式，然後再試一次。</string>
+    <string name="nwd_whitelist_unreadable">此應用程式無法讀取裝置的白名單。請在汽車設定的「Whitelist setting」中設定。</string>
+    <string name="nwd_whitelist_failed">裝置未接受此變更。請在汽車設定的「Whitelist setting」中設定。</string>
     <string name="wifi_disabled_info">資訊：Wi-Fi 已停用。</string>
     <string name="bt_not_enabled">藍牙已停用</string>
 
@@ -2061,6 +2066,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">正在檢查 MainUI 存取權…</string>
     <string name="device_specific_mainui_unavailable">無法存取 MainUI。此裝置上的倒車影像功能已停用。</string>
+    <string name="device_specific_model_nwd">K2001N 及類似型號（NWD 韌體）</string>
+    <string name="device_specific_nwd_checking">正在檢查本機…</string>
+    <string name="device_specific_nwd_unavailable">本機沒有背景白名單，因此這個開關在此無作用。</string>
+    <string name="nwd_write_settings_message">要讓應用程式保持執行，需要「修改系統設定」權限。請在下一個畫面中啟用。</string>
     <string name="device_specific_lynk_co_wifi">修復此車機的 Wi-Fi</string>
     <string name="device_specific_lynk_co_wifi_summary">允許此應用程式使用車機內建的 Wi-Fi。</string>
     <string name="device_specific_lynk_co_wifi_help">僅在 Lynk &amp; Co 09 上測試過。</string>

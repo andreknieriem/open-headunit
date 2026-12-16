@@ -68,4 +68,13 @@ class CallStateTest {
         assertTrue(CallState.isCallStarting(audioMode = AudioManager.MODE_RINGTONE))
         assertFalse(CallState.isCallStarting(audioMode = AudioManager.MODE_NORMAL))
     }
+
+    @Test
+    fun `a call or a ring counts, our own microphone mode does not`() {
+        assertTrue(CallState.isCallUpOrRinging(AudioManager.MODE_IN_CALL, false))
+        assertTrue(CallState.isCallUpOrRinging(AudioManager.MODE_RINGTONE, false))
+        assertTrue(CallState.isCallUpOrRinging(AudioManager.MODE_IN_COMMUNICATION, false))
+        assertFalse(CallState.isCallUpOrRinging(AudioManager.MODE_IN_COMMUNICATION, true))
+        assertFalse(CallState.isCallUpOrRinging(AudioManager.MODE_NORMAL, false))
+    }
 }

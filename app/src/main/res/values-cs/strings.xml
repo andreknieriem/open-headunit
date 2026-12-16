@@ -1113,6 +1113,14 @@
     <string name="onb_gps_phone">Připojený telefon</string>
     <string name="onb_do_it_later">Udělat později</string>
     <string name="onb_display_dpi_label">Velikost Android Auto</string>
+    <string name="onb_carplay_dpi_label">Velikost v Apple CarPlay</string>
+    <string name="onb_both_dpi_label">Velikost zobrazení (DPI)</string>
+    <string name="carplay_dpi_help">Vyšší DPI zvětší ikony a text v CarPlay; nižší DPI je zmenší, takže se na obrazovku vejde více obsahu. Automaticky vybere doporučenou hodnotu pro velikost vašeho displeje. Projeví se při příštím připojení CarPlay.</string>
+    <string name="carplay_dpi_summary_auto">Automaticky (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">Automaticky (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <string name="onb_dpi_small">Malá</string>
     <string name="onb_dpi_medium">Střední</string>
     <string name="onb_dpi_large">Velká</string>

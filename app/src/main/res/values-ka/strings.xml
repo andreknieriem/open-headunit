@@ -1039,6 +1039,14 @@
     <string name="onb_gps_phone">დაკავშირებული ტელეფონი</string>
     <string name="onb_do_it_later">მოგვიანებით</string>
     <string name="onb_display_dpi_label">Android Auto-ს ზომა</string>
+    <string name="onb_carplay_dpi_label">Apple CarPlay-ის ზომა</string>
+    <string name="onb_both_dpi_label">ეკრანის ზომა (DPI)</string>
+    <string name="carplay_dpi_help">უფრო მაღალი DPI ზრდის CarPlay-ის ხატულებსა და ტექსტს; დაბალი DPI ამცირებს მათ, რომ ეკრანზე მეტი ელემენტი დაეტიოს. ავტომატური ირჩევს რეკომენდებულ მნიშვნელობას თქვენი ეკრანის ზომისთვის. ძალაში შედის CarPlay-ის მომდევნო დაკავშირებისას.</string>
+    <string name="carplay_dpi_summary_auto">ავტომატური (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">ავტომატური (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <string name="onb_dpi_small">პატარა</string>
     <string name="onb_dpi_medium">საშუალო</string>
     <string name="onb_dpi_large">დიდი</string>

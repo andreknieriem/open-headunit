@@ -1119,6 +1119,14 @@
     <string name="onb_gps_phone">Telefono connesso</string>
     <string name="onb_do_it_later">Più tardi</string>
     <string name="onb_display_dpi_label">Dimensione di Android Auto</string>
+    <string name="onb_carplay_dpi_label">Dimensione in Apple CarPlay</string>
+    <string name="onb_both_dpi_label">Dimensione schermo (DPI)</string>
+    <string name="carplay_dpi_help">Un DPI più alto ingrandisce icone e testo di CarPlay; un DPI più basso li rimpicciolisce per far stare più contenuti sullo schermo. Automatico sceglie il valore consigliato per la dimensione del display. Si applica alla prossima connessione CarPlay.</string>
+    <string name="carplay_dpi_summary_auto">Automatico (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">Automatico (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <string name="onb_dpi_small">Piccolo</string>
     <string name="onb_dpi_medium">Medio</string>
     <string name="onb_dpi_large">Grande</string>

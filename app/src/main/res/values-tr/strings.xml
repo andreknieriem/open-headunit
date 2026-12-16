@@ -1108,6 +1108,14 @@
     <string name="onb_gps_phone">Bağlı telefon</string>
     <string name="onb_do_it_later">Daha sonra yap</string>
     <string name="onb_display_dpi_label">Android Auto boyutu</string>
+    <string name="onb_carplay_dpi_label">Apple CarPlay boyutu</string>
+    <string name="onb_both_dpi_label">Ekran boyutu (DPI)</string>
+    <string name="carplay_dpi_help">Daha yüksek DPI, CarPlay simgelerini ve metinlerini büyütür; daha düşük DPI ise küçülterek ekrana daha fazla içerik sığmasını sağlar. Otomatik, ekran boyutunuz için önerilen değeri seçer. Bir sonraki CarPlay bağlantısında geçerli olur.</string>
+    <string name="carplay_dpi_summary_auto">Otomatik (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">Otomatik (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <string name="onb_dpi_small">Küçük</string>
     <string name="onb_dpi_medium">Orta</string>
     <string name="onb_dpi_large">Büyük</string>

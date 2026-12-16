@@ -15,14 +15,27 @@ object HzbhdBtServicePolicy {
     const val SERVICE_NAME_PREFIX = "hzbhd_"
     val SERVICE_NAMES = listOf("hzbhd_bluetooth", "hzbhd_BtService")
 
+    // The newer interface, read from the 2024-07 B200 service: numbered actions, one address each.
+    const val DESCRIPTOR_V2 = "com.hzbhd.proxy.bluetooth.aidl.IBtService"
+    const val TRANSACTION_V2_GET_BT_ADDRESS = 4
+    const val TRANSACTION_V2_GET_DEVICE_STATUS = 6
+    const val TRANSACTION_V2_SEND_DEVICE_ACTION = 8
+    private const val V2_USE_ANDROID_AUTO_HFP = 9
+    private const val V2_AA_FLAG_BIT = 13
+
+    /** IBtManager takes action names, IBtService takes action numbers. */
+    enum class Dialect { NAMES, NUMBERS }
+
     const val SET_AA_DEVICE = "SET_AA_DEVICE"
+    /** Ours, not the unit's: IBtManager clears with an empty SET_AA_DEVICE, IBtService needs the phone. */
+    const val CLEAR_AA_DEVICE = "CLEAR_AA_DEVICE"
     const val DISABLE_HFP = "DISABLE_HFP"
     const val DISCONN_HFP = "DISCONN_HFP"
     const val ENABLE_HFP = "ENABLE_HFP"
     const val CONN_HFP = "CONN_HFP"
 
     /** The only actions this app sends. Others on the same table dial, pair or rename. */
-    val ALLOWED_ACTIONS = setOf(SET_AA_DEVICE, DISABLE_HFP, DISCONN_HFP, ENABLE_HFP, CONN_HFP)
+    val ALLOWED_ACTIONS = setOf(SET_AA_DEVICE, CLEAR_AA_DEVICE, DISABLE_HFP, DISCONN_HFP, ENABLE_HFP, CONN_HFP)
 
     /** Not an action and not an address: a real server refuses it by name, a shifted table does not. */
     const val PROBE_ACTION = "OHU_PROBE_NOT_AN_ACTION"
@@ -71,17 +84,42 @@ object HzbhdBtServicePolicy {
     fun isUnknownAction(exceptionClass: String?, message: String?): Boolean =
         exceptionClass == ILLEGAL_ARGUMENT && message?.startsWith(ENUM_REFUSAL) == true
 
-    /** Whitelisted name, and a normalized phone address (an empty one only clears SET_AA_DEVICE). */
-    fun mayTransmit(action: DeviceAction): Boolean {
-        if (action.name !in ALLOWED_ACTIONS) return false
-        if (action.address.isEmpty()) return action.name == SET_AA_DEVICE
-        return normalizeAddress(action.address) == action.address
+    /** Whitelisted name and a normalized phone address. */
+    fun mayTransmit(action: DeviceAction): Boolean =
+        action.name in ALLOWED_ACTIONS && normalizeAddress(action.address) == action.address
+
+    fun dialectOf(descriptor: String?): Dialect? = when (descriptor) {
+        DESCRIPTOR -> Dialect.NAMES
+        DESCRIPTOR_V2 -> Dialect.NUMBERS
+        else -> null
     }
 
-    fun beginActions(raise: Boolean, keepCalls: Boolean, phone: String): List<DeviceAction> {
+    /** The IBtManager wire form of an action. */
+    fun named(action: DeviceAction): DeviceAction =
+        if (action.name == CLEAR_AA_DEVICE) DeviceAction(SET_AA_DEVICE, "") else action
+
+    /**
+     * The IBtService wire form, (action number, argument), or null for an action not sent there.
+     * Only the bubble flag can be read back, so the hands-free actions stay on the silent hold.
+     */
+    fun numbered(action: DeviceAction): Pair<Int, Int>? = when (action.name) {
+        SET_AA_DEVICE -> V2_USE_ANDROID_AUTO_HFP to 1
+        CLEAR_AA_DEVICE -> V2_USE_ANDROID_AUTO_HFP to 0
+        else -> null
+    }
+
+    /** IBtService probe: getBtAddress must answer an address, which a shifted table would not. */
+    fun addressProbeVerdict(address: String?): ProbeVerdict =
+        if (normalizeAddress(address) != null) ProbeVerdict(true, "getBtAddress answered an address")
+        else ProbeVerdict(false, "getBtAddress answered no address")
+
+    /** The unit skips its call bubble for a phone with this bit; -1 is an unknown phone, not proof. */
+    fun aaFlagSet(status: Int): Boolean = status != -1 && (status and (1 shl V2_AA_FLAG_BIT)) != 0
+
+    fun beginActions(raise: Boolean, keepCalls: Boolean, phone: String, dialect: Dialect = Dialect.NAMES): List<DeviceAction> {
         val list = ArrayList<DeviceAction>()
         if (raise) list.add(DeviceAction(SET_AA_DEVICE, phone))
-        if (keepCalls) {
+        if (keepCalls && dialect == Dialect.NAMES) {
             list.add(DeviceAction(DISABLE_HFP, phone))
             list.add(DeviceAction(DISCONN_HFP, phone))
         }
@@ -94,7 +132,7 @@ object HzbhdBtServicePolicy {
             list.add(DeviceAction(ENABLE_HFP, phone))
             list.add(DeviceAction(CONN_HFP, phone))
         }
-        if (raise) list.add(DeviceAction(SET_AA_DEVICE, ""))
+        if (raise) list.add(DeviceAction(CLEAR_AA_DEVICE, phone))
         return list
     }
 
@@ -102,7 +140,7 @@ object HzbhdBtServicePolicy {
     fun staleRepair(marker: Marker): List<DeviceAction> {
         val list = ArrayList<DeviceAction>()
         if (marker.hfp) list.add(DeviceAction(ENABLE_HFP, marker.address))
-        if (marker.bubble) list.add(DeviceAction(SET_AA_DEVICE, ""))
+        if (marker.bubble) list.add(DeviceAction(CLEAR_AA_DEVICE, marker.address))
         return list
     }
 
@@ -141,9 +179,34 @@ object HzbhdBtServicePolicy {
     /** The session start found no phone or no Bluetooth: ask again on the next tick. */
     fun retryBegin(failure: Failure?): Boolean = failure == Failure.NO_TARGET || failure == Failure.REFUSED
 
-    /** The present hold starts only for a keep-calls session where the vendor route did not hold. */
-    fun startHold(keepCalls: Boolean, failure: Failure?): Boolean = keepCalls && failure != null
+    /** The silent hold keeps calls when the vendor route failed, or speaks IBtService, which gets no hands-free action. */
+    fun startHold(keepCalls: Boolean, failure: Failure?, dialect: Dialect? = Dialect.NAMES): Boolean =
+        keepCalls && (failure != null || dialect != Dialect.NAMES)
 
     /** Keep calls went off mid-session after DISABLE_HFP ran: give the hands-free back. */
     fun undoHfpNow(hfpRan: Boolean, keepCalls: Boolean): Boolean = hfpRan && !keepCalls
+
+    private const val DESCRIPTOR_LOG_MAX = 120
+
+    /** Log text for a route's answer: the descriptor cut short, `none`, or the error of a failed read. */
+    fun describeDescriptor(descriptor: String?, error: String?): String = when {
+        error != null -> "no answer ($error)"
+        descriptor == null -> "none"
+        else -> descriptor.take(DESCRIPTOR_LOG_MAX)
+    }
+
+    /** One line for the log: whether the vendor route is in use, and on a failure what each route answered. */
+    fun verdict(failure: Failure?, routes: List<Pair<String, String>>, holdOn: Boolean): String {
+        val base = if (failure == null) "hzbhd in use" else "hzbhd not used: ${failure.text}${routesText(routes)}"
+        return if (holdOn) "$base, silent hold on" else base
+    }
+
+    /** The routes read, as ` (<route>=<descriptor>, ...)`, or empty when none was read. */
+    fun routesText(routes: List<Pair<String, String>>): String =
+        if (routes.isEmpty()) "" else routes.joinToString(", ", " (", ")") { "${it.first}=${it.second}" }
+
+    fun settingsText(raise: Boolean, keep: Boolean): String =
+        "stay in Android Auto during calls ${onOff(raise)}, keep calls on the phone ${onOff(keep)}"
+
+    private fun onOff(value: Boolean) = if (value) "on" else "off"
 }

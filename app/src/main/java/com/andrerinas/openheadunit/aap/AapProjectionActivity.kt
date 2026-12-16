@@ -1216,6 +1216,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        live = java.lang.ref.WeakReference(this)
         ReverseCameraHold.process.noteStart(SystemClock.elapsedRealtime())
         applyShowOverLockScreen()
         applyTurnScreenOn(intent)
@@ -1587,6 +1588,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         userLeftDeliberately = false
         userMovedToHome = false
         coveredByOtherApp = false
+        // Only an exit that already covered us ends here: a queued raise's resume must not drop a newer exit.
+        if (exitActionCovered) { exitActionAtMs = 0L; exitActionCovered = false }
         // Again here: the setting may have changed in the settings screen.
         applyShowOverLockScreen()
         refreshLockedInput("resume")
@@ -2515,6 +2518,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private fun maybeOpenCallRaiseEpisode(fromModeChange: Boolean = false) {
         if (!fromModeChange) closeCallRaiseEpisode("covered again")
 
+        val appExit = SelfModeCallRaisePolicy.exitCounts(exitActionAtMs, exitActionCovered, SystemClock.elapsedRealtime())
+        if (appExit) exitActionCovered = true
         val verdict = SelfModeCallRaisePolicy.coverVerdict(
             userLeft = userLeftDeliberately,
             selfMode = isCallRaiseSelfMode(),
@@ -2522,12 +2527,14 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             pipActive = App.isPiPActive,
             enabled = settings.raiseProjectionDuringCall,
             episodeOpen = callRaiseEpisode != null,
+            appExit = appExit,
         )
+        val callControl = AapService.instance?.callControlVerdict() ?: "no service"
         if (verdict != SelfModeCallRaisePolicy.CoverVerdict.OPEN) {
             // Every cover accounts for itself, or a raise that never happens leaves nothing to read
             // in the log. A later look at the same cover has nothing new to say.
             if (!fromModeChange) {
-                AppLog.i("AapProjectionActivity: leaving this cover alone - ${verdict.reason}")
+                AppLog.i("AapProjectionActivity: leaving this cover alone - ${verdict.reason} (callControl=$callControl)")
             }
             return
         }
@@ -2539,7 +2546,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         val nowMs = SystemClock.elapsedRealtime()
         val carried = SelfModeCallRaisePolicy.carriedAttempts(lastCallRaiseAttempts, lastCallRaiseAtMs, nowMs)
         val what = if (callActive) "covered during a call" else "covered, watching for a call"
-        AppLog.i("AapProjectionActivity: $what (audioMode=$audioMode, $carried attempts already spent)")
+        AppLog.i("AapProjectionActivity: $what (audioMode=$audioMode, $carried attempts already spent, callControl=$callControl)")
         callRaiseEpisode = SelfModeCallRaisePolicy.Episode(
             startedAtMs = nowMs,
             sawCallActive = callActive,
@@ -3316,6 +3323,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     }
 
     override fun onDestroy() {
+        if (live?.get() === this) live = null
         clearTwoFingerTracking()
         // TextureView/GLES destruction can arrive after this activity removes its callback.
         // Stop our target now, while it is still valid, without touching a replacement owner.
@@ -3390,6 +3398,22 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         const val EXTRA_EXPECT_SESSION = "expect_session"
         const val EXTRA_TURN_SCREEN_ON = "turn_screen_on"
         @Volatile var isForeground = false
+        @Volatile private var exitActionAtMs = 0L
+        @Volatile private var exitActionCovered = false
+        @Volatile private var live: java.lang.ref.WeakReference<AapProjectionActivity>? = null
+
+        /** An exit from outside the activity fires no onUserLeaveHint: mark the leave before it starts. Returns the old mark. */
+        private fun noteExitAction(): Long = exitActionAtMs.also { exitActionAtMs = SystemClock.elapsedRealtime() }
+
+        /** The exit went out: close an open episode on the main thread, where it ticks. */
+        private fun closeEpisodeForExit() {
+            val activity = live?.get() ?: return
+            activity.watchdogHandler.post {
+                // An open episode means the projection is covered, so no onPause marks this exit: mark it here.
+                if (activity.callRaiseEpisode != null) exitActionCovered = true
+                activity.closeCallRaiseEpisode(SelfModeCallRaisePolicy.CoverVerdict.APP_EXIT.reason)
+            }
+        }
 
         /**
          * Optional one-shot override for the loading-screen status text. Set by
@@ -3415,13 +3439,16 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         fun minimizeToHome(context: Context) {
             userMovedToHome = true
             coveredByOtherApp = false
+            val before = noteExitAction()
             try {
                 val homeIntent = Intent(Intent.ACTION_MAIN).apply {
                     addCategory(Intent.CATEGORY_HOME)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.startActivity(homeIntent)
+                closeEpisodeForExit()
             } catch (e: Exception) {
+                exitActionAtMs = before
                 AppLog.w("[AapProjectionActivity] minimizeToHome failed: ${e.message}")
             }
         }
@@ -3429,12 +3456,15 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         fun returnToAppHome(context: Context) {
             userMovedToHome = true
             coveredByOtherApp = false
+            val before = noteExitAction()
             try {
                 val mainIntent = Intent(context, MainActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 }
                 context.startActivity(mainIntent)
+                closeEpisodeForExit()
             } catch (e: Exception) {
+                exitActionAtMs = before
                 AppLog.w("[AapProjectionActivity] returnToAppHome failed: ${e.message}")
             }
         }

@@ -595,6 +595,8 @@ class AapService : Service() {
 
     fun isSelfModeActive() = selfLauncherManager.isActive
 
+    fun callControlVerdict(): String = callControl?.verdict ?: "no call control"
+
     private fun shouldActivateMediaSession(): Boolean {
         return MediaSessionActivationPolicy.shouldActivate(
             isLoopbackSession = commManager.isLoopbackSession

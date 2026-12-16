@@ -1,4 +1,4 @@
-package com.andrerinas.openheadunit.connection.carkey.fyt
+package com.andrerinas.openheadunit.phonecall.fyt
 
 /**
  * FYT firmware draws its own call bar or call page over the projection. Its server app drops both

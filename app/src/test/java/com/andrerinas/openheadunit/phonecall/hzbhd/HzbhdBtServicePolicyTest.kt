@@ -1,8 +1,8 @@
-package com.andrerinas.openheadunit.connection.bluetooth.hzbhd
+package com.andrerinas.openheadunit.phonecall.hzbhd
 
-import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.DeviceAction
-import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.Failure
-import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.Marker
+import com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtServicePolicy.DeviceAction
+import com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtServicePolicy.Failure
+import com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtServicePolicy.Marker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

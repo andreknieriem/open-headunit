@@ -1,4 +1,4 @@
-package com.andrerinas.openheadunit.connection.bluetooth
+package com.andrerinas.openheadunit.phonecall
 
 import android.annotation.SuppressLint
 import android.Manifest
@@ -11,7 +11,7 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.andrerinas.openheadunit.aap.GalHandsFreeLink
-import com.andrerinas.openheadunit.connection.bluetooth.HandsFreeHoldPolicy.Step
+import com.andrerinas.openheadunit.phonecall.HandsFreeHoldPolicy.Step
 import com.andrerinas.openheadunit.connection.wifi.MacAddressPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.BluetoothWakePolicy
 import com.andrerinas.openheadunit.decoder.audio.MicRecorder

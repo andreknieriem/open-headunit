@@ -957,6 +957,16 @@ class AapTransport(
         bluetoothLinkMonitor.onSessionStart()
     }
 
+    /** One line per session: how long each series was silent when the session ended. */
+    private fun logQuietBeforeEnd() {
+        val now = SystemClock.elapsedRealtime()
+        val link = linkGapMonitor.quietMs(now) ?: return
+        val video = videoGapMonitor.quietMs(now)?.let { "${it}ms" } ?: "none"
+        val audio = audioGapMonitor.quietMs(now)?.let { "${it}ms" } ?: "none"
+        // Audio counts from its last message or its first sink start, whichever came later.
+        AppLog.i("AapTransport: quiet before end: link=${link}ms video=$video audio=$audio")
+    }
+
     internal fun quit(clean: Boolean = false) {
         tlsWriter.retire()
         val (cb, awaitHandshake, cleanEnd) = synchronized(lifecycleLock) {
@@ -972,6 +982,7 @@ class AapTransport(
         }
         try {
             AppLog.i("AapTransport quitting (clean=$cleanEnd)")
+            cleanupStep("quiet time") { logQuietBeforeEnd() }
             // Notify promptly; CommManager keeps this owner until awaitTermination completes.
             cleanupStep("notify") { cb?.invoke(cleanEnd) }
             cleanupStep("sensors") { sensorSubscriptions.stopAll() }

@@ -58,9 +58,10 @@ class BluetoothRadioCyclePolicyTest {
             standDownSinceMs: Long = standDown,
             lastCycleMs: Long = 0L,
             cyclesUsed: Int = 0,
+            vendorCallStack: Boolean = false,
         ) = BluetoothRadioCyclePolicy.blocker(
             sdkInt, verdict, reason, pairingHasRunAaHere, callActive, sessionInProgress,
-            standDownSinceMs, lastCycleMs, cyclesUsed, now
+            standDownSinceMs, lastCycleMs, cyclesUsed, now, vendorCallStack = vendorCallStack
         )
 
         assertEquals(null, blockerOf())
@@ -71,6 +72,10 @@ class BluetoothRadioCyclePolicyTest {
         assertEquals(
             BluetoothRadioCyclePolicy.Blocker.RADIO_STRANDS,
             blockerOf(verdict = Verdict.STRANDS)
+        )
+        assertEquals(
+            BluetoothRadioCyclePolicy.Blocker.VENDOR_CALL_STACK,
+            blockerOf(vendorCallStack = true)
         )
         assertEquals(
             BluetoothRadioCyclePolicy.Blocker.REASON_NOT_CYCLEABLE,
@@ -219,6 +224,18 @@ class BluetoothRadioCyclePolicyTest {
         assertFalse(BluetoothRadioCyclePolicy.isProbe(Verdict.STRANDS))
     }
 
+    /** A cycle stranded an hzbhd unit's hands-free link, and its own stack never raised it again. */
+    @Test
+    fun `the vendor call stack gate also refuses through cycleDecision`() {
+        assertFalse(
+            BluetoothRadioCyclePolicy.cycleDecision(
+                BluetoothRadioCyclePolicy.LAST_CYCLEABLE_SDK, Verdict.RECOVERS,
+                BluetoothWakePolicy.WakeReason.TARGET_CONNECTED, true, false, false,
+                standDown, 0L, 0, now, vendorCallStack = true,
+            )
+        )
+    }
+
     @Test
     fun `the stored int round-trips and an unknown one reads as unmeasured`() {
         for (verdict in Verdict.entries) {
@@ -304,6 +321,23 @@ class BluetoothRadioCyclePolicyTest {
             BluetoothRadioCyclePolicy.verdictFrom(
                 adapterCameBackOn = false, linkReturned = false, linkWasAbsent = true
             )
+        )
+    }
+
+    @Test
+    fun `the session line names the verdict and how long ago the last cycle ran`() {
+        assertEquals(
+            "radioCycle=unknown lastCycle=never",
+            BluetoothRadioCyclePolicy.describe(Verdict.UNKNOWN, lastCycleWallMs = 0L, nowWallMs = now),
+        )
+        assertEquals(
+            "radioCycle=strands lastCycle=490s ago",
+            BluetoothRadioCyclePolicy.describe(Verdict.STRANDS, lastCycleWallMs = now - 490_000L, nowWallMs = now),
+        )
+        // A clock set back after the cycle must not print a negative age.
+        assertEquals(
+            "radioCycle=recovers lastCycle=0s ago",
+            BluetoothRadioCyclePolicy.describe(Verdict.RECOVERS, lastCycleWallMs = now + 5_000L, nowWallMs = now),
         )
     }
 }

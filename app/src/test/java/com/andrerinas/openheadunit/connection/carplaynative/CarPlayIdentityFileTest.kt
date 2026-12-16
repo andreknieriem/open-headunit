@@ -63,17 +63,39 @@ class CarPlayIdentityFileTest {
     }
 
     @Test
-    fun `below API 21 nothing is stored and nothing is read`() {
+    fun `below API 21 with backup on nothing is stored and nothing is read`() {
         CarPlayIdentityFile.certificateFile(context).delete()
         CarPlayIdentityFile.keyFile(context).delete()
-        assertFalse(CarPlayIdentityFile.save(context, ok(F.EC_PKCS7, F.EC_KEY), sdk = 20))
+        assertFalse(CarPlayIdentityFile.save(context, ok(F.EC_PKCS7, F.EC_KEY), sdk = 20, backupAllowed = true))
         assertFalse(CarPlayIdentityFile.certificateFile(context).exists())
         assertFalse(CarPlayIdentityFile.keyFile(context).exists())
         // Files a newer system left behind are not read either.
-        assertTrue(CarPlayIdentityFile.save(context, ok(F.EC_PKCS7, F.EC_KEY), sdk = 21))
-        assertNull(CarPlayIdentityFile.signer(context, b64, sdk = 20))
-        assertFalse(CarPlayIdentityFile.isValid(context, b64, sdk = 20))
-        assertFalse(CarPlayIdentityFile.present(context, sdk = 20))
-        assertTrue(CarPlayIdentityFile.present(context, sdk = 21))
+        assertTrue(CarPlayIdentityFile.save(context, ok(F.EC_PKCS7, F.EC_KEY), sdk = 21, backupAllowed = true))
+        assertNull(CarPlayIdentityFile.signer(context, b64, sdk = 20, backupAllowed = true))
+        assertFalse(CarPlayIdentityFile.isValid(context, b64, sdk = 20, backupAllowed = true))
+        assertFalse(CarPlayIdentityFile.present(context, sdk = 20, backupAllowed = true))
+        assertTrue(CarPlayIdentityFile.present(context, sdk = 21, backupAllowed = true))
+    }
+
+    @Test
+    fun `below API 21 with backup off the key is stored and read`() {
+        CarPlayIdentityFile.certificateFile(context).delete()
+        CarPlayIdentityFile.keyFile(context).delete()
+        assertTrue(CarPlayIdentityFile.save(context, ok(F.EC_PKCS7, F.EC_KEY), sdk = 18, backupAllowed = false))
+        assertTrue(CarPlayIdentityFile.present(context, sdk = 18, backupAllowed = false))
+        assertNotNull(CarPlayIdentityFile.signer(context, b64, sdk = 18, backupAllowed = false))
+    }
+
+    @Test
+    fun `only API 21 or an app out of backup may store the key`() {
+        assertTrue(CarPlayIdentityFile.storable(21, backupAllowed = true))
+        assertTrue(CarPlayIdentityFile.storable(16, backupAllowed = false))
+        assertFalse(CarPlayIdentityFile.storable(20, backupAllowed = true))
+    }
+
+    @Test
+    @Config(application = Application::class, sdk = [23, 35])
+    fun `on API 21 and later the app keeps backup on, as before`() {
+        assertTrue(CarPlayIdentityFile.backupAllowed(context))
     }
 }

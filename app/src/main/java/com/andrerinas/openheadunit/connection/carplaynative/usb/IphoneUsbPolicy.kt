@@ -6,7 +6,8 @@ package com.andrerinas.openheadunit.connection.carplaynative.usb
  */
 object IphoneUsbPolicy {
     const val APPLE_VENDOR_ID = 0x05AC
-    const val API_FLOOR = 21
+    /** Below API 21 the iPhone opens through libusb ([LegacyIphoneLink]); its prebuilt .so needs libc calls from API 17. */
+    const val API_FLOOR = 17
 
     /** The unit has the CarPlay configuration once the iPhone shows this many configurations. */
     const val CARPLAY_CONFIGURATION_COUNT = 6
@@ -67,6 +68,13 @@ object IphoneUsbPolicy {
 
     fun belowFloorLine(sdk: Int): String = "CarPlayNative: iPhone attached; native CarPlay needs API $API_FLOOR, this unit is $sdk"
 
-    fun refusalLine(modeBytes: ByteArray): String =
-        "CarPlayNative: the iPhone refused wired CarPlay mode (mode ${modeBytes.joinToString("") { "%02x".format(it) }})"
+    /** Names the `0x52` answer, and the mode bytes or the `0x45` read result when it gave none. */
+    fun refusalLine(answer: Int, read: Int, modeBytes: ByteArray): String {
+        val mode = if (read in 1..modeBytes.size) {
+            "mode " + modeBytes.copyOf(read).joinToString("") { "%02x".format(it) }
+        } else {
+            "mode unread, read $read"
+        }
+        return "CarPlayNative: the iPhone refused wired CarPlay mode (answer $answer, $mode)"
+    }
 }

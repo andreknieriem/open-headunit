@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Below API 21 no folder stays out of adb backup, so the app leaves it to keep a CarPlay key private. -->
+    <bool name="allow_backup">false</bool>
+</resources>

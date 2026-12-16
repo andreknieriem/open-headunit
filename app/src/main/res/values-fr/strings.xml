@@ -1245,6 +1245,15 @@
     <string name="carplay_native_title">CarPlay natif via USB</string>
     <string name="carplay_native_description">Expérimental. iOS 17 et votre propre identité Apple. Occupe l\'emplacement VPN.</string>
     <string name="carplay_native_unavailable_api">Nécessite Android 5.0 ou version ultérieure</string>
+    <string name="carplay_native_unavailable_floor">Nécessite Android 4.2 ou version ultérieure</string>
+    <string name="carplay_wireless_link">Réseau CarPlay sans fil</string>
+    <string name="carplay_wireless_link_help">WiFi Direct : l\'autoradio crée son propre réseau pour l\'iPhone. C\'est le réglage par défaut.\n\nRéseau nommé : l\'iPhone rejoint un réseau WiFi auquel l\'autoradio est déjà connecté, soit son propre point d\'accès, soit un routeur partagé. Utilisez-le quand WiFi Direct ne fonctionne pas sur cet autoradio. Le réseau doit avoir un mot de passe. Le Personal Hotspot de l\'iPhone ne fonctionne pas.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Réseau nommé</string>
+    <string name="carplay_network_ssid">Nom du réseau</string>
+    <string name="carplay_network_ssid_message">Le nom du point d\'accès ou du réseau WiFi auquel l\'autoradio est connecté. Laissez vide pour utiliser le réseau actuel de l\'autoradio.</string>
+    <string name="carplay_network_password">Mot de passe du réseau</string>
+    <string name="carplay_network_password_message">Le mot de passe de ce réseau. L\'autoradio l\'envoie à l\'iPhone par Bluetooth. Il ne fait pas partie de l\'export des réglages.</string>
     <string name="carplay_native_unavailable_tunnel">Cette version n\'a pas de tunnel VPN pour CarPlay</string>
     <string name="carplay_native_unavailable_signer">Importez d\'abord votre propre identité Apple</string>
     <string name="carplay_native_consent_denied">Autorisation VPN refusée. CarPlay natif reste désactivé.</string>

@@ -291,7 +291,7 @@ class AapService : Service() {
         }
     }
 
-    /** The one native CarPlay session this service runs, or null below API 21. Stopped in [onDestroy]. */
+    /** The one native CarPlay session this service runs, or null below the CarPlay API floor. Stopped in [onDestroy]. */
     val carPlayNativeManager: CarPlayNativeManager? get() = carPlayNativeLazy.value
 
     /** The manager if one was made, without making it: for a path that must not start native CarPlay. */
@@ -305,7 +305,7 @@ class AapService : Service() {
         )?.also { watchCarModeSource(it.phase) }
     }
 
-    /** The wireless CarPlay manager, or null below API 21. Stopped in [onDestroy]. */
+    /** The wireless CarPlay manager, or null below the CarPlay API floor. Stopped in [onDestroy]. */
     val carPlayWirelessManager: com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager?
         get() = carPlayWirelessLazy.value
 
@@ -3210,6 +3210,19 @@ class AapService : Service() {
      * discovery sweep rather than letting it wait out its 10s-5min timer, which is the difference
      * between a phone found as the drive starts and one found a minute into it.
      */
+    /** The named CarPlay link starts once at boot; a WiFi that comes up later starts it again. WiFi Direct is untouched. */
+    private fun restartCarPlayNamedLinkOnJoin(isConnected: Boolean) {
+        val manager = carPlayWirelessManagerIfMade ?: return
+        val settings = App.provide(this).settings
+        val wanted = !isDestroying && settings.showsCarPlay() && settings.showsWifi() && CarPlayNativeWiring.enabled(this)
+        if (!com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.restartsOnWifiJoin(
+                settings.carPlayWirelessLink, isConnected, manager.isListening, manager.stoppedByUser, wanted,
+            )
+        ) return
+        AppLog.i("AapService: WiFi joined; starting the named-network CarPlay link")
+        serviceScope.launch(Dispatchers.IO) { manager.start() }
+    }
+
     private fun onWifiJoinDetected(source: String, isConnected: Boolean) {
         // First, before the debounce below: a rejoin inside an unrelated event's window must not be dropped.
         if (isConnected) {
@@ -3223,6 +3236,7 @@ class AapService : Service() {
             discoveryDormantAfterWifiLoss = false
             AppLog.i("NetworkMonitor: network is back after a link-loss teardown; discovery resumes")
         }
+        restartCarPlayNamedLinkOnJoin(isConnected)
         // A new default/internet network does not replace the active projection socket.
         // Leave discovery dormant while a connection is owned, including its handshake.
         if (isDestroying || isSessionUp()) return

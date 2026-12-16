@@ -114,7 +114,7 @@ class IphoneUsbLink(
             val read = pipe.control(
                 IphoneUsbPolicy.MODE_REQUEST_TYPE, IphoneUsbPolicy.MODE_READ_REQUEST, 0, 0, mode, mode.size, CONTROL_TIMEOUT_MS,
             )
-            return IphoneModeAnswer.Refused(IphoneUsbPolicy.refusalLine(if (read in 1..mode.size) mode.copyOf(read) else ByteArray(0)))
+            return IphoneModeAnswer.Refused(IphoneUsbPolicy.refusalLine(moved, read, mode))
         }
     }
 }

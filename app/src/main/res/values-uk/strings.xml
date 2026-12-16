@@ -915,6 +915,15 @@
     <string name="carplay_native_title">Нативний CarPlay через USB</string>
     <string name="carplay_native_description">Експериментально. iOS 17 і ваш власний ідентифікатор Apple. Займає слот VPN.</string>
     <string name="carplay_native_unavailable_api">Потрібен Android 5.0 або новіший</string>
+    <string name="carplay_native_unavailable_floor">Потрібен Android 4.2 або новіший</string>
+    <string name="carplay_wireless_link">Бездротова мережа CarPlay</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: магнітола створює власну мережу для iPhone. Це значення за замовчуванням.\n\nМережа з назвою: iPhone підключається до мережі WiFi, до якої магнітола вже підключена. Це може бути точка доступу самої магнітоли або спільний роутер. Використовуйте цей варіант, якщо WiFi Direct не працює на цій магнітолі. Мережа має мати пароль. Режим модема (Personal Hotspot) на iPhone не працює.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Мережа з назвою</string>
+    <string name="carplay_network_ssid">Назва мережі</string>
+    <string name="carplay_network_ssid_message">Назва точки доступу або мережі WiFi, до якої підключена магнітола. Залиште поле порожнім, щоб використати мережу, до якої магнітола підключена зараз.</string>
+    <string name="carplay_network_password">Пароль мережі</string>
+    <string name="carplay_network_password_message">Пароль цієї мережі. Магнітола надсилає його на iPhone через Bluetooth. Він не входить в експорт налаштувань.</string>
     <string name="carplay_native_unavailable_tunnel">У цій збірці немає тунелю VPN для CarPlay</string>
     <string name="carplay_native_unavailable_signer">Спершу імпортуйте власний ідентифікатор Apple</string>
     <string name="carplay_native_consent_denied">Дозвіл на VPN відхилено. Нативний CarPlay залишається вимкненим.</string>

@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.main
 
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLink
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.hct.HctServiceObserver
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
@@ -153,6 +154,7 @@ class SettingsFragment : Fragment() {
         "autoOptimize", "projectionPlatform", "connectionMode", "appLanguage", "listenForUsbDevices", "autoRequestUsbPermission", "usbWirelessDongle",
         // Apple CarPlay
         "carPlayBoxEnabled", "carPlayNativeEnabled", "carPlayNativeStatus", "carPlayIdentityImport", "carPlayBluetoothAddress",
+        "carPlayWirelessLink", "carPlayNetworkSsid", "carPlayNetworkPassword",
         // Wireless (shown in Basic only when WiFi is among the selected connection modes).
         // The hotspot entries come along with the transport choice: they only render once Hotspot
         // is picked, and on a device that will not let an app read its hotspot configuration the
@@ -250,6 +252,9 @@ class SettingsFragment : Fragment() {
     private var pendingKeepDummyVpnDuringSession by pending::keepDummyVpnDuringSession
     private var pendingCarPlayBoxEnabled by pending::carPlayBoxEnabled
     private var pendingCarPlayNativeEnabled by pending::carPlayNativeEnabled
+    private var pendingCarPlayWirelessLink by pending::carPlayWirelessLink
+    private var pendingCarPlayNetworkSsid by pending::carPlayNetworkSsid
+    private var pendingCarPlayNetworkPassword by pending::carPlayNetworkPassword
 
     private var pendingWifiConnectionMode by pending::wifiConnectionMode
     private var pendingHelperConnectionStrategy by pending::helperConnectionStrategy
@@ -805,7 +810,7 @@ class SettingsFragment : Fragment() {
         pendingAllowExternalConfiguration?.let { if (it != settings.allowExternalConfiguration) settings.allowExternalConfiguration = it }
         pendingKeepDummyVpnDuringSession?.let { if (it != settings.keepDummyVpnDuringSession) settings.keepDummyVpnDuringSession = it }
         pendingCarPlayBoxEnabled?.let { if (it != settings.carPlayBoxEnabled) settings.carPlayBoxEnabled = it }
-        pending.saveCarPlayNativeTo(settings)
+        if (pending.saveCarPlayNativeTo(settings)) restartCarPlayWireless()
 
         val wirelessConfigBefore = wirelessRearmConfig()
         pendingWifiConnectionMode?.let { if (it != settings.wifiConnectionMode) settings.wifiConnectionMode = it }
@@ -1241,12 +1246,60 @@ class SettingsFragment : Fragment() {
             nameResId = R.string.carplay_native_import,
             // Below API 21 no folder keeps the key out of backup, so nothing is imported there.
             value = getString(
-                if (CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)) R.string.carplay_native_import_hint else R.string.carplay_native_unavailable_api,
+                if (CarPlayIdentityFile.storable(requireContext())) R.string.carplay_native_import_hint else R.string.carplay_native_unavailable_api,
             ),
-            isEnabled = CarPlayIdentityFile.storable(Build.VERSION.SDK_INT),
+            isEnabled = CarPlayIdentityFile.storable(requireContext()),
             searchKeywords = "carplay apple certificate key pem import identity",
-            onClick = { _ -> if (CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)) launchCarPlayIdentityPicker() }
+            onClick = { _ -> if (CarPlayIdentityFile.storable(requireContext())) launchCarPlayIdentityPicker() }
         ))
+        items.add(SettingItem.SegmentedButtonSettingEntry(
+            stableId = "carPlayWirelessLink",
+            nameResId = R.string.carplay_wireless_link,
+            helpResId = R.string.carplay_wireless_link_help,
+            options = listOf(getString(R.string.carplay_wireless_link_wifi_direct), getString(R.string.carplay_wireless_link_named)),
+            selectedIndex = (pendingCarPlayWirelessLink ?: CarPlayWirelessLink.DEFAULT).id,
+            onOptionSelected = { index ->
+                pendingCarPlayWirelessLink = CarPlayWirelessLink.byIdOrDefault(index)
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+        if (pendingCarPlayWirelessLink == CarPlayWirelessLink.NAMED_NETWORK) {
+            val networkSsid = pendingCarPlayNetworkSsid.orEmpty()
+            items.add(SettingItem.SettingEntry(
+                stableId = "carPlayNetworkSsid",
+                nameResId = R.string.carplay_network_ssid,
+                value = networkSsid.ifEmpty { getString(R.string.auto) },
+                searchKeywords = "carplay wireless wifi network ssid hotspot router",
+                onClick = { _ ->
+                    DialogUtils.showTextInputDialogWithMessage(
+                        requireContext(), R.string.carplay_network_ssid, R.string.carplay_network_ssid_message, networkSsid,
+                        { newVal ->
+                            pendingCarPlayNetworkSsid = newVal.trim()
+                            checkChanges()
+                            updateSettingsList()
+                        }
+                    )
+                }
+            ))
+            val networkPassword = pendingCarPlayNetworkPassword.orEmpty()
+            items.add(SettingItem.SettingEntry(
+                stableId = "carPlayNetworkPassword",
+                nameResId = R.string.carplay_network_password,
+                value = if (networkPassword.isEmpty()) getString(R.string.not_set) else "\u2022".repeat(networkPassword.length),
+                searchKeywords = "carplay wireless wifi network password hotspot router",
+                onClick = { _ ->
+                    DialogUtils.showTextInputDialogWithMessage(
+                        requireContext(), R.string.carplay_network_password, R.string.carplay_network_password_message, networkPassword,
+                        { newVal ->
+                            pendingCarPlayNetworkPassword = newVal
+                            checkChanges()
+                            updateSettingsList()
+                        }
+                    )
+                }
+            ))
+        }
         items.add(SettingItem.SettingEntry(
             stableId = "carPlayBluetoothAddress",
             nameResId = R.string.bluetooth_address_s,
@@ -4019,6 +4072,16 @@ class SettingsFragment : Fragment() {
     }
 
     /** The first reason this unit cannot run native CarPlay, or null. The attach path asks the same rule. */
+    /** A saved link change takes effect at once: the listener closes and starts on the new link. */
+    private fun restartCarPlayWireless() {
+        val svc = AapService.instance ?: return
+        val manager = svc.carPlayWirelessManagerIfMade ?: return
+        manager.close()
+        if (settings.showsCarPlay() && settings.showsWifi() && CarPlayNativeWiring.enabled(requireContext())) {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { manager.start() }
+        }
+    }
+
     private fun carPlayNativeUnavailable(): CarPlayNativeAvailability.Unavailable? = CarPlayNativeAvailability.check(
         sdk = Build.VERSION.SDK_INT,
         tunAvailable = true,
@@ -4026,7 +4089,7 @@ class SettingsFragment : Fragment() {
     )
 
     private fun carPlayNativeUnavailableRes(reason: CarPlayNativeAvailability.Unavailable): Int = when (reason) {
-        CarPlayNativeAvailability.Unavailable.BelowApiFloor -> R.string.carplay_native_unavailable_api
+        CarPlayNativeAvailability.Unavailable.BelowApiFloor -> R.string.carplay_native_unavailable_floor
         CarPlayNativeAvailability.Unavailable.NoTunnel -> R.string.carplay_native_unavailable_tunnel
         CarPlayNativeAvailability.Unavailable.NoSigner -> R.string.carplay_native_unavailable_signer
     }

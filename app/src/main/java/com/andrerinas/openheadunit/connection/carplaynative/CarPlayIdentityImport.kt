@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.connection.carplaynative
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -161,22 +162,27 @@ object CarPlayIdentityImport {
 /** The one imported identity, in app-private storage, as DER. */
 object CarPlayIdentityFile {
 
-    // The key must stay out of every backup, adb backup included, and only `noBackupFilesDir` (API 21) does that.
-    // Below API 21 nothing is stored or read.
-    fun storable(sdk: Int): Boolean = sdk >= Build.VERSION_CODES.LOLLIPOP
+    // The key must stay out of every backup, adb backup included. API 21 has `noBackupFilesDir` for that; below it
+    // only an app that left backup (the manifest's `allow_backup`) keeps it out, so the real flag decides.
+    fun storable(sdk: Int, backupAllowed: Boolean): Boolean = sdk >= Build.VERSION_CODES.LOLLIPOP || !backupAllowed
 
-    private fun dir(context: Context): File = File(
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) context.noBackupFilesDir else context.filesDir,
-        "carplay",
-    )
+    fun backupAllowed(context: Context): Boolean = context.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP != 0
+
+    fun storable(context: Context): Boolean = storable(Build.VERSION.SDK_INT, backupAllowed(context))
+
+    /** Where CarPlay keeps its private keys: out of backup at API 21, the files folder below it. */
+    fun privateDir(context: Context): File =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) context.noBackupFilesDir else context.filesDir
+
+    private fun dir(context: Context): File = File(privateDir(context), "carplay")
 
     fun certificateFile(context: Context): File = File(dir(context), "certificate.p7b")
 
     fun keyFile(context: Context): File = File(dir(context), "identity.pk8")
 
-    /** False below API 21, where nothing is written. */
-    fun save(context: Context, identity: CarPlayIdentityImport.Result.Ok, sdk: Int = Build.VERSION.SDK_INT): Boolean {
-        if (!storable(sdk)) return false
+    /** False when the key could reach a backup, where nothing is written. */
+    fun save(context: Context, identity: CarPlayIdentityImport.Result.Ok, sdk: Int = Build.VERSION.SDK_INT, backupAllowed: Boolean = backupAllowed(context)): Boolean {
+        if (!storable(sdk, backupAllowed)) return false
         dir(context).mkdirs()
         certificateFile(context).writeBytes(identity.certificate)
         // PKCS#8 DER is what a Java private key encodes to.
@@ -185,12 +191,12 @@ object CarPlayIdentityFile {
     }
 
     /** Both files exist: a stat, no parse. */
-    fun present(context: Context, sdk: Int = Build.VERSION.SDK_INT): Boolean =
-        storable(sdk) && certificateFile(context).isFile && keyFile(context).isFile
+    fun present(context: Context, sdk: Int = Build.VERSION.SDK_INT, backupAllowed: Boolean = backupAllowed(context)): Boolean =
+        storable(sdk, backupAllowed) && certificateFile(context).isFile && keyFile(context).isFile
 
     /** The signer for the stored files, or null when a file is missing or no longer valid. */
-    fun signer(context: Context, base64: (String) -> ByteArray, sdk: Int = Build.VERSION.SDK_INT): FileSigner? {
-        if (!storable(sdk)) return null
+    fun signer(context: Context, base64: (String) -> ByteArray, sdk: Int = Build.VERSION.SDK_INT, backupAllowed: Boolean = backupAllowed(context)): FileSigner? {
+        if (!storable(sdk, backupAllowed)) return null
         val cert = certificateFile(context)
         val key = keyFile(context)
         if (!cert.isFile || !key.isFile) return null
@@ -198,5 +204,6 @@ object CarPlayIdentityFile {
         return ok?.let { FileSigner(it.certificate, it.key) }
     }
 
-    fun isValid(context: Context, base64: (String) -> ByteArray, sdk: Int = Build.VERSION.SDK_INT): Boolean = signer(context, base64, sdk) != null
+    fun isValid(context: Context, base64: (String) -> ByteArray, sdk: Int = Build.VERSION.SDK_INT, backupAllowed: Boolean = backupAllowed(context)): Boolean =
+        signer(context, base64, sdk, backupAllowed) != null
 }

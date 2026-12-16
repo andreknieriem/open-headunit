@@ -860,6 +860,15 @@
     <string name="carplay_native_title">CarPlay gốc qua USB</string>
     <string name="carplay_native_description">Thử nghiệm. iOS 17 và danh tính Apple của riêng bạn. Chiếm chỗ của VPN.</string>
     <string name="carplay_native_unavailable_api">Cần Android 5.0 trở lên</string>
+    <string name="carplay_native_unavailable_floor">Cần Android 4.2 trở lên</string>
+    <string name="carplay_wireless_link">Mạng CarPlay không dây</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: đầu thu tự tạo mạng riêng cho iPhone. Đây là mặc định.\n\nMạng có tên: iPhone tham gia mạng WiFi mà đầu thu đã kết nối, có thể là điểm phát sóng của chính đầu thu hoặc bộ định tuyến dùng chung. Hãy dùng khi WiFi Direct không hoạt động trên đầu thu này. Mạng phải có mật khẩu. Personal Hotspot của iPhone không hoạt động.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Mạng có tên</string>
+    <string name="carplay_network_ssid">Tên mạng</string>
+    <string name="carplay_network_ssid_message">Tên điểm phát sóng hoặc mạng WiFi mà đầu thu đang kết nối. Để trống để dùng mạng đầu thu đang kết nối.</string>
+    <string name="carplay_network_password">Mật khẩu mạng</string>
+    <string name="carplay_network_password_message">Mật khẩu của mạng đó. Đầu thu gửi mật khẩu cho iPhone qua Bluetooth. Mật khẩu không nằm trong bản xuất cài đặt.</string>
     <string name="carplay_native_unavailable_tunnel">Bản dựng này không có đường hầm VPN cho CarPlay</string>
     <string name="carplay_native_unavailable_signer">Hãy nhập danh tính Apple của riêng bạn trước</string>
     <string name="carplay_native_consent_denied">Quyền VPN bị từ chối. CarPlay gốc vẫn tắt.</string>

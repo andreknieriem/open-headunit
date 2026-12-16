@@ -11,7 +11,8 @@ import org.junit.Test
 class CarPlayNativeAvailabilityTest {
 
     @Test fun theFirstReasonWinsInTheOrderOfTheAttachVerdicts() {
-        assertEquals(Unavailable.BelowApiFloor, CarPlayNativeAvailability.check(20, false, Choice.NONE))
+        assertEquals(Unavailable.BelowApiFloor, CarPlayNativeAvailability.check(16, false, Choice.NONE))
+        assertNull(CarPlayNativeAvailability.check(18, true, Choice.FILE))
         assertEquals(Unavailable.NoTunnel, CarPlayNativeAvailability.check(21, false, Choice.NONE))
         assertEquals(Unavailable.NoSigner, CarPlayNativeAvailability.check(21, true, Choice.NONE))
         assertNull(CarPlayNativeAvailability.check(21, true, Choice.FILE))
@@ -42,7 +43,7 @@ class CarPlayNativeAvailabilityTest {
         for (verdict in named) assertEquals(true, CarPlayNativeAvailability.line(verdict, 19)!!.startsWith("CarPlayNative: "))
         for (verdict in Attach.values().filter { it !in named }) assertNull(CarPlayNativeAvailability.line(verdict, 19))
         assertEquals("CarPlayNative: refused, an Android Auto session is live", CarPlayNativeAvailability.line(Attach.RefusedAaLive, 34))
-        assertEquals("CarPlayNative: iPhone attached; native CarPlay needs API 21, this unit is 19", CarPlayNativeAvailability.line(Attach.BelowApiFloor, 19))
+        assertEquals("CarPlayNative: iPhone attached; native CarPlay needs API 17, this unit is 16", CarPlayNativeAvailability.line(Attach.BelowApiFloor, 16))
     }
 
     @Test fun aStoredTrueCountsOnlyWhileTheUnitCanRunASession() {

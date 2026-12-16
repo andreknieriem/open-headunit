@@ -886,6 +886,15 @@
     <string name="carplay_native_title">Nativní CarPlay přes USB</string>
     <string name="carplay_native_description">Experimentální. iOS 17 a vaše vlastní identita Apple. Zabírá místo pro VPN.</string>
     <string name="carplay_native_unavailable_api">Vyžaduje Android 5.0 nebo novější</string>
+    <string name="carplay_native_unavailable_floor">Vyžaduje Android 4.2 nebo novější</string>
+    <string name="carplay_wireless_link">Bezdrátová síť CarPlay</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: autorádio vytvoří vlastní síť pro iPhone. Toto je výchozí volba.\n\nPojmenovaná síť: iPhone se připojí k síti WiFi, ve které už autorádio je. Může to být hotspot autorádia nebo sdílený router. Použijte ji, když WiFi Direct v tomto autorádiu nefunguje. Síť musí mít heslo. Osobní hotspot (Personal Hotspot) iPhonu nefunguje.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Pojmenovaná síť</string>
+    <string name="carplay_network_ssid">Název sítě</string>
+    <string name="carplay_network_ssid_message">Název hotspotu nebo sítě WiFi, ve které je autorádio. Když pole necháte prázdné, použije se síť, ke které je autorádio připojená.</string>
+    <string name="carplay_network_password">Heslo sítě</string>
+    <string name="carplay_network_password_message">Heslo této sítě. Autorádio ho pošle do iPhonu přes Bluetooth. Není součástí exportu nastavení.</string>
     <string name="carplay_native_unavailable_tunnel">Tato verze nemá tunel VPN pro CarPlay</string>
     <string name="carplay_native_unavailable_signer">Nejprve naimportujte vlastní identitu Apple</string>
     <string name="carplay_native_consent_denied">Oprávnění VPN bylo zamítnuto. Nativní CarPlay zůstává vypnutý.</string>

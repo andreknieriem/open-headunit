@@ -886,6 +886,15 @@
     <string name="carplay_native_title">Native CarPlay via USB</string>
     <string name="carplay_native_description">Experimenteel. iOS 17 en je eigen Apple-identiteit. Gebruikt de VPN-plek.</string>
     <string name="carplay_native_unavailable_api">Vereist Android 5.0 of hoger</string>
+    <string name="carplay_native_unavailable_floor">Vereist Android 4.2 of hoger</string>
+    <string name="carplay_wireless_link">Draadloos CarPlay-netwerk</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: de head unit maakt een eigen netwerk voor de iPhone. Dit is de standaardinstelling.\n\nBenoemd netwerk: de iPhone maakt verbinding met een wifinetwerk waarop de head unit al zit. Dat is de eigen hotspot van de head unit of een gedeelde router. Gebruik dit als WiFi Direct niet werkt op deze head unit. Het netwerk moet een wachtwoord hebben. De Personal Hotspot van de iPhone werkt niet.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Benoemd netwerk</string>
+    <string name="carplay_network_ssid">Netwerknaam</string>
+    <string name="carplay_network_ssid_message">De naam van de hotspot of het wifinetwerk waarop de head unit zit. Laat leeg om het netwerk te gebruiken waarmee de head unit verbonden is.</string>
+    <string name="carplay_network_password">Netwerkwachtwoord</string>
+    <string name="carplay_network_password_message">Het wachtwoord van dat netwerk. De head unit stuurt het via Bluetooth naar de iPhone. Het zit niet in een export van de instellingen.</string>
     <string name="carplay_native_unavailable_tunnel">Deze versie heeft geen VPN-tunnel voor CarPlay</string>
     <string name="carplay_native_unavailable_signer">Importeer eerst je eigen Apple-identiteit</string>
     <string name="carplay_native_consent_denied">VPN-toestemming geweigerd. Native CarPlay blijft uit.</string>

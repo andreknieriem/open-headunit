@@ -5,7 +5,10 @@ import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxAudioFormat
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.AirPlayTouchReport.Contact
 import com.andrerinas.openheadunit.connection.carplaynative.codec.BinaryPlist
 import com.andrerinas.openheadunit.connection.carplaynative.codec.PlistValue
+import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlaySocketFactory
+import com.andrerinas.openheadunit.connection.carplaynative.net.JvmAirPlaySocketFactory
 import java.net.DatagramSocket
+import java.net.SocketException
 import java.net.InetAddress
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicLong
@@ -316,11 +319,13 @@ class AirPlayServerTest {
 
     private fun canConnect(port: Int) = try { java.net.Socket(loopback, port).use { true } } catch (_: java.io.IOException) { false }
 
-    @Test fun theScreenStreamClosingAfterSetupEndsTheSession() {
-        val s = session()
-        val answer = s.phone.setupStreams(s.phone.stream(110, 5))
-        s.phone.connectScreen(answer.single()["dataPort"]!!.asLong!!.toInt()).close()
-        assertTrue(awaitTrue { events.ended.size == 1 })
+    @Test fun theScreenStreamClosingAfterSetupEndsTheSessionEachTimeOnOneServer() {
+        for (count in 1..2) {
+            val s = session()
+            val answer = s.phone.setupStreams(s.phone.stream(110, 5))
+            s.phone.connectScreen(answer.single()["dataPort"]!!.asLong!!.toInt()).close()
+            assertTrue("session $count ended", awaitTrue { events.ended.size == count })
+        }
     }
 
     @Test fun aControlConnectionThatEndsBeforeSetupIsReportedOnceAndEndsNothing() {
@@ -333,6 +338,24 @@ class AirPlayServerTest {
         assertTrue(events.ended.isEmpty())
         val again = phone()
         assertNotNull(again.info()["name"])
+    }
+
+    @Test fun aSocketFaultInSetupNamesTheMessageTheRequestAndTheCall() {
+        val jvm = JvmAirPlaySocketFactory(loopback)
+        val failingUdp = object : AirPlaySocketFactory by jvm {
+            override fun bindUdp(port: Int, receiveBufferBytes: Int) = throw SocketException("bind failed: EINVAL (Invalid argument)")
+        }
+        val faulty = AirPlayServer(
+            loopback, info(), identity, PairingStore(), StubSigner(), video, audio, events, { clock.get() }, { true }, sockets = failingUdp,
+        ).also { toClose.add(it) }
+        val p = FakeAirPlayPhone(loopback, faulty.start()).also { toClose.add(it) }
+        p.pair(identity)
+        runCatching { p.setupSession(null) }
+        assertTrue(awaitTrue { events.beforeSetup.size == 1 })
+        val reason = events.beforeSetup.single()
+        assertTrue(reason, reason.contains("SocketException: bind failed: EINVAL (Invalid argument), during SETUP"))
+        assertTrue(reason, reason.contains(".bindUdp"))
+        assertTrue(reason, reason.contains("from AirPlayServerTest"))
     }
 
     @Test fun aNewControlConnectionReplacesTheOldOneWithoutEndingTheSession() {

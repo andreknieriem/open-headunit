@@ -17,7 +17,6 @@ import java.util.concurrent.atomic.AtomicBoolean
  * It holds no rule, the rules sit in [IphoneUsbPolicy] and [IphoneConfiguration]. Every call here is API 21 (configurations, `setConfiguration`).
  * Follows xcertplay (https://github.com/shilapi/xcertplay) `transport/IphoneUsbHost.kt` and LIVI (https://github.com/f-io/LIVI) crate iap2-usbmux `usb_pipe.rs`.
  */
-@RequiresApi(Build.VERSION_CODES.LOLLIPOP)
 object AndroidIphoneUsb {
     /** The configuration the iPhone starts in. Closing the link sets it back, as LIVI does. */
     const val DEFAULT_CONFIGURATION = 4
@@ -31,9 +30,11 @@ object AndroidIphoneUsb {
         override fun close() = connection.close()
     }
 
+    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     fun model(device: UsbDevice): List<IphoneConfiguration.Configuration> =
         (0 until device.configurationCount).map { model(device.getConfiguration(it)) }
 
+    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     private fun model(configuration: UsbConfiguration) = IphoneConfiguration.Configuration(
         configuration.id,
         (0 until configuration.interfaceCount).map { index ->
@@ -64,6 +65,7 @@ object AndroidIphoneUsb {
     }
 
     /** An iPhone with its CarPlay configuration set and its usbmux interface claimed. [close] undoes both. */
+    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     class Opened internal constructor(
         val device: UsbDevice,
         val connection: UsbDeviceConnection,
@@ -74,6 +76,7 @@ object AndroidIphoneUsb {
     }
 
     /** Sets the CarPlay configuration, claims usbmux and returns the open pipe. Every step that fails closes the connection. */
+    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     fun open(manager: UsbManager, device: UsbDevice): Opened {
         val connection = manager.openDevice(device) ?: throw IphoneUsbException.DeviceUnavailable("the iPhone could not be opened")
         var claimed: UsbInterface? = null
@@ -100,9 +103,11 @@ object AndroidIphoneUsb {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     private fun endpoint(usbInterface: UsbInterface, address: Int): UsbEndpoint =
         (0 until usbInterface.endpointCount).map(usbInterface::getEndpoint).first { it.address == address }
 
+    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     private class AndroidPipe(
         private val connection: UsbDeviceConnection,
         private val usbInterface: UsbInterface,

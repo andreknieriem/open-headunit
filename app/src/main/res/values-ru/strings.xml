@@ -916,6 +916,15 @@ Open Headunit предоставляется «как есть» без каки
     <string name="carplay_native_title">Нативный CarPlay через USB</string>
     <string name="carplay_native_description">Экспериментально. iOS 17 и ваш идентификатор Apple. Занимает слот VPN.</string>
     <string name="carplay_native_unavailable_api">Требуется Android 5.0 или новее</string>
+    <string name="carplay_native_unavailable_floor">Требуется Android 4.2 или новее</string>
+    <string name="carplay_wireless_link">Беспроводная сеть CarPlay</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: магнитола создаёт собственную сеть для iPhone. Это значение по умолчанию.\n\nСеть с именем: iPhone подключается к сети WiFi, к которой магнитола уже подключена. Это может быть точка доступа самой магнитолы или общий роутер. Используйте этот вариант, если WiFi Direct не работает на этой магнитоле. У сети должен быть пароль. Режим модема (Personal Hotspot) на iPhone не работает.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Сеть с именем</string>
+    <string name="carplay_network_ssid">Имя сети</string>
+    <string name="carplay_network_ssid_message">Имя точки доступа или сети WiFi, к которой подключена магнитола. Оставьте поле пустым, чтобы использовать сеть, к которой магнитола подключена сейчас.</string>
+    <string name="carplay_network_password">Пароль сети</string>
+    <string name="carplay_network_password_message">Пароль этой сети. Магнитола отправляет его на iPhone по Bluetooth. Он не входит в экспорт настроек.</string>
     <string name="carplay_native_unavailable_tunnel">В этой сборке нет туннеля VPN для CarPlay</string>
     <string name="carplay_native_unavailable_signer">Сначала импортируйте собственный идентификатор Apple</string>
     <string name="carplay_native_consent_denied">Доступ к VPN запрещён. Нативный CarPlay остаётся выключенным.</string>

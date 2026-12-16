@@ -18,11 +18,13 @@ import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.main.settings.SettingHelpDialog
 import com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy
+import com.andrerinas.openheadunit.utils.CarPlayScreenSize
 import com.andrerinas.openheadunit.utils.DisplayLayoutPolicy
 import com.andrerinas.openheadunit.utils.OnboardingDisplayPolicy
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.SystemOptimizer
 import com.andrerinas.openheadunit.utils.ToastUtils
+import com.andrerinas.openheadunit.view.CarPlayDpiPickerView
 import com.andrerinas.openheadunit.view.DpiLayoutPickerView
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -37,7 +39,13 @@ class DpiSettingsFragment : Fragment() {
 
     private val settings by lazy { App.provide(requireContext()).settings }
     private lateinit var toolbar: MaterialToolbar
+    private lateinit var aaSection: View
+    private lateinit var aaHeader: View
+    private lateinit var sectionDivider: View
+    private lateinit var carPlaySection: View
+    private lateinit var carPlayHeader: View
     private lateinit var picker: DpiLayoutPickerView
+    private lateinit var carPlayPicker: CarPlayDpiPickerView
     private lateinit var overPanelWarning: TextView
     private lateinit var clampedNote: TextView
     private lateinit var overrideButton: MaterialButton
@@ -47,6 +55,7 @@ class DpiSettingsFragment : Fragment() {
     private var initialLayout = ""
     private var initialOverride = false
     private var pendingOverride = false
+    private var initialCarPlayDpi = 0
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return inflater.inflate(R.layout.fragment_dpi_settings, container, false)
@@ -56,7 +65,13 @@ class DpiSettingsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         toolbar = view.findViewById(R.id.toolbar)
+        aaSection = view.findViewById(R.id.dpi_aa_section)
+        aaHeader = view.findViewById(R.id.dpi_aa_header)
+        sectionDivider = view.findViewById(R.id.dpi_section_divider)
+        carPlaySection = view.findViewById(R.id.dpi_carplay_section)
+        carPlayHeader = view.findViewById(R.id.dpi_carplay_header)
         picker = view.findViewById(R.id.dpi_picker)
+        carPlayPicker = view.findViewById(R.id.carplay_dpi_picker)
         overPanelWarning = view.findViewById(R.id.dpi_over_panel_warning)
         clampedNote = view.findViewById(R.id.dpi_clamped_note)
         overrideButton = view.findViewById(R.id.dpi_portrait_override_button)
@@ -66,25 +81,41 @@ class DpiSettingsFragment : Fragment() {
             updateClampedNote()
         }
 
+        val showAa = settings.showsAndroidAuto()
+        val showCp = settings.showsCarPlay()
+        val showBoth = showAa && showCp
+        aaSection.visibility = if (showAa) View.VISIBLE else View.GONE
+        aaHeader.visibility = if (showBoth) View.VISIBLE else View.GONE
+        sectionDivider.visibility = if (showBoth) View.VISIBLE else View.GONE
+        carPlaySection.visibility = if (showCp) View.VISIBLE else View.GONE
+        carPlayHeader.visibility = if (showBoth) View.VISIBLE else View.GONE
+
         setupToolbar()
 
         // If the chosen resolution exceeds the panel, the DPI is computed for the capped resolution
         // the device will actually project, so flag it (issue #767).
-        updateOverPanelWarning()
+        if (showAa) updateOverPanelWarning()
 
         initialValue = settings.dpiPixelDensity
         initialLayout = settings.dpiAutoLayout
         initialOverride = settings.dpiFloorOverride
         pendingOverride = initialOverride
-        configurePicker()
-        picker.setOnPickChanged { updateSaveButtonState(); updateClampedNote() }
+        initialCarPlayDpi = settings.carPlayDpi
+        if (showAa) {
+            configurePicker()
+            picker.setOnPickChanged { updateSaveButtonState(); updateClampedNote() }
+        }
+        if (showCp) {
+            configureCarPlayPicker()
+            carPlayPicker.setOnPickChanged { updateSaveButtonState() }
+        }
 
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { handleBackPress() }
         })
 
         updateSaveButtonState()
-        updateClampedNote()
+        if (showAa) updateClampedNote()
     }
 
     private fun setupToolbar() {
@@ -109,38 +140,59 @@ class DpiSettingsFragment : Fragment() {
         picker.configure(cw, ch, clamp, p.h > p.w, openDpi, stored, fresh = true)
     }
 
+    private fun configureCarPlayPicker() {
+        val m = realMetrics()
+        val preset = CarPlayScreenSize.preset(requireContext(), settings)
+        carPlayPicker.configure(m.widthPixels, m.heightPixels, preset, settings.carPlayDpi, fresh = true)
+    }
+
     private fun writes(): DisplayLayoutPolicy.Writes =
         DisplayLayoutPolicy.writes(
             picker.pick, picker.hasUserInteracted, false, initialValue, initialLayout, picker.reachablePanes
         )
 
-    private fun hasChanges(): Boolean =
-        writes().let { it.dpi != null || it.layout != null } || pendingOverride != initialOverride
+    private fun hasChanges(): Boolean {
+        val aaChanged = settings.showsAndroidAuto() &&
+            (writes().let { it.dpi != null || it.layout != null } || pendingOverride != initialOverride)
+        val cpChanged = settings.showsCarPlay() && carPlayPicker.selectedDpi != initialCarPlayDpi
+        return aaChanged || cpChanged
+    }
 
     private fun updateSaveButtonState() {
         val changed = hasChanges()
         saveButton?.isEnabled = changed
-        // DPI only applies on the next Android Auto connection.
+        // DPI only applies on the next connection.
         saveButton?.text = getString(if (changed) R.string.save_and_restart else R.string.save)
     }
 
     private fun saveSettings() {
         // Save lives in the toolbar and takes no focus, so a value typed into the picker is still
         // sitting in the text field at this point.
-        picker.commitPendingInput()
-        val w = writes()
-        w.dpi?.let { settings.dpiPixelDensity = it; initialValue = it }
-        w.layout?.let { settings.dpiAutoLayout = it; initialLayout = it }
-        if (pendingOverride != initialOverride) settings.dpiFloorOverride = pendingOverride
+        if (settings.showsAndroidAuto()) {
+            picker.commitPendingInput()
+            val w = writes()
+            w.dpi?.let { settings.dpiPixelDensity = it; initialValue = it }
+            w.layout?.let { settings.dpiAutoLayout = it; initialLayout = it }
+            if (pendingOverride != initialOverride) settings.dpiFloorOverride = pendingOverride
+            initialOverride = pendingOverride
+        }
+        if (settings.showsCarPlay()) {
+            carPlayPicker.commitPendingInput()
+            val cpDpi = carPlayPicker.selectedDpi
+            if (cpDpi != initialCarPlayDpi) {
+                settings.carPlayDpi = cpDpi
+                initialCarPlayDpi = cpDpi
+            }
+        }
         settings.commit()
-        initialOverride = pendingOverride
         updateSaveButtonState()
         ToastUtils.showToast(requireContext(), R.string.settings_saved, Toast.LENGTH_SHORT, force = true)
     }
 
     private fun handleBackPress() {
         // So the unsaved-changes prompt weighs the value the user typed, not the one it replaced.
-        picker.commitPendingInput()
+        if (settings.showsAndroidAuto()) picker.commitPendingInput()
+        if (settings.showsCarPlay()) carPlayPicker.commitPendingInput()
         if (hasChanges()) {
             MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
                 .setTitle(R.string.unsaved_changes)

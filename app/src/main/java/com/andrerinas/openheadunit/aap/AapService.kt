@@ -237,7 +237,16 @@ class AapService : Service() {
                 commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting
             },
             displaySize = { resources.displayMetrics.widthPixels to resources.displayMetrics.heightPixels },
-            densityDpi = { resources.displayMetrics.densityDpi },
+            densityDpi = {
+                val m = resources.displayMetrics
+                com.andrerinas.openheadunit.utils.CarPlayDpiPolicy.effectiveDpi(
+                    storedCarPlayDpi = app.settings.carPlayDpi,
+                    displayWidth = m.widthPixels,
+                    displayHeight = m.heightPixels,
+                    systemDensityDpi = m.densityDpi,
+                    preset = com.andrerinas.openheadunit.utils.CarPlayScreenSize.preset(this@AapService, app.settings),
+                )
+            },
         ).also {
             watchCarModeSource(it.state)
             commManager.boxKeys = it

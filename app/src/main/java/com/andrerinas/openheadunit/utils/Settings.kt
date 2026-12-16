@@ -574,6 +574,13 @@ class Settings(private val context: Context) {
             prefs.edit().putInt("dpi-pixel-density", value).apply()
         }
 
+    /** Separate DPI setting for Apple CarPlay (Native CarPlay and USB CarPlay Box). 0 = Auto. */
+    var carPlayDpi: Int
+        get() = prefs.getInt("carplay-dpi", 0)
+        set(value) {
+            prefs.edit().putInt("carplay-dpi", value).apply()
+        }
+
     /** The layout Auto works inside, a [DisplayLayoutPolicy.Pane] name; empty is the plain Automatic. */
     var dpiAutoLayout: String
         get() = prefs.getString("dpi-auto-layout", "") ?: ""

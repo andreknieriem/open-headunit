@@ -1148,6 +1148,14 @@ Open Headunit предоставляется «как есть» без каки
     <string name="onb_gps_phone">Подключённый телефон</string>
     <string name="onb_do_it_later">Сделать позже</string>
     <string name="onb_display_dpi_label">Размер Android Auto</string>
+    <string name="onb_carplay_dpi_label">Размер в Apple CarPlay</string>
+    <string name="onb_both_dpi_label">Размер экрана (DPI)</string>
+    <string name="carplay_dpi_help">Более высокое значение DPI увеличивает значки и текст в CarPlay; более низкое уменьшает их, чтобы на экране помещалось больше элементов. Автоматически выбирает рекомендуемое значение для вашего экрана. Применяется при следующем подключении CarPlay.</string>
+    <string name="carplay_dpi_summary_auto">Автоматически (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">Автоматически (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <string name="onb_dpi_small">Маленький</string>
     <string name="onb_dpi_medium">Средний</string>
     <string name="onb_dpi_large">Большой</string>

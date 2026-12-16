@@ -46,4 +46,14 @@ class CarPlayNativeInfoTest {
         assertEquals(CarPlayNativeOptions.MIN_FPS.toLong(), low.main.fps)
         assertEquals(CarPlayNativeOptions.MAX_FPS.toLong(), high.main.fps)
     }
+
+    @Test
+    fun `auto CarPlay DPI uses recommended density for screen preset`() {
+        val opts = CarPlayNativeOptions(
+            overrideDpi = 0,
+            displaySizePreset = com.andrerinas.openheadunit.utils.SystemOptimizer.DisplaySizePreset.STANDARD_9_10,
+        )
+        val cfg = CarPlayNativeInfo.config(product, "AA:BB:CC:DD:EE:FF", 1920, 1200, 320, opts)
+        assertEquals(InfoPlist.mmAtDpi(cfg.main.widthPixels, 200.0), cfg.main.widthPhysicalMm)
+    }
 }

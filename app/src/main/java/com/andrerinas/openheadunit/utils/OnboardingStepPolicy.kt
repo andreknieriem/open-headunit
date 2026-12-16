@@ -30,7 +30,7 @@ object OnboardingStepPolicy {
         showsExternalGps: Boolean,
     ): Boolean = when (step) {
         STEP_CARPLAY -> !showsCarPlay
-        STEP_DPI, STEP_VEHICLE -> !showsAndroidAuto
+        STEP_VEHICLE -> !showsAndroidAuto
         STEP_GPS -> !showsExternalGps
         else -> false
     }

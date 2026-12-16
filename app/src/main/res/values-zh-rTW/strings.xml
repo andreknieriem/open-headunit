@@ -1118,6 +1118,14 @@
     <string name="onb_gps_phone">已連接的手機</string>
     <string name="onb_do_it_later">稍後設定</string>
     <string name="onb_display_dpi_label">Android Auto 大小</string>
+    <string name="onb_carplay_dpi_label">Apple CarPlay 顯示大小</string>
+    <string name="onb_both_dpi_label">顯示大小 (DPI)</string>
+    <string name="carplay_dpi_help">較高的 DPI 會使 CarPlay 圖示和文字變大；較低的 DPI 會使其變小，讓螢幕顯示更多內容。自動模式會依您的螢幕尺寸選擇建議值。將在下次連線 CarPlay 時套用。</string>
+    <string name="carplay_dpi_summary_auto">自動 (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">自動 (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <string name="onb_dpi_small">小</string>
     <string name="onb_dpi_medium">中</string>
     <string name="onb_dpi_large">大</string>

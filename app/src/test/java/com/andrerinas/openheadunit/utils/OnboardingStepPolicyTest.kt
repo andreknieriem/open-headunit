@@ -21,7 +21,7 @@ class OnboardingStepPolicyTest {
     }
 
     @Test
-    fun `CarPlay only shows CarPlay step and skips AA DPI, GPS, and Vehicle steps`() {
+    fun `CarPlay only shows CarPlay and DPI steps and skips GPS and Vehicle steps`() {
         val visible = OnboardingStepPolicy.visibleSteps(
             showsAndroidAuto = false,
             showsCarPlay = true,
@@ -32,7 +32,7 @@ class OnboardingStepPolicyTest {
         assertTrue(OnboardingStepPolicy.STEP_CARPLAY in visible)
         assertTrue(OnboardingStepPolicy.STEP_VIDEO in visible)
         assertTrue(OnboardingStepPolicy.STEP_DISPLAY in visible)
-        assertFalse(OnboardingStepPolicy.STEP_DPI in visible)
+        assertTrue(OnboardingStepPolicy.STEP_DPI in visible)
         assertFalse(OnboardingStepPolicy.STEP_GPS in visible)
         assertFalse(OnboardingStepPolicy.STEP_VEHICLE in visible)
     }

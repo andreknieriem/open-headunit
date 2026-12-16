@@ -1122,6 +1122,14 @@
     <string name="onb_gps_phone">Telefon conectat</string>
     <string name="onb_do_it_later">Mai târziu</string>
     <string name="onb_display_dpi_label">Dimensiune Android Auto</string>
+    <string name="onb_carplay_dpi_label">Dimensiune Apple CarPlay</string>
+    <string name="onb_both_dpi_label">Dimensiune afișare (DPI)</string>
+    <string name="carplay_dpi_help">Un DPI mai mare mărește pictogramele și textul din CarPlay; un DPI mai mic le micșorează, astfel încât încape mai mult pe ecran. Automat alege valoarea recomandată pentru dimensiunea ecranului tău. Se aplică la următoarea conectare CarPlay.</string>
+    <string name="carplay_dpi_summary_auto">Automat (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">Automat (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <string name="onb_dpi_small">Mic</string>
     <string name="onb_dpi_medium">Mediu</string>
     <string name="onb_dpi_large">Mare</string>

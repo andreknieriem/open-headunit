@@ -34,43 +34,99 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <com.andrerinas.openheadunit.view.DpiLayoutPickerView
-                android:id="@+id/dpi_picker"
+            <LinearLayout
+                android:id="@+id/dpi_aa_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" />
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/dpi_clamped_note"
+                <TextView
+                    android:id="@+id/dpi_aa_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/projection_platform_android_auto"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <com.andrerinas.openheadunit.view.DpiLayoutPickerView
+                    android:id="@+id/dpi_picker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+
+                <TextView
+                    android:id="@+id/dpi_clamped_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textColor="?attr/colorError"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/dpi_portrait_override_button"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/dpi_over_panel_warning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textColor="?attr/colorError"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/onb_dpi_help"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/dpi_section_divider"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:textColor="?attr/colorError"
-                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:layout_height="1dp"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="20dp"
+                android:background="?android:attr/listDivider"
                 android:visibility="gone" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/dpi_portrait_override_button"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/dpi_over_panel_warning"
+            <LinearLayout
+                android:id="@+id/dpi_carplay_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:textColor="?attr/colorError"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:visibility="gone" />
+                android:orientation="vertical"
+                android:visibility="gone">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/onb_dpi_help"
-                android:textAppearance="?attr/textAppearanceBodySmall" />
+                <TextView
+                    android:id="@+id/dpi_carplay_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:text="@string/projection_platform_carplay"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <com.andrerinas.openheadunit.view.CarPlayDpiPickerView
+                    android:id="@+id/carplay_dpi_picker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/carplay_dpi_help"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>

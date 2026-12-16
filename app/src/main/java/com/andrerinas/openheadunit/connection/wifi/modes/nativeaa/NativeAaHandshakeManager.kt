@@ -2186,6 +2186,7 @@ class NativeAaHandshakeManager(
         cyclesUsed = radioCycles,
         now = now,
         waitMs = waitMs,
+        vendorCallStack = com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtService(context).isHzbhdUnit(),
     )
 
     /** A call rides on the link a cycle would drop, and the audio mode is the read that needs no permission. */
@@ -2218,6 +2219,7 @@ class NativeAaHandshakeManager(
         }
         radioCycles++
         lastRadioCycleAt = now
+        settings.nativeAaLastRadioCycleAtMs = System.currentTimeMillis()
         val verdict = BluetoothRadioCyclePolicy.Verdict.of(settings.nativeAaRadioCycleVerdict)
         AppLog.i(
             "NativeAA: cycling this unit's Bluetooth to wake ${device.name ?: "unnamed"} " +

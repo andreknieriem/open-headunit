@@ -3,6 +3,7 @@ package com.andrerinas.openheadunit.utils
 import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.media.AudioManager
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.BluetoothRadioCyclePolicy
 
 /**
  * Prints which Bluetooth profiles this unit holds at session start and whenever that changes, and
@@ -26,7 +27,22 @@ class BluetoothLinkMonitor(private val context: Context) {
         last = null
         val snapshot = read()
         last = snapshot
-        AppLog.i("BluetoothLinkMonitor: at session start: %s", BluetoothLinkStatePolicy.describe(snapshot))
+        AppLog.i(
+            "BluetoothLinkMonitor: at session start: %s %s",
+            BluetoothLinkStatePolicy.describe(snapshot),
+            describeRadioCycle(),
+        )
+    }
+
+    private fun describeRadioCycle(): String = try {
+        val settings = Settings(context)
+        BluetoothRadioCyclePolicy.describe(
+            BluetoothRadioCyclePolicy.Verdict.of(settings.nativeAaRadioCycleVerdict),
+            settings.nativeAaLastRadioCycleAtMs,
+            System.currentTimeMillis(),
+        )
+    } catch (e: Exception) {
+        "radioCycle=unreadable"
     }
 
     /** Called once per rate window; prints only when the profiles moved. */

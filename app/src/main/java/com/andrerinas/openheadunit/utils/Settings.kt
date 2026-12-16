@@ -3439,6 +3439,11 @@ class Settings(private val context: Context) {
         get() = prefs.getInt("native-aa-radio-cycle-verdict", 0)
         set(value) = prefs.edit().putInt("native-aa-radio-cycle-verdict", value).apply()
 
+    // Wall clock of the last radio cycle, for the session start line only.
+    var nativeAaLastRadioCycleAtMs: Long
+        get() = prefs.getLong("native-aa-last-radio-cycle-at-ms", 0L)
+        set(value) = prefs.edit().putLong("native-aa-last-radio-cycle-at-ms", value).apply()
+
     // Run the Native AA Bluetooth route on a unit ExternalBtPolicy has flagged, instead of refusing
     // to start it. The detection marks a class of hardware rather than measuring the unit in front
     // of us, so it must not be the one refusal a user cannot argue with.

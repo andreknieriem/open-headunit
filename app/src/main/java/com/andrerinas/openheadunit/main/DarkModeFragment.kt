@@ -504,6 +504,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
 
     /** A saved change of the profile: the running theme engine picks it up at once. */
     private fun onThemeSignalProfileChanged() {
+        commitThemeSignalMode()
         if (settings.appTheme == Settings.AppTheme.SYSTEM_SIGNAL) {
             AppThemeManager.reapply(requireContext(), settings)
         }
@@ -567,6 +568,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
     }
 
     private fun beginThemeSignalDetect(wasDark: Boolean) {
+        commitThemeSignalMode()
         ThemeSignalDetector.pending = ThemeSignalDetector.Pending(
             wasDark, ThemeSignalDetector.snapshot(requireContext().contentResolver)
         )
@@ -581,30 +583,65 @@ class DarkModeFragment : Fragment(), SensorEventListener {
         val pending = ThemeSignalDetector.pending ?: return
         if (detectDialog?.isShowing == true) return
         val ctx = requireContext()
+        val changes = pending.changes
+        if (changes != null) {
+            showThemeSignalPick(pending, changes)
+            return
+        }
         detectDialog = MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
             .setTitle(R.string.theme_signal_detect)
             .setMessage(R.string.theme_signal_detect_switch)
             .setCancelable(false)
             .setPositiveButton(R.string.theme_signal_detect_done) { _, _ ->
-                ThemeSignalDetector.pending = null
-                val changes = ThemeSignalDetector.diff(pending.before, ThemeSignalDetector.snapshot(ctx.contentResolver))
-                when (changes.size) {
-                    0 -> ToastUtils.showToast(ctx, getString(R.string.theme_signal_detect_none), Toast.LENGTH_LONG, force = true)
-                    1 -> applyDetectedThemeSignal(changes[0], pending.wasDark)
+                val found = ThemeSignalDetector.diff(pending.before, ThemeSignalDetector.snapshot(ctx.contentResolver))
+                when (found.size) {
+                    0 -> {
+                        ThemeSignalDetector.pending = null
+                        ToastUtils.showToast(ctx, getString(R.string.theme_signal_detect_none), Toast.LENGTH_LONG, force = true)
+                    }
+                    1 -> {
+                        ThemeSignalDetector.pending = null
+                        applyDetectedThemeSignal(found[0], pending.wasDark)
+                    }
                     else -> {
-                        val labels = changes.map {
-                            "${it.entry.key} (${namespaceLabel(it.entry.namespace)}): ${it.before} → ${it.after}"
-                        }.toTypedArray()
-                        MaterialAlertDialogBuilder(ctx, R.style.DarkAlertDialog)
-                            .setTitle(R.string.theme_signal_detect_pick)
-                            .setItems(labels) { _, which -> applyDetectedThemeSignal(changes[which], pending.wasDark) }
-                            .setNegativeButton(R.string.cancel, null)
-                            .show()
+                        // Kept outside the screen: the theme may still be switching and recreate it,
+                        // and the list has to come back instead of vanishing.
+                        pending.changes = found
+                        showThemeSignalPick(pending, found)
                     }
                 }
             }
             .setNegativeButton(R.string.cancel) { _, _ -> ThemeSignalDetector.pending = null }
             .show()
+    }
+
+    private fun showThemeSignalPick(pending: ThemeSignalDetector.Pending, changes: List<ThemeSignalDetector.Change>) {
+        val labels = changes.map {
+            "${it.entry.key} (${namespaceLabel(it.entry.namespace)}): ${it.before} → ${it.after}"
+        }.toTypedArray()
+        detectDialog = MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+            .setTitle(R.string.theme_signal_detect_pick)
+            .setCancelable(false)
+            .setItems(labels) { _, which ->
+                ThemeSignalDetector.pending = null
+                applyDetectedThemeSignal(changes[which], pending.wasDark)
+            }
+            .setNegativeButton(R.string.cancel) { _, _ -> ThemeSignalDetector.pending = null }
+            .show()
+    }
+
+    /**
+     * Saves the chosen system-theme-signal selection right away: detecting the signal switches the
+     * unit's theme, which recreates this screen and would drop an unsaved selection.
+     */
+    private fun commitThemeSignalMode() {
+        if (pendingAppTheme == Settings.AppTheme.SYSTEM_SIGNAL && settings.appTheme != pendingAppTheme) {
+            settings.appTheme = Settings.AppTheme.SYSTEM_SIGNAL
+        }
+        if (pendingNightMode == Settings.NightMode.SYSTEM_SIGNAL && settings.nightMode != pendingNightMode) {
+            settings.nightMode = Settings.NightMode.SYSTEM_SIGNAL
+        }
+        checkChanges()
     }
 
     private fun applyDetectedThemeSignal(change: ThemeSignalDetector.Change, wasDark: Boolean) {
@@ -620,6 +657,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
 
     /** Every integer setting of the unit with a filter, as a fallback to the detection. */
     private fun showThemeSignalBrowser() {
+        commitThemeSignalMode()
         val ctx = requireContext()
         val all = ThemeSignalDetector.snapshot(ctx.contentResolver).entries
             .sortedBy { it.key.key.lowercase() }

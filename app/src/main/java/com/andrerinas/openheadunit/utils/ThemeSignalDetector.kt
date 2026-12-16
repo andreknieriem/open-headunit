@@ -19,7 +19,11 @@ object ThemeSignalDetector {
      * A detection waiting for the user to switch the theme. It lives here, not in the screen: the
      * switch recreates the activity, and the screen has to pick the detection up again.
      */
-    class Pending(val wasDark: Boolean, val before: Map<Entry, Int>)
+    class Pending(val wasDark: Boolean, val before: Map<Entry, Int>) {
+        /** Set once the user pressed "done" and several settings changed: the list to pick from. */
+        @Volatile
+        var changes: List<Change>? = null
+    }
 
     @Volatile
     var pending: Pending? = null

@@ -289,7 +289,8 @@ class HandsFreeHold(
 
     private fun logReleased(reason: String) {
         if (openedAt == 0L) return
-        AppLog.i("HandsFreeHold: released ${label()} after ${(SystemClock.elapsedRealtime() - openedAt) / 1000} s: $reason.")
+        // The app never reads this socket, so the phone may have closed it earlier. Say so.
+        AppLog.i("HandsFreeHold: released ${label()}, ${(SystemClock.elapsedRealtime() - openedAt) / 1000} s after we opened it (the phone may have closed it sooner): $reason.")
     }
 
     private fun label() = "${holdName ?: "unnamed"} (${holdAddress ?: "?"})"

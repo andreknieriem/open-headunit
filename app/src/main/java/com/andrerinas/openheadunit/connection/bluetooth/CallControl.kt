@@ -5,6 +5,7 @@ import android.content.Context
 import com.andrerinas.openheadunit.aap.GalHandsFreeLink
 import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtService
 import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy
+import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.Dialect
 import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.Failure
 import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.Marker
 import com.andrerinas.openheadunit.utils.AppLog
@@ -36,6 +37,12 @@ class CallControl(
     private var sessionId = ""
     private var watch: ScheduledFuture<*>? = null
     private var pending: Request? = null
+    private var noted = false
+    private var summary: ScheduledFuture<*>? = null
+
+    /** What this session does about calls, for the log and the cover lines. A report: nothing decides on it. */
+    @Volatile var verdict = VERDICT_NONE
+        private set
 
     private class Request(val peer: String?, val raise: Boolean, val keep: Boolean)
 
@@ -47,7 +54,15 @@ class CallControl(
     fun begin(sessionPeer: String?) {
         val raise = settings.raiseProjectionDuringCall
         val keep = settings.keepCallsOnPhone
-        if ((!raise && !keep) || !vendor.isHzbhdUnit()) {
+        // With both settings off, the package check is for the log only, so it runs on the worker.
+        val hzbhd = (raise || keep) && vendor.isHzbhdUnit()
+        val first = synchronized(lock) { !noted.also { noted = true } }
+        if (first) {
+            val text = HzbhdBtServicePolicy.settingsText(raise, keep)
+            if (raise || keep) printSettings(text, hzbhd) else submit { printSettings(text, vendor.isHzbhdUnit()) }
+        }
+        if (!hzbhd) {
+            synchronized(lock) { verdict = if (raise || keep) "not an hzbhd unit" else "call settings off" }
             hold.begin(sessionPeer)
             return
         }
@@ -56,9 +71,16 @@ class CallControl(
             if (begun) return
             begun = true
             sessionId = id
-            ++generation
+            verdict = "hzbhd pending"
+            val next = ++generation
+            summary = worker.scheduleWithFixedDelay(
+                { printSummary(next) }, SUMMARY_MS, SUMMARY_MS, TimeUnit.MILLISECONDS)
+            next
         }
-        submit { beginVendor(gen, id, sessionPeer, raise, keep) }
+        submit {
+            readRoutes(gen)
+            beginVendor(gen, id, sessionPeer, raise, keep)
+        }
     }
 
     /** Undoes what this session changed, even when called from onDestroy: the worker is no coroutine. */
@@ -72,6 +94,10 @@ class CallControl(
             pending = null
             watch?.cancel(false)
             watch = null
+            summary?.cancel(false)
+            summary = null
+            noted = false
+            verdict = VERDICT_NONE
             was
         }
         hold.end(reason)
@@ -114,16 +140,41 @@ class CallControl(
 
     private fun current(gen: Int) = synchronized(lock) { begun && gen == generation }
 
+    /** Sets the verdict in the same lock hold as the session check, so an ended session leaves none. */
+    private fun setVerdict(gen: Int, text: String): Boolean = synchronized(lock) {
+        if (!begun || gen != generation) return false
+        verdict = text
+        true
+    }
+
+    private fun printSettings(text: String, hzbhd: Boolean) =
+        AppLog.i("CallControl: session start: $text, hzbhd unit ${if (hzbhd) "yes" else "no"}.")
+
+    /** Reads each route's descriptor before the phone address check, so a log names an unknown interface. */
+    private fun readRoutes(gen: Int) {
+        if (!current(gen)) return
+        val routes = vendor.readDescriptors()
+        setVerdict(gen, "hzbhd pending${HzbhdBtServicePolicy.routesText(routes)}")
+    }
+
+    private fun printSummary(gen: Int) {
+        if (!current(gen)) return
+        val now = HzbhdBtServicePolicy.settingsText(settings.raiseProjectionDuringCall, settings.keepCallsOnPhone)
+        AppLog.i("CallControl: this session: $verdict; $now; vendor ${vendor.vendorBuild}.")
+    }
+
     private fun beginVendor(gen: Int, id: String, peer: String?, raise: Boolean, keep: Boolean) {
         if (!current(gen)) return
         val failure = tryVendor(gen, id, peer, raise, keep)
-        if (!current(gen)) return
-        if (failure != null) AppLog.i("CallControl: hzbhd service not used: ${failure.text}.")
+        val holdOn = HzbhdBtServicePolicy.startHold(keep, failure, vendor.lastDialect)
+        val text = HzbhdBtServicePolicy.verdict(failure, vendor.lastRoutes, holdOn)
+        if (!setVerdict(gen, text)) return
+        if (failure != null) AppLog.i("CallControl: $text.")
         if (HzbhdBtServicePolicy.retryBegin(failure)) {
             synchronized(lock) { if (begun && gen == generation) pending = Request(peer, raise, keep) }
             scheduleWatch(gen, id)
         }
-        if (HzbhdBtServicePolicy.startHold(keep, failure)) {
+        if (holdOn) {
             if (!current(gen)) {
                 AppLog.i("CallControl: the session ended before the silent hold began.")
                 return
@@ -162,7 +213,7 @@ class CallControl(
             return openFailure
         }
         if (!current(gen)) return null // end() queued its restore behind this task and reads the marker.
-        val outcome = vendor.send(HzbhdBtServicePolicy.beginActions(raise, keep, phone))
+        val outcome = vendor.send(HzbhdBtServicePolicy.beginActions(raise, keep, phone, vendor.lastDialect ?: Dialect.NAMES))
         val marker = HzbhdBtServicePolicy.markerFor(phone, outcome.sent, id)
         if (marker == null) { clearMarker(id); vendor.close() } else saveMarker(marker)
         if (outcome.failure != null) {
@@ -215,14 +266,19 @@ class CallControl(
 
     private fun retryVendor(gen: Int, id: String, request: Request) {
         val failure = tryVendor(gen, id, request.peer, request.raise, request.keep)
-        if (!current(gen)) return
         if (HzbhdBtServicePolicy.retryBegin(failure)) return
-        synchronized(lock) { pending = null }
+        val holdOn = HzbhdBtServicePolicy.startHold(request.keep, failure, vendor.lastDialect)
+        val text = HzbhdBtServicePolicy.verdict(failure, vendor.lastRoutes, holdOn)
+        synchronized(lock) {
+            if (!begun || gen != generation) return
+            pending = null
+            verdict = text
+        }
         if (failure == null) {
             AppLog.i("CallControl: the hzbhd service took over on a later try.")
-            if (request.keep) hold.end("the hzbhd service took over")
+            if (request.keep && !holdOn) hold.end("the hzbhd service took over")
         } else {
-            AppLog.i("CallControl: hzbhd service not used: ${failure.text}.")
+            AppLog.i("CallControl: $text.")
         }
     }
 
@@ -274,6 +330,8 @@ class CallControl(
     private companion object {
         // Two instances can overlap across a service restart, and both write one key.
         val MARKER_LOCK = Any()
+        const val SUMMARY_MS = 60_000L
+        const val VERDICT_NONE = "no session"
         const val PREFS = "call_control"
         const val MARKER_KEY = "hzbhd_marker"
     }

@@ -5,6 +5,7 @@ import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.ATTEM
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.CALL_CONFIRM_WINDOW_MS
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.CoverVerdict
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.Episode
+import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.EXIT_COVER_MS
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.FIRST_ATTEMPT_DELAY_MS
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.IDLE_TICK_MS
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.MAX_ATTEMPTS_PER_CALL
@@ -261,6 +262,7 @@ class SelfModeCallRaisePolicyTest {
         assertEquals(CoverVerdict.PIP, coverVerdict(pipActive = true))
         assertEquals(CoverVerdict.DISABLED, coverVerdict(enabled = false))
         assertEquals(CoverVerdict.ALREADY_OPEN, coverVerdict(episodeOpen = true))
+        assertEquals(CoverVerdict.APP_EXIT, coverVerdict(appExit = true))
     }
 
     @Test
@@ -271,6 +273,16 @@ class SelfModeCallRaisePolicyTest {
         assertEquals(CoverVerdict.PIP, coverVerdict(selfMode = false, sessionConnected = true, pipActive = true))
         assertEquals(CoverVerdict.USER_LEFT, coverVerdict(selfMode = false, sessionConnected = true, userLeft = true))
         assertEquals(CoverVerdict.ALREADY_OPEN, coverVerdict(selfMode = false, sessionConnected = true, episodeOpen = true))
+        assertEquals(CoverVerdict.APP_EXIT, coverVerdict(selfMode = false, sessionConnected = true, appExit = true))
+    }
+
+    @Test
+    fun `an exit action counts for its own cover and until the user returns`() {
+        val exitAt = start + 1_000
+        assertFalse(SelfModeCallRaisePolicy.exitCounts(0L, covered = false, nowMs = exitAt))
+        assertTrue(SelfModeCallRaisePolicy.exitCounts(exitAt, covered = false, nowMs = exitAt + EXIT_COVER_MS))
+        assertFalse(SelfModeCallRaisePolicy.exitCounts(exitAt, covered = false, nowMs = exitAt + EXIT_COVER_MS + 1))
+        assertTrue(SelfModeCallRaisePolicy.exitCounts(exitAt, covered = true, nowMs = exitAt + 60_000))
     }
 
     /** Pins the Self Mode answers: the same modes as CallState, ringing only as "starting". */
@@ -329,8 +341,14 @@ class SelfModeCallRaisePolicyTest {
     fun `an open episode is never restarted`() {
         assertEquals(
             CoverVerdict.ALREADY_OPEN,
-            coverVerdict(userLeft = true, pipActive = true, episodeOpen = true)
+            coverVerdict(userLeft = true, pipActive = true, episodeOpen = true, appExit = true)
         )
+    }
+
+    @Test
+    fun `a user leave is named before an exit action`() {
+        assertEquals(CoverVerdict.USER_LEFT, coverVerdict(userLeft = true, appExit = true))
+        assertEquals(CoverVerdict.APP_EXIT, coverVerdict(appExit = true, enabled = false, pipActive = true))
     }
 
     private val automaticTriggers = Trigger.values().filter {
@@ -425,6 +443,7 @@ class SelfModeCallRaisePolicyTest {
         pipActive: Boolean = false,
         enabled: Boolean = true,
         episodeOpen: Boolean = false,
+        appExit: Boolean = false,
         trigger: Trigger = Trigger.COVER,
         covered: Boolean = false,
         reverseHeld: Boolean = false,
@@ -435,6 +454,7 @@ class SelfModeCallRaisePolicyTest {
         pipActive = pipActive,
         enabled = enabled,
         episodeOpen = episodeOpen,
+        appExit = appExit,
         trigger = trigger,
         covered = covered,
         reverseHeld = reverseHeld,

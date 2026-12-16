@@ -72,6 +72,7 @@ object ProjectionRaiseGate {
             pipActive = false,
             enabled = true,
             episodeOpen = false,
+            appExit = false,
             trigger = trigger,
             covered = coveredBy != null,
             reverseHeld = reverseHeld,

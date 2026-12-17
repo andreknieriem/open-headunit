@@ -4,7 +4,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ConcurrentLinkedQueue
 class AudioManager {
     companion object {
-        const val STREAM_MUSIC=3; const val STREAM_NOTIFICATION=5; const val STREAM_VOICE_CALL=0
+        const val STREAM_MUSIC=3; const val STREAM_NOTIFICATION=5; const val STREAM_VOICE_CALL=0; const val STREAM_SYSTEM=1
         const val AUDIO_SESSION_ID_GENERATE=0
         const val AUDIOFOCUS_GAIN=1; const val AUDIOFOCUS_GAIN_TRANSIENT=2
         const val AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK=3
@@ -56,6 +56,7 @@ class AudioAttributes(val legacyStream: Int = AudioManager.STREAM_MUSIC) {
     }
     companion object {
         const val USAGE_NOTIFICATION=5;const val USAGE_VOICE_COMMUNICATION=2;const val USAGE_MEDIA=1
+        const val USAGE_ASSISTANCE_NAVIGATION_GUIDANCE=12;const val USAGE_ASSISTANCE_SONIFICATION=13;const val USAGE_ASSISTANT=16
         const val CONTENT_TYPE_SONIFICATION=4;const val CONTENT_TYPE_SPEECH=1;const val CONTENT_TYPE_MUSIC=2
     }
 }

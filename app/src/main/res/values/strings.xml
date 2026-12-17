@@ -1635,6 +1635,7 @@
     <string name="hotspot_band_5ghz">5 GHz only</string>
     <string name="hotspot_band_24ghz">2.4 GHz only</string>
     <string name="hotspot_band_hint">Auto asks for 5 GHz and falls back to 2.4 GHz. 2.4 GHz is reliable up to 720p, so pick 5 GHz only above that.</string>
+    <string name="hotspot_band_source_hint">5 GHz only uses this unit\'s own hotspot, because the app cannot pick the band of a hotspot it starts itself. Set that hotspot to 5 GHz in the unit\'s settings, and enter its name and password below.</string>
     <string name="wifi_direct_band">WiFi Direct band</string>
     <string name="wifi_direct_band_auto">Auto</string>
     <string name="wifi_direct_band_5ghz">5 GHz only</string>
@@ -1665,7 +1666,7 @@
     <string name="connection_issue_banner_local_hotspot">This unit could not start its own hotspot, so your phone had no network to join. Tap to turn on \'Use the system hotspot\'.</string>
     <string name="use_system_hotspot">Use the system hotspot</string>
     <string name="use_system_hotspot_summary">Off: the app starts its own hotspot and needs no setup.</string>
-    <string name="use_system_hotspot_help">Off: on Android 8 and later the app starts its own local hotspot, and nothing needs to be set up. The name, password, interface, band and channel rows do nothing then, so they are hidden. Your values stay saved. On: the app uses this unit\'s own hotspot as before, and you can set the name, password and interface by hand.</string>
+    <string name="use_system_hotspot_help">Off: on Android 8 and later the app starts its own local hotspot, and nothing needs to be set up. The name, password, interface and channel rows do nothing then, so they are hidden. Your values stay saved. On: the app uses this unit\'s own hotspot as before, and you can set the name, password and interface by hand.</string>
     <string name="connection_issue_banner_hotspot_config">This unit will not share its hotspot name and password with the app. Tap to enter them by hand.</string>
     <string name="connection_issue_banner_wifi_direct_stuck">WiFi Direct on this unit is stuck and only a WiFi restart frees it. Tap to restart WiFi.</string>
     <string name="wifi_restart_running">Restarting WiFi…</string>
@@ -1826,7 +1827,7 @@
     <string name="carplay_native_import_local_confirm">Import</string>
     <string name="carplay_native_import_local_none_selected">Select at least one file</string>
     <string name="carplay_native_import_other_picker">Other file app</string>
-    <string name="carplay_native_import_local_empty">No certificate or key files (.pem, .crt, .cer, .key, .der, .p7b) were found in Download, Documents, or the app folder.\n\nCopy your files into:\n%1$s\n\nand try again.</string>
+    <string name="carplay_native_import_local_empty">No certificate or key files (.pem, .crt, .cer, .key, .der, .p7b, .pk8) were found in Download, Documents, or the app folder.\n\nCopy your files into:\n%1$s\n\nand try again.</string>
     <string name="use_libusb">Use Native USB Driver</string>
     <string name="use_libusb_description">Use libusb for communication. Disable to use Android\'s standard USB API.</string>
     <string name="use_libusb_help">Uses the app\'s own USB library instead of the Android USB system for the cable connection to the phone. Leave it off. Turn it on only if a phone on USB is found but Android Auto does not start. It changes nothing for a wireless connection.</string>

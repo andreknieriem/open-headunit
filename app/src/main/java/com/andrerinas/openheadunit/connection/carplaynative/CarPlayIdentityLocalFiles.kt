@@ -17,7 +17,7 @@ object CarPlayIdentityLocalFiles {
     const val MAX_FILE_BYTES: Long = 64L * 1024L
 
     val ALLOWED_EXTENSIONS: Set<String> = setOf(
-        "pem", "crt", "cer", "key", "der", "p7b", "p7c", "pkcs7", "pkcs8",
+        "pem", "crt", "cer", "key", "der", "p7b", "p7c", "pkcs7", "pkcs8", "pk8", "p8",
     )
 
     enum class PickerStrategy {

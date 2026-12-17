@@ -948,7 +948,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="carplay_native_import_local_confirm">Импортировать</string>
     <string name="carplay_native_import_local_none_selected">Выберите хотя бы один файл</string>
     <string name="carplay_native_import_other_picker">Другой файловый менеджер</string>
-    <string name="carplay_native_import_local_empty">Файлы сертификата или ключа (.pem, .crt, .cer, .key, .der, .p7b) не найдены в Загрузках, Документах или папке приложения.\n\nСкопируйте файлы в:\n%1$s\n\nи попробуйте снова.</string>
+    <string name="carplay_native_import_local_empty">Файлы сертификата или ключа (.pem, .crt, .cer, .key, .der, .p7b, .pk8) не найдены в Загрузках, Документах или папке приложения.\n\nСкопируйте файлы в:\n%1$s\n\nи попробуйте снова.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Текущая яркость: %d / 255</string>
@@ -1398,6 +1398,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="hotspot_band_5ghz">Только 5 ГГц</string>
     <string name="hotspot_band_24ghz">Только 2,4 ГГц</string>
     <string name="hotspot_band_hint">В режиме «Авто» запрашивается 5 ГГц, а при отказе используется 2,4 ГГц. Диапазон 2,4 ГГц надёжно работает до 720p, поэтому выбирайте только 5 ГГц для более высокого разрешения.</string>
+    <string name="hotspot_band_source_hint">Режим «Только 5 ГГц» использует точку доступа этого устройства: Android не позволяет приложению выбрать диапазон точки доступа, которую оно запускает само. Выберите для неё 5 ГГц в настройках устройства и введите ниже её имя и пароль.</string>
     <string name="wifi_direct_band">Диапазон WiFi Direct</string>
     <string name="wifi_direct_band_auto">Авто</string>
     <string name="wifi_direct_band_5ghz">Только 5 ГГц</string>
@@ -1415,7 +1416,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="connection_issue_banner_local_hotspot">Это устройство не смогло запустить собственную точку доступа, поэтому телефону не к чему было подключиться. Нажмите, чтобы включить параметр «Использовать точку доступа системы».</string>
     <string name="use_system_hotspot">Использовать точку доступа системы</string>
     <string name="use_system_hotspot_summary">Выключено: приложение запускает собственную точку доступа, настройка не нужна.</string>
-    <string name="use_system_hotspot_help">Выключено: в Android 8 и новее приложение запускает собственную локальную точку доступа, и настраивать ничего не нужно. Строки имени, пароля, интерфейса, диапазона и канала тогда ни на что не влияют, поэтому они скрыты. Ваши значения остаются сохранёнными. Включено: приложение использует точку доступа этого устройства, как раньше, а имя, пароль и интерфейс можно задать вручную.</string>
+    <string name="use_system_hotspot_help">Выключено: в Android 8 и новее приложение запускает собственную локальную точку доступа, и настраивать ничего не нужно. Строки имени, пароля, интерфейса и канала тогда ни на что не влияют, поэтому они скрыты. Ваши значения остаются сохранёнными. Включено: приложение использует точку доступа этого устройства, как раньше, а имя, пароль и интерфейс можно задать вручную.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Это устройство не смогло создать сеть WiFi Direct для телефона. Попробуйте отключить его от другой сети Wi-Fi или нажмите, чтобы использовать точку доступа.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Другое приложение постоянно выключает WiFi Direct, обычно это предустановленное приложение для проекции, например ZLink или CarLife. Отключите его или нажмите, чтобы использовать точку доступа.</string>
     <string name="connection_issue_banner_hotspot_config">Это устройство не передаёт приложению имя и пароль точки доступа. Нажмите, чтобы ввести их вручную.</string>

@@ -925,7 +925,7 @@
     <string name="carplay_native_import_local_confirm">Importa</string>
     <string name="carplay_native_import_local_none_selected">Seleziona almeno un file</string>
     <string name="carplay_native_import_other_picker">Altra app file</string>
-    <string name="carplay_native_import_local_empty">Nessun file di certificato o chiave (.pem, .crt, .cer, .key, .der, .p7b) trovato in Download, Documenti o nella cartella dell\'app.\n\nCopia i tuoi file in:\n%1$s\n\ne riprova.</string>
+    <string name="carplay_native_import_local_empty">Nessun file di certificato o chiave (.pem, .crt, .cer, .key, .der, .p7b, .pk8) trovato in Download, Documenti o nella cartella dell\'app.\n\nCopia i tuoi file in:\n%1$s\n\ne riprova.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Luminosità attuale: %d / 255</string>
@@ -1375,6 +1375,7 @@
     <string name="hotspot_band_5ghz">Solo 5 GHz</string>
     <string name="hotspot_band_24ghz">Solo 2.4 GHz</string>
     <string name="hotspot_band_hint">Automatico richiede 5 GHz e ripiega su 2,4 GHz. 2,4 GHz è affidabile fino a 720p, quindi scegli solo 5 GHz per risoluzioni superiori.</string>
+    <string name="hotspot_band_source_hint">Solo 5 GHz usa l’hotspot di questa unità, perché Android non permette a un’app di scegliere la banda dell’hotspot che avvia. Imposta quell’hotspot su 5 GHz nelle impostazioni dell’unità e inserisci qui sotto nome e password.</string>
     <string name="wifi_direct_band">Banda WiFi Direct</string>
     <string name="wifi_direct_band_auto">Automatico</string>
     <string name="wifi_direct_band_5ghz">Solo 5 GHz</string>
@@ -1392,7 +1393,7 @@
     <string name="connection_issue_banner_local_hotspot">Questa unità non è riuscita ad avviare un hotspot proprio, quindi il telefono non aveva rete a cui collegarsi. Tocca per attivare «Usa l’hotspot di sistema».</string>
     <string name="use_system_hotspot">Usa l’hotspot di sistema</string>
     <string name="use_system_hotspot_summary">Off: l’app avvia un hotspot proprio e non richiede alcuna configurazione.</string>
-    <string name="use_system_hotspot_help">Off: da Android 8 in poi l’app avvia un proprio hotspot locale e non c’è nulla da configurare. Le righe di nome, password, interfaccia, banda e canale allora non hanno effetto, quindi sono nascoste. I tuoi valori restano salvati. On: l’app usa l’hotspot di questa unità come prima, e puoi impostare a mano nome, password e interfaccia.</string>
+    <string name="use_system_hotspot_help">Off: da Android 8 in poi l’app avvia un proprio hotspot locale e non c’è nulla da configurare. Le righe di nome, password, interfaccia e canale allora non hanno effetto, quindi sono nascoste. I tuoi valori restano salvati. On: l’app usa l’hotspot di questa unità come prima, e puoi impostare a mano nome, password e interfaccia.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Questa unità non è riuscita a creare la rete WiFi Direct per il telefono. Prova a scollegarla da un\'altra rete WiFi, o tocca per usare invece il suo hotspot.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Un\'altra app continua a disattivare il WiFi Direct, di solito un\'app di proiezione preinstallata come ZLink o CarLife. Disattivala, o tocca per usare invece l\'hotspot.</string>
     <string name="connection_issue_banner_hotspot_config">Questa unità non condivide nome e password del suo hotspot con l\'app. Tocca per inserirli a mano.</string>

@@ -918,7 +918,7 @@
     <string name="carplay_native_import_local_confirm">导入</string>
     <string name="carplay_native_import_local_none_selected">请至少选择一个文件</string>
     <string name="carplay_native_import_other_picker">其他文件应用</string>
-    <string name="carplay_native_import_local_empty">在下载、文档或应用文件夹中未找到证书或密钥文件（.pem、.crt、.cer、.key、.der、.p7b）。\n\n请将文件复制到：\n%1$s\n\n然后重试。</string>
+    <string name="carplay_native_import_local_empty">在下载、文档或应用文件夹中未找到证书或密钥文件（.pem、.crt、.cer、.key、.der、.p7b, .pk8）。\n\n请将文件复制到：\n%1$s\n\n然后重试。</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">当前亮度：%d / 255</string>
@@ -1369,6 +1369,7 @@
     <string name="hotspot_band_5ghz">仅 5 GHz</string>
     <string name="hotspot_band_24ghz">仅 2.4 GHz</string>
     <string name="hotspot_band_hint">“自动”会先请求 5 GHz，不可用时回退到 2.4 GHz。2.4 GHz 在 720p 及以下可稳定运行，因此仅在高于 720p 时才选择“仅 5 GHz”。</string>
+    <string name="hotspot_band_source_hint">“仅 5 GHz”会使用本机自己的热点，因为 Android 不允许应用为自己启动的热点选择频段。请在本机设置中将该热点设为 5 GHz，并在下方填写其名称和密码。</string>
     <string name="wifi_direct_band">Wi-Fi Direct 频段</string>
     <string name="wifi_direct_band_auto">自动</string>
     <string name="wifi_direct_band_5ghz">仅 5 GHz</string>
@@ -1386,7 +1387,7 @@
     <string name="connection_issue_banner_local_hotspot">本机无法启动自己的热点，手机没有可加入的网络。点按即可开启“使用系统热点”。</string>
     <string name="use_system_hotspot">使用系统热点</string>
     <string name="use_system_hotspot_summary">已关闭：应用启动自己的热点，无需设置。</string>
-    <string name="use_system_hotspot_help">已关闭：在 Android 8 及更高版本上，应用会启动自己的本地热点，无需任何设置。此时名称、密码、接口、频段和信道这几行不起作用，因此已隐藏。您已填的值仍会保留。已开启：应用像以前一样使用本机的热点，您可以手动设置名称、密码和接口。</string>
+    <string name="use_system_hotspot_help">已关闭：在 Android 8 及更高版本上，应用会启动自己的本地热点，无需任何设置。此时名称、密码、接口和信道这几行不起作用，因此已隐藏。您已填的值仍会保留。已开启：应用像以前一样使用本机的热点，您可以手动设置名称、密码和接口。</string>
     <string name="connection_issue_banner_wifi_direct_refused">本机无法为手机创建 Wi-Fi Direct 网络。请尝试让本机断开其他 WLAN，或点按改用本机热点。</string>
     <string name="connection_issue_banner_wifi_direct_cycled">另一个应用不断关闭 Wi-Fi Direct，通常是预装的投屏应用，如 ZLink 或 CarLife。请停用该应用，或点按改用热点。</string>
     <string name="connection_issue_banner_hotspot_config">本机不向应用提供其热点名称和密码。点按即可手动输入。</string>

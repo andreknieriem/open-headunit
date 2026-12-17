@@ -892,7 +892,7 @@
     <string name="carplay_native_import_local_confirm">İçe aktar</string>
     <string name="carplay_native_import_local_none_selected">En az bir dosya seçin</string>
     <string name="carplay_native_import_other_picker">Başka dosya uygulaması</string>
-    <string name="carplay_native_import_local_empty">İndirilenler, Belgeler veya uygulama klasöründe sertifika ya da anahtar dosyası (.pem, .crt, .cer, .key, .der, .p7b) bulunamadı.\n\nDosyalarınızı şuraya kopyalayın:\n%1$s\n\nve tekrar deneyin.</string>
+    <string name="carplay_native_import_local_empty">İndirilenler, Belgeler veya uygulama klasöründe sertifika ya da anahtar dosyası (.pem, .crt, .cer, .key, .der, .p7b, .pk8) bulunamadı.\n\nDosyalarınızı şuraya kopyalayın:\n%1$s\n\nve tekrar deneyin.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Geçerli parlaklık: %d / 255</string>
@@ -1366,6 +1366,7 @@
     <string name="hotspot_band_5ghz">Yalnızca 5 GHz</string>
     <string name="hotspot_band_24ghz">Yalnızca 2.4 GHz</string>
     <string name="hotspot_band_hint">Otomatik seçeneği önce 5 GHz\'i ister, olmazsa 2,4 GHz\'e geçer. 2,4 GHz, 720p\'ye kadar güvenilirdir; bu yüzden 5 GHz\'i yalnızca bunun üzerindeki çözünürlüklerde seçin.</string>
+    <string name="hotspot_band_source_hint">Yalnızca 5 GHz bu ünitenin erişim noktasını kullanır, çünkü Android bir uygulamanın kendi başlattığı erişim noktasının bandını seçmesine izin vermez. Bu erişim noktasını ünitenin ayarlarından 5 GHz yapın, adını ve şifresini aşağıya girin.</string>
     <string name="wifi_direct_band">Wi-Fi Direct bandı</string>
     <string name="wifi_direct_band_auto">Otomatik</string>
     <string name="wifi_direct_band_5ghz">Yalnızca 5 GHz</string>
@@ -1383,7 +1384,7 @@
     <string name="connection_issue_banner_local_hotspot">Bu ünite kendi erişim noktasını başlatamadığından telefonunuzun katılacağı bir ağ yoktu. ‘Sistem erişim noktasını kullan’ seçeneğini açmak için dokunun.</string>
     <string name="use_system_hotspot">Sistem erişim noktasını kullan</string>
     <string name="use_system_hotspot_summary">Kapalı: uygulama kendi erişim noktasını başlatır ve kurulum gerektirmez.</string>
-    <string name="use_system_hotspot_help">Kapalı: Android 8 ve sonrasında uygulama kendi yerel erişim noktasını başlatır ve hiçbir şeyi kurmanız gerekmez. Ad, şifre, arayüz, bant ve kanal satırları bu durumda işe yaramaz, bu yüzden gizlenir. Değerleriniz kayıtlı kalır. Açık: uygulama bu ünitenin erişim noktasını eskisi gibi kullanır ve adı, şifreyi ve arayüzü elle ayarlayabilirsiniz.</string>
+    <string name="use_system_hotspot_help">Kapalı: Android 8 ve sonrasında uygulama kendi yerel erişim noktasını başlatır ve hiçbir şeyi kurmanız gerekmez. Ad, şifre, arayüz ve kanal satırları bu durumda işe yaramaz, bu yüzden gizlenir. Değerleriniz kayıtlı kalır. Açık: uygulama bu ünitenin erişim noktasını eskisi gibi kullanır ve adı, şifreyi ve arayüzü elle ayarlayabilirsiniz.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Bu ünite telefonunuz için Wi-Fi Direct ağını oluşturamadı. Ünitenin diğer Wi-Fi ağlarıyla bağlantısını kesmeyi deneyin veya bunun yerine erişim noktasını kullanmak için dokunun.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Başka bir uygulama Wi-Fi Direct\'i sürekli kapatıyor. Bu genellikle ZLink veya CarLife gibi önceden yüklü bir yansıtma uygulamasıdır. Uygulamayı devre dışı bırakın veya bunun yerine erişim noktasını kullanmak için dokunun.</string>
     <string name="connection_issue_banner_hotspot_config">Bu ünite erişim noktasının adını ve şifresini uygulamayla paylaşmıyor. Elle girmek için dokunun.</string>

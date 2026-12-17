@@ -958,7 +958,7 @@
     <string name="carplay_native_import_local_confirm">Importálás</string>
     <string name="carplay_native_import_local_none_selected">Válassz legalább egy fájlt</string>
     <string name="carplay_native_import_other_picker">Másik fájlkezelő</string>
-    <string name="carplay_native_import_local_empty">Nem található tanúsítvány- vagy kulcsfájl (.pem, .crt, .cer, .key, .der, .p7b) a Letöltések, Dokumentumok vagy az alkalmazás mappájában.\n\nMásold a fájlokat ide:\n%1$s\n\nés próbáld újra.</string>
+    <string name="carplay_native_import_local_empty">Nem található tanúsítvány- vagy kulcsfájl (.pem, .crt, .cer, .key, .der, .p7b, .pk8) a Letöltések, Dokumentumok vagy az alkalmazás mappájában.\n\nMásold a fájlokat ide:\n%1$s\n\nés próbáld újra.</string>
     <!-- Native USB Driver -->
     <string name="use_libusb">Natív USB-illesztőprogram használata</string>
     <string name="use_libusb_description">Libusb használata a kommunikációhoz. Kapcsolja ki az Android szabványos USB API-jának használatához.</string>
@@ -1369,6 +1369,7 @@
     <string name="hotspot_band_5ghz">Csak 5 GHz</string>
     <string name="hotspot_band_24ghz">Csak 2,4 GHz</string>
     <string name="hotspot_band_hint">Az Automatikus 5 GHz-et kér, és szükség esetén visszavált 2,4 GHz-re. A 2,4 GHz 720p-ig megbízható, ezért 5 GHz-et csak ennél nagyobb felbontásnál válasszon.</string>
+    <string name="hotspot_band_source_hint">A Csak 5 GHz az egység saját hotspotját használja, mert az Android nem engedi, hogy egy alkalmazás megválassza az általa indított hotspot sávját. Állítsa ezt a hotspotot 5 GHz-re az egység beállításaiban, és adja meg lent a nevét és a jelszavát.</string>
     <string name="wifi_direct_band">Wi-Fi Direct sáv</string>
     <string name="wifi_direct_band_auto">Automatikus</string>
     <string name="wifi_direct_band_5ghz">Csak 5 GHz</string>
@@ -1386,7 +1387,7 @@
     <string name="connection_issue_banner_local_hotspot">Az egység nem tudta elindítani a saját hotspotját, ezért a telefonnak nem volt hálózata, amelyhez csatlakozhatott volna. Érintse meg a „Rendszer-hotspot használata” bekapcsolásához.</string>
     <string name="use_system_hotspot">Rendszer-hotspot használata</string>
     <string name="use_system_hotspot_summary">Ki: az alkalmazás saját hotspotot indít, és nem igényel beállítást.</string>
-    <string name="use_system_hotspot_help">Ki: Android 8 és újabb rendszeren az alkalmazás saját helyi hotspotot indít, és semmit sem kell beállítani. A név, a jelszó, a felület, a sáv és a csatorna sora ekkor hatástalan, ezért rejtett. Az értékei megmaradnak. Be: az alkalmazás az egység saját hotspotját használja, mint korábban, a nevet, a jelszót és a felületet pedig kézzel állíthatja be.</string>
+    <string name="use_system_hotspot_help">Ki: Android 8 és újabb rendszeren az alkalmazás saját helyi hotspotot indít, és semmit sem kell beállítani. A név, a jelszó, a felület és a csatorna sora ekkor hatástalan, ezért rejtett. Az értékei megmaradnak. Be: az alkalmazás az egység saját hotspotját használja, mint korábban, a nevet, a jelszót és a felületet pedig kézzel állíthatja be.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Az egység nem tudta létrehozni a Wi-Fi Direct hálózatot a telefon számára. Próbálja leválasztani más Wi-Fi-hálózatokról, vagy érintse meg a hotspotja használatához.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Egy másik alkalmazás folyamatosan kikapcsolja a Wi-Fi Directet, általában egy előre telepített vetítőalkalmazás, például a ZLink vagy a CarLife. Tiltsa le, vagy érintse meg a hotspot használatához.</string>
     <string name="connection_issue_banner_hotspot_config">Az egység nem osztja meg a hotspot nevét és jelszavát az alkalmazással. Érintse meg a kézi megadásukhoz.</string>

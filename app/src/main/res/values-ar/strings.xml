@@ -918,7 +918,7 @@
     <string name="carplay_native_import_local_confirm">استيراد</string>
     <string name="carplay_native_import_local_none_selected">اختر ملفاً واحداً على الأقل</string>
     <string name="carplay_native_import_other_picker">تطبيق ملفات آخر</string>
-    <string name="carplay_native_import_local_empty">لم يتم العثور على ملفات شهادة أو مفتاح (.pem, .crt, .cer, .key, .der, .p7b) في التنزيلات أو المستندات أو مجلد التطبيق.\n\nانسخ ملفاتك إلى:\n%1$s\n\nثم أعد المحاولة.</string>
+    <string name="carplay_native_import_local_empty">لم يتم العثور على ملفات شهادة أو مفتاح (.pem, .crt, .cer, .key, .der, .p7b, .pk8) في التنزيلات أو المستندات أو مجلد التطبيق.\n\nانسخ ملفاتك إلى:\n%1$s\n\nثم أعد المحاولة.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">السطوع الحالي: %d / 255</string>
@@ -1373,6 +1373,7 @@
     <string name="hotspot_band_5ghz">5 غيغاهرتز فقط</string>
     <string name="hotspot_band_24ghz">2.4 غيغاهرتز فقط</string>
     <string name="hotspot_band_hint">في الوضع التلقائي يطلب التطبيق نطاق 5 غيغاهرتز ثم يعود إلى 2.4 غيغاهرتز إذا لزم الأمر. يعمل نطاق 2.4 غيغاهرتز بثبات حتى دقة 720p، لذا اختر 5 غيغاهرتز فقط لدقة أعلى.</string>
+    <string name="hotspot_band_source_hint">يستخدم خيار 5 غيغاهرتز فقط نقطة اتصال هذه الوحدة، لأن Android لا يسمح لأي تطبيق باختيار نطاق نقطة الاتصال التي يشغّلها بنفسه. اضبط نقطة الاتصال على 5 غيغاهرتز في إعدادات الوحدة، وأدخل اسمها وكلمة مرورها أدناه.</string>
     <string name="wifi_direct_band">نطاق WiFi Direct</string>
     <string name="wifi_direct_band_auto">تلقائي</string>
     <string name="wifi_direct_band_5ghz">5 غيغاهرتز فقط</string>
@@ -1390,7 +1391,7 @@
     <string name="connection_issue_banner_local_hotspot">تعذّر على هذه الوحدة تشغيل نقطة اتصالها الخاصة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. انقر لتفعيل «استخدام نقطة اتصال النظام».</string>
     <string name="use_system_hotspot">استخدام نقطة اتصال النظام</string>
     <string name="use_system_hotspot_summary">متوقف: يشغّل التطبيق نقطة اتصاله الخاصة ولا يحتاج إلى أي إعداد.</string>
-    <string name="use_system_hotspot_help">متوقف: في Android 8 والإصدارات الأحدث، يشغّل التطبيق نقطة اتصال محلية خاصة به ولا يلزم أي إعداد. لذلك لا تعمل صفوف الاسم وكلمة المرور والواجهة والنطاق والقناة، وتكون مخفية. تبقى قيمك محفوظة. مفعَّل: يستخدم التطبيق نقطة اتصال هذه الوحدة كما كان من قبل، ويمكنك ضبط الاسم وكلمة المرور والواجهة يدويًا.</string>
+    <string name="use_system_hotspot_help">متوقف: في Android 8 والإصدارات الأحدث، يشغّل التطبيق نقطة اتصال محلية خاصة به ولا يلزم أي إعداد. لذلك لا تعمل صفوف الاسم وكلمة المرور والواجهة والقناة، وتكون مخفية. تبقى قيمك محفوظة. مفعَّل: يستخدم التطبيق نقطة اتصال هذه الوحدة كما كان من قبل، ويمكنك ضبط الاسم وكلمة المرور والواجهة يدويًا.</string>
     <string name="connection_issue_banner_wifi_direct_refused">تعذر على هذه الوحدة إنشاء شبكة WiFi Direct لهاتفك. جرّب فصلها عن شبكة WiFi أخرى، أو انقر لاستخدام نقطة اتصالها بدلاً من ذلك.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">يستمر تطبيق آخر في إيقاف تشغيل WiFi Direct، وعادة ما يكون تطبيق عرض مثبّتًا مسبقًا مثل ZLink أو CarLife. عطّله، أو انقر لاستخدام نقطة الاتصال بدلاً من ذلك.</string>
     <string name="connection_issue_banner_hotspot_config">لن تشارك هذه الوحدة اسم نقطة اتصالها وكلمة مرورها مع التطبيق. انقر لإدخالهما يدويًا.</string>

@@ -43,15 +43,49 @@ class LocalHotspotPolicyTest {
     }
 
     @Test
-    fun `the local source hides seven Native rows and the system source none`() {
+    fun `the local source hides six Native rows and the system source none`() {
         assertEquals(
             setOf(
-                "autoEnableHotspot", "hotspotBand", "fiveGhzChannel", "hotspotSsidOverride",
+                "autoEnableHotspot", "fiveGhzChannel", "hotspotSsidOverride",
                 "hotspotPasswordOverride", "hotspotInterfaceOverride", "projectionSetupQr",
             ),
             LocalHotspotPolicy.hiddenNativeRows(Source.LOCAL_ONLY),
         )
         assertTrue(LocalHotspotPolicy.hiddenNativeRows(Source.SYSTEM).isEmpty())
+    }
+
+    @Test
+    fun `5 GHz moves to the system hotspot, which is the only one whose band can be set`() {
+        for (sdk in listOf(26, 28, 29, 36)) {
+            assertTrue(LocalHotspotPolicy.useSystemAfterBandChoice(sdk, HotspotBandPreference.FORCE_5GHZ, false))
+        }
+    }
+
+    @Test
+    fun `2_4 GHz moves to the local hotspot only where that one is always on 2_4 GHz`() {
+        assertFalse(LocalHotspotPolicy.useSystemAfterBandChoice(26, HotspotBandPreference.FORCE_2_4GHZ, true))
+        assertFalse(LocalHotspotPolicy.useSystemAfterBandChoice(28, HotspotBandPreference.FORCE_2_4GHZ, true))
+        assertTrue(LocalHotspotPolicy.useSystemAfterBandChoice(29, HotspotBandPreference.FORCE_2_4GHZ, true))
+        assertFalse(LocalHotspotPolicy.useSystemAfterBandChoice(29, HotspotBandPreference.FORCE_2_4GHZ, false))
+    }
+
+    @Test
+    fun `automatic keeps the source, and so does every choice where no local hotspot exists`() {
+        for (useSystem in listOf(true, false)) {
+            assertEquals(useSystem, LocalHotspotPolicy.useSystemAfterBandChoice(28, HotspotBandPreference.AUTO, useSystem))
+            for (band in HotspotBandPreference.values()) {
+                assertEquals(useSystem, LocalHotspotPolicy.useSystemAfterBandChoice(25, band, useSystem))
+            }
+        }
+    }
+
+    @Test
+    fun `a stored 5 GHz choice is not shown on the local hotspot`() {
+        val five = HotspotBandPreference.FORCE_5GHZ
+        assertEquals(HotspotBandPreference.FORCE_2_4GHZ, LocalHotspotPolicy.shownBand(28, Source.LOCAL_ONLY, five))
+        assertEquals(HotspotBandPreference.AUTO, LocalHotspotPolicy.shownBand(29, Source.LOCAL_ONLY, five))
+        assertEquals(five, LocalHotspotPolicy.shownBand(28, Source.SYSTEM, five))
+        assertEquals(HotspotBandPreference.AUTO, LocalHotspotPolicy.shownBand(28, Source.LOCAL_ONLY, HotspotBandPreference.AUTO))
     }
 
     @Test

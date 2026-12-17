@@ -892,7 +892,7 @@
     <string name="carplay_native_import_local_confirm">Nhập</string>
     <string name="carplay_native_import_local_none_selected">Chọn ít nhất một tệp</string>
     <string name="carplay_native_import_other_picker">Ứng dụng tệp khác</string>
-    <string name="carplay_native_import_local_empty">Không tìm thấy tệp chứng chỉ hoặc khóa (.pem, .crt, .cer, .key, .der, .p7b) trong Download, Documents hoặc thư mục ứng dụng.\n\nSao chép tệp của bạn vào:\n%1$s\n\nvà thử lại.</string>
+    <string name="carplay_native_import_local_empty">Không tìm thấy tệp chứng chỉ hoặc khóa (.pem, .crt, .cer, .key, .der, .p7b, .pk8) trong Download, Documents hoặc thư mục ứng dụng.\n\nSao chép tệp của bạn vào:\n%1$s\n\nvà thử lại.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="exit_dialog_settings">Cài đặt nhanh</string>
@@ -1373,6 +1373,7 @@
     <string name="hotspot_band_5ghz">Chỉ 5 GHz</string>
     <string name="hotspot_band_24ghz">Chỉ 2.4 GHz</string>
     <string name="hotspot_band_hint">Tự động yêu cầu 5 GHz và chuyển về 2.4 GHz nếu cần. 2.4 GHz ổn định đến 720p, nên chỉ chọn 5 GHz khi cần độ phân giải cao hơn.</string>
+    <string name="hotspot_band_source_hint">Chỉ 5 GHz dùng điểm phát sóng của thiết bị này, vì Android không cho ứng dụng chọn băng tần của điểm phát sóng mà nó tự bật. Hãy đặt điểm phát sóng đó thành 5 GHz trong cài đặt của thiết bị, rồi nhập tên và mật khẩu bên dưới.</string>
     <string name="wifi_direct_band">Băng tần WiFi Direct</string>
     <string name="wifi_direct_band_auto">Tự động</string>
     <string name="wifi_direct_band_5ghz">Chỉ 5 GHz</string>
@@ -1390,7 +1391,7 @@
     <string name="connection_issue_banner_local_hotspot">Thiết bị này không thể bật điểm phát sóng riêng nên điện thoại không có mạng để kết nối. Nhấn để bật “Dùng điểm phát sóng của hệ thống”.</string>
     <string name="use_system_hotspot">Dùng điểm phát sóng của hệ thống</string>
     <string name="use_system_hotspot_summary">Đang tắt: ứng dụng tự bật điểm phát sóng riêng và không cần thiết lập.</string>
-    <string name="use_system_hotspot_help">Đang tắt: trên Android 8 trở lên, ứng dụng tự bật điểm phát sóng cục bộ riêng và không cần thiết lập gì. Khi đó các hàng tên, mật khẩu, giao diện, băng tần và kênh không có tác dụng nên được ẩn. Các giá trị của bạn vẫn được lưu. Đang bật: ứng dụng dùng điểm phát sóng của thiết bị này như trước, và bạn có thể tự đặt tên, mật khẩu và giao diện.</string>
+    <string name="use_system_hotspot_help">Đang tắt: trên Android 8 trở lên, ứng dụng tự bật điểm phát sóng cục bộ riêng và không cần thiết lập gì. Khi đó các hàng tên, mật khẩu, giao diện và kênh không có tác dụng nên được ẩn. Các giá trị của bạn vẫn được lưu. Đang bật: ứng dụng dùng điểm phát sóng của thiết bị này như trước, và bạn có thể tự đặt tên, mật khẩu và giao diện.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Thiết bị này không thể tạo mạng WiFi Direct cho điện thoại. Hãy thử ngắt kết nối khỏi WiFi khác, hoặc nhấn để dùng điểm phát sóng thay thế.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Một ứng dụng khác liên tục tắt WiFi Direct, thường là ứng dụng chiếu màn hình cài sẵn như ZLink hoặc CarLife. Hãy tắt nó, hoặc nhấn để dùng điểm phát sóng thay thế.</string>
     <string name="connection_issue_banner_hotspot_config">Thiết bị này không chia sẻ tên và mật khẩu điểm phát sóng với ứng dụng. Nhấn để nhập thủ công.</string>

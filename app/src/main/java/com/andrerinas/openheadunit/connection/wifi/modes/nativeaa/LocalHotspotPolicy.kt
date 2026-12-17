@@ -41,11 +41,35 @@ object LocalHotspotPolicy {
     fun showsUseSystemRow(sdkInt: Int, mode: WifiLauncherMode, transport: NativeStrategy): Boolean =
         sdkInt >= MIN_SDK && mode == WifiLauncherMode.NATIVE && transport == NativeStrategy.HOTSPOT
 
+    /** Up to Android 9 the platform brings every local-only hotspot up on 2.4 GHz. */
+    const val LAST_24GHZ_ONLY_SDK = 28
+
+    /**
+     * Whether the system hotspot is to be used after the user picked [band]. An app cannot name a band
+     * in `startLocalOnlyHotspot`, so 5 GHz needs the unit's own hotspot, which runs on the band set in
+     * the unit's settings. 2.4 GHz is what the local one always is up to [LAST_24GHZ_ONLY_SDK]; above
+     * that, and for automatic, the source stays what the user had.
+     */
+    fun useSystemAfterBandChoice(sdkInt: Int, band: HotspotBandPreference, useSystemHotspot: Boolean): Boolean =
+        when {
+            sdkInt < MIN_SDK -> useSystemHotspot
+            band == HotspotBandPreference.FORCE_5GHZ -> true
+            band == HotspotBandPreference.FORCE_2_4GHZ && sdkInt <= LAST_24GHZ_ONLY_SDK -> false
+            else -> useSystemHotspot
+        }
+
+    /** The band the row shows. A stored 5 GHz choice does not reach the local source, so it is not shown there. */
+    fun shownBand(sdkInt: Int, source: Source, stored: HotspotBandPreference): HotspotBandPreference = when {
+        source != Source.LOCAL_ONLY || stored != HotspotBandPreference.FORCE_5GHZ -> stored
+        sdkInt <= LAST_24GHZ_ONLY_SDK -> HotspotBandPreference.FORCE_2_4GHZ
+        else -> HotspotBandPreference.AUTO
+    }
+
     /** Stable ids of the Native Hotspot rows that do nothing on the local source. */
     fun hiddenNativeRows(source: Source): Set<String> =
         if (source == Source.LOCAL_ONLY) {
             setOf(
-                "autoEnableHotspot", "hotspotBand", "fiveGhzChannel", "hotspotSsidOverride",
+                "autoEnableHotspot", "fiveGhzChannel", "hotspotSsidOverride",
                 "hotspotPasswordOverride", "hotspotInterfaceOverride", "projectionSetupQr",
             )
         } else {

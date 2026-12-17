@@ -1446,7 +1446,7 @@ class SettingsFragment : Fragment() {
                 // belongs here. It used to render only on mode 1 and mode 2 strategy 4, which left
                 // the setting governing this route unreachable from the screen that selects it.
                 if ("autoEnableHotspot" !in hiddenRows) addHotspotToggle(items)
-                if ("hotspotBand" !in hiddenRows) addHotspotBandSetting(items)
+                addHotspotBandSetting(items, picksSource = Build.VERSION.SDK_INT >= LocalHotspotPolicy.MIN_SDK)
                 if ("fiveGhzChannel" !in hiddenRows && pendingHotspotBandPreference() != HotspotBandPreference.FORCE_2_4GHZ) {
                     addFiveGhzChannelSetting(items)
                 }
@@ -5542,25 +5542,53 @@ class SettingsFragment : Fragment() {
      * wireless mode 2 strategy 4. Deliberately not offered where nothing calls
      * HotspotManager.setHotspotEnabled(), since a control that changes nothing is worse than none.
      */
-    private fun addHotspotBandSetting(items: MutableList<SettingItem>) {
+    private fun addHotspotBandSetting(items: MutableList<SettingItem>, picksSource: Boolean = false) {
+        val shown = if (picksSource) {
+            LocalHotspotPolicy.shownBand(Build.VERSION.SDK_INT, pendingHotspotSource(), pendingHotspotBandPreference())
+        } else {
+            pendingHotspotBandPreference()
+        }
         items.add(SettingItem.SegmentedButtonSettingEntry(
             stableId = "hotspotBand",
             nameResId = R.string.hotspot_band,
-            helpResId = R.string.hotspot_band_hint,
+            helpResId = if (picksSource) R.string.hotspot_band_source_hint else R.string.hotspot_band_hint,
             options = listOf(
                 getString(R.string.hotspot_band_auto),
                 getString(R.string.hotspot_band_5ghz),
                 getString(R.string.hotspot_band_24ghz)
             ),
-            selectedIndex = (pendingHotspotBand ?: 0).coerceIn(0, 2),
+            selectedIndex = shown.ordinal,
             onOptionSelected = { index ->
                 pendingHotspotBand = index
+                val sourceChanged = picksSource && applyHotspotSourceForBand()
                 checkChanges()
                 updateSettingsList()
-                // No credentials preflight here, unlike the transport button above: the band
-                // changes what we ask the radio for, not what this unit can tell a phone.
+                // The band alone needs no credentials preflight: it changes what we ask the radio
+                // for, not what this unit can tell a phone. A changed source does change that.
+                if (sourceChanged) onHotspotSourceChangedByBand()
             }
         ))
+    }
+
+    /** Moves "Use the system hotspot" to the source that can run on the picked band. True when it moved. */
+    private fun applyHotspotSourceForBand(): Boolean {
+        val before = pendingUseSystemHotspot ?: settings.useSystemHotspot
+        val after = LocalHotspotPolicy.useSystemAfterBandChoice(
+            Build.VERSION.SDK_INT, pendingHotspotBandPreference(), before
+        )
+        pendingUseSystemHotspot = after
+        // The local hotspot started by itself. Keep that when the choice moves to the system one.
+        if (after && !before) pendingAutoEnableHotspot = true
+        return before != after
+    }
+
+    /** One dialog at a time: the start permission first, else what the new source still needs. */
+    private fun onHotspotSourceChangedByBand() {
+        if (pendingUseSystemHotspot == true && !AppPermissions.isWriteSettingsGranted(requireContext())) {
+            showPermissionDialog()
+        } else {
+            runCredentialsPreflight()
+        }
     }
 
     private fun addHotspotToggle(items: MutableList<SettingItem>) {

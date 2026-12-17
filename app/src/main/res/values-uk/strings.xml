@@ -947,7 +947,7 @@
     <string name="carplay_native_import_local_confirm">Імпортувати</string>
     <string name="carplay_native_import_local_none_selected">Виберіть принаймні один файл</string>
     <string name="carplay_native_import_other_picker">Інший файловий менеджер</string>
-    <string name="carplay_native_import_local_empty">Файли сертифіката або ключа (.pem, .crt, .cer, .key, .der, .p7b) не знайдено у Завантаженнях, Документах або папці застосунку.\n\nСкопіюйте файли сюди:\n%1$s\n\nі спробуйте ще раз.</string>
+    <string name="carplay_native_import_local_empty">Файли сертифіката або ключа (.pem, .crt, .cer, .key, .der, .p7b, .pk8) не знайдено у Завантаженнях, Документах або папці застосунку.\n\nСкопіюйте файли сюди:\n%1$s\n\nі спробуйте ще раз.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Поточна яскравість: %d / 255</string>
@@ -1402,6 +1402,7 @@
     <string name="hotspot_band_5ghz">Лише 5 ГГц</string>
     <string name="hotspot_band_24ghz">Лише 2,4 ГГц</string>
     <string name="hotspot_band_hint">У режимі «Авто» запитується діапазон 5 ГГц, а за потреби використовується 2,4 ГГц. Діапазон 2,4 ГГц надійно працює до 720p, тому 5 ГГц варто вибирати лише для вищої роздільності.</string>
+    <string name="hotspot_band_source_hint">Режим «Лише 5 ГГц» використовує точку доступу цього пристрою: Android не дає додатку вибрати діапазон точки доступу, яку він запускає сам. Виберіть для неї 5 ГГц у налаштуваннях пристрою та введіть нижче її назву й пароль.</string>
     <string name="wifi_direct_band">Діапазон Wi-Fi Direct</string>
     <string name="wifi_direct_band_auto">Авто</string>
     <string name="wifi_direct_band_5ghz">Лише 5 ГГц</string>
@@ -1419,7 +1420,7 @@
     <string name="connection_issue_banner_local_hotspot">Цей пристрій не зміг запустити власну точку доступу, тому телефону не було до чого підключатися. Торкніться, щоб увімкнути параметр «Використовувати точку доступу системи».</string>
     <string name="use_system_hotspot">Використовувати точку доступу системи</string>
     <string name="use_system_hotspot_summary">Вимкнено: додаток запускає власну точку доступу, налаштування не потрібне.</string>
-    <string name="use_system_hotspot_help">Вимкнено: в Android 8 і новіших додаток запускає власну локальну точку доступу, і налаштовувати нічого не потрібно. Рядки назви, пароля, інтерфейсу, діапазону й каналу тоді ні на що не впливають, тому вони приховані. Ваші значення залишаються збереженими. Увімкнено: додаток використовує точку доступу цього пристрою, як раніше, а назву, пароль та інтерфейс можна задати вручну.</string>
+    <string name="use_system_hotspot_help">Вимкнено: в Android 8 і новіших додаток запускає власну локальну точку доступу, і налаштовувати нічого не потрібно. Рядки назви, пароля, інтерфейсу й каналу тоді ні на що не впливають, тому вони приховані. Ваші значення залишаються збереженими. Увімкнено: додаток використовує точку доступу цього пристрою, як раніше, а назву, пароль та інтерфейс можна задати вручну.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Цей пристрій не зміг створити мережу Wi-Fi Direct для телефона. Спробуйте відключити його від іншої мережі Wi-Fi або торкніться, щоб натомість використати точку доступу.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Інший додаток постійно вимикає Wi-Fi Direct, зазвичай це попередньо встановлений додаток для проекції, як-от ZLink або CarLife. Вимкніть його або торкніться, щоб натомість використати точку доступу.</string>
     <string name="connection_issue_banner_hotspot_config">Цей пристрій не передає додатку назву й пароль точки доступу. Торкніться, щоб ввести їх вручну.</string>

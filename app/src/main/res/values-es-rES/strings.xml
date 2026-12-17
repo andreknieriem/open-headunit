@@ -919,7 +919,7 @@
     <string name="carplay_native_import_local_confirm">Importar</string>
     <string name="carplay_native_import_local_none_selected">Selecciona al menos un archivo</string>
     <string name="carplay_native_import_other_picker">Otra app de archivos</string>
-    <string name="carplay_native_import_local_empty">No se encontraron archivos de certificado o clave (.pem, .crt, .cer, .key, .der, .p7b) en Descargas, Documentos ni en la carpeta de la app.\n\nCopia tus archivos en:\n%1$s\n\ne inténtalo de nuevo.</string>
+    <string name="carplay_native_import_local_empty">No se encontraron archivos de certificado o clave (.pem, .crt, .cer, .key, .der, .p7b, .pk8) en Descargas, Documentos ni en la carpeta de la app.\n\nCopia tus archivos en:\n%1$s\n\ne inténtalo de nuevo.</string>
 
     <!-- Brightness reading (night mode) -->
     <string name="current_brightness_reading">Brillo actual: %d / 255</string>
@@ -1384,6 +1384,7 @@
     <string name="hotspot_band_5ghz">Solo 5 GHz</string>
     <string name="hotspot_band_24ghz">Solo 2.4 GHz</string>
     <string name="hotspot_band_hint">Automático pide 5 GHz y, si no es posible, usa 2,4 GHz. 2,4 GHz es fiable hasta 720p, así que elige solo 5 GHz para resoluciones superiores.</string>
+    <string name="hotspot_band_source_hint">Solo 5 GHz usa el punto de acceso de esta unidad, porque Android no deja que una app elija la banda del punto de acceso que inicia ella misma. Ponlo en 5 GHz en los ajustes de la unidad e introduce abajo su nombre y contraseña.</string>
     <string name="wifi_direct_band">Banda de Wi-Fi Direct</string>
     <string name="wifi_direct_band_auto">Automático</string>
     <string name="wifi_direct_band_5ghz">Solo 5 GHz</string>
@@ -1401,7 +1402,7 @@
     <string name="connection_issue_banner_local_hotspot">Esta unidad no ha podido iniciar su propio punto de acceso, así que tu teléfono no tenía ninguna red a la que unirse. Toca para activar «Usar el punto de acceso del sistema».</string>
     <string name="use_system_hotspot">Usar el punto de acceso del sistema</string>
     <string name="use_system_hotspot_summary">Desactivado: la app inicia su propio punto de acceso y no necesita configuración.</string>
-    <string name="use_system_hotspot_help">Desactivado: en Android 8 y posteriores, la app inicia su propio punto de acceso local y no hay que configurar nada. Las filas de nombre, contraseña, interfaz, banda y canal no sirven entonces para nada, así que se ocultan. Tus valores siguen guardados. Activado: la app usa el punto de acceso de esta unidad como antes, y puedes indicar el nombre, la contraseña y la interfaz a mano.</string>
+    <string name="use_system_hotspot_help">Desactivado: en Android 8 y posteriores, la app inicia su propio punto de acceso local y no hay que configurar nada. Las filas de nombre, contraseña, interfaz y canal no sirven entonces para nada, así que se ocultan. Tus valores siguen guardados. Activado: la app usa el punto de acceso de esta unidad como antes, y puedes indicar el nombre, la contraseña y la interfaz a mano.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Esta unidad no pudo crear la red WiFi Direct para tu teléfono. Prueba a desconectarla de otra red WiFi, o toca para usar su punto de acceso.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Otra app sigue apagando WiFi Direct, normalmente una app de proyección preinstalada como ZLink o CarLife. Desactívala, o toca para usar el punto de acceso.</string>
     <string name="connection_issue_banner_hotspot_config">Esta unidad no comparte con la app el nombre ni la contraseña de su punto de acceso. Toca para introducirlos a mano.</string>

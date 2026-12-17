@@ -927,7 +927,7 @@
     <string name="carplay_native_import_local_confirm">インポート</string>
     <string name="carplay_native_import_local_none_selected">少なくとも1つのファイルを選択してください</string>
     <string name="carplay_native_import_other_picker">他のファイルアプリ</string>
-    <string name="carplay_native_import_local_empty">Download、Documents、またはアプリフォルダに証明書・鍵ファイル (.pem, .crt, .cer, .key, .der, .p7b) が見つかりませんでした。\n\nファイルを以下にコピーしてください:\n%1$s\n\nその後もう一度お試しください。</string>
+    <string name="carplay_native_import_local_empty">Download、Documents、またはアプリフォルダに証明書・鍵ファイル (.pem, .crt, .cer, .key, .der, .p7b, .pk8) が見つかりませんでした。\n\nファイルを以下にコピーしてください:\n%1$s\n\nその後もう一度お試しください。</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">現在の明るさ: %d / 255</string>
@@ -1375,6 +1375,7 @@
     <string name="hotspot_band_5ghz">5GHzのみ</string>
     <string name="hotspot_band_24ghz">2.4GHzのみ</string>
     <string name="hotspot_band_hint">「自動」は5GHzを要求し、使えない場合は2.4GHzに切り替えます。2.4GHzで安定して使えるのは720pまでです。それより高い解像度では「5GHzのみ」を選んでください。</string>
+    <string name="hotspot_band_source_hint">「5GHzのみ」はこの機器のホットスポットを使用します。アプリが自分で起動するホットスポットのバンドは、Android の制限で選べないためです。機器の設定でホットスポットを5GHzにし、下に名前とパスワードを入力してください。</string>
     <string name="wifi_direct_band">WiFi Directの周波数帯</string>
     <string name="wifi_direct_band_auto">自動</string>
     <string name="wifi_direct_band_5ghz">5GHzのみ</string>
@@ -1392,7 +1393,7 @@
     <string name="connection_issue_banner_local_hotspot">この機器は独自のホットスポットを起動できなかったため、スマートフォンが接続するネットワークがありませんでした。タップして「システムのホットスポットを使用」をオンにしてください。</string>
     <string name="use_system_hotspot">システムのホットスポットを使用</string>
     <string name="use_system_hotspot_summary">オフ: アプリが独自のホットスポットを起動します。設定は不要です。</string>
-    <string name="use_system_hotspot_help">オフ: Android 8 以降では、アプリが独自のローカル ホットスポットを起動するため、設定は不要です。この場合、名前、パスワード、インターフェース、バンド、チャンネルの行は機能しないので非表示になります。入力済みの値は保存されたままです。オン: 従来どおりこの機器のホットスポットを使用します。名前、パスワード、インターフェースを手動で設定できます。</string>
+    <string name="use_system_hotspot_help">オフ: Android 8 以降では、アプリが独自のローカル ホットスポットを起動するため、設定は不要です。この場合、名前、パスワード、インターフェース、チャンネルの行は機能しないので非表示になります。入力済みの値は保存されたままです。オン: 従来どおりこの機器のホットスポットを使用します。名前、パスワード、インターフェースを手動で設定できます。</string>
     <string name="connection_issue_banner_wifi_direct_refused">この機器はスマートフォン用のWiFi Directネットワークを作成できませんでした。他のWiFiから切断してみるか、タップして代わりにホットスポットを使用してください。</string>
     <string name="connection_issue_banner_wifi_direct_cycled">別のアプリがWiFi Directを繰り返しオフにしています。多くの場合、ZLinkやCarLifeなどのプリインストールされたミラーリングアプリが原因です。無効にするか、タップして代わりにホットスポットを使用してください。</string>
     <string name="connection_issue_banner_hotspot_config">この機器はホットスポット名とパスワードをアプリと共有しません。タップして手動で入力してください。</string>

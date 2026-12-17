@@ -944,6 +944,11 @@ Open Headunit предоставляется «как есть» без каки
     <string name="carplay_native_import_corrupt">Файл повреждён или обрезан</string>
     <string name="carplay_native_import_wrong_format">Нужны файлы с сертификатом PKCS#7 и незашифрованным ключом PKCS#8 (P-256 или RSA) в формате DER или PEM</string>
     <string name="carplay_native_import_no_picker">На этом устройстве нет выбора файлов</string>
+    <string name="carplay_native_import_local_title">Выберите сертификат и ключ</string>
+    <string name="carplay_native_import_local_confirm">Импортировать</string>
+    <string name="carplay_native_import_local_none_selected">Выберите хотя бы один файл</string>
+    <string name="carplay_native_import_other_picker">Другой файловый менеджер</string>
+    <string name="carplay_native_import_local_empty">Файлы сертификата или ключа (.pem, .crt, .cer, .key, .der, .p7b) не найдены в Загрузках, Документах или папке приложения.\n\nСкопируйте файлы в:\n%1$s\n\nи попробуйте снова.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Текущая яркость: %d / 255</string>

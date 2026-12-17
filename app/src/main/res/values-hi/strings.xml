@@ -1616,6 +1616,11 @@
     <string name="carplay_native_import_corrupt">फ़ाइल खराब या अधूरी है</string>
     <string name="carplay_native_import_wrong_format">फ़ाइलों में PKCS#7 सर्टिफ़िकेट और DER या PEM फ़ॉर्मैट में बिना एन्क्रिप्ट की गई PKCS#8 कुंजी (P-256 या RSA) होनी चाहिए</string>
     <string name="carplay_native_import_no_picker">इस यूनिट में फ़ाइल चुनने की सुविधा नहीं है</string>
+    <string name="carplay_native_import_local_title">प्रमाणपत्र और कुंजी चुनें</string>
+    <string name="carplay_native_import_local_confirm">आयात करें</string>
+    <string name="carplay_native_import_local_none_selected">कम से कम एक फ़ाइल चुनें</string>
+    <string name="carplay_native_import_other_picker">अन्य फ़ाइल ऐप</string>
+    <string name="carplay_native_import_local_empty">Download, Documents या ऐप फ़ोल्डर में कोई प्रमाणपत्र या कुंजी फ़ाइल (.pem, .crt, .cer, .key, .der, .p7b) नहीं मिली।\n\nअपनी फ़ाइलें यहाँ कॉपी करें:\n%1$s\n\nऔर पुनः प्रयास करें।</string>
     <string name="use_libusb">नेटिव यूएसबी ड्राइवर इस्तेमाल करें</string>
     <string name="use_libusb_description">संचार के लिए libusb इस्तेमाल करें। Android का मानक यूएसबी API इस्तेमाल करने के लिए इसे बंद करें।</string>
     <string name="use_libusb_help">फ़ोन से केबल कनेक्शन के लिए Android के USB सिस्टम की जगह ऐप की अपनी USB लाइब्रेरी इस्तेमाल करता है। इसे बंद रखें। इसे तभी चालू करें जब USB पर फ़ोन मिल जाए लेकिन Android Auto शुरू न हो। वायरलेस कनेक्शन पर इसका कोई असर नहीं होता।</string>

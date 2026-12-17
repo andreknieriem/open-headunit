@@ -1814,6 +1814,11 @@
     <string name="carplay_native_import_corrupt">The file is damaged or cut</string>
     <string name="carplay_native_import_wrong_format">The files need a PKCS#7 certificate and an unencrypted PKCS#8 key, P-256 or RSA, in DER or PEM form</string>
     <string name="carplay_native_import_no_picker">This unit has no file picker</string>
+    <string name="carplay_native_import_local_title">Select certificate and key</string>
+    <string name="carplay_native_import_local_confirm">Import</string>
+    <string name="carplay_native_import_local_none_selected">Select at least one file</string>
+    <string name="carplay_native_import_other_picker">Other file app</string>
+    <string name="carplay_native_import_local_empty">No certificate or key files (.pem, .crt, .cer, .key, .der, .p7b) were found in Download, Documents, or the app folder.\n\nCopy your files into:\n%1$s\n\nand try again.</string>
     <string name="use_libusb">Use Native USB Driver</string>
     <string name="use_libusb_description">Use libusb for communication. Disable to use Android\'s standard USB API.</string>
     <string name="use_libusb_help">Uses the app\'s own USB library instead of the Android USB system for the cable connection to the phone. Leave it off. Turn it on only if a phone on USB is found but Android Auto does not start. It changes nothing for a wireless connection.</string>

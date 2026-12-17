@@ -923,6 +923,11 @@
     <string name="carplay_native_import_corrupt">ファイルが破損しているか、途中で切れています</string>
     <string name="carplay_native_import_wrong_format">PKCS#7証明書と、暗号化されていないPKCS#8鍵(P-256またはRSA)をDERまたはPEM形式で含むファイルが必要です</string>
     <string name="carplay_native_import_no_picker">このユニットにはファイル選択機能がありません</string>
+    <string name="carplay_native_import_local_title">証明書と鍵を選択</string>
+    <string name="carplay_native_import_local_confirm">インポート</string>
+    <string name="carplay_native_import_local_none_selected">少なくとも1つのファイルを選択してください</string>
+    <string name="carplay_native_import_other_picker">他のファイルアプリ</string>
+    <string name="carplay_native_import_local_empty">Download、Documents、またはアプリフォルダに証明書・鍵ファイル (.pem, .crt, .cer, .key, .der, .p7b) が見つかりませんでした。\n\nファイルを以下にコピーしてください:\n%1$s\n\nその後もう一度お試しください。</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">現在の明るさ: %d / 255</string>

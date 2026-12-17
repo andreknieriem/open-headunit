@@ -954,6 +954,11 @@
     <string name="carplay_native_import_corrupt">A fájl sérült vagy csonka</string>
     <string name="carplay_native_import_wrong_format">A fájloknak PKCS#7 tanúsítványt és titkosítatlan PKCS#8 kulcsot (P-256 vagy RSA) kell tartalmazniuk DER vagy PEM formátumban</string>
     <string name="carplay_native_import_no_picker">Ezen az egységen nincs fájlválasztó</string>
+    <string name="carplay_native_import_local_title">Tanúsítvány és kulcs kiválasztása</string>
+    <string name="carplay_native_import_local_confirm">Importálás</string>
+    <string name="carplay_native_import_local_none_selected">Válassz legalább egy fájlt</string>
+    <string name="carplay_native_import_other_picker">Másik fájlkezelő</string>
+    <string name="carplay_native_import_local_empty">Nem található tanúsítvány- vagy kulcsfájl (.pem, .crt, .cer, .key, .der, .p7b) a Letöltések, Dokumentumok vagy az alkalmazás mappájában.\n\nMásold a fájlokat ide:\n%1$s\n\nés próbáld újra.</string>
     <!-- Native USB Driver -->
     <string name="use_libusb">Natív USB-illesztőprogram használata</string>
     <string name="use_libusb_description">Libusb használata a kommunikációhoz. Kapcsolja ki az Android szabványos USB API-jának használatához.</string>

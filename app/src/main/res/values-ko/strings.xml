@@ -970,6 +970,11 @@
     <string name="carplay_native_import_corrupt">파일이 손상되었거나 잘렸습니다</string>
     <string name="carplay_native_import_wrong_format">PKCS#7 인증서와 암호화되지 않은 PKCS#8 키(P-256 또는 RSA)가 DER 또는 PEM 형식으로 들어 있는 파일이 필요합니다</string>
     <string name="carplay_native_import_no_picker">이 유닛에는 파일 선택기가 없습니다</string>
+    <string name="carplay_native_import_local_title">인증서 및 키 선택</string>
+    <string name="carplay_native_import_local_confirm">가져오기</string>
+    <string name="carplay_native_import_local_none_selected">파일을 하나 이상 선택하세요</string>
+    <string name="carplay_native_import_other_picker">다른 파일 앱</string>
+    <string name="carplay_native_import_local_empty">Download, Documents 또는 앱 폴더에서 인증서나 키 파일(.pem, .crt, .cer, .key, .der, .p7b)을 찾을 수 없습니다.\n\n파일을 다음 위치에 복사한 뒤:\n%1$s\n\n다시 시도하세요.</string>
     <string name="use_libusb">네이티브 USB 드라이버 사용</string>
     <string name="use_libusb_description">USB 통신에 libusb를 사용합니다. 이 기능을 사용 중지하면 Android의 표준 USB API를 사용합니다.</string>
     <string name="use_libusb_help">휴대전화와의 케이블 연결에 Android USB 시스템 대신 앱 자체 USB 라이브러리를 사용합니다. 사용 중지 상태로 두세요. USB로 연결된 휴대전화는 인식되는데 Android Auto가 시작되지 않을 때만 사용 설정하세요. 무선 연결에는 영향이 없습니다.</string>

@@ -915,6 +915,11 @@
     <string name="carplay_native_import_corrupt">O arquivo está corrompido ou incompleto</string>
     <string name="carplay_native_import_wrong_format">Os arquivos precisam de um certificado PKCS#7 e uma chave PKCS#8 sem criptografia, P-256 ou RSA, no formato DER ou PEM</string>
     <string name="carplay_native_import_no_picker">Esta unidade não tem seletor de arquivos</string>
+    <string name="carplay_native_import_local_title">Selecionar certificado e chave</string>
+    <string name="carplay_native_import_local_confirm">Importar</string>
+    <string name="carplay_native_import_local_none_selected">Selecione pelo menos um arquivo</string>
+    <string name="carplay_native_import_other_picker">Outro app de arquivos</string>
+    <string name="carplay_native_import_local_empty">Nenhum arquivo de certificado ou chave (.pem, .crt, .cer, .key, .der, .p7b) encontrado em Download, Documentos ou na pasta do app.\n\nCopie seus arquivos para:\n%1$s\n\ne tente novamente.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Brilho atual: %d / 255</string>

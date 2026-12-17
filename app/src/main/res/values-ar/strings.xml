@@ -914,6 +914,11 @@
     <string name="carplay_native_import_corrupt">الملف تالف أو مقطوع</string>
     <string name="carplay_native_import_wrong_format">يتطلب الملفان شهادة PKCS#7 ومفتاح PKCS#8 غير مشفّر من نوع P-256 أو RSA بصيغة DER أو PEM</string>
     <string name="carplay_native_import_no_picker">لا يحتوي هذا الجهاز على أداة اختيار الملفات</string>
+    <string name="carplay_native_import_local_title">اختر الشهادة والمفتاح</string>
+    <string name="carplay_native_import_local_confirm">استيراد</string>
+    <string name="carplay_native_import_local_none_selected">اختر ملفاً واحداً على الأقل</string>
+    <string name="carplay_native_import_other_picker">تطبيق ملفات آخر</string>
+    <string name="carplay_native_import_local_empty">لم يتم العثور على ملفات شهادة أو مفتاح (.pem, .crt, .cer, .key, .der, .p7b) في التنزيلات أو المستندات أو مجلد التطبيق.\n\nانسخ ملفاتك إلى:\n%1$s\n\nثم أعد المحاولة.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">السطوع الحالي: %d / 255</string>

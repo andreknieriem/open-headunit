@@ -888,6 +888,11 @@
     <string name="carplay_native_import_corrupt">Dosya bozuk veya yarım</string>
     <string name="carplay_native_import_wrong_format">Dosyalarda bir PKCS#7 sertifikası ve DER veya PEM biçiminde şifrelenmemiş bir PKCS#8 anahtarı (P-256 veya RSA) olmalı</string>
     <string name="carplay_native_import_no_picker">Bu ünitede dosya seçici yok</string>
+    <string name="carplay_native_import_local_title">Sertifika ve anahtarı seçin</string>
+    <string name="carplay_native_import_local_confirm">İçe aktar</string>
+    <string name="carplay_native_import_local_none_selected">En az bir dosya seçin</string>
+    <string name="carplay_native_import_other_picker">Başka dosya uygulaması</string>
+    <string name="carplay_native_import_local_empty">İndirilenler, Belgeler veya uygulama klasöründe sertifika ya da anahtar dosyası (.pem, .crt, .cer, .key, .der, .p7b) bulunamadı.\n\nDosyalarınızı şuraya kopyalayın:\n%1$s\n\nve tekrar deneyin.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Geçerli parlaklık: %d / 255</string>

@@ -1618,6 +1618,11 @@
     <string name="carplay_native_import_corrupt">File rusak atau terpotong</string>
     <string name="carplay_native_import_wrong_format">File harus berisi sertifikat PKCS#7 dan kunci PKCS#8 tanpa enkripsi, P-256 atau RSA, dalam format DER atau PEM</string>
     <string name="carplay_native_import_no_picker">Unit ini tidak memiliki pemilih file</string>
+    <string name="carplay_native_import_local_title">Pilih sertifikat dan kunci</string>
+    <string name="carplay_native_import_local_confirm">Impor</string>
+    <string name="carplay_native_import_local_none_selected">Pilih setidaknya satu file</string>
+    <string name="carplay_native_import_other_picker">Aplikasi file lain</string>
+    <string name="carplay_native_import_local_empty">Tidak ditemukan file sertifikat atau kunci (.pem, .crt, .cer, .key, .der, .p7b) di Download, Documents, atau folder aplikasi.\n\nSalin file Anda ke:\n%1$s\n\nlalu coba lagi.</string>
     <string name="use_libusb">Gunakan Driver USB Asli</string>
     <string name="use_libusb_description">Gunakan libusb untuk komunikasi. Nonaktifkan untuk menggunakan API USB standar Android.</string>
     <string name="use_libusb_help">Memakai pustaka USB milik aplikasi, bukan sistem USB Android, untuk koneksi kabel ke ponsel. Biarkan nonaktif. Aktifkan hanya jika ponsel di USB terdeteksi tetapi Android Auto tidak mulai. Tidak mengubah apa pun pada koneksi nirkabel.</string>

@@ -52,6 +52,8 @@ class WppTcpExchangeContractTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val tlsFactory = mock(SSLSocketFactory::class.java)
     private val peer: InetAddress = InetAddress.getLoopbackAddress()
+    private val gates = AtomicBoolean(false)
+    private val admits = AtomicBoolean(false)
 
     private val callbacks = object : WppTcpServer.Callbacks {
         override fun credentials() = published.get()
@@ -64,6 +66,8 @@ class WppTcpExchangeContractTest {
         override fun retiringNetworkName(): String? = null
         override fun noteEndpointRetired() {}
         override fun noteEndpointAdvertised(credentials: NativeNetworkCredentials) {}
+        override fun gatesOnPick() = gates.get()
+        override fun admitsPhone(btAddress: String?, peerIp: String?) = admits.get() && !btAddress.isNullOrEmpty()
     }
 
     /**
@@ -202,6 +206,112 @@ class WppTcpExchangeContractTest {
         clock.addAndGet(NativeHandoffPolicy.MAX_SETTLE_MS + 1_000L)
         phone.expectClosedWithout(WppMessageType.INFO_RESPONSE)
         awaitNoReservations()
+    }
+
+    // --- "Always": an unpicked phone is held ---
+
+    private fun versionResponse(address: String? = "AA:BB:CC:DD:EE:01"): ByteArray {
+        val response = Wireless.WifiVersionResponse.newBuilder().setMajor(1).setMinor(7).setStatus(0)
+        if (address != null) {
+            response.setDeviceInfo(Wireless.WppWifiDeviceInfo.newBuilder().setBluetoothAddress(address))
+        }
+        return response.build().toByteArray()
+    }
+
+    /** Ping is a read-loop barrier: every earlier frame has been handled when the reply arrives. */
+    private fun Phone.barrier() {
+        send(WppMessageType.PING_REQUEST)
+        expect(WppMessageType.PING_RESPONSE)
+    }
+
+    private suspend fun Phone.assertHeldSilently() {
+        delay(800)
+        assertTrue("a held phone hears nothing", frames.isEmpty())
+        assertEquals("the socket stays open", 1L, closed.count)
+    }
+
+    @Test fun `an unpicked phone hears nothing after Type 5 and no rejection`() = runBlocking {
+        gates.set(true)
+        server.start()
+        val phone = dial()
+        phone.expect(WppMessageType.VERSION_REQUEST)
+        phone.send(WppMessageType.VERSION_RESPONSE, versionResponse())
+        phone.barrier()
+        clock.addAndGet(WppHandshakeSession.VERSION_RESPONSE_TIMEOUT_MS + WppHandshakeSession.INFO_REQUEST_TIMEOUT_MS)
+        phone.assertHeldSilently()
+    }
+
+    @Test fun `a held phone gets Type 1 once it is picked`() = runBlocking {
+        gates.set(true)
+        server.start()
+        val phone = dial()
+        phone.expect(WppMessageType.VERSION_REQUEST)
+        phone.send(WppMessageType.VERSION_RESPONSE, versionResponse())
+        phone.barrier()
+        phone.assertHeldSilently()
+        admits.set(true)
+        assertEquals(stable.ip, Wireless.WifiStartRequest.parseFrom(phone.expect(WppMessageType.START_REQUEST)).ipAddress)
+    }
+
+    @Test fun `a held phone whose Type 5 says -8 is not failed and gets Type 1 once picked`() = runBlocking {
+        // The gate (Picked) and the refused-channel record both act on the same Type 5.
+        gates.set(true)
+        server.start()
+        val phone = dial()
+        phone.expect(WppMessageType.VERSION_REQUEST)
+        val refused = Wireless.WifiVersionResponse.parseFrom(versionResponse()).toBuilder().setStatus(-8).build()
+        phone.send(WppMessageType.VERSION_RESPONSE, refused.toByteArray())
+        phone.barrier()
+        phone.assertHeldSilently()
+        admits.set(true)
+        assertEquals(stable.ip, Wireless.WifiStartRequest.parseFrom(phone.expect(WppMessageType.START_REQUEST)).ipAddress)
+    }
+
+    @Test fun `a phone that never answers Type 4 is held past the version timeout`() = runBlocking {
+        gates.set(true)
+        server.start()
+        val phone = dial()
+        phone.expect(WppMessageType.VERSION_REQUEST)
+        clock.addAndGet(WppHandshakeSession.VERSION_RESPONSE_TIMEOUT_MS + 1_000L)
+        delay(600)
+        phone.barrier()
+        clock.addAndGet(WppHandshakeSession.INFO_REQUEST_TIMEOUT_MS)
+        phone.assertHeldSilently()
+    }
+
+    @Test fun `a phone that sends type 2 before type 5 gets no Type 1 and no Type 3 while unpicked`() = runBlocking {
+        gates.set(true)
+        server.start()
+        val phone = dial()
+        phone.expect(WppMessageType.VERSION_REQUEST)
+        phone.send(WppMessageType.INFO_REQUEST)
+        phone.barrier()
+        clock.addAndGet(WppHandshakeSession.VERSION_RESPONSE_TIMEOUT_MS + WppHandshakeSession.INFO_REQUEST_TIMEOUT_MS)
+        phone.assertHeldSilently()
+    }
+
+    @Test fun `a held exchange closes after PICK_HOLD_MS and the same IP can dial again`() = runBlocking {
+        gates.set(true)
+        server.start()
+        val phone = dial()
+        phone.expect(WppMessageType.VERSION_REQUEST)
+        phone.send(WppMessageType.VERSION_RESPONSE, versionResponse())
+        phone.barrier()
+        clock.addAndGet(WppHandshakeSession.PICK_HOLD_MS + 1_000L)
+        phone.expectClosedWithout(WppMessageType.CONNECTION_REJECTION)
+        assertTrue("a plain close sends nothing", phone.frames.isEmpty())
+        awaitNoReservations()
+        dial().expect(WppMessageType.VERSION_REQUEST)
+        Unit
+    }
+
+    @Test fun `an ungated server sends Type 1 after Type 5 as before`() = runBlocking {
+        server.start()
+        val phone = dial()
+        phone.expect(WppMessageType.VERSION_REQUEST)
+        phone.send(WppMessageType.VERSION_RESPONSE, versionResponse())
+        phone.expect(WppMessageType.START_REQUEST)
+        Unit
     }
 
     // --- doubles ---

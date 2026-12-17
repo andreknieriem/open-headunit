@@ -914,6 +914,11 @@
     <string name="carplay_native_import_corrupt">Het bestand is beschadigd of afgekapt</string>
     <string name="carplay_native_import_wrong_format">De bestanden hebben een PKCS#7-certificaat en een niet-versleutelde PKCS#8-sleutel (P-256 of RSA) in DER- of PEM-indeling nodig</string>
     <string name="carplay_native_import_no_picker">Dit apparaat heeft geen bestandskiezer</string>
+    <string name="carplay_native_import_local_title">Certificaat en sleutel selecteren</string>
+    <string name="carplay_native_import_local_confirm">Importeren</string>
+    <string name="carplay_native_import_local_none_selected">Selecteer minstens één bestand</string>
+    <string name="carplay_native_import_other_picker">Andere bestandsapp</string>
+    <string name="carplay_native_import_local_empty">Geen certificaat- of sleutelbestanden (.pem, .crt, .cer, .key, .der, .p7b) gevonden in Download, Documenten of de app-map.\n\nKopieer je bestanden naar:\n%1$s\n\nen probeer het opnieuw.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Huidige helderheid: %d / 255</string>

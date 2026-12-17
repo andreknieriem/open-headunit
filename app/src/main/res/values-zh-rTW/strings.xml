@@ -914,6 +914,11 @@
     <string name="carplay_native_import_corrupt">檔案已損毀或不完整</string>
     <string name="carplay_native_import_wrong_format">檔案需要包含 PKCS#7 憑證和未加密的 PKCS#8 金鑰(P-256 或 RSA),格式為 DER 或 PEM</string>
     <string name="carplay_native_import_no_picker">此裝置沒有檔案選擇器</string>
+    <string name="carplay_native_import_local_title">選擇憑證與金鑰</string>
+    <string name="carplay_native_import_local_confirm">匯入</string>
+    <string name="carplay_native_import_local_none_selected">請至少選擇一個檔案</string>
+    <string name="carplay_native_import_other_picker">其他檔案應用程式</string>
+    <string name="carplay_native_import_local_empty">在下載、文件或應用程式資料夾中找不到憑證或金鑰檔案（.pem、.crt、.cer、.key、.der、.p7b）。\n\n請將檔案複製到：\n%1$s\n\n然後再試一次。</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">目前亮度：%d / 255</string>

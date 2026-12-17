@@ -411,6 +411,16 @@ class SettingsFragment : Fragment() {
         if (uris.isNotEmpty()) importCarPlayIdentity(uris)
     }
 
+    private val identityGetContentLauncher = registerForActivityResult(OpenAnyFiles(forceGetContent = true)) { uris ->
+        if (uris.isNotEmpty()) importCarPlayIdentity(uris)
+    }
+
+    private val identityStoragePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        openLocalCarPlayIdentityPicker()
+    }
+
     private var mfiVerdict: MfiChipLocationPolicy.Verdict? = null
     private var carPlayIdentityValid = false
     private var carPlayNativeChecked = false
@@ -4153,11 +4163,46 @@ class SettingsFragment : Fragment() {
     }
 
     private fun launchCarPlayIdentityPicker() {
-        try {
-            identityImportLauncher.launch("*/*")
-        } catch (e: ActivityNotFoundException) {
-            ToastUtils.showToast(requireContext(), getString(R.string.carplay_native_import_no_picker), Toast.LENGTH_LONG, force = true)
+        val ctx = requireContext()
+        val strategy = com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalFiles.chooseStrategy(
+            Build.VERSION.SDK_INT,
+            com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalFiles.canResolveOpenDocument(ctx),
+        )
+        if (strategy == com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalFiles.PickerStrategy.OPEN_DOCUMENT) {
+            try {
+                identityImportLauncher.launch("*/*")
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Fall through to the built-in local folder picker.
+            }
         }
+        launchCarPlayIdentityLocalFallback()
+    }
+
+    private fun launchCarPlayIdentityLocalFallback() {
+        val ctx = requireContext()
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.M..Build.VERSION_CODES.S_V2 &&
+            ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) {
+            identityStoragePermissionLauncher.launch(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+        } else {
+            openLocalCarPlayIdentityPicker()
+        }
+    }
+
+    private fun openLocalCarPlayIdentityPicker() {
+        if (!isAdded) return
+        com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalPickerDialog.show(
+            context = requireContext(),
+            onFilesSelected = { uris -> importCarPlayIdentity(uris) },
+            onTryGetContent = {
+                try {
+                    identityGetContentLauncher.launch("*/*")
+                } catch (_: ActivityNotFoundException) {
+                    ToastUtils.showToast(requireContext(), getString(R.string.carplay_native_import_no_picker), Toast.LENGTH_LONG, force = true)
+                }
+            },
+        )
     }
 
     private fun importCarPlayIdentity(uris: List<Uri>) {
@@ -6113,9 +6158,15 @@ class SettingsFragment : Fragment() {
 }
 
 /** One picker for every API level: `OpenDocument` needs API 19 and `minSdk` is 16. It returns one or more files. */
-internal class OpenAnyFiles : androidx.activity.result.contract.ActivityResultContract<String, List<Uri>>() {
+internal class OpenAnyFiles(
+    private val forceGetContent: Boolean = false,
+) : androidx.activity.result.contract.ActivityResultContract<String, List<Uri>>() {
     override fun createIntent(context: Context, input: String): Intent {
-        val action = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_GET_CONTENT
+        val action = if (!forceGetContent && Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            Intent.ACTION_OPEN_DOCUMENT
+        } else {
+            Intent.ACTION_GET_CONTENT
+        }
         return Intent(action).addCategory(Intent.CATEGORY_OPENABLE).setType(input).apply {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         }

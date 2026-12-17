@@ -921,6 +921,11 @@
     <string name="carplay_native_import_corrupt">Il file è danneggiato o troncato</string>
     <string name="carplay_native_import_wrong_format">I file richiedono un certificato PKCS#7 e una chiave PKCS#8 non cifrata, P-256 o RSA, in formato DER o PEM</string>
     <string name="carplay_native_import_no_picker">Questa unità non ha un selettore di file</string>
+    <string name="carplay_native_import_local_title">Seleziona certificato e chiave</string>
+    <string name="carplay_native_import_local_confirm">Importa</string>
+    <string name="carplay_native_import_local_none_selected">Seleziona almeno un file</string>
+    <string name="carplay_native_import_other_picker">Altra app file</string>
+    <string name="carplay_native_import_local_empty">Nessun file di certificato o chiave (.pem, .crt, .cer, .key, .der, .p7b) trovato in Download, Documenti o nella cartella dell\'app.\n\nCopia i tuoi file in:\n%1$s\n\ne riprova.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Luminosità attuale: %d / 255</string>

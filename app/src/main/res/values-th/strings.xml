@@ -1625,6 +1625,11 @@
     <string name="carplay_native_import_corrupt">ไฟล์เสียหายหรือไม่สมบูรณ์</string>
     <string name="carplay_native_import_wrong_format">ไฟล์ต้องมีใบรับรอง PKCS#7 และคีย์ PKCS#8 ที่ไม่เข้ารหัส (P-256 หรือ RSA) ในรูปแบบ DER หรือ PEM</string>
     <string name="carplay_native_import_no_picker">อุปกรณ์นี้ไม่มีตัวเลือกไฟล์</string>
+    <string name="carplay_native_import_local_title">เลือกใบรับรองและคีย์</string>
+    <string name="carplay_native_import_local_confirm">นำเข้า</string>
+    <string name="carplay_native_import_local_none_selected">เลือกอย่างน้อยหนึ่งไฟล์</string>
+    <string name="carplay_native_import_other_picker">แอปจัดการไฟล์อื่น</string>
+    <string name="carplay_native_import_local_empty">ไม่พบไฟล์ใบรับรองหรือคีย์ (.pem, .crt, .cer, .key, .der, .p7b) ในโฟลเดอร์ Download, Documents หรือโฟลเดอร์แอป\n\nคัดลอกไฟล์ของคุณไปที่:\n%1$s\n\nแล้วลองอีกครั้ง</string>
     <string name="use_libusb">ใช้ไดรเวอร์ USB ดั้งเดิม (Native)</string>
     <string name="use_libusb_description">ใช้ libusb สำหรับการสื่อสาร ปิดใช้งานเพื่อใช้ Android USB API มาตรฐาน</string>
     <string name="use_libusb_help">ใช้ไลบรารี USB ของแอปเองแทนระบบ USB ของ Android สำหรับการเชื่อมต่อสายกับโทรศัพท์ ควรปิดไว้ เปิดเฉพาะเมื่อพบโทรศัพท์ผ่าน USB แต่ Android Auto ไม่เริ่มทำงาน ไม่มีผลกับการเชื่อมต่อไร้สาย</string>

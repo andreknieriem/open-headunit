@@ -986,6 +986,11 @@
     <string name="carplay_native_import_corrupt">Die Datei ist beschädigt oder abgeschnitten</string>
     <string name="carplay_native_import_wrong_format">Die Dateien brauchen ein PKCS#7-Zertifikat und einen unverschlüsselten PKCS#8-Schlüssel (P-256 oder RSA) im DER- oder PEM-Format</string>
     <string name="carplay_native_import_no_picker">Dieses Gerät hat keine Dateiauswahl</string>
+    <string name="carplay_native_import_local_title">Zertifikat und Schlüssel auswählen</string>
+    <string name="carplay_native_import_local_confirm">Importieren</string>
+    <string name="carplay_native_import_local_none_selected">Wähle mindestens eine Datei aus</string>
+    <string name="carplay_native_import_other_picker">Andere Datei-App</string>
+    <string name="carplay_native_import_local_empty">Keine Zertifikats- oder Schlüsseldateien (.pem, .crt, .cer, .key, .der, .p7b) in Download, Dokumente oder dem App-Ordner gefunden.\n\nKopiere deine Dateien in:\n%1$s\n\nund versuche es erneut.</string>
 
     <!-- Brightness, quick settings, key back, backup section -->
     <string name="current_brightness_reading">Aktuelle Helligkeit: %d / 255</string>

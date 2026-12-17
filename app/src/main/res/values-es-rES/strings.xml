@@ -915,6 +915,11 @@
     <string name="carplay_native_import_corrupt">El archivo está dañado o truncado</string>
     <string name="carplay_native_import_wrong_format">Los archivos necesitan un certificado PKCS#7 y una clave PKCS#8 sin cifrar, P-256 o RSA, en formato DER o PEM</string>
     <string name="carplay_native_import_no_picker">Esta unidad no tiene selector de archivos</string>
+    <string name="carplay_native_import_local_title">Seleccionar certificado y clave</string>
+    <string name="carplay_native_import_local_confirm">Importar</string>
+    <string name="carplay_native_import_local_none_selected">Selecciona al menos un archivo</string>
+    <string name="carplay_native_import_other_picker">Otra app de archivos</string>
+    <string name="carplay_native_import_local_empty">No se encontraron archivos de certificado o clave (.pem, .crt, .cer, .key, .der, .p7b) en Descargas, Documentos ni en la carpeta de la app.\n\nCopia tus archivos en:\n%1$s\n\ne inténtalo de nuevo.</string>
 
     <!-- Brightness reading (night mode) -->
     <string name="current_brightness_reading">Brillo actual: %d / 255</string>

@@ -914,6 +914,11 @@
     <string name="carplay_native_import_corrupt">Soubor je poškozený nebo useknutý</string>
     <string name="carplay_native_import_wrong_format">Soubory musí obsahovat certifikát PKCS#7 a nešifrovaný klíč PKCS#8 typu P-256 nebo RSA ve formátu DER nebo PEM</string>
     <string name="carplay_native_import_no_picker">Autorádio nemá výběr souborů</string>
+    <string name="carplay_native_import_local_title">Vybrat certifikát a klíč</string>
+    <string name="carplay_native_import_local_confirm">Importovat</string>
+    <string name="carplay_native_import_local_none_selected">Vyberte alespoň jeden soubor</string>
+    <string name="carplay_native_import_other_picker">Jiná aplikace souborů</string>
+    <string name="carplay_native_import_local_empty">Ve složce Stažené, Dokumenty ani ve složce aplikace nebyly nalezeny žádné soubory certifikátu či klíče (.pem, .crt, .cer, .key, .der, .p7b).\n\nZkopírujte soubory do:\n%1$s\n\na zkuste to znovu.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Aktuální jas: %d / 255</string>

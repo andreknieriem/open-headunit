@@ -1373,6 +1373,7 @@
     <string name="hotspot_band_5ghz">Alleen 5 GHz</string>
     <string name="hotspot_band_24ghz">Alleen 2,4 GHz</string>
     <string name="hotspot_band_hint">Automatisch vraagt om 5 GHz en valt terug op 2,4 GHz. 2,4 GHz werkt betrouwbaar tot 720p, dus kies alleen boven die resolutie voor alleen 5 GHz.</string>
+    <string name="hotspot_band_source_hint">Alleen 5 GHz gebruikt de hotspot van dit apparaat, omdat Android geen app de band laat kiezen van een hotspot die hij zelf start. Zet die hotspot in de instellingen van het apparaat op 5 GHz en vul hieronder de naam en het wachtwoord in.</string>
     <string name="wifi_direct_band">Wi-Fi Direct-band</string>
     <string name="wifi_direct_band_auto">Automatisch</string>
     <string name="wifi_direct_band_5ghz">Alleen 5 GHz</string>
@@ -1390,7 +1391,7 @@
     <string name="connection_issue_banner_local_hotspot">Dit apparaat kon geen eigen hotspot starten, dus je telefoon had geen netwerk om mee te verbinden. Tik om \'Systeemhotspot gebruiken\' aan te zetten.</string>
     <string name="use_system_hotspot">Systeemhotspot gebruiken</string>
     <string name="use_system_hotspot_summary">Uit: de app start een eigen hotspot en heeft geen instelling nodig.</string>
-    <string name="use_system_hotspot_help">Uit: vanaf Android 8 start de app een eigen lokale hotspot en hoef je niets in te stellen. De rijen voor naam, wachtwoord, interface, band en kanaal doen dan niets en zijn verborgen. Je waarden blijven bewaard. Aan: de app gebruikt de hotspot van dit apparaat zoals voorheen, en je kunt naam, wachtwoord en interface handmatig instellen.</string>
+    <string name="use_system_hotspot_help">Uit: vanaf Android 8 start de app een eigen lokale hotspot en hoef je niets in te stellen. De rijen voor naam, wachtwoord, interface en kanaal doen dan niets en zijn verborgen. Je waarden blijven bewaard. Aan: de app gebruikt de hotspot van dit apparaat zoals voorheen, en je kunt naam, wachtwoord en interface handmatig instellen.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Dit apparaat kon geen Wi-Fi Direct-netwerk voor je telefoon aanmaken. Verbreek de verbinding met ander wifi, of tik om in plaats daarvan de hotspot te gebruiken.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Een andere app zet Wi-Fi Direct steeds uit, meestal een vooraf geïnstalleerde projectie-app zoals ZLink of CarLife. Schakel die uit, of tik om in plaats daarvan de hotspot te gebruiken.</string>
     <string name="connection_issue_banner_hotspot_config">Dit apparaat deelt de hotspotnaam en het wachtwoord niet met de app. Tik om ze handmatig in te voeren.</string>

@@ -1369,6 +1369,7 @@
     <string name="hotspot_band_5ghz">Doar 5 GHz</string>
     <string name="hotspot_band_24ghz">Doar 2.4 GHz</string>
     <string name="hotspot_band_hint">Automat solicită 5 GHz și revine la 2,4 GHz dacă este necesar. 2,4 GHz este fiabil până la 720p, așa că alegeți doar 5 GHz pentru rezoluții mai mari.</string>
+    <string name="hotspot_band_source_hint">Doar 5 GHz folosește hotspotul acestei unități, deoarece Android nu permite unei aplicații să aleagă banda hotspotului pe care îl pornește singură. Setați acel hotspot la 5 GHz în setările unității și introduceți mai jos numele și parola.</string>
     <string name="wifi_direct_band">Bandă WiFi Direct</string>
     <string name="wifi_direct_band_auto">Automat</string>
     <string name="wifi_direct_band_5ghz">Doar 5 GHz</string>
@@ -1386,7 +1387,7 @@
     <string name="connection_issue_banner_local_hotspot">Această unitate nu a putut porni propriul hotspot, așa că telefonul nu avea la ce rețea să se conecteze. Atingeți pentru a activa „Folosește hotspotul sistemului”.</string>
     <string name="use_system_hotspot">Folosește hotspotul sistemului</string>
     <string name="use_system_hotspot_summary">Dezactivat: aplicația pornește propriul hotspot și nu necesită configurare.</string>
-    <string name="use_system_hotspot_help">Dezactivat: pe Android 8 și versiuni ulterioare, aplicația pornește propriul hotspot local și nu trebuie configurat nimic. Rândurile pentru nume, parolă, interfață, bandă și canal nu au atunci niciun efect, deci sunt ascunse. Valorile dvs. rămân salvate. Activat: aplicația folosește hotspotul acestei unități ca înainte, iar numele, parola și interfața le puteți seta manual.</string>
+    <string name="use_system_hotspot_help">Dezactivat: pe Android 8 și versiuni ulterioare, aplicația pornește propriul hotspot local și nu trebuie configurat nimic. Rândurile pentru nume, parolă, interfață și canal nu au atunci niciun efect, deci sunt ascunse. Valorile dvs. rămân salvate. Activat: aplicația folosește hotspotul acestei unități ca înainte, iar numele, parola și interfața le puteți seta manual.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Această unitate nu a putut crea rețeaua WiFi Direct pentru telefon. Încercați să o deconectați de la alt WiFi sau atingeți pentru a folosi hotspotul ei.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">O altă aplicație oprește întruna WiFi Direct, de obicei o aplicație de proiecție preinstalată, precum ZLink sau CarLife. Dezactivați-o sau atingeți pentru a folosi hotspotul.</string>
     <string name="connection_issue_banner_hotspot_config">Această unitate nu partajează numele și parola hotspotului cu aplicația. Atingeți pentru a le introduce manual.</string>

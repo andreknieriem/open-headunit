@@ -1369,6 +1369,7 @@
     <string name="hotspot_band_5ghz">僅 5 GHz</string>
     <string name="hotspot_band_24ghz">僅 2.4 GHz</string>
     <string name="hotspot_band_hint">「自動」會先要求 5 GHz，必要時退回 2.4 GHz。2.4 GHz 在 720p 以下運作穩定，因此僅在高於 720p 時才選 5 GHz。</string>
+    <string name="hotspot_band_source_hint">「僅 5 GHz」會使用本機的無線基地台，因為 Android 不允許應用程式為自己啟動的無線基地台選擇頻段。請在本機設定中將它設為 5 GHz，並在下方輸入名稱和密碼。</string>
     <string name="wifi_direct_band">Wi-Fi Direct 頻段</string>
     <string name="wifi_direct_band_auto">自動</string>
     <string name="wifi_direct_band_5ghz">僅 5 GHz</string>
@@ -1386,7 +1387,7 @@
     <string name="connection_issue_banner_local_hotspot">本機無法啟動自己的無線基地台，手機沒有可加入的網路。輕觸即可開啟「使用系統無線基地台」。</string>
     <string name="use_system_hotspot">使用系統無線基地台</string>
     <string name="use_system_hotspot_summary">已關閉：應用程式會啟動自己的無線基地台，不需要設定。</string>
-    <string name="use_system_hotspot_help">已關閉：在 Android 8 以上版本，應用程式會啟動自己的本機無線基地台，不需要任何設定。這時名稱、密碼、介面、頻段和頻道這幾列不會作用，因此已隱藏。您輸入的值仍會保留。已開啟：應用程式會像以前一樣使用本機的無線基地台，您可以手動設定名稱、密碼和介面。</string>
+    <string name="use_system_hotspot_help">已關閉：在 Android 8 以上版本，應用程式會啟動自己的本機無線基地台，不需要任何設定。這時名稱、密碼、介面和頻道這幾列不會作用，因此已隱藏。您輸入的值仍會保留。已開啟：應用程式會像以前一樣使用本機的無線基地台，您可以手動設定名稱、密碼和介面。</string>
     <string name="connection_issue_banner_wifi_direct_refused">本機無法為手機建立 Wi-Fi Direct 網路。請嘗試讓本機中斷其他 Wi-Fi 連線，或輕觸改用無線基地台。</string>
     <string name="connection_issue_banner_wifi_direct_cycled">另一個應用程式一直關閉 Wi-Fi Direct，通常是預先安裝的投影應用程式，例如 ZLink 或 CarLife。請停用該應用程式，或輕觸改用無線基地台。</string>
     <string name="connection_issue_banner_hotspot_config">本機不願與應用程式分享無線基地台名稱和密碼。輕觸以手動輸入。</string>

@@ -1373,6 +1373,7 @@
     <string name="hotspot_band_5ghz">Apenas 5 GHz</string>
     <string name="hotspot_band_24ghz">Apenas 2,4 GHz</string>
     <string name="hotspot_band_hint">O modo Automático pede 5 GHz e, se necessário, usa 2,4 GHz. A banda de 2,4 GHz é estável até 720p, então escolha somente 5 GHz acima disso.</string>
+    <string name="hotspot_band_source_hint">Somente 5 GHz usa o ponto de acesso desta unidade, porque o Android não deixa um app escolher a banda do ponto de acesso que ele mesmo inicia. Defina esse ponto de acesso como 5 GHz nas configurações da unidade e informe o nome e a senha abaixo.</string>
     <string name="wifi_direct_band">Banda do Wi-Fi Direct</string>
     <string name="wifi_direct_band_auto">Automático</string>
     <string name="wifi_direct_band_5ghz">Apenas 5 GHz</string>
@@ -1390,7 +1391,7 @@
     <string name="connection_issue_banner_local_hotspot">Esta unidade não conseguiu iniciar o próprio ponto de acesso, então seu celular não tinha rede para se conectar. Toque para ativar “Usar o ponto de acesso do sistema”.</string>
     <string name="use_system_hotspot">Usar o ponto de acesso do sistema</string>
     <string name="use_system_hotspot_summary">Desativado: o app inicia o próprio ponto de acesso e não precisa de configuração.</string>
-    <string name="use_system_hotspot_help">Desativado: no Android 8 e versões mais recentes, o app inicia o próprio ponto de acesso local e não é preciso configurar nada. As linhas de nome, senha, interface, banda e canal não têm efeito nesse caso, por isso ficam ocultas. Seus valores continuam salvos. Ativado: o app usa o ponto de acesso desta unidade, como antes, e você pode definir nome, senha e interface manualmente.</string>
+    <string name="use_system_hotspot_help">Desativado: no Android 8 e versões mais recentes, o app inicia o próprio ponto de acesso local e não é preciso configurar nada. As linhas de nome, senha, interface e canal não têm efeito nesse caso, por isso ficam ocultas. Seus valores continuam salvos. Ativado: o app usa o ponto de acesso desta unidade, como antes, e você pode definir nome, senha e interface manualmente.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Esta unidade não conseguiu criar a rede WiFi Direct para seu celular. Tente desconectá-la de outro WiFi, ou toque para usar o ponto de acesso dela.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Outro app fica desligando o WiFi Direct, geralmente um app de projeção pré-instalado como ZLink ou CarLife. Desative-o, ou toque para usar o ponto de acesso.</string>
     <string name="connection_issue_banner_hotspot_config">Esta unidade não compartilha o nome e a senha do ponto de acesso com o app. Toque para digitá-los manualmente.</string>

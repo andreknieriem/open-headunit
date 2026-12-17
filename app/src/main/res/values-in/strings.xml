@@ -1475,6 +1475,7 @@
     <string name="hotspot_band_5ghz">Khusus 5 GHz</string>
     <string name="hotspot_band_24ghz">Khusus 2,4 GHz</string>
     <string name="hotspot_band_hint">Otomatis meminta 5 GHz dan kembali ke 2,4 GHz jika perlu. 2,4 GHz andal hingga 720p, jadi pilih khusus 5 GHz untuk resolusi di atas itu.</string>
+    <string name="hotspot_band_source_hint">Khusus 5 GHz memakai hotspot unit ini, karena Android tidak mengizinkan aplikasi memilih pita hotspot yang dimulainya sendiri. Atur hotspot itu ke 5 GHz di setelan unit, lalu isi nama dan kata sandinya di bawah.</string>
     <string name="wifi_direct_band">Pita Wi-Fi Direct</string>
     <string name="wifi_direct_band_auto">Otomatis</string>
     <string name="wifi_direct_band_5ghz">Khusus 5 GHz</string>
@@ -1504,7 +1505,7 @@
     <string name="connection_issue_banner_local_hotspot">Unit ini tidak dapat memulai hotspot sendiri, sehingga ponsel Anda tidak punya jaringan untuk diikuti. Ketuk untuk mengaktifkan ‘Gunakan hotspot sistem’.</string>
     <string name="use_system_hotspot">Gunakan hotspot sistem</string>
     <string name="use_system_hotspot_summary">Nonaktif: aplikasi memulai hotspot sendiri dan tidak perlu penyiapan.</string>
-    <string name="use_system_hotspot_help">Nonaktif: di Android 8 dan yang lebih baru, aplikasi memulai hotspot lokal sendiri dan tidak ada yang perlu disiapkan. Baris nama, kata sandi, antarmuka, pita, dan kanal tidak berfungsi saat itu, jadi disembunyikan. Nilai Anda tetap tersimpan. Aktif: aplikasi memakai hotspot unit ini seperti sebelumnya, dan Anda dapat mengatur nama, kata sandi, dan antarmuka secara manual.</string>
+    <string name="use_system_hotspot_help">Nonaktif: di Android 8 dan yang lebih baru, aplikasi memulai hotspot lokal sendiri dan tidak ada yang perlu disiapkan. Baris nama, kata sandi, antarmuka, dan kanal tidak berfungsi saat itu, jadi disembunyikan. Nilai Anda tetap tersimpan. Aktif: aplikasi memakai hotspot unit ini seperti sebelumnya, dan Anda dapat mengatur nama, kata sandi, dan antarmuka secara manual.</string>
     <string name="connection_issue_banner_hotspot_config">Unit ini tidak membagikan nama dan kata sandi hotspot-nya ke aplikasi. Ketuk untuk memasukkannya secara manual.</string>
     <string name="auto_restart_wifi_summary">Memulai ulang Wi-Fi sendiri jika WiFi Direct macet. Perlu root atau ADB lokal.</string>
     <string name="auto_restart_wifi_description">Mematikan dan menyalakan Wi-Fi sendiri jika WiFi Direct macet, yang bisa terjadi setelah aplikasi ditutup di tengah sesi. Perlu root atau ADB lokal. Tidak pernah berjalan selama sesi.</string>

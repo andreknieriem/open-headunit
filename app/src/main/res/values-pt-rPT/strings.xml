@@ -1475,6 +1475,7 @@
     <string name="hotspot_band_5ghz">Apenas 5 GHz</string>
     <string name="hotspot_band_24ghz">Apenas 2,4 GHz</string>
     <string name="hotspot_band_hint">O modo automático pede 5 GHz e recorre a 2,4 GHz se necessário. 2,4 GHz é fiável até 720p, por isso escolha apenas 5 GHz acima disso.</string>
+    <string name="hotspot_band_source_hint">Apenas 5 GHz usa a zona Wi-Fi desta unidade, porque o Android não deixa uma app escolher a banda da zona Wi-Fi que ela própria inicia. Defina essa zona Wi-Fi para 5 GHz nas definições da unidade e introduza abaixo o nome e a palavra-passe.</string>
     <string name="wifi_direct_band">Banda do Wi-Fi Direct</string>
     <string name="wifi_direct_band_auto">Automático</string>
     <string name="wifi_direct_band_5ghz">Apenas 5 GHz</string>
@@ -1504,7 +1505,7 @@
     <string name="connection_issue_banner_local_hotspot">Esta unidade não conseguiu iniciar a sua própria zona Wi-Fi, por isso o telemóvel não tinha nenhuma rede a que se ligar. Toque para ativar “Usar a zona Wi-Fi do sistema”.</string>
     <string name="use_system_hotspot">Usar a zona Wi-Fi do sistema</string>
     <string name="use_system_hotspot_summary">Desativado: a app inicia a sua própria zona Wi-Fi e não precisa de configuração.</string>
-    <string name="use_system_hotspot_help">Desativado: no Android 8 e posterior, a app inicia a sua própria zona Wi-Fi local e não é preciso configurar nada. As linhas de nome, palavra-passe, interface, banda e canal ficam então sem efeito, por isso estão ocultas. Os seus valores continuam guardados. Ativado: a app usa a zona Wi-Fi desta unidade, como antes, e pode definir o nome, a palavra-passe e a interface manualmente.</string>
+    <string name="use_system_hotspot_help">Desativado: no Android 8 e posterior, a app inicia a sua própria zona Wi-Fi local e não é preciso configurar nada. As linhas de nome, palavra-passe, interface e canal ficam então sem efeito, por isso estão ocultas. Os seus valores continuam guardados. Ativado: a app usa a zona Wi-Fi desta unidade, como antes, e pode definir o nome, a palavra-passe e a interface manualmente.</string>
     <string name="connection_issue_banner_hotspot_config">Esta unidade não partilha com a app o nome e a palavra-passe da zona Wi-Fi. Toque para os introduzir manualmente.</string>
     <string name="auto_restart_wifi_summary">Reinicia o Wi-Fi sozinho se o WiFi Direct bloquear. Requer root ou ADB local.</string>
     <string name="auto_restart_wifi_description">Desliga e liga o Wi-Fi sozinho se o WiFi Direct bloquear, o que pode acontecer depois de fechar a app a meio de uma sessão. Requer root ou ADB local. Nunca é executado durante uma sessão.</string>

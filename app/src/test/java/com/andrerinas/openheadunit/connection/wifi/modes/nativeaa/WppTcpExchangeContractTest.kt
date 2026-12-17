@@ -54,6 +54,8 @@ class WppTcpExchangeContractTest {
     private val peer: InetAddress = InetAddress.getLoopbackAddress()
     private val gates = AtomicBoolean(false)
     private val admits = AtomicBoolean(false)
+    private val allowsNoAddress = AtomicBoolean(false)
+    private val asks = java.util.concurrent.CopyOnWriteArrayList<Boolean>()
 
     private val callbacks = object : WppTcpServer.Callbacks {
         override fun credentials() = published.get()
@@ -67,7 +69,10 @@ class WppTcpExchangeContractTest {
         override fun noteEndpointRetired() {}
         override fun noteEndpointAdvertised(credentials: NativeNetworkCredentials) {}
         override fun gatesOnPick() = gates.get()
-        override fun admitsPhone(btAddress: String?, peerIp: String?) = admits.get() && !btAddress.isNullOrEmpty()
+        override fun admitsPhone(btAddress: String?, peerIp: String?, firstAsk: Boolean): Boolean {
+            asks.add(firstAsk)
+            return admits.get() && (allowsNoAddress.get() || !btAddress.isNullOrEmpty())
+        }
     }
 
     /**
@@ -277,6 +282,24 @@ class WppTcpExchangeContractTest {
         phone.barrier()
         clock.addAndGet(WppHandshakeSession.INFO_REQUEST_TIMEOUT_MS)
         phone.assertHeldSilently()
+    }
+
+    @Test fun `a gated phone with no address gets Type 1 when the gate admits it`() = runBlocking {
+        gates.set(true)
+        allowsNoAddress.set(true)
+        server.start()
+        val phone = dial()
+        phone.expect(WppMessageType.VERSION_REQUEST)
+        phone.barrier()
+        clock.addAndGet(WppHandshakeSession.VERSION_RESPONSE_TIMEOUT_MS + 1_000L)
+        delay(600)
+        phone.assertHeldSilently()
+        // One dial: the first ask counts, the ticks after it do not.
+        assertTrue("asked on the tick: $asks", asks.size >= 2)
+        assertEquals(true, asks.first())
+        assertTrue("later asks are not first: $asks", asks.drop(1).none { it })
+        admits.set(true)
+        assertEquals(stable.ip, Wireless.WifiStartRequest.parseFrom(phone.expect(WppMessageType.START_REQUEST)).ipAddress)
     }
 
     @Test fun `a phone that sends type 2 before type 5 gets no Type 1 and no Type 3 while unpicked`() = runBlocking {

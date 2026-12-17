@@ -13,6 +13,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSe
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.SwitchGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -294,17 +295,35 @@ class NativeDriverSelectionPolicyTest {
             assertEquals(Admission.ASK_GATE, NativeDriverSelectionPolicy.admission(mode, phoneA, null, null))
             assertEquals(Admission.ASK_GATE, NativeDriverSelectionPolicy.admission(mode, "", phoneB, null))
         }
+        assertTrue(NativeDriverSelectionPolicy.gatesEveryRoute(Mode.ALWAYS))
+        assertTrue(NativeDriverSelectionPolicy.gatesEveryRoute(Mode.AUTO))
+        assertFalse(NativeDriverSelectionPolicy.gatesEveryRoute(Mode.DISABLED))
     }
 
     @Test
-    fun `a pick of another phone stops the old pick's handshake only in ALWAYS`() {
-        assertTrue(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, phoneA, phoneB, sessionClaimed = false))
-        assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, phoneA.lowercase(), phoneA, sessionClaimed = false))
-        assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, phoneA, phoneB, sessionClaimed = true))
-        assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, null, phoneB, sessionClaimed = false))
-        for (mode in listOf(Mode.AUTO, Mode.DISABLED)) {
-            assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(mode, phoneA, phoneB, sessionClaimed = false))
+    fun `a pick of another phone stops the old pick's handshake in ALWAYS, and in AUTO only on a hand pick`() {
+        val hand = NativeDriverSelectionPolicy.handPick(Mode.ALWAYS, true, false)
+        assertTrue(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, phoneA, phoneB, sessionClaimed = false, handPick = hand))
+        assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, phoneA.lowercase(), phoneA, sessionClaimed = false, handPick = hand))
+        assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, phoneA, phoneB, sessionClaimed = true, handPick = hand))
+        assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, null, phoneB, sessionClaimed = false, handPick = hand))
+        for (explicit in listOf(true, false)) for (fromPlan in listOf(true, false)) {
+            assertTrue(NativeDriverSelectionPolicy.handPick(Mode.ALWAYS, explicit, fromPlan))
+            assertFalse(NativeDriverSelectionPolicy.handPick(Mode.DISABLED, explicit, fromPlan))
+            assertEquals(explicit && !fromPlan, NativeDriverSelectionPolicy.handPick(Mode.AUTO, explicit, fromPlan))
         }
+        // AUTO: only a hand pick stops the handshake; the same-phone and claimed lines hold as well.
+        fun autoStops(peer: String?, pick: String, claimed: Boolean, explicit: Boolean, fromPlan: Boolean) =
+            NativeDriverSelectionPolicy.stopsHandshakeOnPick(
+                Mode.AUTO, peer, pick, claimed, NativeDriverSelectionPolicy.handPick(Mode.AUTO, explicit, fromPlan)
+            )
+        assertTrue(autoStops(phoneA, phoneB, false, explicit = true, fromPlan = false))
+        assertFalse(autoStops(phoneA, phoneB, false, explicit = false, fromPlan = false))
+        assertFalse(autoStops(phoneA, phoneB, false, explicit = true, fromPlan = true))
+        assertFalse(autoStops(phoneA.lowercase(), phoneA, false, explicit = true, fromPlan = false))
+        assertFalse(autoStops(phoneA, phoneB, true, explicit = true, fromPlan = false))
+        assertFalse(autoStops(null, phoneB, false, explicit = true, fromPlan = false))
+        assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.DISABLED, phoneA, phoneB, false, handPick = false))
     }
 
     @Test
@@ -334,7 +353,59 @@ class NativeDriverSelectionPolicyTest {
         val ended = AlwaysAdmission().sessionUp(phoneA).linkLost(t).userEnded()
         assertNull(ended.returnMacAt(t + 1_000L))
         assertNull(AlwaysAdmission().sessionUp(phoneA).userEnded().linkLost(t).returnMacAt(t + 1_000L))
+        assertNull(AlwaysAdmission().sessionUp(phoneA).switchedFrom().linkLost(t).returnMacAt(t + 1_000L))
+        assertEquals(AlwaysAdmission(), AlwaysAdmission().sessionUp(null).switchedFrom())
+        // N1: the countdown picks B, the gate admits A, and A's session forms. The switch leaves A.
+        val s = AlwaysAdmission().pickChanged(phoneB, listsOldPick = true).admitted(Mode.AUTO, phoneA).clientAdmitted(Mode.AUTO, ipA, false, t)
+        val up = s.sessionUp(NativeDriverSelectionPolicy.sessionPhone(Mode.AUTO, phoneB, s.admittedMac))
+        val leftA = up.leftPhone(phoneB)!!
+        assertEquals(phoneA, leftA)
+        assertEquals(SwitchGate.SWITCHED_AWAY, switchGateAfter(phoneA, leftA))
+        assertEquals(SwitchGate.ACCEPT, switchGateAfter(phoneB, leftA))
+        assertEquals(phoneA, up.switchedFrom().phoneAt(ipA))
+        assertEquals(phoneB, NativeDriverSelectionPolicy.sessionPhone(Mode.ALWAYS, phoneB, phoneA))
+        assertEquals(phoneA, NativeDriverSelectionPolicy.sessionPhone(Mode.ALWAYS, null, phoneA))
+        // A claimed 5288, then a pick of B lands before the session is up: the session still names A at its IP.
+        val claimed = AlwaysAdmission().admitted(Mode.AUTO, phoneA).clientAdmitted(Mode.AUTO, ipA, false, t)
+        for (hand in listOf(true, false)) {
+            val picked = claimed.pickChanged(phoneB, listsOldPick = hand, keepsAdmitted = true)
+            val upA = picked.sessionUp(NativeDriverSelectionPolicy.sessionPhone(Mode.AUTO, phoneB, picked.admittedMac))
+            assertEquals(phoneA, upA.leftPhone(phoneC))
+            assertEquals(phoneA, upA.switchedFrom().phoneAt(ipA))
+        }
+        // ALWAYS keeps nothing: its session names the pick, and A's IP must not pair with it.
+        assertNull(claimed.pickChanged(phoneB, listsOldPick = true).admittedClientIp)
+        // O3: a TCP session with an address names that phone, not the last RFCOMM phone.
+        val tcp = AlwaysAdmission().tcpAdmitted(Mode.AUTO, ipB).admitted(Mode.AUTO, phoneB)
+            .clientAdmitted(Mode.AUTO, ipB, false, t).sessionUp(phoneB)
+        assertEquals(phoneB, tcp.leftPhone(phoneA))
+        // N2: B has no address and the last RFCOMM phone is C. The guess marks the switch only.
+        val unnamedUp = AlwaysAdmission().tcpAdmitted(Mode.AUTO, ipB).admitted(Mode.AUTO, null)
+            .clientAdmitted(Mode.AUTO, ipB, false, t).sessionUp(null)
+        val left = unnamedUp.switchedFrom()
+        assertEquals(phoneC, unnamedUp.leftPhone(phoneC))
+        // A WPP session with an empty last-RFCOMM key: the session phone, or UNNAMED_PHONE, still starts the window.
+        assertEquals(phoneB, tcp.leftPhone(""))
+        assertEquals(NativeDriverSelectionPolicy.UNNAMED_PHONE, unnamedUp.leftPhone(""))
+        assertNull(AlwaysAdmission().leftPhone(""))
+        assertEquals(phoneC, AlwaysAdmission().leftPhone(phoneC))
+        assertEquals(NativeDriverSelectionPolicy.UNNAMED_PHONE, left.pickChanged(phoneC, listsOldPick = true).phoneAt(ipB))
+        assertTrue(NativeDriverSelectionPolicy.unnamedLeftRefused(NativeDriverSelectionPolicy.UNNAMED_PHONE, 10_000L))
+        assertFalse(NativeDriverSelectionPolicy.unnamedLeftRefused(NativeDriverSelectionPolicy.UNNAMED_PHONE, 61_000L))
+        assertFalse(NativeDriverSelectionPolicy.unnamedLeftRefused(NativeDriverSelectionPolicy.UNNAMED_PHONE, null))
+        assertFalse(NativeDriverSelectionPolicy.unnamedLeftRefused(phoneC, 10_000L))
+        for (mode in listOf(Mode.AUTO, Mode.ALWAYS)) {
+            assertNotEquals(
+                Admission.ADMIT,
+                NativeDriverSelectionPolicy.admission(mode, NativeDriverSelectionPolicy.UNNAMED_PHONE, phoneC, phoneA)
+            )
+        }
     }
+
+    private fun switchGateAfter(remote: String, left: String): SwitchGate = NativeDriverSelectionPolicy.switchGate(
+        remote, null, 0L, left, 10_000L, chosenWakeActive = false, chosenExplicit = false,
+        chosenWakeUnanswered = false, handshakePeerMac = null
+    )
 
     @Test
     fun `a second link loss in one drive gets its own window`() {
@@ -350,26 +421,33 @@ class NativeDriverSelectionPolicyTest {
     @Test
     fun `chosenCleared drops the admitted client IP`() {
         val state = AlwaysAdmission(handoffIp = "10.0.0.2", admittedMac = phoneA, admittedClientIp = "10.0.0.2", returnMac = phoneB)
-        val cleared = state.chosenCleared()
-        assertNull(cleared.admittedClientIp)
-        assertNull(cleared.handoffIp)
-        assertNull(cleared.admittedMac)
-        assertEquals(phoneB, cleared.returnMac)
+        val autoState = AlwaysAdmission().tcpAdmitted(Mode.AUTO, ipA).admitted(Mode.AUTO, phoneA)
+        for ((cleared, kept) in listOf(state.chosenCleared() to phoneB, autoState.chosenCleared() to null)) {
+            assertNull(cleared.admittedClientIp)
+            assertNull(cleared.handoffIp)
+            assertNull(cleared.admittedMac)
+            assertEquals(kept, cleared.returnMac)
+        }
     }
 
     @Test
-    fun `admitted writes nothing outside ALWAYS`() {
+    fun `admitted writes nothing in DISABLED`() {
         val state = AlwaysAdmission()
-        assertEquals(state, state.admitted(Mode.AUTO, phoneA))
         assertEquals(state, state.admitted(Mode.DISABLED, phoneA))
         assertEquals(phoneA, state.admitted(Mode.ALWAYS, phoneA).admittedMac)
+        assertEquals(phoneA, state.admitted(Mode.AUTO, phoneA).admittedMac)
+        // O4: an AUTO admit with no address clears a stale MAC, so it never pairs with the next phone's IP.
+        val cleared = state.admitted(Mode.AUTO, phoneA).tcpAdmitted(Mode.AUTO, ipB).admitted(Mode.AUTO, null)
+        assertNull(cleared.admittedMac)
+        assertNull(cleared.pickChanged(phoneC, listsOldPick = true).phoneAt(ipB))
+        assertNull(cleared.sessionUp(cleared.admittedMac).returnMac)
     }
 
     @Test
-    fun `tcpAdmitted writes the handoff IP only in ALWAYS`() {
+    fun `tcpAdmitted writes the handoff IP in ALWAYS and AUTO`() {
         val state = AlwaysAdmission()
         assertEquals("10.0.0.2", state.tcpAdmitted(Mode.ALWAYS, "10.0.0.2").handoffIp)
-        assertEquals(state, state.tcpAdmitted(Mode.AUTO, "10.0.0.2"))
+        assertEquals("10.0.0.2", state.tcpAdmitted(Mode.AUTO, "10.0.0.2").handoffIp)
         assertEquals(state, state.tcpAdmitted(Mode.DISABLED, "10.0.0.2"))
     }
 
@@ -405,38 +483,69 @@ class NativeDriverSelectionPolicyTest {
     }
 
     @Test
-    fun `AUTO admits every 5288 client`() {
-        for (mode in listOf(Mode.AUTO, Mode.DISABLED)) {
-            assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(mode, ipB, false, false, ipA, null))
-        }
+    fun `DISABLED admits every 5288 client`() {
+        assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.DISABLED, ipB, false, false, ipA, null))
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.DISABLED, ipA, false, null, null, phoneA))
     }
 
     @Test
-    fun `ALWAYS admits a loopback client`() {
-        assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, "127.0.0.1", true, false, null, null))
+    fun `AUTO asks the gate only about a 5288 client it knows`() {
+        assertEquals(phoneA, NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, null, null, phoneA))
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, null, null, null))
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, null, null, ""))
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, ipA, null, phoneA))
+        assertEquals(phoneA, NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, ipB, null, phoneA))
+    }
+
+    @Test
+    fun `AUTO lets the phone of the RFCOMM handoff in flight through`() {
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, null, phoneA.lowercase(), phoneA))
+        assertEquals(phoneA, NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, null, phoneB, phoneA))
+    }
+
+    @Test
+    fun `a loopback client is admitted first in every mode`() {
+        for (mode in Mode.entries) {
+            assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(mode, "127.0.0.1", true, false, null, null))
+        }
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, "127.0.0.1", true, null, null, phoneA))
     }
 
     @Test
     fun `after a switch the new pick's RFCOMM handoff admits its client`() {
         val switched = AlwaysAdmission().tcpAdmitted(Mode.ALWAYS, ipA).clientAdmitted(Mode.ALWAYS, ipA, false, 0L)
-            .sessionUp(phoneA).userEnded().pickChanged(phoneB)
+            .sessionUp(phoneA).userEnded().pickChanged(phoneB, listsOldPick = true)
         assertNull(switched.handoffIp)
         assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipB, false, true, switched.handoffIp, null, switched.otherPhones.values))
         assertFalse(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipA, false, false, switched.handoffIp, null, switched.otherPhones.values))
+        // AUTO: the left phone's IP is listed, so its gate decides; an unlisted IP gets in.
+        val autoSwitched = AlwaysAdmission().clientAdmitted(Mode.AUTO, ipA, false, 0L).admitted(Mode.AUTO, phoneA)
+            .sessionUp(phoneA).switchedFrom()
+        assertEquals(phoneA, autoSwitched.phoneAt(ipA))
+        assertEquals(
+            phoneA,
+            NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, autoSwitched.handoffIp, null, autoSwitched.phoneAt(ipA))
+        )
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipB, false, autoSwitched.handoffIp, null, autoSwitched.phoneAt(ipB)))
     }
 
     @Test
     fun `the old phone cannot claim 5288 during the new pick's RFCOMM handoff`() {
         val switched = AlwaysAdmission().clientAdmitted(Mode.ALWAYS, ipA, false, 0L)
-            .sessionUp(phoneA).userEnded().pickChanged(phoneB)
+            .sessionUp(phoneA).userEnded().pickChanged(phoneB, listsOldPick = true)
         assertFalse(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipA, false, true, null, null, switched.otherPhones.values))
         // Picking the old phone again lets it back in.
-        val back = switched.pickChanged(phoneA.lowercase())
+        val back = switched.pickChanged(phoneA.lowercase(), listsOldPick = true)
         assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipA, false, true, null, null, back.otherPhones.values))
         // A new group restarts DHCP: the pick can get the old phone's IP, so it must get in.
         val regrouped = switched.groupLost()
         assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipA, false, true, null, null, regrouped.otherPhones.values))
         assertEquals(switched.copy(otherPhones = emptyMap(), sessionPhoneMac = null), regrouped)
+        // phoneAt gives the MAC listed for an IP, case ignored.
+        assertEquals(phoneA, switched.phoneAt(ipA))
+        assertEquals(phoneA, AlwaysAdmission(otherPhones = mapOf(phoneA to ipA.uppercase())).phoneAt(ipA.lowercase()))
+        assertNull(switched.phoneAt(ipC))
+        assertNull(switched.phoneAt(null))
         // The pick's handoff failed: the last session's phone stays listed for the retry, held phones go.
         val failed = switched.held(Mode.ALWAYS, phoneC, ipC).handoffEnded()
         assertFalse(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipA, false, true, null, null, failed.otherPhones.values))
@@ -449,22 +558,29 @@ class NativeDriverSelectionPolicyTest {
         assertEquals(emptyMap<String, String>(), up.otherPhones)
         assertEquals(emptyMap<String, String>(), up.handoffEnded().otherPhones)
         // An old pick admitted over TCP 5299 holds credentials: it stays refused through a failed handoff.
-        val tcpSwitched = AlwaysAdmission().tcpAdmitted(Mode.ALWAYS, ipA).admitted(Mode.ALWAYS, phoneA).pickChanged(phoneB)
+        val tcpSwitched = AlwaysAdmission().tcpAdmitted(Mode.ALWAYS, ipA).admitted(Mode.ALWAYS, phoneA).pickChanged(phoneB, listsOldPick = true)
+        // A pick that does not list the old TCP pick leaves its IP unknown, so 5288 admits it as before.
+        val unlisted = AlwaysAdmission().tcpAdmitted(Mode.AUTO, ipA).admitted(Mode.AUTO, phoneA)
+        assertNull(unlisted.pickChanged(phoneB, listsOldPick = false).phoneAt(ipA))
+        assertNull(unlisted.pickChanged(phoneB, listsOldPick = false).oldPickMac)
+        assertEquals(phoneA, unlisted.pickChanged(phoneB, listsOldPick = true).phoneAt(ipA))
+        assertEquals(phoneA, unlisted.pickChanged(phoneB, listsOldPick = true).oldPickMac)
         assertFalse(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipA, false, true, tcpSwitched.handoffIp, null, tcpSwitched.otherPhones.values))
         assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipB, false, true, tcpSwitched.handoffIp, null, tcpSwitched.otherPhones.values))
         val tcpFailed = tcpSwitched.handoffEnded()
         assertFalse(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipA, false, true, null, null, tcpFailed.otherPhones.values))
-        assertEquals(mapOf(phoneA to ipA), tcpSwitched.pickChanged(phoneC).handoffEnded().otherPhones)
-        assertEquals(emptyMap<String, String>(), tcpSwitched.pickChanged(phoneA).otherPhones)
+        assertEquals(mapOf(phoneA to ipA), tcpSwitched.pickChanged(phoneC, listsOldPick = true).handoffEnded().otherPhones)
+        assertEquals(emptyMap<String, String>(), tcpSwitched.pickChanged(phoneA, listsOldPick = true).otherPhones)
         assertEquals(emptyMap<String, String>(), tcpSwitched.groupLost().handoffEnded().otherPhones)
     }
 
     @Test
     fun `a phone held on 5299 cannot claim 5288 during another pick's RFCOMM handoff`() {
-        val held = AlwaysAdmission().held(Mode.ALWAYS, phoneA, ipA).pickChanged(phoneB)
+        val held = AlwaysAdmission().held(Mode.ALWAYS, phoneA, ipA).pickChanged(phoneB, listsOldPick = true)
         assertFalse(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipA, false, true, null, null, held.otherPhones.values))
         assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipB, false, true, null, null, held.otherPhones.values))
-        assertEquals(AlwaysAdmission(), AlwaysAdmission().held(Mode.AUTO, phoneA, ipA))
+        assertEquals(AlwaysAdmission(), AlwaysAdmission().held(Mode.DISABLED, phoneA, ipA))
+        assertEquals(mapOf(phoneB to ipB), AlwaysAdmission().held(Mode.AUTO, phoneB, ipB).otherPhones)
         assertEquals(AlwaysAdmission(), AlwaysAdmission().held(Mode.ALWAYS, null, ipA))
     }
 
@@ -492,7 +608,9 @@ class NativeDriverSelectionPolicyTest {
         val state = AlwaysAdmission()
         assertEquals(state, state.clientAdmitted(Mode.ALWAYS, "127.0.0.1", loopback = true, nowMs = 0L))
         assertEquals(ipA, state.clientAdmitted(Mode.ALWAYS, ipA, loopback = false, nowMs = 0L).admittedClientIp)
-        assertEquals(state, state.clientAdmitted(Mode.AUTO, ipA, loopback = false, nowMs = 0L))
+        assertEquals(ipA, state.clientAdmitted(Mode.AUTO, ipA, loopback = false, nowMs = 0L).admittedClientIp)
+        assertEquals(state, state.clientAdmitted(Mode.AUTO, "127.0.0.1", loopback = true, nowMs = 0L))
+        assertEquals(state, state.clientAdmitted(Mode.DISABLED, ipA, loopback = false, nowMs = 0L))
     }
 
     @Test
@@ -505,7 +623,7 @@ class NativeDriverSelectionPolicyTest {
     @Test
     fun `a pick change clears the return window`() {
         val lost = AlwaysAdmission().sessionUp(phoneA).linkLost(100_000L)
-        assertNull(lost.pickChanged(phoneB).returnMacAt(101_000L))
+        assertNull(lost.pickChanged(phoneB, listsOldPick = true).returnMacAt(101_000L))
     }
 
     @Test

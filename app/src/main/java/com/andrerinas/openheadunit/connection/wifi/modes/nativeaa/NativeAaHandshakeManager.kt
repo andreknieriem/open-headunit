@@ -534,6 +534,8 @@ class NativeAaHandshakeManager(
     private val listHold = AtomicReference(NativeDriverSelectionPolicy.ListHoldState())
     /** "Always" admission: the return window and the admitted phone. Moves through [updateAdmission]. */
     private val alwaysAdmission = AtomicReference(NativeDriverSelectionPolicy.AlwaysAdmission())
+    /** The wake poke's socket while it blocks in connect() or holds. Closing it aborts the connect at once. */
+    private val pokeSocketInFlight = AtomicReference<BluetoothSocket?>(null)
     /** RFCOMM sockets of held phones, one per MAC: the phone times out and re-dials, which closes the older one. */
     private val heldLinks = ConcurrentHashMap<String, BluetoothSocket>()
     /** Phones of the plan that refused the hands-free link, so the loop asks them at the slow gap too. */
@@ -874,6 +876,12 @@ class NativeAaHandshakeManager(
         clearGateRefusals()
         pokeJob?.cancel()
         pokeJob = null
+        closePokeSocket()
+    }
+
+    /** Closes the poke's socket so a blocked connect() throws now. Always after the job is cancelled. */
+    private fun closePokeSocket() {
+        pokeSocketInFlight.getAndSet(null)?.let { closePhoneSocket(it) }
     }
 
     /**
@@ -2705,6 +2713,10 @@ class NativeAaHandshakeManager(
         }
 
         pokeAttemptInFlight = true
+        val pokeStartedAt = SystemClock.elapsedRealtime()
+        fun logCancelled() = AppLog.i(
+            "NativeAA: the wake was cancelled after ${SystemClock.elapsedRealtime() - pokeStartedAt} ms"
+        )
         try {
             for (uuid in BluetoothWakePolicy.POKE_TARGETS) {
                 // cancel() cannot interrupt a blocking connect(), so a cancelled poke arrives here
@@ -2714,9 +2726,13 @@ class NativeAaHandshakeManager(
                 var socket: BluetoothSocket? = null
                 try {
                     socket = device.createRfcommSocketToServiceRecord(uuid)
+                    pokeSocketInFlight.set(socket)
+                    currentCoroutineContext().ensureActive()
                     AppLog.i("NativeAA: Calling socket.connect() for ${device.name} via $profile ($uuid)...")
                     pokeConnectingTo = device.address
                     socket.connect()
+                    // A cancel that closed the socket can still let connect() return: stop before the hold.
+                    currentCoroutineContext().ensureActive()
                     // Cleared before the hold, not in the finally below: the marker means "inside
                     // connect()", and a hold that keeps it set would stall the next poke for
                     // nothing - the phone is already awake by then.
@@ -2738,16 +2754,28 @@ class NativeAaHandshakeManager(
                     // handleHandshake()'s pokeJob?.cancel() once a real handshake lands) must stop
                     // immediately, not fire another real, blocking socket.connect() on the same
                     // physical radio right as the critical WifiStartRequest send is about to happen.
+                    logCancelled()
                     throw e
                 } catch (e: Exception) {
+                    // cancelPoke() closes the socket to abort connect(): that throw is a cancel, not a dead link.
+                    val cancelled = !currentCoroutineContext().isActive
                     // Info, not debug: the success above is info, so a reporter at the default level
                     // saw the attempt and never its outcome. Address as well as name, because
                     // getName() is null for an unbonded device.
-                    AppLog.i("NativeAA: Poke via $profile to ${device.name ?: "unnamed"} (${device.address}) failed: ${e.message}")
-                    noteDeadLinkFailure(device.address)
+                    if (cancelled) {
+                        logCancelled()
+                    } else {
+                        AppLog.i("NativeAA: Poke via $profile to ${device.name ?: "unnamed"} (${device.address}) failed: ${e.message}")
+                    }
+                    if (DeadLinkRecoveryPolicy.countsPokeFailure(cancelled)) noteDeadLinkFailure(device.address)
+                    if (cancelled) throw CancellationException("the wake was cancelled")
                 } finally {
                     pokeConnectingTo = null
-                    socket?.let { closePhoneSocket(it) }
+                    socket?.let {
+                        // Only this call's socket: an older poke must not clear a newer poke's.
+                        pokeSocketInFlight.compareAndSet(it, null)
+                        closePhoneSocket(it)
+                    }
                 }
             }
             return BluetoothWakePolicy.WakeOutcome.DIALLED
@@ -5172,6 +5200,10 @@ class NativeAaHandshakeManager(
     }
 
     fun stop() {
+        // Cancel the wake first, then close its socket, so the aborted connect() reads as a cancel.
+        pokeJob?.cancel()
+        pokeJob = null
+        closePokeSocket()
         closeHeldLinks()
         hctStageOwner = null
         isRunning = false
@@ -5220,8 +5252,6 @@ class NativeAaHandshakeManager(
         aaServerSocket = null
         hfpServerSocket = null
         credentialStore.withdraw()
-        pokeJob?.cancel()
-        pokeJob = null
         lastPokeTriggerCredentials = null
         // Neither a handshake nor a settle can outlive the manager: leaving these set would keep
         // isAttemptInFlight() true across a restart, blocking the very poke the next start()

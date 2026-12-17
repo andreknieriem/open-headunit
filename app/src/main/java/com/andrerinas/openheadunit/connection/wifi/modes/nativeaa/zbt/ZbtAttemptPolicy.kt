@@ -73,6 +73,21 @@ object ZbtAttemptPolicy {
     }
 
     /**
+     * Whether an attempt may start on a carrier that has already carried a session.
+     *
+     * After a session the module usually still reports the same phone as connected. That is the old
+     * link, not a request for Android Auto: speaking to it would pull back a phone that ended the
+     * session itself. So once a session has run, the next attempt waits for the phone to come back
+     * on the module, as a fresh arrival (is_connect 0 -> 1 or another phone) or its own bytes.
+     *
+     * @param afterSession a session landed on this carrier and no arrival has been seen since
+     * @param freshArrival the module reported an arrival on the current channel
+     * @param phoneBytes the phone has sent bytes on the current channel
+     */
+    fun mayAttemptAfterSession(afterSession: Boolean, freshArrival: Boolean, phoneBytes: Boolean): Boolean =
+        !afterSession || freshArrival || phoneBytes
+
+    /**
      * Whether [current] is the phone *arriving*, rather than a repeat of what we already knew.
      *
      * The module re-sends link state on a timer — roughly every twelve seconds on the unit this was

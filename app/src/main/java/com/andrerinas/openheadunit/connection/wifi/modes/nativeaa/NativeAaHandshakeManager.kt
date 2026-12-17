@@ -3435,7 +3435,6 @@ class NativeAaHandshakeManager(
                 handleHandshake(link)
             },
             isRunning = { isRunning },
-            isFinishedForSession = { aaListenersClosedForSession },
             isSessionConnected = { commManager.isConnected },
             isSettling = { isHandoffSettling() },
             isHandshakeInFlight = { isHandshakeInFlight() },

@@ -4,6 +4,7 @@ import android.os.SystemClock
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HandshakeLink
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeHandoffPolicy
 import com.andrerinas.openheadunit.utils.AppLog
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
@@ -85,7 +86,7 @@ class ZbtAaCarrierTest {
         factory: ((Int, ByteArray) -> Unit, (ByteArray) -> Unit) -> ZbtByteChannel,
         serve: suspend (HandshakeLink) -> Unit = { running = false; it.close() }
     ) = ZbtAaCarrier(
-        serve = serve, isRunning = { running }, isFinishedForSession = { false },
+        serve = serve, isRunning = { running },
         isSessionConnected = { connected }, isSettling = { false },
         isHandshakeInFlight = { busy }, mayServeHandshake = { canServe },
         onPhoneEvidence = { evidence++ }, openChannel = { _, control, rfcomm -> factory(control, rfcomm) },
@@ -402,7 +403,7 @@ class ZbtAaCarrierTest {
         factory: (ZbtChannelOpening, (Int, ByteArray) -> Unit, (ByteArray) -> Unit) -> ZbtByteChannel
     ) = ZbtAaCarrier(
         serve = { fail("a retired opening must not reach the handshake") },
-        isRunning = { running }, isFinishedForSession = { false },
+        isRunning = { running },
         isSessionConnected = { connected }, isSettling = { false },
         isHandshakeInFlight = { busy }, mayServeHandshake = { canServe },
         onPhoneEvidence = { evidence++ }, openChannel = factory,
@@ -508,7 +509,7 @@ class ZbtAaCarrierTest {
                 state.served++; state.failures++; link.close()
                 if (state.opens >= opens) running = false
             },
-            isRunning = { running }, isFinishedForSession = { false },
+            isRunning = { running },
             isSessionConnected = { connected }, isSettling = { false },
             isHandshakeInFlight = { busy },
             mayServeHandshake = { NativeHandoffPolicy.shouldServeHandshake(state.failures) },
@@ -583,5 +584,68 @@ class ZbtAaCarrierTest {
         runBlocking { carrier.run() }
         assertEquals(2, opens)
         assertEquals(1, evidence)
+    }
+
+    /**
+     * A carrier whose first handshake lands a session, then a second channel that [second] fills.
+     * Returns how many handshakes were served.
+     */
+    private fun afterSession(second: List<Step>): Int = runBlocking {
+        var opens = 0
+        var served = 0
+        val carrier = ZbtAaCarrier(
+            serve = { link ->
+                served++
+                if (served == 1) {
+                    // The session lands and ends while the handshake holds the channel.
+                    connected = true
+                    delay(50)
+                    connected = false
+                } else running = false
+                link.close()
+            },
+            isRunning = { running }, isSessionConnected = { connected }, isSettling = { false },
+            isHandshakeInFlight = { busy }, mayServeHandshake = { canServe },
+            onPhoneEvidence = { evidence++ },
+            openChannel = { _, control, rfcomm ->
+                opens++
+                if (opens == 1) open(listOf(Step(presence())), control, rfcomm, eof = {})
+                else open(second, control, rfcomm)
+            },
+            now = { wall }, elapsedNow = { elapsed }, sessionCheckEveryMs = 1L
+        )
+        withTimeout(5_000) { carrier.run() }
+        served
+    }
+
+    @Test fun `carrier keeps watching the module after a session`() {
+        assertTrue(ZbtAaCarrier(
+            serve = {}, isRunning = { true }, isSessionConnected = { false }, isSettling = { false },
+            isHandshakeInFlight = { false }, mayServeHandshake = { true }, onPhoneEvidence = {}
+        ).rearmsWithoutAndroidRadio)
+    }
+
+    @Test fun `phone still connected after a session is not pulled back`() {
+        val served = afterSession(listOf(
+            Step(frame(ZbtMessages.INIT_INFO)), Step(presence()), Step { advance(60_000) }
+        ))
+        assertEquals(1, served)
+    }
+
+    @Test fun `phone reconnecting on the module after a session starts Android Auto again`() {
+        val served = afterSession(listOf(
+            Step(frame(ZbtMessages.INIT_INFO)), Step(presence()),
+            Step(presence(false)) { advance(10_000) }, Step(presence()) { advance(1_000) }
+        ))
+        assertEquals(2, served)
+        assertTrue(logs.any { "came back on the module" in it })
+    }
+
+    @Test fun `phone bytes after a session start Android Auto again`() {
+        val served = afterSession(listOf(
+            Step(frame(ZbtMessages.INIT_INFO)), Step(presence()),
+            Step(frame(ZbtMessages.RFCOMM_DATA, byteArrayOf(1, 2, 3))) { advance(10_000) }
+        ))
+        assertEquals(2, served)
     }
 }

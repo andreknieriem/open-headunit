@@ -68,7 +68,7 @@ object ZbtDiscovery {
  object Measurement {enum class Completion {SETTLED,CARRIER_BUSY,CANCELLED}}
 }
 class ZbtAaCarrier(
- val serve:suspend (Any)->Unit, val isRunning:()->Boolean, val isFinishedForSession:()->Boolean,
+ val serve:suspend (Any)->Unit, val isRunning:()->Boolean,
  val isSessionConnected:()->Boolean, val isSettling:()->Boolean, val isHandshakeInFlight:()->Boolean,
  val mayServeHandshake:()->Boolean, val onPhoneEvidence:()->Unit, val onModuleAddress:(String)->Unit,
  val retryDelayMs:()->Long

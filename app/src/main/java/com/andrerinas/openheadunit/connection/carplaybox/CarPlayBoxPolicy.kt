@@ -17,7 +17,7 @@ object CarPlayBoxPolicy {
      * One bare bulk pair. 1520 comes bare or in the stock FF/F0/00 shape; 1521 comes in the stock
      * shape, or bare when its USB strings explicitly identify it as a "Magic Communication Tec." /
      * "Auto Box" dongle (e.g. Carlinkit CPC200-CCPA, #1442), because an unnamed bare 1521 can pose
-     * as an Android Auto phone.
+     * as an Android Auto phone. A bare 1521 reports interface subclass F0 as well as FF.
      */
     fun isBox(device: Device): Boolean {
         if (device.vendorId != CARLINKIT_VID) return false
@@ -27,7 +27,8 @@ object CarPlayBoxPolicy {
         val stock = device.deviceClass == CLASS_MISC &&
             only.ifaceClass == 0xFF && only.subclass == 0xF0 && only.protocol == 0x00
         val bareShape = device.deviceClass == 0x00 &&
-            only.ifaceClass == 0xFF && only.subclass == 0xFF && only.protocol == 0x00
+            only.ifaceClass == 0xFF && only.protocol == 0x00 &&
+            (only.subclass == 0xFF || only.subclass == 0xF0)
         val bare = bareShape && (device.productId == PID_1520 ||
             com.andrerinas.openheadunit.connection.usb.UsbDeviceIdentityPolicy
                 .isMagicAutoBoxNames(device.manufacturerName, device.productName))

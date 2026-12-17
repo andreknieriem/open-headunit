@@ -41,6 +41,8 @@ class NativeAaDiscoveryResumeTest {
         set(manager, "measureGeneration", 4)
         set(manager, "settings", mock(Settings::class.java))
         // A mock skips the constructor, so the pick's own state needs its initial value here.
+        set(manager, "alwaysAdmission", java.util.concurrent.atomic.AtomicReference(NativeDriverSelectionPolicy.AlwaysAdmission()))
+        set(manager, "heldLinks", java.util.concurrent.ConcurrentHashMap<String, android.bluetooth.BluetoothSocket>())
         set(manager, "refusingPick", java.util.concurrent.atomic.AtomicStampedReference<HandsFreeRefusalPolicy.RefusingPick?>(null, 0))
         val wakes = mutableListOf<String>()
         doAnswer {

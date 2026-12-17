@@ -31,6 +31,9 @@ abstract class WifiLauncher(val manager: WifiLauncherManager) {
     /** The next [stop] is a user exit. Only a launcher that closes something differently says so. */
     open fun noteUserExit() {}
 
+    /** Whether a client dialling 5288 may claim the connection. Only Native in "Always" ever says no. */
+    open fun admitsAapClient(peer: java.net.InetAddress): Boolean = true
+
     open fun restartDiscovery() {
         manager.startDiscovery()
     }

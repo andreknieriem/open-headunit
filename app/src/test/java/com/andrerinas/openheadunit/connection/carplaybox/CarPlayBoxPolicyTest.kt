@@ -22,11 +22,19 @@ class CarPlayBoxPolicyTest {
             productName = "Auto Box",
         )
         assertTrue(CarPlayBoxPolicy.isBox(bare1521AutoBox))
+        val bare1521AutoBoxF0 = bare1521AutoBox.copy(
+            interfaces = listOf(Interface(0xFF, 0xF0, 0x00, hasBulkIn = true, hasBulkOut = true)),
+        )
+        assertTrue(CarPlayBoxPolicy.isBox(bare1521AutoBoxF0))
     }
 
     @Test
     fun `shapes that are not a box`() {
         assertFalse(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.box1521Bare))
+        val bare1521F0Unnamed = UsbDeviceFixtures.box1521Bare.copy(
+            interfaces = listOf(Interface(0xFF, 0xF0, 0x00, hasBulkIn = true, hasBulkOut = true)),
+        )
+        assertFalse(CarPlayBoxPolicy.isBox(bare1521F0Unnamed))
         assertFalse(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.carlinkitCcpa))
         assertFalse(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.phoneAccessory))
         assertFalse(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.phoneMtp))

@@ -918,7 +918,7 @@
     <string name="carplay_native_import_local_confirm">استيراد</string>
     <string name="carplay_native_import_local_none_selected">اختر ملفاً واحداً على الأقل</string>
     <string name="carplay_native_import_other_picker">تطبيق ملفات آخر</string>
-    <string name="carplay_native_import_local_empty">لم يتم العثور على ملفات شهادة أو مفتاح (.pem, .crt, .cer, .key, .der, .p7b) في التنزيلات أو المستندات أو مجلد التطبيق.\n\nانسخ ملفاتك إلى:\n%1$s\n\nثم أعد المحاولة.</string>
+    <string name="carplay_native_import_local_empty">لم يتم العثور على ملفات شهادة أو مفتاح (.pem, .crt, .cer, .key, .der, .p7b, .pk8) في التنزيلات أو المستندات أو مجلد التطبيق.\n\nانسخ ملفاتك إلى:\n%1$s\n\nثم أعد المحاولة.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">السطوع الحالي: %d / 255</string>

@@ -925,7 +925,7 @@
     <string name="carplay_native_import_local_confirm">Importa</string>
     <string name="carplay_native_import_local_none_selected">Seleziona almeno un file</string>
     <string name="carplay_native_import_other_picker">Altra app file</string>
-    <string name="carplay_native_import_local_empty">Nessun file di certificato o chiave (.pem, .crt, .cer, .key, .der, .p7b) trovato in Download, Documenti o nella cartella dell\'app.\n\nCopia i tuoi file in:\n%1$s\n\ne riprova.</string>
+    <string name="carplay_native_import_local_empty">Nessun file di certificato o chiave (.pem, .crt, .cer, .key, .der, .p7b, .pk8) trovato in Download, Documenti o nella cartella dell\'app.\n\nCopia i tuoi file in:\n%1$s\n\ne riprova.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Luminosità attuale: %d / 255</string>

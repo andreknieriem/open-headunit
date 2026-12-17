@@ -946,7 +946,7 @@
     <string name="carplay_native_import_local_confirm">იმპორტი</string>
     <string name="carplay_native_import_local_none_selected">აირჩიეთ მინიმუმ ერთი ფაილი</string>
     <string name="carplay_native_import_other_picker">სხვა ფაილების აპი</string>
-    <string name="carplay_native_import_local_empty">სერტიფიკატის ან გასაღების ფაილები (.pem, .crt, .cer, .key, .der, .p7b) ვერ მოიძებნა Download, Documents ან აპის საქაღალდეში.\n\nდააკოპირეთ ფაილები აქ:\n%1$s\n\nდა სცადეთ ხელახლა.</string>
+    <string name="carplay_native_import_local_empty">სერტიფიკატის ან გასაღების ფაილები (.pem, .crt, .cer, .key, .der, .p7b, .pk8) ვერ მოიძებნა Download, Documents ან აპის საქაღალდეში.\n\nდააკოპირეთ ფაილები აქ:\n%1$s\n\nდა სცადეთ ხელახლა.</string>
     <!-- Native USB Driver -->
     <string name="use_libusb">USB-ის ნატივი დრაივერის გამოყენება</string>
     <string name="use_libusb_description">libusb-ის გამოყენება კავშირისთვის. გამორთეთ Android-ის სტანდარტული USB API-ის გამოსაყენებლად.</string>

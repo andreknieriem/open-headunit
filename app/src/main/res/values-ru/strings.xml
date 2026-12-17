@@ -948,7 +948,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="carplay_native_import_local_confirm">Импортировать</string>
     <string name="carplay_native_import_local_none_selected">Выберите хотя бы один файл</string>
     <string name="carplay_native_import_other_picker">Другой файловый менеджер</string>
-    <string name="carplay_native_import_local_empty">Файлы сертификата или ключа (.pem, .crt, .cer, .key, .der, .p7b) не найдены в Загрузках, Документах или папке приложения.\n\nСкопируйте файлы в:\n%1$s\n\nи попробуйте снова.</string>
+    <string name="carplay_native_import_local_empty">Файлы сертификата или ключа (.pem, .crt, .cer, .key, .der, .p7b, .pk8) не найдены в Загрузках, Документах или папке приложения.\n\nСкопируйте файлы в:\n%1$s\n\nи попробуйте снова.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Текущая яркость: %d / 255</string>

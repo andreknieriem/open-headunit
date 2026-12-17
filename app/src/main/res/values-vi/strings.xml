@@ -892,7 +892,7 @@
     <string name="carplay_native_import_local_confirm">Nhập</string>
     <string name="carplay_native_import_local_none_selected">Chọn ít nhất một tệp</string>
     <string name="carplay_native_import_other_picker">Ứng dụng tệp khác</string>
-    <string name="carplay_native_import_local_empty">Không tìm thấy tệp chứng chỉ hoặc khóa (.pem, .crt, .cer, .key, .der, .p7b) trong Download, Documents hoặc thư mục ứng dụng.\n\nSao chép tệp của bạn vào:\n%1$s\n\nvà thử lại.</string>
+    <string name="carplay_native_import_local_empty">Không tìm thấy tệp chứng chỉ hoặc khóa (.pem, .crt, .cer, .key, .der, .p7b, .pk8) trong Download, Documents hoặc thư mục ứng dụng.\n\nSao chép tệp của bạn vào:\n%1$s\n\nvà thử lại.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="exit_dialog_settings">Cài đặt nhanh</string>

@@ -947,7 +947,7 @@
     <string name="carplay_native_import_local_confirm">Імпортувати</string>
     <string name="carplay_native_import_local_none_selected">Виберіть принаймні один файл</string>
     <string name="carplay_native_import_other_picker">Інший файловий менеджер</string>
-    <string name="carplay_native_import_local_empty">Файли сертифіката або ключа (.pem, .crt, .cer, .key, .der, .p7b) не знайдено у Завантаженнях, Документах або папці застосунку.\n\nСкопіюйте файли сюди:\n%1$s\n\nі спробуйте ще раз.</string>
+    <string name="carplay_native_import_local_empty">Файли сертифіката або ключа (.pem, .crt, .cer, .key, .der, .p7b, .pk8) не знайдено у Завантаженнях, Документах або папці застосунку.\n\nСкопіюйте файли сюди:\n%1$s\n\nі спробуйте ще раз.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Поточна яскравість: %d / 255</string>

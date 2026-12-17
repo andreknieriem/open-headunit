@@ -919,7 +919,7 @@
     <string name="carplay_native_import_local_confirm">Importar</string>
     <string name="carplay_native_import_local_none_selected">Selecciona al menos un archivo</string>
     <string name="carplay_native_import_other_picker">Otra app de archivos</string>
-    <string name="carplay_native_import_local_empty">No se encontraron archivos de certificado o clave (.pem, .crt, .cer, .key, .der, .p7b) en Descargas, Documentos ni en la carpeta de la app.\n\nCopia tus archivos en:\n%1$s\n\ne inténtalo de nuevo.</string>
+    <string name="carplay_native_import_local_empty">No se encontraron archivos de certificado o clave (.pem, .crt, .cer, .key, .der, .p7b, .pk8) en Descargas, Documentos ni en la carpeta de la app.\n\nCopia tus archivos en:\n%1$s\n\ne inténtalo de nuevo.</string>
 
     <!-- Brightness reading (night mode) -->
     <string name="current_brightness_reading">Brillo actual: %d / 255</string>

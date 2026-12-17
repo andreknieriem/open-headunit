@@ -35,6 +35,8 @@ class CarPlayIdentityLocalFilesTest {
         assertTrue(CarPlayIdentityLocalFiles.isCandidateFile("CERT.CRT", 512))
         assertTrue(CarPlayIdentityLocalFiles.isCandidateFile("private.key", 256))
         assertTrue(CarPlayIdentityLocalFiles.isCandidateFile("chain.p7b", 2048))
+        assertTrue(CarPlayIdentityLocalFiles.isCandidateFile("identity.pk8", 138))
+        assertTrue(CarPlayIdentityLocalFiles.isCandidateFile("identity.p8", 138))
         assertFalse(CarPlayIdentityLocalFiles.isCandidateFile("empty.pem", 0))
         assertFalse(CarPlayIdentityLocalFiles.isCandidateFile("huge.pem", CarPlayIdentityLocalFiles.MAX_FILE_BYTES + 1))
         assertFalse(CarPlayIdentityLocalFiles.isCandidateFile("photo.jpg", 1200))

@@ -919,7 +919,7 @@
     <string name="carplay_native_import_local_confirm">Importă</string>
     <string name="carplay_native_import_local_none_selected">Selectează cel puțin un fișier</string>
     <string name="carplay_native_import_other_picker">Altă aplicație de fișiere</string>
-    <string name="carplay_native_import_local_empty">Nu au fost găsite fișiere de certificat sau cheie (.pem, .crt, .cer, .key, .der, .p7b) în Descărcări, Documente sau folderul aplicației.\n\nCopiază fișierele în:\n%1$s\n\nși încearcă din nou.</string>
+    <string name="carplay_native_import_local_empty">Nu au fost găsite fișiere de certificat sau cheie (.pem, .crt, .cer, .key, .der, .p7b, .pk8) în Descărcări, Documente sau folderul aplicației.\n\nCopiază fișierele în:\n%1$s\n\nși încearcă din nou.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Luminozitate curentă: %d / 255</string>

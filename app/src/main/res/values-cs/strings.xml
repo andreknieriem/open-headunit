@@ -918,7 +918,7 @@
     <string name="carplay_native_import_local_confirm">Importovat</string>
     <string name="carplay_native_import_local_none_selected">Vyberte alespoň jeden soubor</string>
     <string name="carplay_native_import_other_picker">Jiná aplikace souborů</string>
-    <string name="carplay_native_import_local_empty">Ve složce Stažené, Dokumenty ani ve složce aplikace nebyly nalezeny žádné soubory certifikátu či klíče (.pem, .crt, .cer, .key, .der, .p7b).\n\nZkopírujte soubory do:\n%1$s\n\na zkuste to znovu.</string>
+    <string name="carplay_native_import_local_empty">Ve složce Stažené, Dokumenty ani ve složce aplikace nebyly nalezeny žádné soubory certifikátu či klíče (.pem, .crt, .cer, .key, .der, .p7b, .pk8).\n\nZkopírujte soubory do:\n%1$s\n\na zkuste to znovu.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Aktuální jas: %d / 255</string>

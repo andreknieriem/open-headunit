@@ -892,7 +892,7 @@
     <string name="carplay_native_import_local_confirm">İçe aktar</string>
     <string name="carplay_native_import_local_none_selected">En az bir dosya seçin</string>
     <string name="carplay_native_import_other_picker">Başka dosya uygulaması</string>
-    <string name="carplay_native_import_local_empty">İndirilenler, Belgeler veya uygulama klasöründe sertifika ya da anahtar dosyası (.pem, .crt, .cer, .key, .der, .p7b) bulunamadı.\n\nDosyalarınızı şuraya kopyalayın:\n%1$s\n\nve tekrar deneyin.</string>
+    <string name="carplay_native_import_local_empty">İndirilenler, Belgeler veya uygulama klasöründe sertifika ya da anahtar dosyası (.pem, .crt, .cer, .key, .der, .p7b, .pk8) bulunamadı.\n\nDosyalarınızı şuraya kopyalayın:\n%1$s\n\nve tekrar deneyin.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Geçerli parlaklık: %d / 255</string>

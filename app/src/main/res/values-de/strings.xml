@@ -1492,6 +1492,13 @@
     <string name="audio_stream_settings">Audio-Streams</string>
     <string name="audio_stream_settings_description">Lege fest, über welchen Systemstream jeder Android-Auto-Kanal wiedergegeben wird.</string>
     <string name="audio_stream_settings_info">Android Auto sendet Audio über drei Kanäle: Medien, Ansagen und Systemtöne. Jeder Kanal erreicht die Headunit über einen Systemstream. Der gewählte Stream bestimmt, welcher Lautstärketaste der Kanal folgt und bei vielen Headunits, ob der Verstärker dafür überhaupt eingeschaltet wird. Mit der Lautsprechertaste kannst du vor dem Speichern einen Testton auf dem Stream abspielen.</string>
+    <string name="audio_routing">Audio-Routing</string>
+    <string name="audio_routing_summary">Wie Android-Auto- und CarPlay-Audio für das System gekennzeichnet wird.</string>
+    <string name="audio_routing_auto">Automatisch</string>
+    <string name="audio_routing_streams">Android-Streams</string>
+    <string name="audio_routing_car">Audionutzungen des Autos (Android Automotive)</string>
+    <string name="audio_routing_help">Automatisch: Audionutzungen des Autos in einem Android-Automotive-Auto, Android-Streams auf jedem anderen Autoradio.\n\nAndroid-Streams: Jeder Kanal spielt wie bisher auf dem unten gewählten Stream. Wähle dies, wenn mit den Audionutzungen des Autos Ton fehlt.\n\nAudionutzungen des Autos: Kennzeichnet Ton so wie die eingebauten Auto-Apps, damit Ansagen die Navigationslautstärke nutzen und die Musik leiser stellen, statt sie zu pausieren. Wähle dies, wenn dein Autoradio Audio so verteilt, aber nicht erkannt wird.</string>
+    <string name="audio_routing_car_hint">Die Audionutzungen des Autos sind aktiv, daher gelten die Stream-Auswahlen unten nicht.</string>
     <string name="audio_channel_media">Medien</string>
     <string name="audio_channel_media_description">App-Wiedergabe: Musik, Podcasts, Radio und Hörbücher. Der einzige Kanal, der in Stereo gesendet wird (48 kHz).</string>
     <string name="audio_channel_media_summary">App-Wiedergabe: Musik, Podcasts, Radio, Hörbücher. Stereo, 48 kHz.</string>

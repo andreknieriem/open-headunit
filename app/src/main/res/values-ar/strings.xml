@@ -1466,6 +1466,13 @@
     <string name="audio_stream_settings">تدفقات الصوت</string>
     <string name="audio_stream_settings_description">اختر تدفق النظام الذي تُشغَّل عليه كل قناة من قنوات Android Auto.</string>
     <string name="audio_stream_settings_info">يرسل Android Auto الصوت عبر ثلاث قنوات: الوسائط، والإرشادات، وأصوات النظام. تصل كل قناة إلى وحدة الرأس عبر تدفق نظام، والتدفق الذي تختاره يحدد مفتاح مستوى الصوت الذي تتبعه، وفي كثير من الوحدات ما إذا كان مكبر الصوت سيعمل لها أصلًا. استخدم زر السماعة لسماع نغمة اختبار على التدفق قبل الحفظ.</string>
+    <string name="audio_routing">توجيه الصوت</string>
+    <string name="audio_routing_summary">كيف يُصنَّف صوت Android Auto وCarPlay للنظام.</string>
+    <string name="audio_routing_auto">تلقائي</string>
+    <string name="audio_routing_streams">تدفقات Android</string>
+    <string name="audio_routing_car">استخدامات صوت السيارة (Android Automotive)</string>
+    <string name="audio_routing_help">تلقائي: استخدامات صوت السيارة في سيارة Android Automotive، وتدفقات Android في أي وحدة رئيسية أخرى.\n\nتدفقات Android: تُشغَّل كل قناة على التدفق المختار أدناه كما في السابق. اختر هذا إذا اختفى الصوت مع استخدامات صوت السيارة.\n\nاستخدامات صوت السيارة: يصنّف الصوت كما تفعل تطبيقات السيارة المدمجة، فتستخدم الإرشادات مستوى صوت التنقل وتخفض الموسيقى بدل إيقافها مؤقتًا. اختر هذا إذا كانت وحدتك الرئيسية توجّه الصوت بهذه الطريقة ولكن لم يتم اكتشافها.</string>
+    <string name="audio_routing_car_hint">استخدامات صوت السيارة مفعّلة، لذا لا تنطبق خيارات التدفق أدناه.</string>
     <string name="audio_channel_media">الوسائط</string>
     <string name="audio_channel_media_description">تشغيل التطبيقات: الموسيقى والبودكاست والراديو والكتب الصوتية. القناة الوحيدة المرسلة بالاستريو (48 كيلوهرتز).</string>
     <string name="audio_channel_media_summary">تشغيل التطبيقات: موسيقى وبودكاست وراديو وكتب صوتية. استريو، 48 كيلوهرتز.</string>

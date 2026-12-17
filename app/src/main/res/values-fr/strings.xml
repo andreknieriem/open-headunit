@@ -1518,6 +1518,13 @@
     <string name="audio_stream_settings">Flux audio</string>
     <string name="audio_stream_settings_description">Choisissez le flux système sur lequel joue chaque canal Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto envoie l\'audio sur trois canaux : Multimédia, Guidage et Sons système. Chacun parvient à l\'autoradio sur un flux système. Le flux choisi détermine la touche de volume utilisée et, sur de nombreux autoradios, si l\'amplificateur sort du mode muet pour ce canal. Utilisez le bouton haut-parleur pour écouter une tonalité de test sur le flux avant d\'enregistrer.</string>
+    <string name="audio_routing">Routage audio</string>
+    <string name="audio_routing_summary">Comment l\'audio d\'Android Auto et de CarPlay est étiqueté pour le système.</string>
+    <string name="audio_routing_auto">Automatique</string>
+    <string name="audio_routing_streams">Flux Android</string>
+    <string name="audio_routing_car">Usages audio de la voiture (Android Automotive)</string>
+    <string name="audio_routing_help">Automatique : usages audio de la voiture sur une voiture Android Automotive, flux Android sur tout autre autoradio.\n\nFlux Android : chaque canal est lu sur le flux choisi ci-dessous, comme avant. Choisissez cette option si du son disparaît avec les usages audio de la voiture.\n\nUsages audio de la voiture : étiquette le son comme les applis intégrées de la voiture, pour que le guidage utilise le volume de navigation et baisse la musique au lieu de la mettre en pause. Choisissez cette option si votre autoradio achemine l\'audio ainsi mais n\'est pas détecté.</string>
+    <string name="audio_routing_car_hint">Les usages audio de la voiture sont actifs, les choix de flux ci-dessous ne s\'appliquent donc pas.</string>
     <string name="audio_channel_media">Multimédia</string>
     <string name="audio_channel_media_description">Lecture des applications : musique, podcasts, radio et livres audio. Le seul canal envoyé en stéréo (48 kHz).</string>
     <string name="audio_channel_media_summary">Lecture des applications : musique, podcasts, radio, livres audio. Stéréo, 48 kHz.</string>

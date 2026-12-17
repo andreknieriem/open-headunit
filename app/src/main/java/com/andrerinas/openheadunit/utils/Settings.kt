@@ -37,6 +37,7 @@ import com.andrerinas.openheadunit.secondscreen.ms912x.Ms912xMode
 import com.andrerinas.openheadunit.secondscreen.ms912x.Ms912xModes
 import com.andrerinas.openheadunit.secondscreen.ms912x.Ms912xWireFormat
 import com.andrerinas.openheadunit.decoder.video.DeviceMemoryProfile
+import com.andrerinas.openheadunit.decoder.audio.AudioRoutingPolicy
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy
 import com.andrerinas.openheadunit.aap.VehicleTypePolicy
 import com.andrerinas.openheadunit.aap.protocol.proto.Control
@@ -1833,6 +1834,27 @@ class Settings(private val context: Context) {
     var systemAudioStream: Int
         get() = prefs.getInt("system-audio-stream", AudioManager.STREAM_NOTIFICATION)
         set(value) { prefs.edit().putInt("system-audio-stream", value).apply() }
+
+    // Whether audio plays on the streams above or as car audio usages; see AudioRoutingPolicy. AUTO
+    // is the stored zero value and means streams on anything but an Android Automotive OS car, so an
+    // unset preference keeps the behaviour every existing install has.
+    var audioRouting: AudioRoutingPolicy.Mode
+        get() = AudioRoutingPolicy.Mode.fromInt(
+            prefs.getInt("audio-routing", AudioRoutingPolicy.Mode.AUTO.value)
+        )
+        set(value) { prefs.edit().putInt("audio-routing", value.value).apply() }
+
+    /** True on an Android Automotive OS car: a device that declares FEATURE_AUTOMOTIVE. */
+    val isAutomotiveDevice: Boolean
+        get() = try {
+            context.packageManager.hasSystemFeature(AudioRoutingPolicy.FEATURE_AUTOMOTIVE)
+        } catch (e: Exception) {
+            false
+        }
+
+    /** Whether the saved [audioRouting] means car audio usages on this device. */
+    val usesCarAudioUsages: Boolean
+        get() = AudioRoutingPolicy.usesCarUsages(audioRouting, isAutomotiveDevice, Build.VERSION.SDK_INT)
 
     var micInputSource: Int
         get() = prefs.getInt("mic-input-source", 0) // Default: DEFAULT

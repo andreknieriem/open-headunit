@@ -854,6 +854,13 @@
     <string name="audio_stream_settings">Aliran Audio</string>
     <string name="audio_stream_settings_description">Pilih aliran sistem tempat setiap saluran Android Auto diputar.</string>
     <string name="audio_stream_settings_info">Android Auto mengirim audio melalui tiga saluran: Media, Panduan, dan Suara Sistem. Masing-masing diserahkan ke head unit pada satu aliran sistem. Aliran yang Anda pilih menentukan tombol volume yang berlaku dan, pada banyak head unit, apakah amplifier dibunyikan sama sekali. Gunakan tombol speaker untuk mendengar nada uji pada aliran tersebut sebelum menyimpan.</string>
+    <string name="audio_routing">Perutean Audio</string>
+    <string name="audio_routing_summary">Cara audio Android Auto dan CarPlay diberi label untuk sistem.</string>
+    <string name="audio_routing_auto">Otomatis</string>
+    <string name="audio_routing_streams">Aliran Android</string>
+    <string name="audio_routing_car">Penggunaan audio mobil (Android Automotive)</string>
+    <string name="audio_routing_help">Otomatis: Penggunaan audio mobil di mobil Android Automotive, aliran Android di head unit lain.\n\nAliran Android: Setiap kanal diputar di aliran yang dipilih di bawah, seperti sebelumnya. Pilih ini jika suara hilang dengan penggunaan audio mobil.\n\nPenggunaan audio mobil: Memberi label suara seperti aplikasi bawaan mobil, sehingga panduan memakai volume navigasi dan mengecilkan musik alih-alih menjedanya. Pilih ini jika head unit Anda merutekan audio dengan cara ini tetapi tidak terdeteksi.</string>
+    <string name="audio_routing_car_hint">Penggunaan audio mobil sedang aktif, jadi pilihan aliran di bawah tidak berlaku.</string>
     <string name="audio_channel_media">Media</string>
     <string name="audio_channel_media_description">Pemutaran aplikasi: musik, podcast, radio, dan buku audio. Satu-satunya saluran yang dikirim dalam stereo (48 kHz).</string>
     <string name="audio_channel_media_summary">Pemutaran aplikasi: musik, podcast, radio, buku audio. Stereo, 48 kHz.</string>

@@ -147,6 +147,8 @@ class AudioDecoder {
      * so a shared static-focus output does not inherit the first sink's network reserve.
      * [session] also fences replacement connections: an old setup must not rebuild
      * or register a sink in a newer connection's mixer.
+     * [carUsage] labels the output with a car audio usage instead of [stream] (see
+     * [AudioRoutingPolicy]); null, the default, plays on [stream] as before.
      */
     @Synchronized fun start(
         channel: Int,
@@ -163,7 +165,8 @@ class AudioDecoder {
         preferAAudio: Boolean = false,
         isAdts: Boolean = false,
         session: PlaybackSession = activeSession,
-        matchingMode: AudioTimeCorrectionMode = AudioTimeCorrectionMode.OHU
+        matchingMode: AudioTimeCorrectionMode = AudioTimeCorrectionMode.OHU,
+        carUsage: AudioRoutingPolicy.CarUsage? = null
     ) {
         if (!accepts(session)) return
         // This decoder is reused across connections. Retiring owners must keep their session's
@@ -184,7 +187,7 @@ class AudioDecoder {
             if (staticAudioFocus && mixer == null) {
                 mixer = AudioMixer(stream, attachHwDspEqualizer, preferAAudio = preferAAudio,
                     keepOutputActive = true, duckMediaForSpeech = true, canRender = callbacks.canRender,
-                    matchingMode = matchingMode)
+                    matchingMode = matchingMode, carUsage = carUsage)
                     .also { it.start() }
                 createdSharedMixer = true
                 AppLog.i("AudioDecoder: Created shared AudioMixer on channel $channel")
@@ -193,7 +196,8 @@ class AudioDecoder {
             sinkMixer = if (staticAudioFocus) checkNotNull(mixer) else {
                 AudioMixer(stream, attachHwDspEqualizer, audioLatencyMultiplier, preferAAudio,
                     canRender = callbacks.canRender,
-                    onRecoveryActivity = { callbacks.activity(channel, owner) }, matchingMode = matchingMode).also { it.start() }
+                    onRecoveryActivity = { callbacks.activity(channel, owner) }, matchingMode = matchingMode,
+                    carUsage = carUsage).also { it.start() }
             }
             val track = AudioTrackWrapper(
                 sampleRateInHz = sampleRate,

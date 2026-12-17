@@ -852,6 +852,13 @@
     <string name="audio_stream_settings">ऑडियो स्ट्रीम</string>
     <string name="audio_stream_settings_description">चुनें कि हर Android Auto चैनल किस सिस्टम स्ट्रीम पर चले।</string>
     <string name="audio_stream_settings_info">Android Auto तीन चैनलों पर ऑडियो भेजता है: मीडिया, मार्गदर्शन और सिस्टम साउंड। हर चैनल हेड यूनिट को एक सिस्टम स्ट्रीम पर मिलता है। आप जो स्ट्रीम चुनते हैं, उससे तय होता है कि कौन सी वॉल्यूम कुंजी उसे नियंत्रित करेगी और कई हेड यूनिट पर यह भी कि उसके लिए एम्प्लिफ़ायर म्यूट खुलेगा या नहीं। सेव करने से पहले स्पीकर बटन से स्ट्रीम पर टेस्ट टोन सुनें।</string>
+    <string name="audio_routing">ऑडियो रूटिंग</string>
+    <string name="audio_routing_summary">सिस्टम के लिए Android Auto और CarPlay ऑडियो को कैसे लेबल किया जाता है।</string>
+    <string name="audio_routing_auto">स्वचालित</string>
+    <string name="audio_routing_streams">Android स्ट्रीम</string>
+    <string name="audio_routing_car">कार ऑडियो उपयोग (Android Automotive)</string>
+    <string name="audio_routing_help">स्वचालित: Android Automotive कार में कार ऑडियो उपयोग, किसी भी अन्य हेड यूनिट पर Android स्ट्रीम।\n\nAndroid स्ट्रीम: हर चैनल पहले की तरह नीचे चुनी गई स्ट्रीम पर चलता है। अगर कार ऑडियो उपयोग के साथ आवाज़ गायब हो जाए तो इसे चुनें।\n\nकार ऑडियो उपयोग: आवाज़ को कार के बिल्ट-इन ऐप की तरह लेबल करता है, ताकि निर्देश नेविगेशन वॉल्यूम का उपयोग करें और संगीत को रोकने के बजाय धीमा करें। अगर आपकी हेड यूनिट ऑडियो को इसी तरह रूट करती है लेकिन पहचानी नहीं जाती, तो इसे चुनें।</string>
+    <string name="audio_routing_car_hint">कार ऑडियो उपयोग चालू है, इसलिए नीचे दिए गए स्ट्रीम विकल्प लागू नहीं होते।</string>
     <string name="audio_channel_media">मीडिया</string>
     <string name="audio_channel_media_description">ऐप प्लेबैक: संगीत, पॉडकास्ट, रेडियो और ऑडियोबुक। स्टीरियो (48 kHz) में भेजा जाने वाला एकमात्र चैनल।</string>
     <string name="audio_channel_media_summary">ऐप्लिकेशन प्लेबैक: संगीत, पॉडकास्ट, रेडियो, ऑडियोबुक। स्टीरियो, 48 kHz।</string>

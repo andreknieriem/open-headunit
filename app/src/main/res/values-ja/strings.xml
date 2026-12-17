@@ -1468,6 +1468,13 @@
     <string name="audio_stream_settings">オーディオストリーム</string>
     <string name="audio_stream_settings_description">Android Auto の各チャンネルを再生するシステムストリームを選択します。</string>
     <string name="audio_stream_settings_info">Android Auto は音声を「メディア」「音声案内」「システム音」の 3 チャンネルで送信します。各チャンネルはシステムストリーム経由でヘッドユニットに届き、選んだストリームによって連動する音量キーが決まります。多くのヘッドユニットでは、そもそもアンプが作動するかどうかも左右します。保存する前にスピーカーボタンでテスト音を鳴らして確認してください。</string>
+    <string name="audio_routing">オーディオルーティング</string>
+    <string name="audio_routing_summary">Android Auto と CarPlay の音声をシステムにどう識別させるか。</string>
+    <string name="audio_routing_auto">自動</string>
+    <string name="audio_routing_streams">Android ストリーム</string>
+    <string name="audio_routing_car">車のオーディオ用途（Android Automotive）</string>
+    <string name="audio_routing_help">自動：Android Automotive 搭載車では車のオーディオ用途、その他のヘッドユニットでは Android ストリームを使います。\n\nAndroid ストリーム：各チャンネルはこれまでどおり下で選んだストリームで再生されます。車のオーディオ用途で音が出ない場合に選んでください。\n\n車のオーディオ用途：車の内蔵アプリと同じ方法で音声を識別するため、案内はナビの音量を使い、音楽を一時停止せずに小さくします。ヘッドユニットがこの方法で音声を振り分けるのに検出されない場合に選んでください。</string>
+    <string name="audio_routing_car_hint">車のオーディオ用途が有効なため、下のストリーム設定は適用されません。</string>
     <string name="audio_channel_media">メディア</string>
     <string name="audio_channel_media_description">アプリの再生：音楽、ポッドキャスト、ラジオ、オーディオブック。ステレオで送られる唯一のチャンネルです（48 kHz）。</string>
     <string name="audio_channel_media_summary">アプリの再生: 音楽、ポッドキャスト、ラジオ、オーディオブック。ステレオ、48 kHz。</string>

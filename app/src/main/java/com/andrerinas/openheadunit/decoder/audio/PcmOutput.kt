@@ -37,7 +37,12 @@ internal interface PcmOutput {
     fun closeForRecovery(): ShortArray { close(); return ShortArray(0) }
 }
 
-internal class AudioTrackPcmOutput(stream: Int, attachHwDsp: Boolean) : PcmOutput {
+/** [carUsage] null is the stream path every output used before car usages existed, unchanged. */
+internal class AudioTrackPcmOutput(
+    stream: Int,
+    attachHwDsp: Boolean,
+    carUsage: AudioRoutingPolicy.CarUsage? = null
+) : PcmOutput {
     private val track: AudioTrack
     private var equalizer: Equalizer? = null
     private val requestedBytes: Int
@@ -60,7 +65,7 @@ internal class AudioTrackPcmOutput(stream: Int, attachHwDsp: Boolean) : PcmOutpu
         check(minimum > 0) { "No supported stereo PCM output: $minimum" }
         minimumBufferFrames = AudioTrackBufferSizing.minimumFrames(minimum)
         requestedBytes = AudioTrackBufferSizing.allocationBytes(minimumBufferFrames, Build.VERSION.SDK_INT >= 24)
-        track = createTrack(stream, attachHwDsp)
+        track = createTrack(stream, attachHwDsp, carUsage)
         if (track.state != AudioTrack.STATE_INITIALIZED) {
             track.release()
             error("AudioTrack did not initialize")
@@ -70,11 +75,18 @@ internal class AudioTrackPcmOutput(stream: Int, attachHwDsp: Boolean) : PcmOutpu
         }
     }
 
-    private fun createTrack(stream: Int, attachHwDsp: Boolean): AudioTrack {
+    private fun createTrack(stream: Int, attachHwDsp: Boolean, carUsage: AudioRoutingPolicy.CarUsage?): AudioTrack {
         if (Build.VERSION.SDK_INT >= 23) {
             try {
+                // A usage, not a stream, is what Android Automotive routes and sets volume by.
+                // Setting a legacy stream type as well would override it, so only one is set.
+                val attributes = if (carUsage != null) {
+                    AudioAttributes.Builder().setUsage(carUsage.usage).setContentType(carUsage.contentType).build()
+                } else {
+                    AudioAttributes.Builder().setLegacyStreamType(stream).build()
+                }
                 val builder = AudioTrack.Builder()
-                    .setAudioAttributes(AudioAttributes.Builder().setLegacyStreamType(stream).build())
+                    .setAudioAttributes(attributes)
                     .setAudioFormat(AudioFormat.Builder().setSampleRate(48000)
                         .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
                     .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(requestedBytes)

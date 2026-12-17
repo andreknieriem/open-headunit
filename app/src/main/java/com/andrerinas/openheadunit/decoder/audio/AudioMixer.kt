@@ -32,7 +32,9 @@ class AudioMixer(
     private val duckMediaForSpeech: Boolean = false,
     private val canRender: () -> Boolean = { true },
     private val onRecoveryActivity: () -> Unit = {},
-    private val matchingMode: AudioTimeCorrectionMode = AudioTimeCorrectionMode.OHU
+    private val matchingMode: AudioTimeCorrectionMode = AudioTimeCorrectionMode.OHU,
+    /** Null plays on [stream] as before; see [AudioRoutingPolicy]. */
+    private val carUsage: AudioRoutingPolicy.CarUsage? = null
 ) {
     companion object {
         const val OUTPUT_SAMPLE_RATE = 48000
@@ -121,7 +123,7 @@ class AudioMixer(
         if (!running.compareAndSet(false, true)) return
         mediaKeyReclaimRequested.set(false)
         try {
-            val createOutput = { AudioOutputFactory.create(stream, attachHwDspEqualizer, preferAAudio) }
+            val createOutput = { AudioOutputFactory.create(stream, attachHwDspEqualizer, preferAAudio, carUsage) }
             output = RecoveringPcmOutput(null, createOutput, SystemClock::elapsedRealtime) {
                 recordDiagnostic(SystemClock.elapsedRealtime(), it, warning = true)
             }
@@ -527,7 +529,7 @@ class AudioMixer(
         val bufferTuner = OutputBufferTuner()
         bufferTuner.update(device, requestedFrames)
         var renderBurst = renderBurstFrames(device)
-        recordDiagnostic(SystemClock.elapsedRealtime(), "opened ${device.name}, stream=$stream, capacity=${device.capacityFrames} frames, " +
+        recordDiagnostic(SystemClock.elapsedRealtime(), "opened ${device.name}, stream=$stream${carUsage?.let { ", usage=${it.usage}" } ?: ""}, capacity=${device.capacityFrames} frames, " +
             "effective=${device.bufferFrames} frames, staging=${device.stagingBufferFrames}, " +
             "burst=${device.burstFrames}, minimum=$tuningMinimum, maximum=${policy.maximumFrames}, cycle=${MIX_INTERVAL_MS}ms")
         val lifecycle = MixerOutputLifecycle(keepOutputActive)

@@ -1468,6 +1468,13 @@
     <string name="audio_stream_settings">Flussi audio</string>
     <string name="audio_stream_settings_description">Scegli il flusso di sistema su cui riprodurre ogni canale di Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto invia l\'audio su tre canali: Multimediale, Guida e Suoni di sistema. Ognuno raggiunge l\'autoradio su un flusso di sistema, e il flusso scelto determina il tasto del volume che segue e, su molte autoradio, se l\'amplificatore si attiva per esso. Usa il pulsante dell\'altoparlante per ascoltare un tono di prova sul flusso prima di salvare.</string>
+    <string name="audio_routing">Instradamento audio</string>
+    <string name="audio_routing_summary">Come l\'audio di Android Auto e CarPlay viene etichettato per il sistema.</string>
+    <string name="audio_routing_auto">Automatico</string>
+    <string name="audio_routing_streams">Flussi Android</string>
+    <string name="audio_routing_car">Usi audio dell\'auto (Android Automotive)</string>
+    <string name="audio_routing_help">Automatico: usi audio dell\'auto su un\'auto Android Automotive, flussi Android su qualsiasi altra unità.\n\nFlussi Android: ogni canale suona sul flusso scelto qui sotto, come prima. Scegli questa opzione se l\'audio sparisce con gli usi audio dell\'auto.\n\nUsi audio dell\'auto: etichetta l\'audio come fanno le app integrate dell\'auto, così le indicazioni usano il volume di navigazione e abbassano la musica invece di metterla in pausa. Scegli questa opzione se la tua unità instrada l\'audio in questo modo ma non viene rilevata.</string>
+    <string name="audio_routing_car_hint">Gli usi audio dell\'auto sono attivi, quindi le scelte dei flussi qui sotto non si applicano.</string>
     <string name="audio_channel_media">Multimediale</string>
     <string name="audio_channel_media_description">Riproduzione delle app: musica, podcast, radio e audiolibri. L\'unico canale inviato in stereo (48 kHz).</string>
     <string name="audio_channel_media_summary">Riproduzione delle app: musica, podcast, radio, audiolibri. Stereo, 48 kHz.</string>

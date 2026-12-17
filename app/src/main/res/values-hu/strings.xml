@@ -1462,6 +1462,13 @@
     <string name="audio_stream_settings">Hangfolyamok</string>
     <string name="audio_stream_settings_description">Válassza ki, melyik rendszerfolyamon szóljon az egyes Android Auto-csatornák hangja.</string>
     <string name="audio_stream_settings_info">Az Android Auto három csatornán küldi a hangot: Média, Útmutatás és Rendszerhangok. Mindegyik egy rendszerfolyamon jut el a fejegységhez, és a választott folyam dönti el, melyik hangerőgombra reagál, illetve sok fejegységnél azt is, hogy az erősítő egyáltalán bekapcsol-e hozzá. A hangszóró gombbal mentés előtt meghallgathat egy tesztjelet az adott folyamon.</string>
+    <string name="audio_routing">Hangútválasztás</string>
+    <string name="audio_routing_summary">Hogyan jelöli meg a rendszer az Android Auto és a CarPlay hangját.</string>
+    <string name="audio_routing_auto">Automatikus</string>
+    <string name="audio_routing_streams">Android-hangfolyamok</string>
+    <string name="audio_routing_car">Autós hanghasználat (Android Automotive)</string>
+    <string name="audio_routing_help">Automatikus: autós hanghasználat Android Automotive rendszerű autóban, Android-hangfolyamok minden más fejegységen.\n\nAndroid-hangfolyamok: minden csatorna a lent kiválasztott hangfolyamon szól, mint eddig. Válassza ezt, ha az autós hanghasználattal eltűnik a hang.\n\nAutós hanghasználat: úgy jelöli meg a hangot, mint az autó beépített alkalmazásai, így az útmutatás a navigáció hangerejét használja, és a zenét szünet helyett lehalkítja. Válassza ezt, ha a fejegysége így irányítja a hangot, de nem ismeri fel az alkalmazás.</string>
+    <string name="audio_routing_car_hint">Az autós hanghasználat aktív, ezért a lenti hangfolyam-beállítások nem érvényesek.</string>
     <string name="audio_channel_media">Média</string>
     <string name="audio_channel_media_description">Alkalmazások hanglejátszása: zene, podcastok, rádió és hangoskönyvek. Az egyetlen sztereóban (48 kHz) küldött csatorna.</string>
     <string name="audio_channel_media_summary">Alkalmazások lejátszása: zene, podcastok, rádió, hangoskönyvek. Sztereó, 48 kHz.</string>

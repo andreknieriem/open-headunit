@@ -1462,6 +1462,13 @@
     <string name="audio_stream_settings">音频流</string>
     <string name="audio_stream_settings_description">选择每个 Android Auto 通道使用哪个系统流播放。</string>
     <string name="audio_stream_settings_info">Android Auto 通过媒体、导航语音和系统提示音三个通道传送音频。每个通道都会以某个系统流交给车机，所选的流决定它跟随哪个音量键，在许多车机上还决定功放是否会为它取消静音。保存前，可点按喇叭按钮在该流上播放测试音。</string>
+    <string name="audio_routing">音频路由</string>
+    <string name="audio_routing_summary">Android Auto 和 CarPlay 音频如何向系统标记。</string>
+    <string name="audio_routing_auto">自动</string>
+    <string name="audio_routing_streams">Android 音频流</string>
+    <string name="audio_routing_car">车载音频用途（Android Automotive）</string>
+    <string name="audio_routing_help">自动：在 Android Automotive 汽车上使用车载音频用途，在其他任何主机上使用 Android 音频流。\n\nAndroid 音频流：每个声道照旧在下方所选的音频流上播放。如果使用车载音频用途时声音消失，请选择此项。\n\n车载音频用途：像车辆内置应用一样标记声音，使导航语音使用导航音量，并降低音乐音量而不是暂停音乐。如果您的主机以这种方式路由音频但未被检测到，请选择此项。</string>
+    <string name="audio_routing_car_hint">车载音频用途正在使用，因此下方的音频流选项不适用。</string>
     <string name="audio_channel_media">媒体</string>
     <string name="audio_channel_media_description">应用播放：音乐、播客、广播和有声书。唯一以立体声（48 kHz）传送的通道。</string>
     <string name="audio_channel_media_summary">应用播放：音乐、播客、广播、有声书。立体声，48 kHz。</string>

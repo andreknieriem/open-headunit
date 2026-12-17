@@ -1462,6 +1462,13 @@
     <string name="audio_stream_settings">Fluxuri audio</string>
     <string name="audio_stream_settings_description">Alege fluxul de sistem pe care se redă fiecare canal Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto trimite sunetul pe trei canale: Media, Ghidare și Sunete de sistem. Fiecare ajunge la unitatea auto pe un flux de sistem, iar fluxul ales stabilește ce tastă de volum urmează și, pe multe unități, dacă amplificatorul se activează pentru el. Folosește butonul difuzorului pentru a auzi un ton de test pe flux înainte de salvare.</string>
+    <string name="audio_routing">Rutare audio</string>
+    <string name="audio_routing_summary">Cum este etichetat pentru sistem sunetul din Android Auto și CarPlay.</string>
+    <string name="audio_routing_auto">Automat</string>
+    <string name="audio_routing_streams">Fluxuri Android</string>
+    <string name="audio_routing_car">Utilizări audio ale mașinii (Android Automotive)</string>
+    <string name="audio_routing_help">Automat: utilizări audio ale mașinii pe o mașină cu Android Automotive, fluxuri Android pe orice altă unitate auto.\n\nFluxuri Android: fiecare canal se aude pe fluxul ales mai jos, ca înainte. Alegeți această opțiune dacă sunetul dispare cu utilizările audio ale mașinii.\n\nUtilizări audio ale mașinii: etichetează sunetul la fel ca aplicațiile integrate ale mașinii, astfel încât indicațiile folosesc volumul navigației și reduc muzica în loc să o întrerupă. Alegeți această opțiune dacă unitatea auto rutează sunetul așa, dar nu este detectată.</string>
+    <string name="audio_routing_car_hint">Utilizările audio ale mașinii sunt active, așa că opțiunile de flux de mai jos nu se aplică.</string>
     <string name="audio_channel_media">Media</string>
     <string name="audio_channel_media_description">Redarea aplicațiilor: muzică, podcasturi, radio și cărți audio. Singurul canal trimis în stereo (48 kHz).</string>
     <string name="audio_channel_media_summary">Redarea aplicațiilor: muzică, podcasturi, radio, cărți audio. Stereo, 48 kHz.</string>

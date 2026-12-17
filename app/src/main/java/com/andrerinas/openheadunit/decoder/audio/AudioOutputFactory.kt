@@ -4,9 +4,14 @@ import android.os.Build
 import com.andrerinas.openheadunit.utils.AppLog
 
 internal object AudioOutputFactory {
-    fun create(stream: Int, attachHwDsp: Boolean, preferAAudio: Boolean): PcmOutput {
-        val fallback = { AudioTrackPcmOutput(stream, attachHwDsp) }
-        if (AudioOutputPolicy.useAAudio(Build.VERSION.SDK_INT, stream, attachHwDsp, preferAAudio)) {
+    fun create(
+        stream: Int,
+        attachHwDsp: Boolean,
+        preferAAudio: Boolean,
+        carUsage: AudioRoutingPolicy.CarUsage? = null
+    ): PcmOutput {
+        val fallback = { AudioTrackPcmOutput(stream, attachHwDsp, carUsage) }
+        if (AudioOutputPolicy.useAAudio(Build.VERSION.SDK_INT, stream, attachHwDsp, preferAAudio, carUsage)) {
             try {
                 return FallbackPcmOutput(AAudioPcmOutput(), fallback, { AppLog.w(it) })
             } catch (e: LinkageError) {

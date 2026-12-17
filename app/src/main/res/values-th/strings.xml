@@ -854,6 +854,13 @@
     <string name="audio_stream_settings">สตรีมเสียง</string>
     <string name="audio_stream_settings_description">เลือกสตรีมระบบที่แต่ละช่องของ Android Auto ใช้เล่นเสียง</string>
     <string name="audio_stream_settings_info">Android Auto ส่งเสียงผ่านสามช่อง ได้แก่ สื่อ, การนำทาง และเสียงระบบ แต่ละช่องจะส่งมายังเฮดยูนิตผ่านสตรีมระบบ และสตรีมที่เลือกจะกำหนดว่าปุ่มปรับเสียงปุ่มใดควบคุม รวมถึงเฮดยูนิตหลายรุ่นจะเปิดเสียงแอมป์ให้ช่องนั้นหรือไม่ ใช้ปุ่มลำโพงเพื่อฟังเสียงทดสอบบนสตรีมก่อนบันทึก</string>
+    <string name="audio_routing">การกำหนดเส้นทางเสียง</string>
+    <string name="audio_routing_summary">วิธีที่ระบบระบุประเภทเสียงจาก Android Auto และ CarPlay</string>
+    <string name="audio_routing_auto">อัตโนมัติ</string>
+    <string name="audio_routing_streams">สตรีม Android</string>
+    <string name="audio_routing_car">การใช้งานเสียงของรถ (Android Automotive)</string>
+    <string name="audio_routing_help">อัตโนมัติ: ใช้การใช้งานเสียงของรถในรถ Android Automotive และใช้สตรีม Android ในเฮดยูนิตอื่นทั้งหมด\n\nสตรีม Android: แต่ละช่องจะเล่นบนสตรีมที่เลือกไว้ด้านล่างเหมือนเดิม เลือกตัวเลือกนี้หากเสียงหายไปเมื่อใช้การใช้งานเสียงของรถ\n\nการใช้งานเสียงของรถ: ระบุประเภทเสียงแบบเดียวกับแอปในตัวของรถ เสียงนำทางจึงใช้ระดับเสียงการนำทางและลดเสียงเพลงลงแทนการหยุดชั่วคราว เลือกตัวเลือกนี้หากเฮดยูนิตของคุณกำหนดเส้นทางเสียงแบบนี้แต่ตรวจไม่พบ</string>
+    <string name="audio_routing_car_hint">กำลังใช้การใช้งานเสียงของรถอยู่ ตัวเลือกสตรีมด้านล่างจึงไม่มีผล</string>
     <string name="audio_channel_media">สื่อ</string>
     <string name="audio_channel_media_description">การเล่นของแอป: เพลง พอดแคสต์ วิทยุ และหนังสือเสียง เป็นช่องเดียวที่ส่งแบบสเตอริโอ (48 kHz)</string>
     <string name="audio_channel_media_summary">การเล่นของแอป: เพลง พอดแคสต์ วิทยุ หนังสือเสียง สเตอริโอ 48 kHz</string>

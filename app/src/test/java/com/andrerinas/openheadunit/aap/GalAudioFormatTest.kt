@@ -46,7 +46,7 @@ class GalAudioFormatTest {
                     on { playbackOwner } doReturn Any()
                 }
                 null
-            }.whenever(decoder).start(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), eq(session), any())
+            }.whenever(decoder).start(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), eq(session), any(), anyOrNull())
             audio = AapAudio(decoder, mock<AudioManager>(), settings)
         }
         fun format(rate: Int, channels: Int = 1) = Media.AudioConfiguration.newBuilder().setSampleRate(rate)

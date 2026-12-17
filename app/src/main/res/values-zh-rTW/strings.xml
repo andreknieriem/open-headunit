@@ -1462,6 +1462,13 @@
     <string name="audio_stream_settings">音訊串流</string>
     <string name="audio_stream_settings_description">選擇每個 Android Auto 頻道要在哪個系統串流上播放。</string>
     <string name="audio_stream_settings_info">Android Auto 以三個頻道傳送音訊：媒體、語音導引和系統音效。每個頻道都會以某個系統串流交給車機，您選擇的串流會決定它跟隨哪個音量鍵，在許多車機上，也決定擴大機是否會為它解除靜音。儲存前，請用喇叭按鈕在該串流上播放測試音。</string>
+    <string name="audio_routing">音訊路由</string>
+    <string name="audio_routing_summary">Android Auto 和 CarPlay 音訊如何向系統標記。</string>
+    <string name="audio_routing_auto">自動</string>
+    <string name="audio_routing_streams">Android 音訊串流</string>
+    <string name="audio_routing_car">車輛音訊用途（Android Automotive）</string>
+    <string name="audio_routing_help">自動：在 Android Automotive 車輛上使用車輛音訊用途，在其他任何主機上使用 Android 音訊串流。\n\nAndroid 音訊串流：每個聲道照舊在下方所選的音訊串流上播放。如果使用車輛音訊用途時聲音消失，請選擇此項。\n\n車輛音訊用途：像車輛內建應用程式一樣標記聲音，讓語音導引使用導航音量，並降低音樂音量而非暫停音樂。如果您的主機以這種方式路由音訊但未被偵測到，請選擇此項。</string>
+    <string name="audio_routing_car_hint">車輛音訊用途正在使用中，因此下方的音訊串流選項不適用。</string>
     <string name="audio_channel_media">媒體</string>
     <string name="audio_channel_media_description">應用程式播放：音樂、Podcast、廣播和有聲書。唯一以立體聲傳送的頻道（48 kHz）。</string>
     <string name="audio_channel_media_summary">應用程式播放：音樂、Podcast、廣播、有聲書。立體聲，48 kHz。</string>

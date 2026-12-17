@@ -227,6 +227,9 @@ object SettingsBackupManager {
         "media-audio-stream" to ValueType.INT,
         "guidance-audio-stream" to ValueType.INT,
         "system-audio-stream" to ValueType.INT,
+        // Enum-backed: read through AudioRoutingPolicy.Mode.fromInt, which falls back to AUTO for
+        // anything out of range.
+        "audio-routing" to ValueType.INT,
         "use-head-unit-microphone" to ValueType.BOOLEAN,
         "mic-input-source" to ValueType.INT,
         "audio-latency-multiplier" to ValueType.INT,
@@ -386,6 +389,7 @@ object SettingsBackupManager {
         "media-audio-stream",
         "guidance-audio-stream",
         "system-audio-stream",
+        "audio-routing",
         "use-aac-audio",
         "attach_hw_dsp_equalizer",
         "audio-latency-multiplier",

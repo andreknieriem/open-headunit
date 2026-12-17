@@ -8,6 +8,7 @@ import android.os.Build
 import com.andrerinas.openheadunit.aap.protocol.AudioConfigs
 import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.decoder.audio.AudioDecoder
+import com.andrerinas.openheadunit.decoder.audio.AudioRoutingPolicy
 import com.andrerinas.openheadunit.decoder.audio.MicRecorder
 import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import com.andrerinas.openheadunit.utils.AppLog
@@ -70,12 +71,13 @@ class VideoDecoderBoxSink(private val videoDecoder: VideoDecoder) : BoxVideoSink
 }
 
 interface BoxAudioFocus {
-    fun request(stream: Int, focusGain: Int)
+    /** [carUsage] non-null asks with that usage instead of the one [stream] maps to. */
+    fun request(stream: Int, focusGain: Int, carUsage: AudioRoutingPolicy.CarUsage? = null)
     fun abandon()
 }
 
 object NoOpBoxAudioFocus : BoxAudioFocus {
-    override fun request(stream: Int, focusGain: Int) = Unit
+    override fun request(stream: Int, focusGain: Int, carUsage: AudioRoutingPolicy.CarUsage?) = Unit
     override fun abandon() = Unit
 }
 
@@ -94,7 +96,7 @@ class AndroidBoxAudioFocus(context: Context) : BoxAudioFocus {
     private var activeStream: Int? = null
     private var activeGain: Int? = null
 
-    override fun request(stream: Int, focusGain: Int) {
+    override fun request(stream: Int, focusGain: Int, carUsage: AudioRoutingPolicy.CarUsage?) {
         val am = audioManager ?: return
         synchronized(lock) {
             // Avoid redundant requests if we already hold permanent gain on the same stream.
@@ -103,16 +105,8 @@ class AndroidBoxAudioFocus(context: Context) : BoxAudioFocus {
             }
             abandonLocked(am)
             val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val usage = when (stream) {
-                    AudioManager.STREAM_NOTIFICATION -> AudioAttributes.USAGE_NOTIFICATION
-                    AudioManager.STREAM_VOICE_CALL -> AudioAttributes.USAGE_VOICE_COMMUNICATION
-                    else -> AudioAttributes.USAGE_MEDIA
-                }
-                val contentType = if (usage == AudioAttributes.USAGE_MEDIA) {
-                    AudioAttributes.CONTENT_TYPE_MUSIC
-                } else {
-                    AudioAttributes.CONTENT_TYPE_SPEECH
-                }
+                val usage = carUsage?.usage ?: AudioRoutingPolicy.streamUsage(stream)
+                val contentType = carUsage?.contentType ?: AudioRoutingPolicy.streamContentType(usage)
                 val attrs = AudioAttributes.Builder()
                     .setUsage(usage)
                     .setContentType(contentType)
@@ -130,7 +124,7 @@ class AndroidBoxAudioFocus(context: Context) : BoxAudioFocus {
             }
             activeStream = stream
             activeGain = focusGain
-            AppLog.i("CarPlayAudioFocus: request stream=$stream gain=$focusGain -> ${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "GRANTED" else "FAILED ($result)"}")
+            AppLog.i("CarPlayAudioFocus: request stream=$stream${carUsage?.let { " usage=${it.usage}" } ?: ""} gain=$focusGain -> ${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "GRANTED" else "FAILED ($result)"}")
             TsMainUiAudioChannel.restore(appContext, "CarPlay audio", true)
         }
     }
@@ -173,8 +167,10 @@ class AudioDecoderBoxSink(
     override fun configure(channel: Int, format: CarPlayBoxAudioFormat.Format) {
         if (!settings.enableAudioSink) return
         val s = session ?: return
-        val stream = AudioConfigs.stream(channel, settings)
-        focus.request(stream, focusGainFor(channel))
+        // Car usages replace the stream choices; see AudioRoutingPolicy. Null keeps the streams.
+        val carUsage = if (settings.usesCarAudioUsages) AudioRoutingPolicy.carOutput(channel) else null
+        val stream = carUsage?.legacyStream ?: AudioConfigs.stream(channel, settings)
+        focus.request(stream, focusGainFor(channel), carUsage)
         val offset = when (channel) {
             Channel.ID_AUD -> settings.mediaVolumeOffset
             Channel.ID_AU1 -> settings.guidanceVolumeOffset
@@ -193,6 +189,7 @@ class AudioDecoderBoxSink(
             preferAAudio = settings.useAAudioOutput,
             isAdts = false,
             session = s,
+            carUsage = carUsage,
         )
     }
 

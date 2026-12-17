@@ -3880,6 +3880,11 @@ class AapService : Service() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        if (!com.andrerinas.openheadunit.main.ExitActionPolicy.shouldRestartOnTaskRemoved(isDestroying, destroyIsUserStop)) {
+            AppLog.i("AapService: onTaskRemoved ignored (service is shutting down)")
+            super.onTaskRemoved(rootIntent)
+            return
+        }
         AppLog.i("AapService: onTaskRemoved — attempting restart")
         try {
             val restartIntent = Intent(this, AapService::class.java)
@@ -4017,6 +4022,9 @@ class AapService : Service() {
         try { selfLauncherManager.stop(wasConnected = commManager.isConnected) } catch (_: Exception) {}
         try { serviceScope.cancel() } catch (_: Exception) {}
         try { LogExporter.stopCapture() } catch (_: Exception) {}
+        runCatching {
+            (getSystemService(NOTIFICATION_SERVICE) as? NotificationManager)?.cancelAll()
+        }
         super.onDestroy()
         instance = null
         if (killProcessOnDestroy) {
@@ -4709,6 +4717,7 @@ class AapService : Service() {
     }
 
     private fun updateNotification() {
+        if (isDestroying || destroyIsUserStop) return
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.notify(1, createNotification())
     }

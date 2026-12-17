@@ -112,9 +112,9 @@ object CarPlayIdentityLocalFiles {
         val dirs = mutableListOf<File>()
         context.getExternalFilesDir(null)?.let { dirs.add(it) }
         context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)?.let { dirs.add(it) }
-        context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)?.let { dirs.add(it) }
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)?.let { dirs.add(it) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)?.let { dirs.add(it) }
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)?.let { dirs.add(it) }
         }
         Environment.getExternalStorageDirectory()?.let { dirs.add(it) }

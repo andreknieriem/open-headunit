@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.2 (unreleased)
+- Apple CarPlay: add a built-in multi-select local file picker fallback (plus optional `ACTION_GET_CONTENT`) for importing certificate and key files on head units without `DocumentsUI` (e.g. Topway TS18), across all 26 locales (#1472, fixes #1471)
 - Audio: add an **Audio Routing** setting (Settings → Audio Streams, API 23+, across all 26 locales) with Android Automotive OS (`FEATURE_AUTOMOTIVE`) car audio usages (`USAGE_MEDIA`, `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE`, `USAGE_ASSISTANT`, `USAGE_ASSISTANCE_SONIFICATION`) for Android Auto and CarPlay; Automatic keeps legacy Android streams on standard head units (#1460), thanks to @gschuurman
 - Apple CarPlay Box: accept bare `1314:1521` Carlinkit CPC200-CCPA dongles (`Magic Communication Tec.` / `Auto Box`) reporting interface subclass `F0` as well as `FF` (#1469), thanks to @iangabrielsanchez
 - Native AA (ZBT): keep watching the ZXW / Zlink Bluetooth module (`127.0.0.1:3152`) after a session ends so reconnecting the phone in the head unit's Bluetooth app automatically restarts Android Auto (#1465), thanks to @Pyro1992

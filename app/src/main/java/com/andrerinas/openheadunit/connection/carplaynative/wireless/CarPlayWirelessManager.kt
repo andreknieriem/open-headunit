@@ -111,6 +111,7 @@ class CarPlayWirelessManager(
     private var p2pManager: WifiP2pManager? = null
     private var p2pChannel: WifiP2pManager.Channel? = null
     @Volatile private var hotspotSsid: String? = null
+    @Volatile private var hotspotFrequencyMhz: Int? = null
     @Volatile private var hotspotPassphrase: String? = null
     private var activeIap2Runner: WirelessIap2Runner? = null
     private var airPlayPort: Int = 7000
@@ -453,6 +454,7 @@ class CarPlayWirelessManager(
         if (current != null && !current.passphrase.isNullOrEmpty()) return
         AppLog.i("CarPlayWireless: Wi-Fi Direct AP missing (current ssid='${current?.ssid ?: "none"}', wpa=${current?.passphrase != null}); recreating group before dialing")
         hotspotSsid = null
+        hotspotFrequencyMhz = null
         hotspotPassphrase = null
         startLocalHotspotIfSupported()
         waitForWifiNetwork()
@@ -461,6 +463,7 @@ class CarPlayWirelessManager(
     @SuppressLint("MissingPermission")
     private fun startLocalHotspotIfSupported() {
         hotspotSsid = null
+        hotspotFrequencyMhz = null
         hotspotPassphrase = null
         val mgr = appContext.getSystemService(Context.WIFI_P2P_SERVICE) as? WifiP2pManager ?: return
         val ch = mgr.initialize(appContext, Looper.getMainLooper(), null) ?: return
@@ -471,6 +474,7 @@ class CarPlayWirelessManager(
         fun readGroup() {
             mgr.requestGroupInfo(ch) { group ->
                 if (group != null && !group.networkName.isNullOrEmpty()) {
+                    hotspotFrequencyMhz = groupFrequencyOf(group)
                     hotspotSsid = group.networkName
                     hotspotPassphrase = group.passphrase
                     AppLog.i("CarPlayWireless: Wi-Fi Direct AP ready (ssid='${hotspotSsid}', hasPass=${!hotspotPassphrase.isNullOrEmpty()})")
@@ -482,6 +486,7 @@ class CarPlayWirelessManager(
             // Check if a P2P group already exists, otherwise create a fresh Group Owner AP.
             mgr.requestGroupInfo(ch) { existing ->
                 if (existing != null && !existing.networkName.isNullOrEmpty()) {
+                    hotspotFrequencyMhz = groupFrequencyOf(existing)
                     hotspotSsid = existing.networkName
                     hotspotPassphrase = existing.passphrase
                     AppLog.i("CarPlayWireless: reusing Wi-Fi Direct AP (ssid='${hotspotSsid}')")
@@ -497,6 +502,7 @@ class CarPlayWirelessManager(
                                         try { Thread.sleep(250) } catch (_: InterruptedException) { return@Thread }
                                         mgr.requestGroupInfo(ch) { g ->
                                             if (g != null && !g.networkName.isNullOrEmpty()) {
+                                                hotspotFrequencyMhz = groupFrequencyOf(g)
                                                 hotspotSsid = g.networkName
                                                 hotspotPassphrase = g.passphrase
                                                 AppLog.i("CarPlayWireless: Wi-Fi Direct AP created (ssid='${hotspotSsid}', hasPass=${!hotspotPassphrase.isNullOrEmpty()})")
@@ -531,6 +537,7 @@ class CarPlayWirelessManager(
             runCatching { mgr.removeGroup(ch, null) }
         }
         hotspotSsid = null
+        hotspotFrequencyMhz = null
         hotspotPassphrase = null
     }
 
@@ -625,7 +632,7 @@ class CarPlayWirelessManager(
             }
             if (!apSsid.isNullOrEmpty() && iface.name.lowercase(Locale.ROOT).startsWith("p2p")) {
                 val ipv4Only = listOfNotNull(v4.hostAddress)
-                return WifiNetworkInfo(v4, ipv4Only, apSsid, passphrase = apPass, channel = 36)
+                return WifiNetworkInfo(v4, ipv4Only, apSsid, passphrase = apPass, channel = groupChannelOf(hotspotFrequencyMhz))
             }
             val wifiManager = appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
             val info = runCatching { wifiManager?.connectionInfo }.getOrNull()
@@ -997,6 +1004,16 @@ class CarPlayWirelessManager(
         /** `WifiInfo.getFrequency` is API 21; below it the channel is unknown and goes out as 0. */
         fun channelOf(sdk: Int, frequencyMhz: () -> Int?): Int =
             if (sdk >= Build.VERSION_CODES.LOLLIPOP) frequencyToChannel(frequencyMhz() ?: 5180) else 0
+
+        /** Below API 29 no API reads the group frequency, so the channel is 0 (unknown). */
+        fun groupChannelOf(frequencyMhz: Int?): Int = when (frequencyMhz) {
+            null -> 0
+            in 2412..2472, 2484, in 5170..5825 -> frequencyToChannel(frequencyMhz)
+            else -> 0
+        }
+
+        private fun groupFrequencyOf(group: android.net.wifi.p2p.WifiP2pGroup): Int? =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) group.frequency else null
 
         fun frequencyToChannel(freqMhz: Int): Int = when {
             freqMhz in 2412..2472 -> (freqMhz - 2407) / 5

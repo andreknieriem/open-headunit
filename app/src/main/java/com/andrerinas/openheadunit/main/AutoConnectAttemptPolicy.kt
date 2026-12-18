@@ -65,4 +65,13 @@ object AutoConnectAttemptPolicy {
      * to connect to: none means nothing is coming, and several means the user has to pick one.
      */
     fun singleUsbShowsOverlay(connectableDevices: Int): Boolean = connectableDevices == 1
+
+    /**
+     * Whether a phone being plugged in replaces the attempt already running under [running].
+     *
+     * Only the plain pill of an automatic Bluetooth start, whose wireless stack USB stands down
+     * anyway. A Native-AA or CarPlay wake keeps its pill: if the user picked that phone, USB is
+     * refused, and the pill turns into the loading screen itself when the phone answers.
+     */
+    fun usbLaunchReplaces(running: ConnectionUiMode): Boolean = running == ConnectionUiMode.PILL
 }

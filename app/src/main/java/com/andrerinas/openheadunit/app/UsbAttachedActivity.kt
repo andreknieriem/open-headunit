@@ -294,7 +294,7 @@ class UsbAttachedActivity : Activity() {
     private fun launchForAutoStart(isLocked: Boolean, autoStartOnUsb: Boolean, deviceCompat: UsbDeviceCompat) {
         if (!autoStartOnUsb || !(isLocked || !App.provide(this).commManager.isConnected)) return
         AppLog.i("USB auto-start: launching app for ${deviceCompat.uniqueName}")
-        openHome("USB auto-start")
+        openHome(MainActivity.LAUNCH_SOURCE_USB)
     }
 
     private fun openHome(source: String) {

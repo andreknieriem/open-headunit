@@ -33,4 +33,11 @@ class ExitActionPolicyTest {
         assertEquals(true, ExitActionPolicy.removeFromRecents(true))
         assertEquals(false, ExitActionPolicy.removeFromRecents(false))
     }
+
+    @Test fun `onTaskRemoved restarts only when service is not shutting down`() {
+        assertEquals(true, ExitActionPolicy.shouldRestartOnTaskRemoved(isDestroying = false, destroyIsUserStop = false))
+        assertEquals(false, ExitActionPolicy.shouldRestartOnTaskRemoved(isDestroying = true, destroyIsUserStop = false))
+        assertEquals(false, ExitActionPolicy.shouldRestartOnTaskRemoved(isDestroying = false, destroyIsUserStop = true))
+        assertEquals(false, ExitActionPolicy.shouldRestartOnTaskRemoved(isDestroying = true, destroyIsUserStop = true))
+    }
 }

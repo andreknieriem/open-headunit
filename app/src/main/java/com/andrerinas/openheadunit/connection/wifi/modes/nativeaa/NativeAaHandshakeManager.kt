@@ -1429,6 +1429,7 @@ class NativeAaHandshakeManager(
                         // After the gate, not at the log line above: a refused connection is not
                         // the phone answering.
                         wakeStoodDown = false
+                        context.wakeAsked = true
                         ConnectionStageTracker.report(ConnectionStage.PHONE_ANSWERED)
                         // [FIX] Launch handshake in a separate coroutine so the server can accept the next connection!
                         scope.launch(Dispatchers.IO + CoroutineName("NativeAa-Handshake-${socket.remoteDevice.address}")) {
@@ -1594,8 +1595,10 @@ class NativeAaHandshakeManager(
         }
     }
 
+    private fun lastConnectionType(): String = App.provide(context).settings.lastConnectionType
+
     /** Whether an automatic poke may run, or the phone is only listened for. */
-    fun wakesPhone(): Boolean = !wakeStoodDown &&
+    fun wakesPhone(): Boolean = !wakeStoodDown && (context.wakeAsked || AutomaticWakePolicy.wakes(lastConnectionType())) &&
         (commManager.connectionState.value as? CommManager.ConnectionState.Disconnected)
             ?.holdsSettingsWake(SystemClock.elapsedRealtime()) != true
 
@@ -2754,6 +2757,7 @@ class NativeAaHandshakeManager(
                 sessionUp = commManager.isConnected,
             )
         ) return
+        if (!wakesPhone()) return triggerPoke()
         AppLog.i("NativeAA: waking the phone while the WiFi group is still forming.")
         triggerPoke()
     }
@@ -2766,6 +2770,11 @@ class NativeAaHandshakeManager(
             return
         }
         if (!wakesPhone()) {
+            val last = lastConnectionType()
+            if (!context.wakeAsked && !AutomaticWakePolicy.wakes(last)) {
+                AppLog.i("NativeAA: automatic wake held, the last connection was $last; listening for the phone until the user asks.")
+                return
+            }
             // Info for the same reason as the line above: it is the evidence the stand-down holds.
             AppLog.i("NativeAA: the phone ended the last session itself — listening for it rather than waking it.")
             return

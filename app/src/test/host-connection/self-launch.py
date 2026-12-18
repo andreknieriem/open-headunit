@@ -57,13 +57,30 @@ for marker, file, declaration in [
     ('HOME_COMMAND', 'main/HomeFragment.kt', 'private fun startSelfModeInternal('),
     ('START_ACTION', 'aap/AapService.kt', 'ACTION_START_SELF_MODE       ->'),
     ('CANCEL_ACTION', 'aap/AapService.kt', 'ACTION_CANCEL_WIRELESS       ->'),
+    ('STAND_DOWN', 'aap/AapService.kt', 'override fun standDownWireless('),
+    ('GIVE_BACK', 'aap/AapService.kt', 'override fun giveBack('),
+    ('START_WIRELESS_ACTION', 'aap/AapService.kt', 'ACTION_START_WIRELESS        ->'),
 ]:
     code = member(file, declaration)
     # Main and its delay scheduler are controlled; production launch/delay calls and Jobs remain intact.
     code = code.replace('Dispatchers.Main', 'service.main').replace('this@AapService', 'this@Service').replace('AapService.', 'Service.').replace('AapService::class', 'Service::class')
     if marker == 'MAIN_COMMAND':
         code = code.replace('Intent(this,', 'Intent(service,').replace('startForegroundService(this,', 'startForegroundService(service,')
+    if marker == 'STAND_DOWN':
+        code = (code.replace('override fun standDownWireless(by: ConnectionArbiter.Claim)', 'fun standDownWireless(by: ArbiterClaim)')
+                .replace('ConnectionPriorityPolicy.Owner.', 'ArbiterOwner.')
+                .replace('(wifiLauncherManager.active as? WifiLauncherNative)?.handshakeManager?.cancelPoke()', 'cancelPokeCalls++'))
+    if marker == 'GIVE_BACK':
+        code = code.replace('override fun giveBack(', 'fun giveBack(')
     fixture = fixture.replace('// ' + marker + '\n', code + '\n')
+# The head of the poke command, up to its first branch: where a request enters and sets the ask.
+_svc = (SRC / 'aap/AapService.kt').read_text()
+_start = _svc.index('ACTION_NATIVE_AA_POKE        -> {')
+_head = _svc[_start:_svc.index('                if (mac != null) {', _start)] + '}'
+fixture = fixture.replace('// POKE_HEAD\n', _head + '\n')
+# The ask field with its setter, up to the blank line that ends the declaration.
+_ask = _svc.index('@Volatile var wakeAsked')
+fixture = fixture.replace('// WAKE_ASKED\n', _svc[_ask:_svc.index('\n\n', _ask)] + '\n')
 # Extract the full Self branch of the actual service policy; remaining branches are unrelated
 # wireless/USB effects. Fail visibly if its boundary is renamed rather than testing a copy.
 policy = member('aap/AapService.kt', 'private fun scheduleReconnectIfNeeded(')

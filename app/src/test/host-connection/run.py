@@ -95,6 +95,8 @@ class CommManager {
  private fun noteHandshakeOutcome(silent:Boolean){}
  private fun noteSelfModeSessionFormed(){}
  private fun settleSessionClaim(formed:Boolean){}
+ private fun watchStalledLink(transport:AapTransport,connection:SocketProjectionConnection,inCall:()->Boolean){}
+ private fun isCallUpNow():Boolean=false
  @Volatile private var sessionLink:Pair<ProjectionConnection,VideoStarvationPolicy.Link>?=null
  val linkReads=mutableListOf<ProjectionConnection>()
  private fun readSessionLink(conn:ProjectionConnection):VideoStarvationPolicy.Link?{linkReads.add(conn);return if(conn is SocketProjectionConnection && !conn.isLoopbackPeer) VideoStarvationPolicy.Link("radio") else null}
@@ -279,6 +281,7 @@ open class AapRead{@Volatile protected var isStopped=false;fun stop(){isStopped=
 open class ProjectionConnection{@Volatile var closed=false;open val type=Type.WIFI;open fun connect()=true;open fun disconnect(){closed=true};enum class Type{USB,WIFI}}
 class SocketProjectionConnection(private val ip:String,port:Int,context:Context):ProjectionConnection(){
  val isLoopbackPeer get()=ip=="127.0.0.1"
+ val isSingleMessage=false
  init { created.add(this);constructionHook?.invoke() }
  override fun connect():Boolean = connectionHook?.invoke(this) ?: super.connect()
  companion object { @Volatile var constructionHook:(()->Unit)?=null;@Volatile var connectionHook:((ProjectionConnection)->Boolean)?=null;val created=ConcurrentLinkedQueue<ProjectionConnection>() }

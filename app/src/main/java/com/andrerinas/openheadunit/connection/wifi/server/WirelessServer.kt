@@ -131,6 +131,7 @@ class WirelessServer(
                     service.serviceScope.launch {
                         if (commManager.isConnected) {
                             AppLog.w("WirelessServer: Already connected, dropping client from ${clientSocket.inetAddress}")
+                            commManager.endSessionIfPhoneLeft("a new client connected")
                             withContext(Dispatchers.IO) {
                                 try { clientSocket.close() } catch (e: Exception) { AppLog.d("WirelessServer: Error closing dropped client socket", e) }
                             }

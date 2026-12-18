@@ -172,7 +172,13 @@ enum class ConnectionIssue {
      * The phone stayed in accessory mode and answered no handshake after both recovery steps.
      * Only a replug recovers it now.
      */
-    STALE_USB_ACCESSORY
+    STALE_USB_ACCESSORY,
+
+    /**
+     * The unit's vendor Bluetooth keeps paging a paired phone that never connects, and WiFi on a shared
+     * radio loses airtime on each try. The lever is that pairing, in the unit's Bluetooth settings.
+     */
+    UNIT_BLUETOOTH_RETRY_LOOP
 }
 
 /** An issue that is currently true, and when it was last raised. */
@@ -310,6 +316,7 @@ object ConnectionIssues {
                 ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT -> settings.connectionIssueStaleEndpointAtEpochMs
                 ConnectionIssue.HOME_WIFI_REJOINED_BESIDE_GROUP -> settings.connectionIssueHomeWifiRejoinedAtEpochMs
                 ConnectionIssue.STALE_USB_ACCESSORY -> settings.connectionIssueStaleUsbAccessoryAtEpochMs
+                ConnectionIssue.UNIT_BLUETOOTH_RETRY_LOOP -> settings.connectionIssueUnitBluetoothRetryLoopAtEpochMs
             }
         } catch (e: Exception) {
             0L
@@ -337,6 +344,7 @@ object ConnectionIssues {
                     ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT -> settings.connectionIssueStaleEndpointAtEpochMs = atEpochMs
                     ConnectionIssue.HOME_WIFI_REJOINED_BESIDE_GROUP -> settings.connectionIssueHomeWifiRejoinedAtEpochMs = atEpochMs
                     ConnectionIssue.STALE_USB_ACCESSORY -> settings.connectionIssueStaleUsbAccessoryAtEpochMs = atEpochMs
+                    ConnectionIssue.UNIT_BLUETOOTH_RETRY_LOOP -> settings.connectionIssueUnitBluetoothRetryLoopAtEpochMs = atEpochMs
                 }
             } catch (e: Exception) {
                 AppLog.d("ConnectionIssues: could not record $issue: ${e.message}")

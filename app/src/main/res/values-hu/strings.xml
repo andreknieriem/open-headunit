@@ -697,6 +697,11 @@
     <string name="kill_on_disconnect_boot_warning">Az „Indítás rendszerindításkor” be van kapcsolva. Ha az alkalmazás leválasztáskor bezárul, és az eszköz kikapcsolás helyett hibernál, az alkalmazás a következő gyújtáskor nem feltétlenül nyílik meg automatikusan, mert nem jön létre rendszerindítási esemény: az eszköz egyszerűen felébred az alvó módból.</string>
     <string name="kill_on_disconnect_screen_on_warning">Be van kapcsolva az „Indítás a képernyő bekapcsolásakor” beállítás. Ez minden alkalommal megnyitja az alkalmazást, amikor a képernyő bekapcsol. A kapcsolat megszakadásakor történő bezárással együtt az alkalmazás a kapcsolat megszakadása után bezárul, de azonnal újra megnyílik, amint a képernyő ismét bekapcsol, így végtelen újraindítási ciklus alakul ki.</string>
     <string name="kill_on_disconnect_conflicts_disabled">Az ütköző beállítások letiltásra kerültek</string>
+    <string name="nwd_keep_running">Futás a háttérben ezen az egységen</string>
+    <string name="nwd_keep_running_summary">Felveszi az alkalmazást az egység háttérben futó alkalmazások listájára.</string>
+    <string name="nwd_whitelist_full">Az egység fehérlistája megtelt. Távolítson el egy alkalmazást az Autó beállításai, \"Whitelist setting\" alatt, majd próbálja újra.</string>
+    <string name="nwd_whitelist_unreadable">Az alkalmazás nem tudja olvasni az egység fehérlistáját. Állítsa be az Autó beállításai, \"Whitelist setting\" alatt.</string>
+    <string name="nwd_whitelist_failed">Az egység nem fogadta el a módosítást. Állítsa be az Autó beállításai, \"Whitelist setting\" alatt.</string>
     <string name="wifi_disabled_info">Megjegyzés: A Wi-Fi ki van kapcsolva.</string>
     <string name="bt_not_enabled">A Bluetooth ki van kapcsolva</string>
 
@@ -1384,6 +1389,7 @@
     <string name="connection_issue_banner_bt_silent">A telefon Bluetoothon csatlakozott, de az egység Bluetooth-ja nem tudott semmit küldeni neki. Érintse meg, és válasszon olyan módot, amelyhez erre nincs szükség, például a Wireless Helpert.</string>
     <string name="connection_issue_banner_bssid">A telefon nem kapta meg, melyik hálózathoz csatlakozzon, mert az egység nem osztotta meg a Wi-Fi-címét. Kapcsolja be a Tartózkodási helyet, vagy érintse meg a cím kézi megadásához.</string>
     <string name="connection_issue_banner_hotspot_off">Az egység hotspotja ki van kapcsolva, ezért a telefonnak nem volt hálózata, amelyhez csatlakozhatott volna. Kapcsolja be, vagy érintse meg, hogy az alkalmazás bekapcsolja.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Ez az egység nem engedi, hogy az alkalmazások elindítsák a hotspotot. Érintse meg a hotspot-beállítások megnyitásához, és hagyja bekapcsolva.</string>
     <string name="connection_issue_banner_local_hotspot">Az egység nem tudta elindítani a saját hotspotját, ezért a telefonnak nem volt hálózata, amelyhez csatlakozhatott volna. Érintse meg a „Rendszer-hotspot használata” bekapcsolásához.</string>
     <string name="use_system_hotspot">Rendszer-hotspot használata</string>
     <string name="use_system_hotspot_summary">Ki: az alkalmazás saját hotspotot indít, és nem igényel beállítást.</string>
@@ -1723,6 +1729,7 @@
     <string name="exit_dialog_end_stay_armed_note">A munkamenet véget ért. A Wi-Fi hálózat aktív marad, ezért a telefon magától újra csatlakozhat.</string>
     <string name="connection_issue_banner_stale_endpoint">A telefon egy régi hálózati címet próbál használni ehhez az egységhez. Ha nem sikerül a csatlakozás, felejtse el az egységet a telefon Android Auto beállításaiban, majd csatlakozzon újra.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Az egység Bluetooth-ja elutasította az Android Auto által igényelt kihangosító beállítást, ezért előfordulhat, hogy a vezeték nélküli kapcsolat nem indul el. Kábellel vagy másik vezeték nélküli móddal erre nincs szükség.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Az egység Bluetooth-ja folyamatosan próbál csatlakozni egy párosított telefonhoz, amely sosem csatlakozik, és minden próbálkozás akadozóvá teheti a vezeték nélküli Android Autót. Csatlakoztassa a telefonját az egység Bluetooth-ján keresztül, vagy távolítsa el az egység Bluetooth-listájáról az utolsó telefont, amelyhez csatlakozott.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Az egység az Android Auto használata közben újra és újra csatlakozik az otthoni Wi-Fihez, ami a kép akadozását okozhatja, főleg a 2,4 GHz-es egységeken. Érintse meg az adott hálózat automatikus újracsatlakozásának kikapcsolásához, vagy várjon, amíg kiér a hatótávolságából.</string>
     <string name="connection_issue_banner_stale_usb_accessory">A telefonon az Android Auto nem válaszol USB-n, és az alkalmazás nem tudta újraindítani. Húzd ki a telefont, várj öt másodpercet, majd dugd vissza.</string>
     <string name="native_aa_wake_remeasure">Bluetooth-ébresztés újramérése</string>
@@ -2057,6 +2064,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">MainUI-hozzáférés ellenőrzése…</string>
     <string name="device_specific_mainui_unavailable">A MainUI-hozzáférés nem érhető el. A tolatókamera funkció le van tiltva ezen az eszközön.</string>
+    <string name="device_specific_model_nwd">K2001N és hasonlók (NWD firmware)</string>
+    <string name="device_specific_nwd_checking">Az egység ellenőrzése…</string>
+    <string name="device_specific_nwd_unavailable">Ez az egység nem rendelkezik háttér-fehérlistával, ezért ez a kapcsoló itt nem csinál semmit.</string>
+    <string name="nwd_write_settings_message">Az alkalmazás futásban tartásához a „Rendszerbeállítások módosítása” engedély szükséges. Kérjük, engedélyezze a következő képernyőn.</string>
     <string name="device_specific_lynk_co_wifi">Wi-Fi javítása ehhez a fejegységhez</string>
     <string name="device_specific_lynk_co_wifi_summary">Lehetővé teszi, hogy az alkalmazás a fejegység belső Wi-Fi-jét használja.</string>
     <string name="device_specific_lynk_co_wifi_help">Csak Lynk &amp; Co 09 modellen tesztelve.</string>

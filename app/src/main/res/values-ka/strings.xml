@@ -748,6 +748,11 @@
     <string name="kill_on_disconnect_disable_and_enable">გამორთვა და ჩართვა</string>
     <string name="kill_on_disconnect_enable_anyway">მაინც ჩართვა</string>
     <string name="kill_on_disconnect_conflicts_disabled">კონფლიქტის მქონე პარამეტრები გამორთულია</string>
+    <string name="nwd_keep_running">ამ ბლოკზე ფონურ რეჟიმში მუშაობის გაგრძელება</string>
+    <string name="nwd_keep_running_summary">აპს ამატებს ბლოკის იმ აპების სიაში, რომლებსაც ფონურად მუშაობა შეუძლიათ.</string>
+    <string name="nwd_whitelist_full">ბლოკის თეთრი სია სავსეა. წაშალეთ ერთი აპი მანქანის პარამეტრებში, \"Whitelist setting\", და სცადეთ ხელახლა.</string>
+    <string name="nwd_whitelist_unreadable">ამ აპს ბლოკის თეთრი სიის წაკითხვა არ შეუძლია. დააყენეთ მანქანის პარამეტრებში, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">ბლოკმა ცვლილება არ მიიღო. დააყენეთ მანქანის პარამეტრებში, \"Whitelist setting\".</string>
     <string name="kill_on_disconnect_boot_warning">ჩართული გაქვთ „გაშვება ჩატვირთვისას“. თუ აპი კავშირის გაწყვეტისას იხურება და მოწყობილობა გამორთვის ნაცვლად ძილის რეჟიმში გადადის, აპი მანქანის მომდევნო დაქოქვისას შეიძლება ავტომატურად აღარ გაიხსნას, რადგან ჩატვირთვის მოვლენა არ ხდება: მოწყობილობა უბრალოდ იღვიძებს ძილიდან.</string>
     <string name="kill_on_disconnect_screen_on_warning">თქვენ ჩართული გაქვთ \"გაშვება ეკრანის ჩართვისას\". ეს პარამეტრი ხსნის აპს ეკრანის ყოველ ჩართვაზე. გათიშვისას აპის დახურვის ფუნქციასთან ერთად, აპი გათიშვის შემდეგ დაიხურება, მაგრამ ეკრანის ჩართვისთანავე კვლავ გაიხსნება, რაც შექმნის მუდმივ გადატვირთვის ციკლს.</string>
 
@@ -1369,6 +1374,7 @@
     <string name="connection_issue_banner_bt_silent">თქვენი ტელეფონი დაუკავშირდა Bluetooth-ით, მაგრამ ამ მოწყობილობის Bluetooth-მა ვერაფერი გაუგზავნა. შეეხეთ, რომ აირჩიოთ რეჟიმი, რომელსაც ეს არ სჭირდება, მაგალითად Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">თქვენმა ტელეფონმა ვერ გაიგო, რომელ ქსელს უნდა შეუერთდეს, რადგან ამ მოწყობილობამ არ გაუზიარა თავისი WiFi მისამართი. ჩართეთ მდებარეობა ან შეეხეთ მისამართის ხელით შესაყვანად.</string>
     <string name="connection_issue_banner_hotspot_off">ამ მოწყობილობის ჰოტსპოტი გამორთულია, ამიტომ თქვენს ტელეფონს დასაკავშირებელი ქსელი არ ჰქონდა. ჩართეთ იგი ან შეეხეთ, რომ აპმა ჩართოს.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">ეს მოწყობილობა აპებს ჰოტსპოტის გაშვების საშუალებას არ აძლევს. შეეხეთ ჰოტსპოტის პარამეტრების გასახსნელად და დატოვეთ ჩართული.</string>
     <string name="connection_issue_banner_local_hotspot">ამ მოწყობილობამ საკუთარი ჰოტსპოტი ვერ გაუშვა, ამიტომ თქვენს ტელეფონს დასაკავშირებელი ქსელი არ ჰქონდა. შეეხეთ, რომ ჩაირთოს „სისტემის ჰოტსპოტის გამოყენება“.</string>
     <string name="use_system_hotspot">სისტემის ჰოტსპოტის გამოყენება</string>
     <string name="use_system_hotspot_summary">გამორთულია: აპი საკუთარ ჰოტსპოტს უშვებს და მოწყობა არ სჭირდება.</string>
@@ -1710,6 +1716,7 @@
     <string name="exit_dialog_end_stay_armed_note">სესია დასრულდა. WiFi ქსელი აქტიური რჩება, ამიტომ თქვენი ტელეფონი შეიძლება თავად ხელახლა დაუკავშირდეს.</string>
     <string name="connection_issue_banner_stale_endpoint">თქვენი ტელეფონი ამ მოწყობილობას ძველი ქსელური მისამართით ცდილობს დაუკავშირდეს. თუ ვერ დაუკავშირდა, Android Auto-ში თქვენს ტელეფონზე წაშალეთ ეს მოწყობილობა და თავიდან დაუკავშირდით.</string>
     <string name="connection_issue_banner_hands_free_record_refused">ამ მოწყობილობის Bluetooth-მა Android Auto-სთვის საჭირო ჰენდსფრის დაყენება უარყო, ამიტომ უსადენო კავშირი შეიძლება არ დაიწყოს. კაბელს ან სხვა უსადენო რეჟიმს ეს არ სჭირდება.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">ამ მოწყობილობის Bluetooth განუწყვეტლივ ცდილობს დაწყვილებულ ტელეფონთან დაკავშირებას, რომელიც არასდროს უკავშირდება, და თითოეულმა მცდელობამ შეიძლება უკაბელო Android Auto-ს მუშაობა შეაფერხოს. დააკავშირეთ ტელეფონი მოწყობილობის Bluetooth-ით ან წაშალეთ მოწყობილობის Bluetooth-ის სიიდან ბოლო ტელეფონი, რომელსაც ის დაუკავშირდა.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">ეს მოწყობილობა Android Auto-ს მუშაობისას განუწყვეტლივ უერთდება თქვენს სახლის WiFi-ს, რის გამოც გამოსახულება შეიძლება წყდებოდეს, განსაკუთრებით 2.4 გჰც მოწყობილობებზე. შეეხეთ, რომ ამ ქსელზე ავტომატური ხელახალი დაკავშირება გამოირთოს, ან დაელოდეთ, სანამ მისი დაფარვის ზონიდან გახვალთ.</string>
     <string name="connection_issue_banner_stale_usb_accessory">ტელეფონზე Android Auto-მ USB-ით პასუხი შეწყვიტა და აპლიკაციამ ვერ გადატვირთა. გამოაერთეთ ტელეფონი, დაელოდეთ ხუთ წამს და ისევ შეაერთეთ.</string>
     <string name="native_aa_wake_remeasure">Bluetooth გაღვიძების ხელახლა გაზომვა</string>
@@ -2042,6 +2049,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">მიმდინარეობს MainUI-ზე წვდომის შემოწმება…</string>
     <string name="device_specific_mainui_unavailable">MainUI-ზე წვდომა შეუძლებელია. უკანა ხედვის კამერის ფუნქცია ამ მოწყობილობაზე გამორთულია.</string>
+    <string name="device_specific_model_nwd">K2001N და მსგავსი (NWD-ის ფირმვეარი)</string>
+    <string name="device_specific_nwd_checking">მოწყობილობა მოწმდება…</string>
+    <string name="device_specific_nwd_unavailable">ამ მოწყობილობას ფონური თეთრი სია არ აქვს, ამიტომ ეს გადამრთველი აქ არაფერს აკეთებს.</string>
+    <string name="nwd_write_settings_message">აპის გაშვებულად შესანარჩუნებლად საჭიროა ნებართვა „სისტემური პარამეტრების შეცვლა“. ჩართეთ იგი შემდეგ ეკრანზე.</string>
     <string name="device_specific_lynk_co_wifi">Wi-Fi-ს გასწორება ამ მოწყობილობისთვის</string>
     <string name="device_specific_lynk_co_wifi_summary">აპლიკაციას საშუალებას აძლევს გამოიყენოს მოწყობილობის შიდა Wi-Fi.</string>
     <string name="device_specific_lynk_co_wifi_help">შემოწმებულია მხოლოდ Lynk &amp; Co 09-ზე.</string>

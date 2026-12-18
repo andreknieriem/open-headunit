@@ -696,6 +696,11 @@
     <string name="kill_on_disconnect_disable_and_enable">Devre dışı bırak ve etkinleştir</string>
     <string name="kill_on_disconnect_enable_anyway">Yine de etkinleştir</string>
     <string name="kill_on_disconnect_conflicts_disabled">Çakışan ayarlar devre dışı bırakıldı</string>
+    <string name="nwd_keep_running">Bu ünitede arka planda çalışmaya devam et</string>
+    <string name="nwd_keep_running_summary">Bu uygulamayı ünitenin arka planda çalışabilen uygulamalar listesine ekler.</string>
+    <string name="nwd_whitelist_full">Ünitenin beyaz listesi dolu. Araç ayarları, \"Whitelist setting\" bölümünde bir uygulamayı kaldırıp tekrar deneyin.</string>
+    <string name="nwd_whitelist_unreadable">Bu uygulama ünitenin beyaz listesini okuyamıyor. Araç ayarları, \"Whitelist setting\" bölümünden ayarlayın.</string>
+    <string name="nwd_whitelist_failed">Ünite değişikliği kabul etmedi. Araç ayarları, \"Whitelist setting\" bölümünden ayarlayın.</string>
     <string name="kill_on_disconnect_boot_warning">\"Açılışta başlat\" etkin. Uygulama bağlantı kesilince kapanırsa ve bu cihaz kapanmak yerine hazırda bekleme durumuna geçerse, açılış olayı tetiklenmediği için uygulama bir sonraki kontak açılışında kendiliğinden açılmayabilir. Cihaz yalnızca uykudan uyanır.</string>
     <string name="kill_on_disconnect_screen_on_warning">\"Ekran açıldığında başlat\" etkin. Bu ayar, ekran her açıldığında uygulamayı açar. Bağlantı kesilince kapatma ile birlikte kullanılırsa uygulama bağlantı kesildikten sonra kapanır, ekran tekrar açılınca hemen yeniden açılır ve bir yeniden başlatma döngüsü oluşur.</string>
 
@@ -1381,6 +1386,7 @@
     <string name="connection_issue_banner_bt_silent">Telefonunuz Bluetooth ile bağlandı ancak bu ünitenin Bluetooth\'u ona hiçbir şey gönderemedi. Buna ihtiyaç duymayan, Kablosuz Yardımcı gibi bir mod seçmek için dokunun.</string>
     <string name="connection_issue_banner_bssid">Bu ünite Wi-Fi adresini paylaşmadığından telefonunuz hangi ağa katılacağını öğrenemedi. Konumu açın veya adresi elle girmek için dokunun.</string>
     <string name="connection_issue_banner_hotspot_off">Bu ünitenin erişim noktası kapalı olduğundan telefonunuzun katılacağı bir ağ yoktu. Erişim noktasını açın veya uygulamanın açması için dokunun.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Bu ünite uygulamaların erişim noktasını başlatmasına izin vermiyor. Erişim noktası ayarlarını açmak için dokunun ve açık bırakın.</string>
     <string name="connection_issue_banner_local_hotspot">Bu ünite kendi erişim noktasını başlatamadığından telefonunuzun katılacağı bir ağ yoktu. ‘Sistem erişim noktasını kullan’ seçeneğini açmak için dokunun.</string>
     <string name="use_system_hotspot">Sistem erişim noktasını kullan</string>
     <string name="use_system_hotspot_summary">Kapalı: uygulama kendi erişim noktasını başlatır ve kurulum gerektirmez.</string>
@@ -1722,6 +1728,7 @@
     <string name="exit_dialog_end_stay_armed_note">Oturum sona erdi. Wi-Fi ağı açık kalır, bu yüzden telefonunuz kendiliğinden yeniden bağlanabilir.</string>
     <string name="connection_issue_banner_stale_endpoint">Telefonunuz bu cihazın eski bir ağ adresini deniyor. Bağlanmazsa, telefonunuzdaki Android Auto\'da bu cihazı unutun ve yeniden bağlanın.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bu cihazın Bluetooth\'u, Android Auto\'nun ihtiyaç duyduğu eller serbest kurulumunu reddetti, bu yüzden kablosuz bağlantı başlamayabilir. Bir kablo veya başka bir kablosuz mod buna ihtiyaç duymaz.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Bu ünitenin Bluetooth\'u, hiç bağlanmayan eşleştirilmiş bir telefona sürekli bağlanmaya çalışıyor ve her deneme kablosuz Android Auto\'nun takılmasına yol açabilir. Telefonunuzu ünitenin Bluetooth\'u üzerinden bağlayın veya ünitenin Bluetooth listesinden en son bağlandığı telefonu kaldırın.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Bu ünite Android Auto sırasında ev Wi-Fi ağınıza sürekli yeniden bağlanıyor. Bu, özellikle 2,4 GHz üniteler de görüntünün takılmasına neden olabilir. O ağ için otomatik yeniden bağlanmayı kapatmak üzere dokunun veya ağın menzilinden çıkana kadar bekleyin.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Telefondaki Android Auto USB üzerinden yanıt vermeyi bıraktı ve uygulama onu yeniden başlatamadı. Telefonu çıkarın, beş saniye bekleyin ve tekrar takın.</string>
     <string name="native_aa_wake_remeasure">Bluetooth uyandırmasını yeniden ölç</string>
@@ -2056,6 +2063,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">MainUI erişimi denetleniyor…</string>
     <string name="device_specific_mainui_unavailable">MainUI erişimi kullanılamıyor. Geri görüş kamerası işlevi bu cihazda devre dışı.</string>
+    <string name="device_specific_model_nwd">K2001N ve benzerleri (NWD aygıt yazılımı)</string>
+    <string name="device_specific_nwd_checking">Bu ünite denetleniyor…</string>
+    <string name="device_specific_nwd_unavailable">Bu ünitenin arka plan beyaz listesi yok, bu nedenle bu anahtar burada hiçbir şey yapmaz.</string>
+    <string name="nwd_write_settings_message">Uygulamanın çalışır durumda kalması için \"Sistem ayarlarını değiştir\" izni gerekir. Lütfen bir sonraki ekranda bu izni etkinleştirin.</string>
     <string name="device_specific_lynk_co_wifi">Bu ana ünite için Wi-Fi\'ı düzelt</string>
     <string name="device_specific_lynk_co_wifi_summary">Bu uygulamanın ana ünitenin dahili Wi-Fi\'ı ile çalışmasını sağlar.</string>
     <string name="device_specific_lynk_co_wifi_help">Yalnızca Lynk &amp; Co 09 üzerinde test edildi.</string>

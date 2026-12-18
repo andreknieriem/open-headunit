@@ -3305,6 +3305,10 @@ class Settings(private val context: Context) {
         get() = prefs.getLong("connection-issue-stale-usb-accessory", 0L)
         set(value) = prefs.edit().putLong("connection-issue-stale-usb-accessory", value).apply()
 
+    var connectionIssueUnitBluetoothRetryLoopAtEpochMs: Long
+        get() = prefs.getLong("connection-issue-unit-bluetooth-retry-loop", 0L)
+        set(value) = prefs.edit().putLong("connection-issue-unit-bluetooth-retry-loop", value).apply()
+
     /**
      * When the user last dismissed the failure banner.
      *

@@ -1304,6 +1304,11 @@
     <string name="kill_on_disconnect_disable_and_enable">Nonaktifkan dan aktifkan</string>
     <string name="kill_on_disconnect_enable_anyway">Tetap aktifkan</string>
     <string name="kill_on_disconnect_conflicts_disabled">Setelan yang bertentangan telah dinonaktifkan</string>
+    <string name="nwd_keep_running">Tetap berjalan di latar belakang pada unit ini</string>
+    <string name="nwd_keep_running_summary">Menambahkan aplikasi ini ke daftar aplikasi unit yang boleh berjalan di latar belakang.</string>
+    <string name="nwd_whitelist_full">Daftar putih unit sudah penuh. Hapus satu aplikasi di Setelan mobil, \"Whitelist setting\", lalu coba lagi.</string>
+    <string name="nwd_whitelist_unreadable">Aplikasi ini tidak dapat membaca daftar putih unit. Atur di Setelan mobil, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">Unit tidak menerima perubahan. Atur di Setelan mobil, \"Whitelist setting\".</string>
     <string name="kill_on_disconnect_boot_warning">Opsi \"Mulai saat boot\" aktif. Jika aplikasi ditutup saat koneksi terputus dan perangkat ini berhibernasi alih-alih mati, aplikasi mungkin tidak terbuka lagi secara otomatis saat mesin dinyalakan berikutnya, karena tidak ada peristiwa boot. Perangkat hanya bangun dari mode tidur.</string>
     <string name="kill_on_disconnect_screen_on_warning">Anda mengaktifkan \"Mulai saat layar menyala\". Setelan ini membuka aplikasi setiap kali layar menyala. Jika digabung dengan penutupan saat koneksi terputus, aplikasi akan tertutup setelah koneksi terputus, lalu langsung terbuka lagi saat layar menyala, sehingga terjadi pengulangan mulai ulang.</string>
 
@@ -1502,6 +1507,7 @@
     <string name="connection_issue_banner_bt_silent">Ponsel Anda terhubung melalui Bluetooth, tetapi Bluetooth unit ini tidak dapat mengirim apa pun kepadanya. Ketuk untuk memilih mode yang tidak memerlukannya, misalnya Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Ponsel Anda tidak diberi tahu jaringan mana yang harus diikuti, karena unit ini tidak membagikan alamat Wi-Fi-nya. Aktifkan Lokasi, atau ketuk untuk memasukkan alamat secara manual.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspot unit ini nonaktif, sehingga ponsel Anda tidak punya jaringan untuk diikuti. Aktifkan hotspot, atau ketuk agar aplikasi mengaktifkannya.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Unit ini tidak mengizinkan aplikasi menjalankan hotspot. Ketuk untuk membuka setelan hotspot dan biarkan tetap aktif.</string>
     <string name="connection_issue_banner_local_hotspot">Unit ini tidak dapat memulai hotspot sendiri, sehingga ponsel Anda tidak punya jaringan untuk diikuti. Ketuk untuk mengaktifkan ‘Gunakan hotspot sistem’.</string>
     <string name="use_system_hotspot">Gunakan hotspot sistem</string>
     <string name="use_system_hotspot_summary">Nonaktif: aplikasi memulai hotspot sendiri dan tidak perlu penyiapan.</string>
@@ -1523,6 +1529,7 @@
     <string name="connection_issue_banner_stale_endpoint">Ponsel Anda mencoba alamat jaringan lama untuk unit ini. Jika tidak terhubung, lupakan unit ini di Android Auto pada ponsel Anda, lalu hubungkan lagi.</string>
     <string name="connection_issue_banner_hands_free_held">Perangkat lain sedang memakai koneksi hands-free unit ini, yang dibutuhkan Android Auto. Putuskan perangkat itu, lalu unit ini akan mencoba lagi.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bluetooth unit ini menolak penyiapan hands-free yang dibutuhkan Android Auto, sehingga mode nirkabel mungkin tidak dapat dimulai. Kabel atau mode nirkabel lain tidak memerlukannya.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Bluetooth unit ini terus mencoba terhubung ke ponsel yang sudah dipasangkan tetapi tidak pernah tersambung, dan setiap percobaan dapat membuat Android Auto nirkabel tersendat. Hubungkan ponsel Anda lewat Bluetooth unit, atau hapus ponsel terakhir yang terhubung dari daftar Bluetooth unit.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Unit ini terus tersambung kembali ke Wi-Fi rumah Anda saat Android Auto berjalan, yang dapat membuat gambar tersendat, terutama pada unit 2,4 GHz. Ketuk untuk mematikan sambung ulang otomatis untuk jaringan itu, atau tunggu sampai Anda berada di luar jangkauannya.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto di ponsel berhenti merespons lewat USB, dan aplikasi tidak dapat memulai ulang. Cabut ponsel, tunggu lima detik, lalu colokkan kembali.</string>
     <string name="connection_issue_banner_dismiss">Tutup</string>
@@ -2108,6 +2115,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Memeriksa akses MainUI…</string>
     <string name="device_specific_mainui_unavailable">Akses MainUI tidak tersedia. Fungsi kamera mundur dinonaktifkan di perangkat ini.</string>
+    <string name="device_specific_model_nwd">K2001N dan sejenisnya (firmware NWD)</string>
+    <string name="device_specific_nwd_checking">Memeriksa unit ini…</string>
+    <string name="device_specific_nwd_unavailable">Unit ini tidak memiliki daftar putih latar belakang, sehingga sakelar ini tidak berfungsi di sini.</string>
+    <string name="nwd_write_settings_message">Agar aplikasi tetap berjalan, diperlukan izin \"Ubah setelan sistem\". Aktifkan izin itu di layar berikutnya.</string>
     <string name="device_specific_lynk_co_wifi">Perbaiki Wi-Fi untuk head unit ini</string>
     <string name="device_specific_lynk_co_wifi_summary">Memungkinkan aplikasi ini bekerja dengan Wi-Fi internal head unit.</string>
     <string name="device_specific_lynk_co_wifi_help">Hanya diuji pada Lynk &amp; Co 09.</string>

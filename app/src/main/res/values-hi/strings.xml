@@ -1302,6 +1302,11 @@
     <string name="kill_on_disconnect_disable_and_enable">बंद करें और चालू करें</string>
     <string name="kill_on_disconnect_enable_anyway">फिर भी चालू करें</string>
     <string name="kill_on_disconnect_conflicts_disabled">टकराने वाली सेटिंग बंद कर दी गई हैं</string>
+    <string name="nwd_keep_running">इस यूनिट पर बैकग्राउंड में चलते रहें</string>
+    <string name="nwd_keep_running_summary">इस ऐप को यूनिट की बैकग्राउंड में चलने वाले ऐप्स की सूची में जोड़ता है।</string>
+    <string name="nwd_whitelist_full">यूनिट की व्हाइटलिस्ट भरी है। कार सेटिंग, \"Whitelist setting\" में कोई ऐप हटाएं और फिर कोशिश करें।</string>
+    <string name="nwd_whitelist_unreadable">यह ऐप यूनिट की व्हाइटलिस्ट नहीं पढ़ सकता। इसे कार सेटिंग, \"Whitelist setting\" में सेट करें।</string>
+    <string name="nwd_whitelist_failed">यूनिट ने बदलाव स्वीकार नहीं किया। इसे कार सेटिंग, \"Whitelist setting\" में सेट करें।</string>
     <string name="kill_on_disconnect_boot_warning">आपने \"बूट पर शुरू करें\" चालू किया है। अगर ऐप डिसकनेक्ट होने पर बंद हो जाता है और यह डिवाइस बंद होने के बजाय हाइबरनेट हो जाता है, तो अगली बार इग्निशन चालू करने पर ऐप अपने-आप दोबारा नहीं खुल सकता, क्योंकि कोई बूट इवेंट नहीं होता। डिवाइस बस स्लीप से जाग जाता है।</string>
     <string name="kill_on_disconnect_screen_on_warning">आपने \"स्क्रीन चालू होने पर शुरू करें\" चालू किया है। यह सेटिंग हर बार स्क्रीन चालू होने पर ऐप खोलती है। डिसकनेक्ट होने पर बंद करने की सेटिंग के साथ इसका नतीजा यह होगा कि डिसकनेक्ट होते ही ऐप बंद हो जाएगा और स्क्रीन चालू होते ही फिर खुल जाएगा। इससे ऐप बार-बार रीस्टार्ट होता रहेगा।</string>
 
@@ -1500,6 +1505,7 @@
     <string name="connection_issue_banner_bt_silent">आपका फ़ोन ब्लूटूथ से जुड़ा, लेकिन इस यूनिट का ब्लूटूथ उसे कुछ भी नहीं भेज सका। ऐसा मोड चुनने के लिए टैप करें जिसे ब्लूटूथ की ज़रूरत न हो, जैसे वायरलेस हेल्पर।</string>
     <string name="connection_issue_banner_bssid">आपके फ़ोन को नहीं बताया गया कि किस नेटवर्क से जुड़ना है, क्योंकि यह यूनिट अपना वाई-फ़ाई पता नहीं बता रही। लोकेशन चालू करें, या पता खुद डालने के लिए टैप करें।</string>
     <string name="connection_issue_banner_hotspot_off">इस यूनिट का हॉटस्पॉट बंद है, इसलिए आपके फ़ोन के जुड़ने के लिए कोई नेटवर्क नहीं था। इसे चालू करें, या ऐप से चालू कराने के लिए टैप करें।</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">यह यूनिट ऐप्स को हॉटस्पॉट चालू करने नहीं देती। हॉटस्पॉट सेटिंग खोलने के लिए टैप करें और उसे चालू रखें।</string>
     <string name="connection_issue_banner_local_hotspot">यह यूनिट अपना हॉटस्पॉट शुरू नहीं कर सकी, इसलिए आपके फ़ोन के जुड़ने के लिए कोई नेटवर्क नहीं था। ‘सिस्टम हॉटस्पॉट इस्तेमाल करें’ को चालू करने के लिए टैप करें।</string>
     <string name="use_system_hotspot">सिस्टम हॉटस्पॉट इस्तेमाल करें</string>
     <string name="use_system_hotspot_summary">बंद है: ऐप अपना हॉटस्पॉट शुरू करता है और किसी सेटअप की ज़रूरत नहीं होती।</string>
@@ -1521,6 +1527,7 @@
     <string name="connection_issue_banner_stale_endpoint">आपका फ़ोन इस यूनिट का पुराना नेटवर्क पता आज़मा रहा है। अगर कनेक्ट न हो, तो फ़ोन पर Android Auto में इस यूनिट को भूल जाएं और फिर से कनेक्ट करें।</string>
     <string name="connection_issue_banner_hands_free_held">कोई दूसरा डिवाइस इस यूनिट का हैंड्स-फ़्री कनेक्शन इस्तेमाल कर रहा है, जो Android Auto के लिए ज़रूरी है। उस डिवाइस को डिसकनेक्ट करें, यूनिट फिर कोशिश करेगी।</string>
     <string name="connection_issue_banner_hands_free_record_refused">इस यूनिट के ब्लूटूथ ने वह हैंड्स-फ़्री सेटअप नहीं माना जो Android Auto को चाहिए, इसलिए वायरलेस शुरू नहीं हो सकता। केबल या दूसरे वायरलेस मोड में इसकी ज़रूरत नहीं पड़ती।</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">इस यूनिट का ब्लूटूथ किसी पेयर किए गए फ़ोन से जुड़ने की बार-बार कोशिश करता है, जो कभी कनेक्ट नहीं होता। हर कोशिश से वायरलेस Android Auto अटक सकता है। अपने फ़ोन को यूनिट के ब्लूटूथ से कनेक्ट करें, या यूनिट की ब्लूटूथ सूची से आख़िरी बार कनेक्ट हुआ फ़ोन हटा दें।</string>
     <string name="connection_issue_banner_home_wifi_rejoined">यह यूनिट Android Auto के दौरान आपके घर के वाई-फ़ाई से बार-बार दोबारा जुड़ती है, जिससे तस्वीर अटक सकती है, खासकर 2.4 GHz वाली यूनिट पर। उस नेटवर्क के लिए ऑटो-रीकनेक्ट बंद करने के लिए टैप करें, या उसकी रेंज से बाहर होने तक प्रतीक्षा करें।</string>
     <string name="connection_issue_banner_stale_usb_accessory">फ़ोन पर Android Auto ने USB पर जवाब देना बंद कर दिया, और ऐप उसे फिर से शुरू नहीं कर सका। फ़ोन को निकालें, पाँच सेकंड रुकें और उसे दोबारा लगाएँ।</string>
     <string name="connection_issue_banner_dismiss">बंद करें</string>
@@ -2107,6 +2114,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">MainUI एक्सेस की जाँच हो रही है…</string>
     <string name="device_specific_mainui_unavailable">MainUI एक्सेस उपलब्ध नहीं है। इस डिवाइस पर रियर कैमरा सुविधा बंद है।</string>
+    <string name="device_specific_model_nwd">K2001N और इसी तरह के (NWD फ़र्मवेयर)</string>
+    <string name="device_specific_nwd_checking">इस यूनिट की जाँच की जा रही है…</string>
+    <string name="device_specific_nwd_unavailable">इस यूनिट में बैकग्राउंड व्हाइटलिस्ट नहीं है, इसलिए यहाँ इस स्विच का कोई असर नहीं होता।</string>
+    <string name="nwd_write_settings_message">ऐप को चालू रखने के लिए \"सिस्टम सेटिंग बदलें\" की अनुमति ज़रूरी है। कृपया अगली स्क्रीन पर इसे चालू करें।</string>
     <string name="device_specific_lynk_co_wifi">इस हेड यूनिट के लिए Wi-Fi ठीक करें</string>
     <string name="device_specific_lynk_co_wifi_summary">इस ऐप को हेड यूनिट के आंतरिक Wi-Fi के साथ काम करने देता है।</string>
     <string name="device_specific_lynk_co_wifi_help">केवल Lynk &amp; Co 09 पर परीक्षण किया गया।</string>

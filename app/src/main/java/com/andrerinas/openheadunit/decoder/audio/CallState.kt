@@ -28,4 +28,8 @@ object CallState {
      * so this only exists to let an episode open a moment early and wait for the mode to catch up.
      */
     fun isCallStarting(audioMode: Int): Boolean = audioMode == AudioManager.MODE_RINGTONE
+
+    /** A call is up or ringing. Our own microphone mode is not one. */
+    fun isCallUpOrRinging(audioMode: Int, appHoldsCommunicationMode: Boolean): Boolean =
+        isCallActive(audioMode, appHoldsCommunicationMode) || isCallStarting(audioMode)
 }

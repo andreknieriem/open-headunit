@@ -696,6 +696,11 @@
     <string name="kill_on_disconnect_boot_warning">Masz włączoną opcję „Uruchom przy starcie”. Jeśli aplikacja zamknie się po rozłączeniu, a stacja przejdzie w stan uśpienia zamiast całkowitego wyłączenia, aplikacja może nie uruchomić się przy kolejnym włączeniu zapłonu — system nie uruchamia się wtedy od zera, a jedynie wybudza ze snu.</string>
     <string name="kill_on_disconnect_screen_on_warning">Masz włączoną opcję \"Uruchom przy włączeniu ekranu\". To ustawienie otwiera aplikację za każdym razem, gdy ekran się włącza. W połączeniu z zamykaniem przy rozłączeniu, aplikacja zamknie się po rozłączeniu, ale natychmiast otworzy się ponownie, gdy ekran się włączy, tworząc pętlę restartów.</string>
     <string name="kill_on_disconnect_conflicts_disabled">Kolidujące ustawienia zostały wyłączone</string>
+    <string name="nwd_keep_running">Działaj w tle na tym urządzeniu</string>
+    <string name="nwd_keep_running_summary">Dodaje aplikację do listy aplikacji, którym urządzenie pozwala działać w tle.</string>
+    <string name="nwd_whitelist_full">Biała lista urządzenia jest pełna. Usuń aplikację w Ustawieniach samochodu, \"Whitelist setting\", i spróbuj ponownie.</string>
+    <string name="nwd_whitelist_unreadable">Aplikacja nie może odczytać białej listy urządzenia. Ustaw ją w Ustawieniach samochodu, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">Urządzenie nie przyjęło zmiany. Ustaw ją w Ustawieniach samochodu, \"Whitelist setting\".</string>
     <string name="wifi_disabled_info">Info: Wi-Fi jest wyłączone.</string>
     <string name="bt_not_enabled">Bluetooth jest wyłączony</string>
 
@@ -1389,6 +1394,7 @@
     <string name="connection_issue_banner_bt_silent">Telefon połączył się przez Bluetooth, ale Bluetooth tego urządzenia nie mógł nic wysłać. Dotknij, aby wybrać tryb, który tego nie wymaga, na przykład Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Telefon nie dowiedział się, z jaką siecią się połączyć, ponieważ to urządzenie nie udostępniło swojego adresu WiFi. Włącz lokalizację lub dotknij, aby wpisać adres ręcznie.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspot tego urządzenia jest wyłączony, więc telefon nie miał sieci do połączenia. Włącz go lub dotknij, aby zrobiła to aplikacja.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">To urządzenie nie pozwala aplikacjom uruchomić hotspotu. Dotknij, aby otworzyć jego ustawienia, i zostaw go włączony.</string>
     <string name="connection_issue_banner_local_hotspot">Ta stacja nie mogła uruchomić własnego hotspotu, więc telefon nie miał sieci do połączenia. Dotknij, aby włączyć opcję „Użyj hotspotu systemowego”.</string>
     <string name="use_system_hotspot">Użyj hotspotu systemowego</string>
     <string name="use_system_hotspot_summary">Wył.: aplikacja uruchamia własny hotspot i nie wymaga konfiguracji.</string>
@@ -1730,6 +1736,7 @@
     <string name="exit_dialog_end_stay_armed_note">Sesja zakończona. Sieć WiFi pozostaje aktywna, więc telefon może połączyć się ponownie sam.</string>
     <string name="connection_issue_banner_stale_endpoint">Telefon próbuje połączyć się ze starym adresem sieciowym tego urządzenia. Jeśli się nie połączy, zapomnij to urządzenie w Android Auto na telefonie i połącz się ponownie.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bluetooth tego urządzenia odmówił konfiguracji głośnomówiącej wymaganej przez Android Auto, więc połączenie bezprzewodowe może się nie rozpocząć. Kabel lub inny tryb bezprzewodowy tego nie wymaga.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Bluetooth tej stacji wciąż próbuje połączyć się ze sparowanym telefonem, który nigdy się nie łączy, a każda próba może powodować zacinanie się bezprzewodowego Android Auto. Połącz telefon przez Bluetooth stacji albo usuń z listy Bluetooth stacji ostatni telefon, z którym się połączyła.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">To urządzenie podczas Android Auto stale łączy się ponownie z twoim domowym WiFi, co może powodować zacinanie się obrazu, głównie na urządzeniach z 2,4 GHz. Dotknij, aby wyłączyć automatyczne ponowne łączenie z tą siecią, albo poczekaj, aż wyjdziesz poza jej zasięg.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto na telefonie przestał odpowiadać przez USB, a aplikacja nie mogła go uruchomić ponownie. Odłącz telefon, poczekaj pięć sekund i podłącz go ponownie.</string>
     <string name="native_aa_wake_remeasure">Zmierz ponownie wybudzenie Bluetooth</string>
@@ -2062,6 +2069,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Sprawdzanie dostępu do MainUI…</string>
     <string name="device_specific_mainui_unavailable">Brak dostępu do MainUI. Funkcja kamery cofania jest wyłączona na tym urządzeniu.</string>
+    <string name="device_specific_model_nwd">K2001N i podobne (oprogramowanie NWD)</string>
+    <string name="device_specific_nwd_checking">Sprawdzanie tego urządzenia…</string>
+    <string name="device_specific_nwd_unavailable">To urządzenie nie ma białej listy aplikacji działających w tle, więc ten przełącznik nic tu nie robi.</string>
+    <string name="nwd_write_settings_message">Aby aplikacja działała w tle, potrzebne jest uprawnienie \"Modyfikowanie ustawień systemu\". Włącz je na następnym ekranie.</string>
     <string name="device_specific_lynk_co_wifi">Napraw Wi-Fi dla tej jednostki</string>
     <string name="device_specific_lynk_co_wifi_summary">Pozwala aplikacji korzystać z wbudowanego Wi-Fi jednostki.</string>
     <string name="device_specific_lynk_co_wifi_help">Przetestowano tylko na Lynk &amp; Co 09.</string>

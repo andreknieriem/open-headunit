@@ -23,6 +23,7 @@ internal class AapReadSingleMessage(
     private val msgBuffer = ByteArray(4 * 1024 * 1024)
     private val fragmentSizeBuffer = ByteArray(4)
     private var previousReadFinishedMs = 0L
+    private val overRadio = connection is SocketProjectionConnection && !connection.isLoopbackPeer
 
     override fun doRead(connection: ProjectionConnection): Int {
         val timed = captureTiming()
@@ -30,11 +31,11 @@ internal class AapReadSingleMessage(
         try {
             // Step 1: Read the cleartext AAP envelope, not a TLS header. recvBlocking(...,
             // readFully=true) must finish these four bytes even if TCP splits them across reads.
-            // Socket connections use a 15s idle timeout; the non-socket fallback passes zero.
+            // A socket gives up after a silence (StalledLinkPolicy); the non-socket fallback passes zero.
             // Once any frame prefix is consumed, an incomplete remainder cannot be skipped:
             // there is no delimiter from which to rediscover the next header safely.
             val isSocket = connection is SocketProjectionConnection
-            val timeout = if (isSocket) 15000 else 0
+            val timeout = if (isSocket) StalledLinkPolicy.readTimeoutMs(15000, overRadio) else 0
             val headerSize = connection.recvBlocking(recvHeader.buf, recvHeader.buf.size, timeout, true)
             when (AapReadRecoveryPolicy.afterHeaderRead(headerSize, AapMessageIncoming.EncryptedHeader.SIZE, isSocket)) {
                 AapReadRecoveryPolicy.Outcome.CONTINUE -> {
@@ -82,8 +83,10 @@ internal class AapReadSingleMessage(
             // Only a first fragment carries the total size, and only then is this meaningful.
             var declaredTotal = 0
             if (AapMessageFraming.carriesTotalLength(recvHeader.flags)) {
-                // Once header arrived, data should be flowing — 10s timeout is valid here
-                val readSize = connection.recvBlocking(fragmentSizeBuffer, 4, 10000, true)
+                // Once the header arrived, only a stalled radio holds back the rest.
+                val readSize = connection.recvBlocking(
+                    fragmentSizeBuffer, 4, StalledLinkPolicy.readTimeoutMs(10000, overRadio), true
+                )
                 when (AapReadRecoveryPolicy.afterFragmentTotalRead(readSize, 4)) {
                     AapReadRecoveryPolicy.Outcome.CONTINUE -> Unit
                     AapReadRecoveryPolicy.Outcome.DISCONNECT_EOF -> {
@@ -102,7 +105,6 @@ internal class AapReadSingleMessage(
             }
 
             // Step 2: Read the encrypted message body
-            // Header arrived so body should follow quickly — 10s timeout
             if (AapReadRecoveryPolicy.afterDeclaredLength(recvHeader.enc_len, msgBuffer.size) !=
                 AapReadRecoveryPolicy.Outcome.CONTINUE
             ) {
@@ -115,7 +117,9 @@ internal class AapReadSingleMessage(
                 return -1
             }
 
-            val msgSize = connection.recvBlocking(msgBuffer, recvHeader.enc_len, 10000, true)
+            val msgSize = connection.recvBlocking(
+                msgBuffer, recvHeader.enc_len, StalledLinkPolicy.readTimeoutMs(10000, overRadio), true
+            )
             when (AapReadRecoveryPolicy.afterBodyRead(msgSize, recvHeader.enc_len)) {
                 AapReadRecoveryPolicy.Outcome.CONTINUE -> Unit
                 AapReadRecoveryPolicy.Outcome.DISCONNECT_EOF -> {

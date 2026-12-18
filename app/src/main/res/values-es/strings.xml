@@ -699,6 +699,11 @@
     <string name="kill_on_disconnect_boot_warning">Tienes activado \"Iniciar al arrancar\". Si la app se cierra al desconectar y este dispositivo hiberna en lugar de apagarse, la app podría no reabrirse automáticamente en el siguiente encendido, porque no se genera un evento de arranque y el dispositivo solo sale del reposo.</string>
     <string name="kill_on_disconnect_screen_on_warning">Tienes activado \"Iniciar al encender la pantalla\". Esta opción abre la app cada vez que se enciende la pantalla. Combinado con cerrar al desconectar, la app se cerrará tras la desconexión pero se reabrirá inmediatamente cuando la pantalla se encienda de nuevo, creando un bucle de reinicio.</string>
     <string name="kill_on_disconnect_conflicts_disabled">Se desactivó la configuración en conflicto</string>
+    <string name="nwd_keep_running">Seguir ejecutando en segundo plano en esta unidad</string>
+    <string name="nwd_keep_running_summary">Agrega esta app a la lista de la unidad de apps con permiso para ejecutarse en segundo plano.</string>
+    <string name="nwd_whitelist_full">La lista blanca de la unidad está llena. Quita una app en Ajustes del auto, \"Ajuste de la lista blanca\", y vuelve a intentarlo.</string>
+    <string name="nwd_whitelist_unreadable">Esta app no puede leer la lista blanca de la unidad. Configúrala en Ajustes del auto, \"Ajuste de la lista blanca\".</string>
+    <string name="nwd_whitelist_failed">La unidad no aceptó el cambio. Configúralo en Ajustes del auto, \"Ajuste de la lista blanca\".</string>
     <string name="wifi_disabled_info">El Wi-Fi está desactivado.</string>
     <string name="bt_not_enabled">El Bluetooth está desactivado</string>
 
@@ -1397,6 +1402,7 @@
     <string name="connection_issue_banner_bt_silent">Tu teléfono se conectó por Bluetooth, pero el Bluetooth de esta unidad no pudo enviarle nada. Toca para elegir un modo que no lo necesite, como Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Tu teléfono no supo a qué red unirse, porque esta unidad no compartió su dirección Wi-Fi. Activa la ubicación o toca para ingresar la dirección a mano.</string>
     <string name="connection_issue_banner_hotspot_off">El punto de acceso de esta unidad está apagado, así que tu teléfono no tenía red a la que unirse. Actívalo, o toca para que la app lo active.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Esta unidad no permite que las apps activen el punto de acceso. Toca para abrir su configuración y déjalo activado.</string>
     <string name="connection_issue_banner_local_hotspot">Esta unidad no pudo iniciar su propio punto de acceso, así que tu teléfono no tenía red a la que unirse. Toca para activar «Usar el punto de acceso del sistema».</string>
     <string name="use_system_hotspot">Usar el punto de acceso del sistema</string>
     <string name="use_system_hotspot_summary">Desactivado: la app inicia su propio punto de acceso y no requiere configuración.</string>
@@ -1786,6 +1792,7 @@
     <string name="exit_dialog_end_stay_armed_note">Sesión terminada. La red Wi-Fi sigue activa, así que tu teléfono puede reconectarse por sí solo.</string>
     <string name="connection_issue_banner_stale_endpoint">Tu teléfono está probando una dirección de red antigua de esta unidad. Si no se conecta, olvida esta unidad en Android Auto en tu teléfono y conéctate de nuevo.</string>
     <string name="connection_issue_banner_hands_free_record_refused">El Bluetooth de esta unidad rechazó la configuración de manos libres que necesita Android Auto, así que puede que la conexión inalámbrica no se inicie. Con un cable u otro modo inalámbrico no hace falta.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">El Bluetooth de esta unidad intenta una y otra vez conectarse a un teléfono vinculado que nunca se conecta, y cada intento puede hacer que Android Auto inalámbrico se entrecorte. Conecta tu teléfono mediante el Bluetooth de la unidad o quita de su lista de Bluetooth el último teléfono al que se conectó.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Esta unidad sigue volviendo a conectarse al Wi-Fi de tu casa durante Android Auto, lo que puede hacer que la imagen se entrecorte, sobre todo en unidades de 2,4 GHz. Toca para desactivar la reconexión automática a esa red, o espera a estar fuera de su alcance.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto en el teléfono dejó de responder por USB y la app no pudo reiniciarlo. Desconecta el teléfono, espera cinco segundos y vuelve a conectarlo.</string>
     <string name="native_aa_wake_remeasure">Volver a medir la activación por Bluetooth</string>
@@ -2070,6 +2077,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Comprobando el acceso a MainUI…</string>
     <string name="device_specific_mainui_unavailable">El acceso a MainUI no está disponible. La función de la cámara de reversa está desactivada en este dispositivo.</string>
+    <string name="device_specific_model_nwd">K2001N y similares (firmware NWD)</string>
+    <string name="device_specific_nwd_checking">Verificando esta unidad…</string>
+    <string name="device_specific_nwd_unavailable">Esta unidad no tiene lista blanca de apps en segundo plano, así que este interruptor no hace nada aquí.</string>
+    <string name="nwd_write_settings_message">Para mantener la app en ejecución se necesita el permiso \"Modificar la configuración del sistema\". Actívalo en la siguiente pantalla.</string>
     <string name="device_specific_lynk_co_wifi">Corregir Wi-Fi para esta unidad</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que la app use el Wi-Fi interno de la unidad principal.</string>
     <string name="device_specific_lynk_co_wifi_help">Probado solo en Lynk &amp; Co 09.</string>

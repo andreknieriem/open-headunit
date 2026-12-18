@@ -91,10 +91,10 @@ copy_single() {
     cp -f "$found" "$OUT_DIR/$dest_name"
 }
 
-copy_single "app/build/outputs/apk/github/debug"     "*.apk" "open-headunit-${VERSION_NAME}-github-debug.apk"
-copy_single "app/build/outputs/apk/github/release"   "*.apk" "open-headunit-${VERSION_NAME}-github-release.apk"
-copy_single "app/build/outputs/apk/playstore/release" "*.apk" "open-headunit-${VERSION_NAME}-playstore-release.apk"
-copy_single "app/build/outputs/bundle/playstoreRelease" "*.aab" "open-headunit-${VERSION_NAME}-playstore-release.aab"
+copy_single "app/build/outputs/apk/github/debug"     "*${VERSION_NAME}*.apk" "open-headunit-${VERSION_NAME}-github-debug.apk"
+copy_single "app/build/outputs/apk/github/release"   "*${VERSION_NAME}*.apk" "open-headunit-${VERSION_NAME}-github-release.apk"
+copy_single "app/build/outputs/apk/playstore/release" "*${VERSION_NAME}*.apk" "open-headunit-${VERSION_NAME}-playstore-release.apk"
+copy_single "app/build/outputs/bundle/playstoreRelease" "*${VERSION_NAME}*.aab" "open-headunit-${VERSION_NAME}-playstore-release.aab"
 
 echo ""
 echo "==> All 4 artifacts ready in: $OUT_DIR"

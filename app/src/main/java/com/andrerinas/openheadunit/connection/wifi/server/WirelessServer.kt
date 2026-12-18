@@ -33,7 +33,9 @@ import java.net.NetworkInterface
 class WirelessServer(
     val registerNsd: Boolean,
     val service: AapService,
-    val history: WirelessServerHistory) {
+    val history: WirelessServerHistory,
+    /** Asked before the connect claim; false closes the client. */
+    private val admitsPhone: (java.net.InetAddress) -> Boolean = { true }) {
 
     companion object {
 
@@ -139,6 +141,11 @@ class WirelessServer(
                             AppLog.w("WirelessServer: Rejecting connection from ${clientSocket.inetAddress} — user exit cooldown active (${service.userExitCooldownUntil - SystemClock.elapsedRealtime()}ms remaining)")
                             withContext(Dispatchers.IO) {
                                 try { clientSocket.close() } catch (e: Exception) { AppLog.d("WirelessServer: Error closing cooldown client socket", e) }
+                            }
+                        } else if (!admitsPhone(clientSocket.inetAddress)) {
+                            AppLog.i("WirelessServer: not the picked phone, closing ${clientSocket.inetAddress}")
+                            withContext(Dispatchers.IO) {
+                                try { clientSocket.close() } catch (e: Exception) { AppLog.d("WirelessServer: Error closing unpicked client socket", e) }
                             }
                         } else {
                             AppLog.i("WirelessServer: Accepted client connection from ${clientSocket.inetAddress}. Passing to CommManager...")

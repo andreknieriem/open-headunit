@@ -1529,9 +1529,9 @@
     <string name="native_driver_selection_mode_off">Đã tắt</string>
     <string name="native_driver_selection_mode_auto">Tự động</string>
     <string name="native_driver_selection_mode_always">Luôn hỏi</string>
-    <string name="native_driver_selection_help">Chọn lúc ứng dụng hỏi dùng điện thoại nào. Đã tắt: không bao giờ hỏi, và nút WiFi kết nối điện thoại có khả năng nhất. Tự động: chỉ hỏi khi có nhiều hơn một điện thoại đã ghép nối. Nếu một điện thoại kết nối qua Bluetooth, hoặc chỉ biết một điện thoại, thì dùng điện thoại đó. Luôn hỏi: hỏi mỗi lần khởi động khi có nhiều điện thoại đã ghép nối. Khi danh sách đang mở, không điện thoại nào kết nối cho đến khi bạn chọn một điện thoại hoặc đếm ngược kết thúc. Nếu có hai điện thoại đang kết nối, điện thoại có khả năng nhất là điện thoại cao hơn trong danh sách điện thoại.</string>
+    <string name="native_driver_selection_help">Chọn lúc ứng dụng hỏi dùng điện thoại nào. Đã tắt: không bao giờ hỏi, và nút WiFi kết nối điện thoại có khả năng nhất. Tự động: chỉ hỏi khi có nhiều hơn một điện thoại đã ghép nối. Nếu một điện thoại kết nối qua Bluetooth, hoặc chỉ biết một điện thoại, thì dùng điện thoại đó. Luôn hỏi: hỏi mỗi lần khởi động, kể cả khi chỉ có một điện thoại đã ghép nối, và chờ bạn chọn, không đếm ngược. Không điện thoại nào kết nối cho đến khi bạn chọn một điện thoại. Nếu có hai điện thoại đang kết nối, điện thoại có khả năng nhất là điện thoại cao hơn trong danh sách điện thoại.</string>
     <string name="native_driver_selection_timeout">Đếm ngược tự động kết nối</string>
-    <string name="native_driver_selection_timeout_help">Khi danh sách điện thoại điều khiển mở ra, nó đếm ngược rồi kết nối với điện thoại có khả năng nhất. Mục này đặt thời gian đếm ngược, từ 3 đến 30 giây. Chạm vào một điện thoại trước khi hết giờ để tự chọn.</string>
+    <string name="native_driver_selection_timeout_help">Ở chế độ Tự động, khi danh sách điện thoại điều khiển mở ra, nó đếm ngược rồi kết nối với điện thoại có khả năng nhất. Mục này đặt thời gian đếm ngược, từ 3 đến 30 giây. Chạm vào một điện thoại trước khi hết giờ để tự chọn. Chế độ Luôn hỏi không đếm ngược.</string>
     <string name="switch_driver">Chuyển điện thoại</string>
     <string name="driver_device_connected">Trong xe / Đã kết nối</string>
     <string name="driver_device_paired">Đã ghép đôi</string>

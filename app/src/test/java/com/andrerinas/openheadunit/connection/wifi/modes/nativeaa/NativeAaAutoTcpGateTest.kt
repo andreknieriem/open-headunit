@@ -1,0 +1,135 @@
+package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
+
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.AlwaysAdmission
+import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.Settings
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.mockito.Mockito.CALLS_REAL_METHODS
+import org.mockito.Mockito.mock
+import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.whenever
+import java.util.concurrent.atomic.AtomicReference
+
+/** AUTO's 5299 verdict in the manager: the timed gate, its unnamed phone and the write after it. */
+class NativeAaAutoTcpGateTest {
+    private lateinit var clock: org.mockito.MockedStatic<android.os.SystemClock>
+    private lateinit var logger: AppLog.Logger
+    private lateinit var manager: NativeAaHandshakeManager
+    private var now = 0L
+
+    private val phoneA = "AA:AA:AA:AA:AA:01"
+    private val phoneB = "BB:BB:BB:BB:BB:02"
+    private val phoneC = "CC:CC:CC:CC:CC:03"
+    private val ipA = "192.168.49.10"
+    private val ipB = "192.168.49.11"
+
+    @Before fun setup() {
+        clock = org.mockito.Mockito.mockStatic(android.os.SystemClock::class.java)
+        clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenAnswer { now }
+        logger = AppLog.LOGGER
+        AppLog.LOGGER = object : AppLog.Logger {
+            override fun println(priority: Int, tag: String, msg: String) = Unit
+        }
+        manager = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
+        // A mock skips the constructor, so the gate's own state needs its initial value here.
+        set("settings", mock(Settings::class.java).also {
+            whenever(it.nativeDriverSelectionMode).thenReturn(NativeDriverSelectionPolicy.Mode.AUTO)
+        })
+        set("alwaysAdmission", AtomicReference(AlwaysAdmission()))
+        set("heldLinks", java.util.concurrent.ConcurrentHashMap<String, android.bluetooth.BluetoothSocket>())
+        set("refusingPick", java.util.concurrent.atomic.AtomicStampedReference<HandsFreeRefusalPolicy.RefusingPick?>(null, 0))
+    }
+
+    @After fun restore() { AppLog.LOGGER = logger; clock.close() }
+
+    private fun set(field: String, value: Any?) {
+        NativeAaHandshakeManager::class.java.getDeclaredField(field).apply { isAccessible = true }.set(manager, value)
+    }
+
+    private fun getSettings(): Settings =
+        NativeAaHandshakeManager::class.java.getDeclaredField("settings").apply { isAccessible = true }.get(manager) as Settings
+
+    @Suppress("UNCHECKED_CAST")
+    private fun state(): AlwaysAdmission =
+        NativeAaHandshakeManager::class.java.getDeclaredField("alwaysAdmission").apply { isAccessible = true }
+            .get(manager).let { (it as AtomicReference<AlwaysAdmission>).get() }
+
+    private fun admits(btAddress: String?, ip: String, firstAsk: Boolean = true): Boolean =
+        NativeAaHandshakeManager::class.java.getDeclaredMethod(
+            "admitsAutoTcpPhone", String::class.java, String::class.java, Boolean::class.javaPrimitiveType
+        ).apply { isAccessible = true }.invoke(manager, btAddress, ip, firstAsk) as Boolean
+
+    private fun handPickB() {
+        set("pendingSelectionTargetMac", phoneB)
+        set("chosenExplicit", true)
+        set("selectionTargetSetAt", now)
+    }
+
+    @Test fun `a phone with no address waits out a hand pick of another phone`() {
+        now = 1_000L
+        handPickB()
+        assertFalse(admits(null, ipA))
+        assertFalse(admits(null, ipA, firstAsk = false))
+        // The pick's lock lapses, so the unattended phone still gets in.
+        now += NativeDriverSelectionPolicy.CHOSEN_EXCLUSIVE_MAX_MS
+        assertTrue(admits(null, ipA, firstAsk = false))
+    }
+
+    @Test fun `a phone with no address gets in when nobody is picked`() {
+        now = 1_000L
+        assertTrue(admits(null, ipA))
+        assertNull(state().admittedMac)
+        assertEquals(ipA, state().handoffIp)
+    }
+
+    @Test fun `the Phones list does not hold a phone with no address`() {
+        now = 1_000L
+        // A listed phone dialled just now: it would hold any unlisted phone, but no MAC places this one.
+        whenever(getSettings().nativePhonesList).thenReturn(listOf(phoneA))
+        NativeAaHandshakeManager::class.java.getDeclaredField("listDialSeenAt").apply { isAccessible = true }
+            .set(manager, java.util.concurrent.ConcurrentHashMap(mapOf(phoneA to now)))
+        assertTrue(admits(null, ipB))
+        // The pick's lock still holds it.
+        handPickB()
+        assertFalse(admits(null, ipB, firstAsk = false))
+    }
+
+    @Test fun `the unnamed left phone is refused when it names itself on the re-dial`() {
+        now = 10_000L
+        set("alwaysAdmission", AtomicReference(AlwaysAdmission(otherPhones = mapOf(NativeDriverSelectionPolicy.UNNAMED_PHONE to ipB))))
+        set("switchedAwayFromMac", phoneC)
+        set("driverSwitchStartedAt", 1L)
+        assertFalse(admits(phoneB, ipB))
+        // Another IP with the same address is not that listing.
+        assertTrue(admits(phoneB, ipA))
+        now = 1L + NativeDriverSelectionPolicy.SWITCH_AWAY_REFUSAL_MS
+        assertTrue(admits(phoneB, ipB))
+    }
+
+    @Test fun `a pick landing during the verdict is not undone by the admit write`() {
+        now = 1_000L
+        var picked = false
+        doAnswer {
+            if (!picked) {
+                picked = true
+                NativeAaHandshakeManager::class.java.getDeclaredMethod(
+                    "commitDriverSelection", String::class.java, Boolean::class.javaPrimitiveType, Boolean::class.javaPrimitiveType
+                ).apply { isAccessible = true }.invoke(manager, phoneB, false, false)
+            }
+            false
+        }.whenever(manager).isHandshakeInFlight()
+        assertFalse(admits(phoneA, ipA))
+        assertTrue(picked)
+        assertNull(state().handoffIp)
+        // The next tick asks again under the new pick; a countdown pick locks nothing, so A gets in.
+        assertTrue(admits(phoneA, ipA, firstAsk = false))
+        assertEquals(ipA, state().handoffIp)
+        assertEquals(phoneA, state().admittedMac)
+    }
+}

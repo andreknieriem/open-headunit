@@ -19,6 +19,9 @@ class SettingsRestartWakeTest {
             val flow = MutableStateFlow<CommManager.ConnectionState>(state)
             `when`(comm.connectionState).thenReturn(flow)
             val native = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
+            // A mock skips the constructor, so the admission state needs its initial value here.
+            NativeAaHandshakeManager::class.java.getDeclaredField("alwaysAdmission")
+            .apply { isAccessible = true }.set(native, java.util.concurrent.atomic.AtomicReference(NativeDriverSelectionPolicy.AlwaysAdmission()))
             NativeAaHandshakeManager::class.java.getDeclaredField("commManager")
                 .apply { isAccessible = true }.set(native, comm)
             assertFalse(native.wakesPhone())
@@ -43,6 +46,9 @@ class SettingsRestartWakeTest {
             )
             `when`(comm.connectionState).thenReturn(MutableStateFlow(saved))
             val native = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
+            // A mock skips the constructor, so the admission state needs its initial value here.
+            NativeAaHandshakeManager::class.java.getDeclaredField("alwaysAdmission")
+            .apply { isAccessible = true }.set(native, java.util.concurrent.atomic.AtomicReference(NativeDriverSelectionPolicy.AlwaysAdmission()))
             NativeAaHandshakeManager::class.java.getDeclaredField("commManager")
                 .apply { isAccessible = true }.set(native, comm)
             saved.releaseSettingsWake()
@@ -57,6 +63,8 @@ class SettingsRestartWakeTest {
         mockStatic(android.os.SystemClock::class.java).use {
             for (manual in listOf(false, true)) {
                 val native = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
+                NativeAaHandshakeManager::class.java.getDeclaredField("alwaysAdmission")
+                .apply { isAccessible = true }.set(native, java.util.concurrent.atomic.AtomicReference(NativeDriverSelectionPolicy.AlwaysAdmission()))
                 val job = kotlinx.coroutines.Job()
                 fun set(name: String, value: Any?) = NativeAaHandshakeManager::class.java.getDeclaredField(name)
                     .apply { isAccessible = true }.set(native, value)

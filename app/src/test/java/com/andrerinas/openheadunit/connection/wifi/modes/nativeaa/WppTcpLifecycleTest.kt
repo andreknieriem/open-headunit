@@ -161,8 +161,8 @@ class WppTcpLifecycleTest {
                 suspendCoroutineUninterceptedOrReturn<Unit> { continuation ->
                     WppTcpServer::class.java.getDeclaredMethod("runExchange", java.io.OutputStream::class.java,
                         kotlinx.coroutines.channels.Channel::class.java, Long::class.javaPrimitiveType,
-                        NativeNetworkCredentials::class.java, Continuation::class.java).apply { isAccessible = true }
-                        .invoke(server, output, inbound, 0L, original, continuation)
+                        NativeNetworkCredentials::class.java, String::class.java, Continuation::class.java).apply { isAccessible = true }
+                        .invoke(server, output, inbound, 0L, original, null, continuation)
                 }
             }
             val bytes = output.toByteArray()

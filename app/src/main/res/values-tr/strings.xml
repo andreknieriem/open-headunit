@@ -1522,9 +1522,9 @@
     <string name="native_driver_selection_mode_off">Devre Dışı</string>
     <string name="native_driver_selection_mode_auto">Otomatik</string>
     <string name="native_driver_selection_mode_always">Her Zaman Sor</string>
-    <string name="native_driver_selection_help">Birden fazla eşleşmiş telefon varsa uygulamanın hangi telefonun kullanılacağını ne zaman soracağını seçer. Devre Dışı: hiç sormaz ve WiFi düğmesi en olası telefona bağlanır. Otomatik: yalnızca birden fazla telefon eşleşmişse sorar. Bluetooth ile tek telefon bağlıysa ya da tek telefon biliniyorsa onu kullanır. Her Zaman Sor: birden fazla telefon eşleşmişse her başlangıçta sorar. Liste açıkken, siz bir telefon seçene veya geri sayım bitene kadar hiçbir telefon bağlanmaz. İki telefon bağlıysa en olası telefon, telefon listesinde daha üstte olandır.</string>
+    <string name="native_driver_selection_help">Birden fazla eşleşmiş telefon varsa uygulamanın hangi telefonun kullanılacağını ne zaman soracağını seçer. Devre Dışı: hiç sormaz ve WiFi düğmesi en olası telefona bağlanır. Otomatik: yalnızca birden fazla telefon eşleşmişse sorar. Bluetooth ile tek telefon bağlıysa ya da tek telefon biliniyorsa onu kullanır. Her Zaman Sor: tek telefon eşleşmiş olsa bile her başlangıçta sorar ve geri sayım olmadan seçiminizi bekler. Siz bir telefon seçene kadar hiçbir telefon bağlanmaz. İki telefon bağlıysa en olası telefon, telefon listesinde daha üstte olandır.</string>
     <string name="native_driver_selection_timeout">Otomatik Bağlantı Geri Sayımı</string>
-    <string name="native_driver_selection_timeout_help">Sürücü listesi açıldığında geri sayım yapar ve ardından en olası telefona bağlanır. Bu, 3 ile 30 saniye arasında geri sayımı ayarlar. Kendiniz seçmek için bitmeden önce bir telefona dokunun.</string>
+    <string name="native_driver_selection_timeout_help">Otomatik modda, sürücü listesi açıldığında geri sayım yapar ve ardından en olası telefona bağlanır. Bu, 3 ile 30 saniye arasında geri sayımı ayarlar. Kendiniz seçmek için bitmeden önce bir telefona dokunun. Her Zaman Sor modunda geri sayım yoktur.</string>
     <string name="switch_driver">Telefonu Değiştir</string>
     <string name="driver_device_connected">Araçta / Bağlı</string>
     <string name="driver_device_paired">Eşlendi</string>

@@ -1434,6 +1434,7 @@
     <string name="connection_issue_banner_headunit_server_deaf">Сервер головного пристрою Android Auto на вашому телефоні перестав відповідати. На телефоні зупиніть його й запустіть знову в налаштуваннях розробника Android Auto.</string>
     <string name="connection_issue_banner_aa_projection_role">Android Auto на цьому пристрої не має ролі проєкції на автомобіль, яку вимагає Android 13 і новіші версії, тому він зупиняється, коли підключається автономний режим. Автономний режим працює лише там, де Android Auto є системним застосунком із цією роллю.</string>
     <string name="connection_issue_banner_hands_free_held">Інший пристрій займає з\'єднання hands-free цього пристрою, потрібне для Android Auto. Відключіть той пристрій, і цей повторить спробу.</string>
+    <string name="connection_issue_banner_usb_bluetooth">USB-адаптер Bluetooth підключено, але в цього пристрою немає Bluetooth-радіо, яке Android Auto може використати для бездротового підключення. Скористайтеся кабелем або пристроєм із власним Bluetooth.</string>
     <string name="connection_issue_banner_dismiss">Закрити</string>
     <string name="auto_connect_pill_cancel">Зупинити підключення</string>
     <string name="connection_issue_remedy_hotspot_query">Назва та пароль точки доступу</string>

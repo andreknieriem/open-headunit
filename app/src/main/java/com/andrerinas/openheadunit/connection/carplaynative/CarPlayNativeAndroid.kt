@@ -206,6 +206,14 @@ object CarPlayNativeWiring {
                     app.settings.carPlayWirelessLink, app.settings.carPlayNetworkSsid, app.settings.carPlayNetworkPassword,
                 )
             },
+            nativeWifiDirectActive = {
+                com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.shouldWaitForNativeWifiDirect(
+                    showsAndroidAuto = app.settings.showsAndroidAuto(),
+                    showsWifi = app.settings.showsWifi(),
+                    wifiModeIsNative = app.settings.wifiConnectionMode == com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode.NATIVE,
+                    nativeStrategyIsWifiDirect = app.settings.nativeApStrategy == com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy.WIFI_DIRECT,
+                )
+            },
         )
     }
 

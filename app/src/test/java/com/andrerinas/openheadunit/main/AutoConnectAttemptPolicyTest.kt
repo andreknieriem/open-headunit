@@ -110,4 +110,13 @@ class AutoConnectAttemptPolicyTest {
         assertTrue(AutoConnectAttemptPolicy.singleUsbShowsOverlay(1))
         assertFalse(AutoConnectAttemptPolicy.singleUsbShowsOverlay(2))
     }
+
+    @Test
+    fun `a plugged-in phone replaces only the pill of an automatic Bluetooth start`() {
+        assertTrue(AutoConnectAttemptPolicy.usbLaunchReplaces(ConnectionUiMode.PILL))
+        // A Native-AA or CarPlay wake: its pill becomes the overlay by itself when the phone answers.
+        assertFalse(AutoConnectAttemptPolicy.usbLaunchReplaces(ConnectionUiMode.PILL_THEN_OVERLAY))
+        // Already the loading screen: a second attach must not restart it or its deadline.
+        assertFalse(AutoConnectAttemptPolicy.usbLaunchReplaces(ConnectionUiMode.OVERLAY))
+    }
 }

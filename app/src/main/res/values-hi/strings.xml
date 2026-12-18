@@ -1507,6 +1507,7 @@
     <string name="connection_issue_banner_hotspot_config">यह यूनिट अपना हॉटस्पॉट नाम और पासवर्ड ऐप को नहीं बता रही। इन्हें खुद डालने के लिए टैप करें।</string>
     <string name="auto_restart_wifi_summary">WiFi Direct अटक जाए, तो Wi-Fi को अपने आप रीस्टार्ट करता है। इसके लिए रूट या लोकल ADB चाहिए।</string>
     <string name="auto_restart_wifi_description">WiFi Direct अटक जाए, तो Wi-Fi को अपने आप बंद करके फिर चालू करता है। ऐसा सेशन के बीच ऐप बंद करने के बाद हो सकता है। इसके लिए रूट या लोकल ADB चाहिए। सेशन के दौरान यह कभी नहीं चलता।</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">इस यूनिट पर Android आपके फ़ोन के वाई-फ़ाई डायरेक्ट नेटवर्क पर रहते समय रीस्टार्ट हो गया। इसके बजाय यूनिट का हॉटस्पॉट इस्तेमाल करने के लिए टैप करें।</string>
     <string name="connection_issue_banner_wifi_direct_refused">यह यूनिट आपके फ़ोन के लिए वाई-फ़ाई डायरेक्ट नेटवर्क नहीं बना सकी। इसे दूसरे वाई-फ़ाई से डिसकनेक्ट करके देखें, या इसके बजाय यूनिट का हॉटस्पॉट इस्तेमाल करने के लिए टैप करें।</string>
     <string name="connection_issue_banner_wifi_direct_cycled">कोई दूसरा ऐप वाई-फ़ाई डायरेक्ट को बार-बार बंद कर रहा है, आमतौर पर ZLink या CarLife जैसा पहले से इंस्टॉल प्रोजेक्शन ऐप। उसे बंद करें, या इसके बजाय हॉटस्पॉट इस्तेमाल करने के लिए टैप करें।</string>
     <string name="connection_issue_banner_wifi_radio_off">इस यूनिट का वाई-फ़ाई बंद है, और Android ऐप को उसे चालू करने नहीं देता। वाई-फ़ाई चालू करें, या इसके बजाय यूनिट का हॉटस्पॉट इस्तेमाल करने के लिए टैप करें।</string>

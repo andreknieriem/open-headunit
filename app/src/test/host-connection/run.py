@@ -98,6 +98,7 @@ class CommManager {
  @Volatile private var sessionLink:Pair<ProjectionConnection,VideoStarvationPolicy.Link>?=null
  val linkReads=mutableListOf<ProjectionConnection>()
  private fun readSessionLink(conn:ProjectionConnection):VideoStarvationPolicy.Link?{linkReads.add(conn);return if(conn is SocketProjectionConnection && !conn.isLoopbackPeer) VideoStarvationPolicy.Link("radio") else null}
+ private fun watchForFrameworkRestart(conn:ProjectionConnection,link:VideoStarvationPolicy.Link?){}
  val endedLinks=mutableListOf<VideoStarvationPolicy.Link?>()
  private fun noteSessionEnded(renderedAnyFrame:Boolean, deliberateEnd:Boolean=false, link:VideoStarvationPolicy.Link?=null){endedLinks.add(link)}
  val connectionState get()=_connectionState

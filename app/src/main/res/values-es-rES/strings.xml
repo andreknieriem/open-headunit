@@ -1403,6 +1403,7 @@
     <string name="use_system_hotspot">Usar el punto de acceso del sistema</string>
     <string name="use_system_hotspot_summary">Desactivado: la app inicia su propio punto de acceso y no necesita configuración.</string>
     <string name="use_system_hotspot_help">Desactivado: en Android 8 y posteriores, la app inicia su propio punto de acceso local y no hay que configurar nada. Las filas de nombre, contraseña, interfaz y canal no sirven entonces para nada, así que se ocultan. Tus valores siguen guardados. Activado: la app usa el punto de acceso de esta unidad como antes, y puedes indicar el nombre, la contraseña y la interfaz a mano.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android se reinició en esta unidad mientras tu teléfono estaba en su red WiFi Direct. Toca para usar su punto de acceso.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Esta unidad no pudo crear la red WiFi Direct para tu teléfono. Prueba a desconectarla de otra red WiFi, o toca para usar su punto de acceso.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Otra app sigue apagando WiFi Direct, normalmente una app de proyección preinstalada como ZLink o CarLife. Desactívala, o toca para usar el punto de acceso.</string>
     <string name="connection_issue_banner_hotspot_config">Esta unidad no comparte con la app el nombre ni la contraseña de su punto de acceso. Toca para introducirlos a mano.</string>

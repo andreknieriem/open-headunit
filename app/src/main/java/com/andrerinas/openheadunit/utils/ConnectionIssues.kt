@@ -71,6 +71,12 @@ enum class ConnectionIssue {
     WIFI_DIRECT_STACK_STUCK,
 
     /**
+     * Android on this unit restarted while a phone was on our WiFi Direct group. The fault is in the
+     * unit's own WiFi Direct, so the lever is the Hotspot transport. A long session retires it.
+     */
+    WIFI_DIRECT_RESTARTS_UNIT,
+
+    /**
      * This unit's WiFi is off, and this Android will not let an app switch it on.
      *
      * Separate from [WIFI_DIRECT_GROUP_REFUSED], which is a radio that was asked and said no: here
@@ -299,6 +305,7 @@ object ConnectionIssues {
                 ConnectionIssue.WIFI_DIRECT_GROUP_REFUSED -> settings.connectionIssueWifiDirectRefusedAtEpochMs
                 ConnectionIssue.WIFI_DIRECT_STACK_CYCLED -> settings.connectionIssueWifiDirectCycledAtEpochMs
                 ConnectionIssue.WIFI_DIRECT_STACK_STUCK -> settings.connectionIssueWifiDirectStuckAtEpochMs
+                ConnectionIssue.WIFI_DIRECT_RESTARTS_UNIT -> settings.connectionIssueWifiDirectRestartsUnitAtEpochMs
                 ConnectionIssue.WIFI_RADIO_OFF -> settings.connectionIssueWifiRadioOffAtEpochMs
                 ConnectionIssue.VIDEO_LINK_TOO_SLOW -> settings.connectionIssueVideoLinkTooSlowAtEpochMs
                 ConnectionIssue.FIVE_GHZ_CHANNEL_REFUSED -> settings.connectionIssueFiveGhzChannelRefusedAtEpochMs
@@ -326,6 +333,7 @@ object ConnectionIssues {
                     ConnectionIssue.WIFI_DIRECT_GROUP_REFUSED -> settings.connectionIssueWifiDirectRefusedAtEpochMs = atEpochMs
                     ConnectionIssue.WIFI_DIRECT_STACK_CYCLED -> settings.connectionIssueWifiDirectCycledAtEpochMs = atEpochMs
                     ConnectionIssue.WIFI_DIRECT_STACK_STUCK -> settings.connectionIssueWifiDirectStuckAtEpochMs = atEpochMs
+                    ConnectionIssue.WIFI_DIRECT_RESTARTS_UNIT -> settings.connectionIssueWifiDirectRestartsUnitAtEpochMs = atEpochMs
                     ConnectionIssue.WIFI_RADIO_OFF -> settings.connectionIssueWifiRadioOffAtEpochMs = atEpochMs
                     ConnectionIssue.VIDEO_LINK_TOO_SLOW -> settings.connectionIssueVideoLinkTooSlowAtEpochMs = atEpochMs
                     ConnectionIssue.FIVE_GHZ_CHANNEL_REFUSED -> settings.connectionIssueFiveGhzChannelRefusedAtEpochMs = atEpochMs

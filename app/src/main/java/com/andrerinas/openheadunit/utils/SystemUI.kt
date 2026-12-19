@@ -230,6 +230,14 @@ object SystemUI {
         observer.configure(mode, notesCanvas, onInsetsChanged)
     }
 
+    /** The orientation of the window as [root] draws it: in a pane, the shape inside its padding. */
+    internal fun windowOrientation(root: View, multiWindow: Boolean): Int {
+        // The same canvas rule as the published measurement, or the two disagree and every pane publish is dropped.
+        val drawn = ProjectionCanvasPolicy.canvas(root.width, root.height,
+            root.paddingLeft + root.paddingRight, root.paddingTop + root.paddingBottom)
+        return ScreenOrientationPolicy.windowOrientation(root.resources.configuration.orientation, multiWindow, drawn.width, drawn.height)
+    }
+
     /** A one-shot surface callback may precede the root's completed layout. */
     internal fun measureProjectionSurface(root: View, view: View, measure: () -> Unit) {
         observers[root]?.get()?.measureSurface(view, measure)
@@ -240,6 +248,8 @@ object SystemUI {
         val automatic: Boolean,
         val manual: Insets,
         val orientation: Int,
+        val smallestWidthDp: Int,
+        val multiWindow: Boolean,
         val settingsHash: Int,
     )
 
@@ -318,12 +328,21 @@ object SystemUI {
             root.invalidate()
         }
 
-        private fun policy(): FitPolicy = FitPolicy(
-            mode, mode == Settings.FullscreenMode.NONE && !enforcesEdgeToEdge(window),
-            Insets.of(settings.insetLeft, settings.insetTop, settings.insetRight, settings.insetBottom),
-            root.resources.configuration.orientation,
-            HeadUnitScreenConfig.computeSettingsHash(settings, root.resources.configuration.orientation),
-        )
+        private fun policy(): FitPolicy {
+            val multiWindow = HeadUnitScreenConfig.isSplitOrFreeform(root.context)
+            val orientation = windowOrientation(root, multiWindow)
+            return FitPolicy(
+                mode, mode == Settings.FullscreenMode.NONE && !enforcesEdgeToEdge(window),
+                Insets.of(settings.insetLeft, settings.insetTop, settings.insetRight, settings.insetBottom),
+                orientation,
+                root.resources.configuration.smallestScreenWidthDp,
+                multiWindow,
+                HeadUnitScreenConfig.computeSettingsHash(
+                    settings, orientation, root.resources.configuration.smallestScreenWidthDp,
+                    multiWindow,
+                ),
+            )
+        }
 
         fun configure(mode: Settings.FullscreenMode, notesCanvas: Boolean, callback: (() -> Unit)?) {
             if (ViewCompat.isAttachedToWindow(root)) observeSettings()
@@ -395,7 +414,10 @@ object SystemUI {
                 previous.insets.padding.top == root.paddingTop &&
                 previous.insets.padding.right == root.paddingRight &&
                 previous.insets.padding.bottom == root.paddingBottom &&
-                previous.insets.policy.orientation == root.resources.configuration.orientation &&
+                previous.insets.policy.orientation ==
+                    windowOrientation(root, HeadUnitScreenConfig.isSplitOrFreeform(root.context)) &&
+                previous.insets.policy.smallestWidthDp == root.resources.configuration.smallestScreenWidthDp &&
+                previous.insets.policy.multiWindow == HeadUnitScreenConfig.isSplitOrFreeform(root.context) &&
                 (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ||
                     previous.insets.ime == (window.currentFocus?.onCheckIsTextEditor() == true))
             ) return true
@@ -430,7 +452,7 @@ object SystemUI {
                     owner, root.context, root.resources.displayMetrics, settings,
                     layout.width, layout.height,
                     sample.padding.left, sample.padding.top, sample.padding.right, sample.padding.bottom,
-                    sample.policy.orientation, sample.policy.settingsHash,
+                    sample.policy.orientation, sample.policy.smallestWidthDp, sample.policy.multiWindow, sample.policy.settingsHash,
                 )
             }
             delivered = layout

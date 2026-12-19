@@ -15,7 +15,6 @@ class SystemOptimizer(private val context: Context) {
         val recommendedVideoCodec: String,
         val recommendedViewMode: Settings.ViewMode,
         val isWidescreen: Boolean,
-        val suggestedOrientation: Settings.ScreenOrientation,
         val h265Support: Boolean
     )
 
@@ -95,7 +94,6 @@ class SystemOptimizer(private val context: Context) {
             recommendedVideoCodec = recommendedCodec,
             recommendedViewMode = recViewMode,
             isWidescreen = aspectRatio > 1.7f,
-            suggestedOrientation = if (isPortraitTarget) Settings.ScreenOrientation.PORTRAIT else Settings.ScreenOrientation.LANDSCAPE,
             h265Support = hasH265
         )
     }

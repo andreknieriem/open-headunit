@@ -87,4 +87,39 @@ object CarPlayWirelessLinkPolicy {
     /** The network the iPhone is told about comes from the link the listener started on, at start and at each iAP2 connect. */
     fun <T> networkFor(link: CarPlayWirelessLink, wifiDirect: () -> T?, named: () -> T?): T? =
         if (link == CarPlayWirelessLink.WIFI_DIRECT) wifiDirect() else named()
+
+    /**
+     * Picks the Wi-Fi Direct Group Owner interface when [CarPlayWirelessLink.WIFI_DIRECT] is active.
+     *
+     * Requires both a non-empty P2P SSID and passphrase and an active `p2p*` IPv4 interface; never
+     * falls back to the station (`wlan0`) network without a passphrase, because iOS fails to join
+     * an open/passwordless network for wireless CarPlay.
+     */
+    fun pickWifiDirect(apSsid: String?, apPassphrase: String?, interfaces: List<Interface>): Pick.Use? {
+        val ssid = apSsid?.trim().orEmpty()
+        val pass = apPassphrase.orEmpty()
+        if (ssid.isEmpty() || pass.isEmpty()) return null
+        val p2p = interfaces.firstOrNull { it.name.lowercase().startsWith("p2p") } ?: return null
+        return Pick.Use(p2p.name, p2p.ipv4, ssid, pass, station = false)
+    }
+
+    /**
+     * Whether Native AA is already managing the head unit's Wi-Fi Direct group.
+     *
+     * When true, wireless CarPlay waits for and reuses that shared P2P group instead of racing
+     * `WifiP2pManager.createGroup()` against `WifiDirectManager` at startup.
+     */
+    fun shouldWaitForNativeWifiDirect(
+        showsAndroidAuto: Boolean,
+        showsWifi: Boolean,
+        wifiModeIsNative: Boolean,
+        nativeStrategyIsWifiDirect: Boolean,
+    ): Boolean = showsAndroidAuto && showsWifi && wifiModeIsNative && nativeStrategyIsWifiDirect
+
+    /**
+     * Only remove the P2P group on CarPlay stop when CarPlay created it itself and Native AA is
+     * not actively sharing Wi-Fi Direct.
+     */
+    fun shouldRemoveP2pGroupOnStop(ownsP2pGroup: Boolean, nativeWifiDirectActive: Boolean): Boolean =
+        ownsP2pGroup && !nativeWifiDirectActive
 }

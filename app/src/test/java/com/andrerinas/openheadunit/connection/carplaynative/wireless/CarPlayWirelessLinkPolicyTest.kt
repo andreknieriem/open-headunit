@@ -119,4 +119,38 @@ class CarPlayWirelessLinkPolicyTest {
         assertEquals(CarPlayWirelessLink.WIFI_DIRECT, CarPlayWirelessLink.byIdOrDefault(-1))
         assertEquals(CarPlayWirelessLink.NAMED_NETWORK, CarPlayWirelessLink.byIdOrDefault(1))
     }
+
+    @Test
+    fun `WiFi Direct picks only a p2p interface with both SSID and passphrase`() {
+        val p2p = Interface("p2p0", "192.168.49.1")
+        val pick = CarPlayWirelessLinkPolicy.pickWifiDirect("DIRECT-R8-OpenHU", "secret123", listOf(wlan, p2p))
+        assertEquals("p2p0", pick?.interfaceName)
+        assertEquals("192.168.49.1", pick?.ipv4)
+        assertEquals("DIRECT-R8-OpenHU", pick?.ssid)
+        assertEquals("secret123", pick?.passphrase)
+        assertFalse(pick?.station ?: true)
+
+        // Never fall back to the station Wi-Fi (wlan0) when p2p is absent or credentials are missing.
+        assertNull(CarPlayWirelessLinkPolicy.pickWifiDirect("DIRECT-R8-OpenHU", "secret123", listOf(wlan)))
+        assertNull(CarPlayWirelessLinkPolicy.pickWifiDirect("DIRECT-R8-OpenHU", "", listOf(wlan, p2p)))
+        assertNull(CarPlayWirelessLinkPolicy.pickWifiDirect("DIRECT-R8-OpenHU", null, listOf(wlan, p2p)))
+        assertNull(CarPlayWirelessLinkPolicy.pickWifiDirect("", "secret123", listOf(wlan, p2p)))
+    }
+
+    @Test
+    fun `CarPlay waits for Native AA WiFi Direct only when Native AA owns the P2P group`() {
+        assertTrue(CarPlayWirelessLinkPolicy.shouldWaitForNativeWifiDirect(true, true, true, true))
+        assertFalse(CarPlayWirelessLinkPolicy.shouldWaitForNativeWifiDirect(false, true, true, true))
+        assertFalse(CarPlayWirelessLinkPolicy.shouldWaitForNativeWifiDirect(true, false, true, true))
+        assertFalse(CarPlayWirelessLinkPolicy.shouldWaitForNativeWifiDirect(true, true, false, true))
+        assertFalse(CarPlayWirelessLinkPolicy.shouldWaitForNativeWifiDirect(true, true, true, false))
+    }
+
+    @Test
+    fun `CarPlay removes the P2P group on stop only when it created it and Native AA is not sharing it`() {
+        assertTrue(CarPlayWirelessLinkPolicy.shouldRemoveP2pGroupOnStop(ownsP2pGroup = true, nativeWifiDirectActive = false))
+        assertFalse(CarPlayWirelessLinkPolicy.shouldRemoveP2pGroupOnStop(ownsP2pGroup = false, nativeWifiDirectActive = false))
+        assertFalse(CarPlayWirelessLinkPolicy.shouldRemoveP2pGroupOnStop(ownsP2pGroup = true, nativeWifiDirectActive = true))
+        assertFalse(CarPlayWirelessLinkPolicy.shouldRemoveP2pGroupOnStop(ownsP2pGroup = false, nativeWifiDirectActive = true))
+    }
 }

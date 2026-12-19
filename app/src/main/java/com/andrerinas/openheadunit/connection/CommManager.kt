@@ -10,6 +10,7 @@ import com.andrerinas.openheadunit.aap.DimState
 import com.andrerinas.openheadunit.aap.AaPresentationSession
 import com.andrerinas.openheadunit.aap.InboundRateMonitor
 import com.andrerinas.openheadunit.aap.AapTransport
+import com.andrerinas.openheadunit.aap.StalledLinkPolicy
 import com.andrerinas.openheadunit.aap.NarrowBandProfilePolicy
 import com.andrerinas.openheadunit.input.InputAction
 import com.andrerinas.openheadunit.input.InputActionCodec
@@ -38,6 +39,8 @@ import com.andrerinas.openheadunit.utils.ProjectionSessionSummary
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import com.andrerinas.openheadunit.decoder.audio.AudioDecoder
+import com.andrerinas.openheadunit.decoder.audio.CallState
+import com.andrerinas.openheadunit.decoder.audio.MicRecorder
 import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import android.media.AudioManager
 import android.os.Build
@@ -1319,6 +1322,12 @@ class CommManager(
             transport.startReading()
             withLiveTransport(transport, ConnectionState.HandshakeComplete) {
                 _connectionState.value = ConnectionState.TransportStarted
+                // Not before: until something reads, our own silence looks like the phone's.
+                val link = _connection
+                // A Nearby socket ignores the read timeout, so its session has no silence limit to apply.
+                if (link is SocketProjectionConnection && !link.isLoopbackPeer && !link.isSingleMessage) {
+                    watchStalledLink(transport, link) { isCallUpNow() }
+                }
             }
         } catch (e: Exception) {
             withLiveTransport(transport, ConnectionState.HandshakeComplete) {
@@ -2071,6 +2080,59 @@ class CommManager(
     }
 
     /**
+     * The phone started over while this session still counts as connected, so every new connection
+     * is refused. Only notes it: [watchStalledLink] then ends the session after
+     * [StalledLinkPolicy.ABANDONED_SILENCE_MS], unless a byte arrives after the note.
+     */
+    fun endSessionIfPhoneLeft(reason: String) {
+        val link = _connection as? SocketProjectionConnection ?: return
+        if (link.isLoopbackPeer || link.isSingleMessage) return
+        link.phoneStartedOverAtMs = SystemClock.elapsedRealtime()
+        AppLog.i("CommManager: $reason - the old session ends if its link stays silent")
+    }
+
+    /**
+     * Ends a radio session that stays silent: [StalledLinkPolicy.STALL_SILENCE_MS] outside a call,
+     * [StalledLinkPolicy.RADIO_SILENCE_MS] in one. Checked here, not in the read, because a call can
+     * start or end during a blocking read and a read timeout in a message loses its bytes.
+     * The clock runs while the unit sleeps and the polls do not, so a late poll restarts the count.
+     */
+    internal fun watchStalledLink(transport: AapTransport, connection: SocketProjectionConnection, inCall: () -> Boolean) {
+        _scope.launch {
+            var wasInCall = false
+            var callEndedAt = 0L
+            var watchedSince = SystemClock.elapsedRealtime()
+            var lastPoll = watchedSince
+            while (_transport === transport) {
+                delay(STALL_POLL_MS)
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastPoll >= STALL_POLL_LATE_MS) watchedSince = now
+                lastPoll = now
+                val call = inCall()
+                if (wasInCall && !call) callEndedAt = now
+                wasInCall = call
+                val lastArrival = maxOf(connection.lastByteAtMs, transport.lastMessageReceivedMs)
+                val heard = maxOf(watchedSince, lastArrival)
+                val startedOver = connection.phoneStartedOverAtMs > lastArrival
+                if (StalledLinkPolicy.endsSession(call, heard, callEndedAt, now, startedOver)) {
+                    AppLog.w("CommManager: the radio link has been silent for ${(now - heard) / 1000}s " +
+                        "(call=$call, phone started over=$startedOver) - ending the session")
+                    transport.quit()
+                    return@launch
+                }
+            }
+        }
+    }
+
+    /** A call is up or ringing; unreadable counts as one, so a call is never cut. Our own mic mode is not a call. */
+    internal fun isCallUpNow(): Boolean = try {
+        val mode = (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).mode
+        CallState.isCallUpOrRinging(mode, MicRecorder.holdsCommunicationMode)
+    } catch (e: Exception) {
+        true
+    }
+
+    /**
      * Closes the session because the link carrying it is about to go away, and blocks until the
      * socket is actually closed or [timeoutMs] elapses. Never call from the main thread.
      *
@@ -2114,6 +2176,12 @@ class CommManager(
     }
 
     companion object {
+        /** How often a radio session is checked for silence. */
+        private const val STALL_POLL_MS = 1_000L
+
+        /** A poll this late means the unit slept, so the time before it is not silence. */
+        private const val STALL_POLL_LATE_MS = 5_000L
+
         /**
          * [ConnectionState.Error] message for the one handshake failure that says something
          * specific about the *peer* rather than about us: the TCP connection was accepted, the

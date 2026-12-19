@@ -724,6 +724,11 @@
     <string name="kill_on_disconnect_boot_warning">Увімкнено «Запуск під час завантаження». Якщо додаток закривається після відключення, а пристрій переходить у сплячий режим замість вимкнення, додаток може не відкритися автоматично під час наступного вмикання запалювання, бо подія завантаження не виникає: пристрій просто виходить зі сну.</string>
     <string name="kill_on_disconnect_screen_on_warning">У вас увімкнено \"Запуск при увімкненні екрана\". Це налаштування відкриває додаток щоразу, коли вмикається екран. У поєднанні із закриттям при від\'єднанні додаток закриється після від\'єднання, але одразу відкриється знову, коли екран увімкнеться, створюючи цикл перезапуску.</string>
     <string name="kill_on_disconnect_conflicts_disabled">Конфліктні налаштування вимкнено</string>
+    <string name="nwd_keep_running">Працювати у фоні на цьому пристрої</string>
+    <string name="nwd_keep_running_summary">Додає застосунок до списку застосунків, яким пристрій дозволяє працювати у фоні.</string>
+    <string name="nwd_whitelist_full">Білий список пристрою заповнений. Видаліть застосунок у розділі \"Налаштування авто\", \"Whitelist setting\", і повторіть спробу.</string>
+    <string name="nwd_whitelist_unreadable">Застосунок не може прочитати білий список пристрою. Налаштуйте його в розділі \"Налаштування авто\", \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">Пристрій не прийняв зміну. Налаштуйте її в розділі \"Налаштування авто\", \"Whitelist setting\".</string>
     <string name="wifi_disabled_info">Wi-Fi вимкнено.</string>
     <string name="bt_not_enabled">Bluetooth вимкнено</string>
 
@@ -1417,6 +1422,7 @@
     <string name="connection_issue_banner_bt_silent">Телефон підключився через Bluetooth, але Bluetooth цього пристрою нічого не зміг йому надіслати. Торкніться, щоб вибрати режим, якому Bluetooth не потрібен, наприклад Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Телефон не отримав інформації, до якої мережі підключатися, бо цей пристрій не надав свою адресу Wi-Fi. Увімкніть місцезнаходження або торкніться, щоб ввести адресу вручну.</string>
     <string name="connection_issue_banner_hotspot_off">Точку доступу цього пристрою вимкнено, тому телефону не було до чого підключатися. Увімкніть її або торкніться, щоб додаток зробив це сам.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Цей пристрій не дозволяє додаткам запускати точку доступу. Торкніться, щоб відкрити її налаштування, і залиште її ввімкненою.</string>
     <string name="connection_issue_banner_local_hotspot">Цей пристрій не зміг запустити власну точку доступу, тому телефону не було до чого підключатися. Торкніться, щоб увімкнути параметр «Використовувати точку доступу системи».</string>
     <string name="use_system_hotspot">Використовувати точку доступу системи</string>
     <string name="use_system_hotspot_summary">Вимкнено: додаток запускає власну точку доступу, налаштування не потрібне.</string>
@@ -1758,6 +1764,7 @@
     <string name="exit_dialog_end_stay_armed_note">Сеанс завершено. Мережа Wi-Fi залишається активною, тому телефон може підключитися знову самостійно.</string>
     <string name="connection_issue_banner_stale_endpoint">Телефон намагається підключитися до цього пристрою за старою мережевою адресою. Якщо підключитися не вдається, видаліть цей пристрій зі списку в Android Auto на телефоні й підключіться знову.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bluetooth цього пристрою відхилив налаштування hands-free, потрібне для Android Auto, тому бездротове з\'єднання може не запуститися. Для кабелю або іншого бездротового режиму воно не потрібне.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Bluetooth цього пристрою постійно намагається підключитися до сполученого телефону, який так і не підключається, і кожна спроба може спричиняти підвисання бездротового Android Auto. Підключіть телефон через Bluetooth пристрою або видаліть зі списку Bluetooth пристрою телефон, до якого він підключався останнім.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Під час роботи Android Auto цей пристрій постійно перепідключається до вашої домашньої мережі Wi-Fi, через що зображення може підвисати, особливо на пристроях із діапазоном 2,4 ГГц. Торкніться, щоб вимкнути автопідключення до цієї мережі, або зачекайте, доки не вийдете із зони її дії.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto на телефоні перестав відповідати через USB, і застосунок не зміг його перезапустити. Відключіть телефон, зачекайте п\'ять секунд і підключіть його знову.</string>
     <string name="native_aa_wake_remeasure">Виміряти пробудження Bluetooth ще раз</string>
@@ -2092,6 +2099,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Перевірка доступу до MainUI…</string>
     <string name="device_specific_mainui_unavailable">Немає доступу до MainUI. Функцію камери заднього виду на цьому пристрої вимкнено.</string>
+    <string name="device_specific_model_nwd">K2001N і подібні (прошивка NWD)</string>
+    <string name="device_specific_nwd_checking">Перевірка пристрою…</string>
+    <string name="device_specific_nwd_unavailable">На цьому пристрої немає фонового білого списку, тому цей перемикач тут нічого не робить.</string>
+    <string name="nwd_write_settings_message">Щоб додаток працював постійно, потрібен дозвіл «Змінення налаштувань системи». Увімкніть його на наступному екрані.</string>
     <string name="device_specific_lynk_co_wifi">Виправити Wi-Fi для цього головного пристрою</string>
     <string name="device_specific_lynk_co_wifi_summary">Дозволяє додатку працювати із вбудованим Wi-Fi пристрою.</string>
     <string name="device_specific_lynk_co_wifi_help">Перевірено лише на Lynk &amp; Co 09.</string>

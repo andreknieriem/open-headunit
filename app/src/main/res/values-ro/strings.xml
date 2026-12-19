@@ -696,6 +696,11 @@
     <string name="kill_on_disconnect_boot_warning">Ai activat „Pornire la boot”. Dacă aplicația se închide la deconectare, iar dispozitivul intră în hibernare în loc să se oprească, aplicația poate să nu se redeschidă automat la următoarea pornire a motorului, deoarece nu apare niciun eveniment de boot: dispozitivul doar iese din repaus.</string>
     <string name="kill_on_disconnect_screen_on_warning">Aveți \"Pornire la aprinderea ecranului\" activată. Această setare deschide aplicația de fiecare dată când ecranul se aprinde. Combinată cu închiderea la deconectare, aplicația se va închide după deconectare, dar se va redeschide imediat când ecranul se aprinde din nou, creând o buclă de repornire.</string>
     <string name="kill_on_disconnect_conflicts_disabled">Setările în conflict au fost dezactivate</string>
+    <string name="nwd_keep_running">Rulează în fundal pe această unitate</string>
+    <string name="nwd_keep_running_summary">Adaugă aplicația în lista unității cu aplicații permise în fundal.</string>
+    <string name="nwd_whitelist_full">Lista albă a unității este plină. Eliminați o aplicație din Setări auto, \"Whitelist setting\", apoi încercați din nou.</string>
+    <string name="nwd_whitelist_unreadable">Aplicația nu poate citi lista albă a unității. Setați-o în Setări auto, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">Unitatea nu a acceptat modificarea. Setați-o în Setări auto, \"Whitelist setting\".</string>
     <string name="wifi_disabled_info">Info: Wi-Fi este dezactivat.</string>
     <string name="bt_not_enabled">Bluetooth este dezactivat</string>
 
@@ -1384,6 +1389,7 @@
     <string name="connection_issue_banner_bt_silent">Telefonul dvs. s-a conectat prin Bluetooth, dar Bluetooth-ul acestei unități nu a putut trimite nimic. Atingeți pentru a alege un mod care nu are nevoie de el, precum Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Telefonul nu a aflat la ce rețea să se conecteze, deoarece această unitate nu a partajat adresa sa WiFi. Activați Locația sau atingeți pentru a introduce adresa manual.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspotul acestei unități este oprit, așa că telefonul nu avea la ce rețea să se conecteze. Porniți-l sau atingeți pentru ca aplicația să îl pornească.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Această unitate nu permite aplicațiilor să pornească hotspotul. Atingeți pentru a deschide setările hotspotului și lăsați-l pornit.</string>
     <string name="connection_issue_banner_local_hotspot">Această unitate nu a putut porni propriul hotspot, așa că telefonul nu avea la ce rețea să se conecteze. Atingeți pentru a activa „Folosește hotspotul sistemului”.</string>
     <string name="use_system_hotspot">Folosește hotspotul sistemului</string>
     <string name="use_system_hotspot_summary">Dezactivat: aplicația pornește propriul hotspot și nu necesită configurare.</string>
@@ -1725,6 +1731,7 @@
     <string name="exit_dialog_end_stay_armed_note">Sesiune încheiată. Rețeaua WiFi rămâne activă, așa că telefonul tău se poate reconecta singur.</string>
     <string name="connection_issue_banner_stale_endpoint">Telefonul dvs. încearcă o adresă de rețea veche a acestei unități. Dacă nu se conectează, uitați această unitate în Android Auto de pe telefon și conectați-vă din nou.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bluetooth-ul acestei unități a refuzat configurația hands-free de care are nevoie Android Auto, așa că este posibil ca legătura wireless să nu pornească. Un cablu sau alt mod wireless nu are nevoie de ea.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Bluetooth-ul acestei unități încearcă mereu să se conecteze la un telefon asociat care nu se conectează niciodată, iar fiecare încercare poate face Android Auto wireless să se blocheze sacadat. Conectați telefonul prin Bluetooth-ul unității sau eliminați din lista Bluetooth a unității ultimul telefon la care s-a conectat.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Această unitate se reconectează întruna la WiFi-ul de acasă în timpul Android Auto, ceea ce poate face imaginea să se blocheze, mai ales la unitățile de 2,4 GHz. Atingeți pentru a opri reconectarea automată la acea rețea sau așteptați să ieșiți din raza ei.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto de pe telefon nu mai răspunde prin USB, iar aplicația nu l-a putut reporni. Deconectează telefonul, așteaptă cinci secunde și conectează-l din nou.</string>
     <string name="native_aa_wake_remeasure">Măsoară din nou trezirea Bluetooth</string>
@@ -2059,6 +2066,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Se verifică accesul la MainUI…</string>
     <string name="device_specific_mainui_unavailable">Accesul la MainUI nu este disponibil. Funcția camerei de mers înapoi este dezactivată pe acest dispozitiv.</string>
+    <string name="device_specific_model_nwd">K2001N și similare (firmware NWD)</string>
+    <string name="device_specific_nwd_checking">Se verifică această unitate…</string>
+    <string name="device_specific_nwd_unavailable">Această unitate nu are o listă albă pentru aplicațiile din fundal, deci acest comutator nu face nimic aici.</string>
+    <string name="nwd_write_settings_message">Pentru ca aplicația să rămână activă, este necesară permisiunea \"Modificare setări de sistem\". Activați-o în ecranul următor.</string>
     <string name="device_specific_lynk_co_wifi">Repară Wi-Fi pentru această unitate</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite aplicației să folosească Wi-Fi-ul intern al unității.</string>
     <string name="device_specific_lynk_co_wifi_help">Testat doar pe Lynk &amp; Co 09.</string>

@@ -842,6 +842,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Checking MainUI access…</string>
     <string name="device_specific_mainui_unavailable">MainUI access is unavailable. The reverse camera function is disabled on this device.</string>
+    <string name="device_specific_model_nwd">K2001N and similar (NWD firmware)</string>
+    <string name="device_specific_nwd_checking">Checking this unit…</string>
+    <string name="device_specific_nwd_unavailable">This unit has no background whitelist, so this switch does nothing here.</string>
+    <string name="nwd_write_settings_message">Keeping the app running needs the \"Modify system settings\" permission. Please enable it on the next screen.</string>
     <string name="device_specific_lynk_co_wifi">Fix Wi-Fi for this head unit</string>
     <string name="device_specific_lynk_co_wifi_summary">Allows this app to work with headunit\'s internal WiFi.</string>
     <string name="device_specific_lynk_co_wifi_help">Tested on Lynk &amp; Co 09 only.</string>
@@ -1456,6 +1460,11 @@
     <string name="relock_idle_summary">Locks this unit after a time without use. The locked view stays on screen.</string>
     <string name="relock_idle_help">An unlocked unit stays open as long as its screen is on, and the projection keeps the screen on. With a time set here, the unit locks itself once the projection has not been touched and no key pressed for that long. The screen goes dark for a moment, then shows the locked view again. This needs the permission to turn the screen off, and it only counts while the projection is in front.</string>
     <string name="kill_on_disconnect_warning_title">Warning</string>
+    <string name="nwd_keep_running">Keep running in the background on this unit</string>
+    <string name="nwd_keep_running_summary">Adds this app to the unit\'s own list of apps allowed to run in the background.</string>
+    <string name="nwd_whitelist_full">The unit\'s whitelist is full. Remove an app in Car settings, \"Whitelist setting\", then try again.</string>
+    <string name="nwd_whitelist_unreadable">This app cannot read the unit\'s whitelist. Set it in Car settings, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">The unit did not accept the change. Set it in Car settings, \"Whitelist setting\".</string>
     <string name="kill_on_disconnect_warning">The following reconnection settings will conflict with closing the app on disconnect:\n\n%1$s\n\nYour initial connection settings (auto-connect, auto-start) will still work when the headunit turns on. However, after the first disconnection the app will close immediately instead of trying to reconnect.\n\nNote: Some aftermarket head units never fully shut down — they hibernate instead, similar to a phone that locks its screen but never actually powers off. With this option enabled, the app will close after the first disconnection and may not reopen automatically on the next ignition cycle.\n\nWould you like to disable the reconnection settings listed above?</string>
     <string name="kill_on_disconnect_disable_and_enable">Disable and enable</string>
     <string name="kill_on_disconnect_enable_anyway">Enable anyway</string>
@@ -1663,6 +1672,7 @@
     <string name="connection_issue_banner_bt_silent">Your phone connected over Bluetooth, but this unit\'s Bluetooth could not send it anything. Tap to pick a mode that does not need it, such as Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Your phone was not told which network to join, because this unit would not share its WiFi address. Turn on Location, or tap to enter the address by hand.</string>
     <string name="connection_issue_banner_hotspot_off">This unit\'s hotspot is off, so your phone had no network to join. Turn it on, or tap to let the app switch it on.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">This unit does not let apps start the hotspot. Tap to open its hotspot settings and leave it on.</string>
     <string name="connection_issue_banner_local_hotspot">This unit could not start its own hotspot, so your phone had no network to join. Tap to turn on \'Use the system hotspot\'.</string>
     <string name="use_system_hotspot">Use the system hotspot</string>
     <string name="use_system_hotspot_summary">Off: the app starts its own hotspot and needs no setup.</string>
@@ -1692,6 +1702,7 @@
     <string name="connection_issue_banner_hands_free_held">Another device is using this unit\'s hands-free connection, which Android Auto needs. Disconnect that device and this unit will try again.</string>
     <string name="connection_issue_banner_phone_refused_hands_free">Your phone turned down this unit\'s Bluetooth connection, which Android Auto needs. Phones take two Bluetooth audio devices at a time, and the car\'s own Bluetooth plus earbuds or a headset fill them. Disconnect one and this unit will connect by itself.</string>
     <string name="connection_issue_banner_hands_free_record_refused">This unit\'s Bluetooth refused the hands-free setup Android Auto needs, so wireless may not start. A cable or another wireless mode does not need it.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">This unit\'s Bluetooth keeps trying to reach a paired phone that never connects, and each try can make wireless Android Auto stutter. Connect your phone over the unit\'s Bluetooth, or remove the last phone it connected to from the unit\'s Bluetooth list.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">This unit keeps rejoining your home WiFi during Android Auto, which can make the picture stutter, mostly on 2.4 GHz units. Tap to turn off auto-reconnect for that network, or wait until you are out of its range.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto on the phone stopped answering over USB, and the app could not restart it. Unplug the phone, wait five seconds, and plug it back in.</string>
     <string name="connection_issue_banner_dismiss">Dismiss</string>

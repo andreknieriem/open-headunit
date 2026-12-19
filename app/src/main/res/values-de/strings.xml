@@ -758,6 +758,11 @@
     <string name="kill_on_disconnect_disable_and_enable">Deaktivieren und aktivieren</string>
     <string name="kill_on_disconnect_enable_anyway">Trotzdem aktivieren</string>
     <string name="kill_on_disconnect_conflicts_disabled">Widersprüchliche Einstellungen wurden deaktiviert</string>
+    <string name="nwd_keep_running">Auf diesem Gerät im Hintergrund weiterlaufen lassen</string>
+    <string name="nwd_keep_running_summary">Fügt die App zur Liste des Geräts mit erlaubten Hintergrund-Apps hinzu.</string>
+    <string name="nwd_whitelist_full">Die Whitelist des Geräts ist voll. Entferne eine App unter Fahrzeugeinstellungen, \"Whitelist setting\", und versuche es erneut.</string>
+    <string name="nwd_whitelist_unreadable">Die App kann die Whitelist des Geräts nicht lesen. Stelle sie unter Fahrzeugeinstellungen, \"Whitelist setting\", ein.</string>
+    <string name="nwd_whitelist_failed">Das Gerät hat die Änderung nicht übernommen. Stelle sie unter Fahrzeugeinstellungen, \"Whitelist setting\", ein.</string>
     <string name="kill_on_disconnect_boot_warning">Du hast „Beim Booten starten“ aktiviert. Wenn die App beim Trennen geschlossen wird und dieses Gerät in den Ruhezustand geht, statt sich auszuschalten, öffnet sich die App beim nächsten Zündungszyklus möglicherweise nicht automatisch, da kein Boot-Ereignis ausgelöst wird. Das Gerät wacht nur aus dem Ruhezustand auf.</string>
     <string name="kill_on_disconnect_screen_on_warning">Du hast \"Bei Bildschirmaktivierung starten\" aktiviert. Diese Einstellung öffnet die App jedes Mal, wenn sich das Display einschaltet. In Kombination mit dem Schließen bei Verbindungstrennung wird die App nach dem Trennen geschlossen, aber sofort wieder geöffnet, sobald sich das Display erneut einschaltet. Das führt zu einer Endlosschleife aus Neustarts.</string>
 
@@ -1422,6 +1427,7 @@
     <string name="connection_issue_banner_bt_silent">Dein Telefon hat sich über Bluetooth verbunden, aber das Bluetooth dieses Geräts konnte nichts senden. Tippe hier, um einen Modus zu wählen, der das nicht braucht, etwa Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Dein Telefon wusste nicht, welchem Netzwerk es beitreten soll, weil dieses Gerät seine WLAN-Adresse nicht mitgeteilt hat. Aktiviere den Standort oder tippe hier, um die Adresse manuell einzugeben.</string>
     <string name="connection_issue_banner_hotspot_off">Der Hotspot dieses Geräts ist ausgeschaltet, sodass dein Telefon kein Netzwerk zum Verbinden hatte. Schalte ihn ein, oder tippe hier, damit die App ihn einschaltet.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Dieses Gerät erlaubt Apps nicht, den Hotspot zu starten. Tippe hier, um die Hotspot-Einstellungen zu öffnen, und lasse ihn eingeschaltet.</string>
     <string name="connection_issue_banner_local_hotspot">Dieses Gerät konnte keinen eigenen Hotspot starten, sodass dein Smartphone kein Netzwerk zum Verbinden hatte. Tippe hier, um „System-Hotspot verwenden“ einzuschalten.</string>
     <string name="use_system_hotspot">System-Hotspot verwenden</string>
     <string name="use_system_hotspot_summary">Aus: Die App startet einen eigenen Hotspot und braucht keine Einrichtung.</string>
@@ -1757,6 +1763,7 @@
     <string name="exit_dialog_end_stay_armed_note">Sitzung beendet. Das WLAN-Netzwerk bleibt bestehen, dein Handy kann sich also von selbst wieder verbinden.</string>
     <string name="connection_issue_banner_stale_endpoint">Dein Telefon versucht eine alte Netzwerkadresse dieses Geräts. Verbindet es sich nicht, vergiss dieses Gerät in Android Auto auf deinem Telefon und verbinde dich erneut.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Das Bluetooth dieses Geräts hat das von Android Auto benötigte Freisprech-Setup abgelehnt, daher startet die drahtlose Verbindung womöglich nicht. Ein Kabel oder ein anderer drahtloser Modus braucht es nicht.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Das Bluetooth dieses Geräts versucht immer wieder, ein gekoppeltes Smartphone zu erreichen, das sich nie verbindet. Jeder Versuch kann dazu führen, dass kabelloses Android Auto ruckelt. Verbinde dein Smartphone über das Bluetooth des Geräts oder entferne das zuletzt verbundene Smartphone aus der Bluetooth-Liste des Geräts.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Dieses Gerät verbindet sich während Android Auto immer wieder mit deinem WLAN zu Hause, wodurch das Bild ruckeln kann, vor allem bei Geräten mit 2,4 GHz. Tippe hier, um die automatische Verbindung zu diesem Netzwerk auszuschalten, oder warte, bis du außer Reichweite bist.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto auf dem Smartphone antwortet über USB nicht mehr, und die App konnte es nicht neu starten. Trenne das Smartphone, warte fünf Sekunden und stecke es wieder an.</string>
     <string name="native_aa_wake_remeasure">Bluetooth-Wecken neu messen</string>
@@ -2088,6 +2095,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">MainUI-Zugriff wird geprüft…</string>
     <string name="device_specific_mainui_unavailable">Kein Zugriff auf MainUI. Die Rückfahrkamera-Funktion ist auf diesem Gerät deaktiviert.</string>
+    <string name="device_specific_model_nwd">K2001N und ähnliche (NWD-Firmware)</string>
+    <string name="device_specific_nwd_checking">Dieses Gerät wird geprüft…</string>
+    <string name="device_specific_nwd_unavailable">Dieses Gerät hat keine Hintergrund-Whitelist, daher bewirkt dieser Schalter hier nichts.</string>
+    <string name="nwd_write_settings_message">Damit die App weiterläuft, braucht sie die Berechtigung „Systemeinstellungen ändern“. Aktiviere sie bitte auf der nächsten Seite.</string>
     <string name="device_specific_lynk_co_wifi">WLAN für diese Headunit beheben</string>
     <string name="device_specific_lynk_co_wifi_summary">Ermöglicht der App die Nutzung des internen WLANs der Headunit.</string>
     <string name="device_specific_lynk_co_wifi_help">Nur auf Lynk &amp; Co 09 getestet.</string>

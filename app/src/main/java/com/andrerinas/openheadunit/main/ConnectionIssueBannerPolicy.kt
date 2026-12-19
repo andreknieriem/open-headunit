@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.main
 
+import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.NativeTransport
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApBssidPolicy
 import com.andrerinas.openheadunit.utils.ConnectionIssue
@@ -62,6 +63,8 @@ object ConnectionIssueBannerPolicy {
      *   station down for a Native AA WiFi Direct group.
      * - `STALE_USB_ACCESSORY` is raised in `UsbLauncherManager` once both recovery steps fail. USB
      *   runs in every wireless mode and on a cable-only unit, so it is keyed to all of them.
+     * - `UNIT_BLUETOOTH_RETRY_LOOP` is raised in `VendorBtRetryLoopWatch`. It costs WiFi airtime, so
+     *   it is keyed to every wireless mode and to none of the cable.
      *
      * A record is not deleted when it stops applying. It describes what the hardware did, and the
      * user may well be back on that route tomorrow; it is only hidden while it cannot be the
@@ -85,8 +88,9 @@ object ConnectionIssueBannerPolicy {
         // A cable-only unit never brings the wireless stack up, so none of the rest can be the
         // reason its last attempt failed, however recently the record was written.
         if (!wirelessSelected) return anyMode
-        if (mode != NATIVE_AA_MODE) return anyMode
-        return anyMode + when (transport) {
+        val anyWireless = anyMode + ConnectionIssue.UNIT_BLUETOOTH_RETRY_LOOP
+        if (mode != NATIVE_AA_MODE) return anyWireless
+        return anyWireless + when (transport) {
             NativeTransport.WIFI_DIRECT -> EITHER_NATIVE_TRANSPORT + setOf(
                 ConnectionIssue.BSSID_UNAVAILABLE,
                 ConnectionIssue.WIFI_DIRECT_GROUP_REFUSED,
@@ -141,6 +145,8 @@ object ConnectionIssueBannerPolicy {
      * because it is this unit's own Bluetooth stack refusing, and a registration that succeeds on a
      * later arming retires it. `HOME_WIFI_REJOINED_BESIDE_GROUP` has none: its lever is in Android's
      * WiFi settings, and a stand-down that holds through a session retires it.
+     * `UNIT_BLUETOOTH_RETRY_LOOP` has none: its lever is the unit's own Bluetooth list, and a
+     * hands-free connection retires it.
      *
      * @param hotspotSsid [com.andrerinas.openheadunit.utils.Settings.hotspotSsid]
      * @param hotspotPassword [com.andrerinas.openheadunit.utils.Settings.hotspotPassword] — needed
@@ -169,6 +175,16 @@ object ConnectionIssueBannerPolicy {
         }
         return applied
     }
+
+    /** What the hotspot-off banner says, and whether a tap opens the system hotspot screen or our own setting. */
+    enum class HotspotOff(val text: Int, val opensSystemScreen: Boolean) {
+        APP_CANNOT_START(R.string.connection_issue_banner_hotspot_cannot_start, true),
+        APP_MAY_START(R.string.connection_issue_banner_hotspot_off, false)
+    }
+
+    /** A unit that bars an app from starting tethering gets the hotspot only from its own screen. */
+    fun hotspotOff(cannotStart: Boolean): HotspotOff =
+        if (cannotStart) HotspotOff.APP_CANNOT_START else HotspotOff.APP_MAY_START
 
     /**
      * The issue to show, or null for none.

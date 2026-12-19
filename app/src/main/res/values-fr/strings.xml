@@ -1047,6 +1047,11 @@
     <string name="kill_on_disconnect_disable_and_enable">Désactiver et activer</string>
     <string name="kill_on_disconnect_enable_anyway">Activer quand même</string>
     <string name="kill_on_disconnect_conflicts_disabled">Les paramètres en conflit ont été désactivés</string>
+    <string name="nwd_keep_running">Rester actif en arrière-plan sur cette unité</string>
+    <string name="nwd_keep_running_summary">Ajoute l\'application à la liste des applications autorisées en arrière-plan sur l\'unité.</string>
+    <string name="nwd_whitelist_full">La liste blanche de l\'unité est pleine. Supprimez une application dans Paramètres du véhicule, \"Whitelist setting\", puis réessayez.</string>
+    <string name="nwd_whitelist_unreadable">L\'application ne peut pas lire la liste blanche de l\'unité. Réglez-la dans Paramètres du véhicule, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">L\'unité n\'a pas accepté la modification. Réglez-la dans Paramètres du véhicule, \"Whitelist setting\".</string>
     <string name="kill_on_disconnect_boot_warning">Vous avez activé « Démarrer au démarrage ». Si l\'application se ferme à la déconnexion et que cet appareil se met en veille prolongée au lieu de s\'éteindre, elle pourrait ne pas se rouvrir automatiquement au prochain allumage, car aucun événement de démarrage n\'est déclenché : l\'appareil sort simplement de veille.</string>
     <string name="kill_on_disconnect_screen_on_warning">Vous avez activé « Démarrer à l\'allumage de l\'écran ». Ce paramètre ouvre l\'application chaque fois que l\'écran s\'allume. Combiné à la fermeture à la déconnexion, l\'application se fermera après la déconnexion, puis se rouvrira aussitôt à l\'allumage de l\'écran, d\'où une boucle de redémarrage.</string>
 
@@ -1440,6 +1445,7 @@
     <string name="connection_issue_banner_bt_silent">Votre téléphone s\'est connecté en Bluetooth, mais le Bluetooth de cet appareil n\'a rien pu lui envoyer. Appuyez pour choisir un mode qui n\'en a pas besoin, comme l\'Assistant sans fil.</string>
     <string name="connection_issue_banner_bssid">Le réseau à rejoindre n\'a pas été communiqué à votre téléphone, car cet appareil n\'a pas partagé son adresse Wi-Fi. Activez la localisation ou appuyez pour saisir l\'adresse manuellement.</string>
     <string name="connection_issue_banner_hotspot_off">Le point d\'accès de cet appareil est désactivé : votre téléphone n\'avait aucun réseau à rejoindre. Activez-le ou appuyez pour que l\'application l\'active.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Cet appareil ne permet pas aux applications de démarrer le point d\'accès. Appuyez pour ouvrir ses réglages et laissez-le activé.</string>
     <string name="connection_issue_banner_local_hotspot">Cet appareil n’a pas pu démarrer son propre point d’accès, donc votre téléphone n’avait aucun réseau à rejoindre. Appuyez pour activer « Utiliser le point d’accès du système ».</string>
     <string name="use_system_hotspot">Utiliser le point d’accès du système</string>
     <string name="use_system_hotspot_summary">Désactivé : l’application démarre son propre point d’accès et ne demande aucune configuration.</string>
@@ -1768,6 +1774,7 @@
     <string name="exit_dialog_end_stay_armed_note">Session terminée. Le réseau Wi-Fi reste actif, votre téléphone peut donc se reconnecter de lui-même.</string>
     <string name="connection_issue_banner_stale_endpoint">Votre téléphone essaie une ancienne adresse réseau de cet appareil. S\'il ne parvient pas à se connecter, supprimez cet appareil dans Android Auto sur votre téléphone, puis reconnectez-vous.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Le Bluetooth de cet appareil a refusé la configuration mains libres dont Android Auto a besoin ; le sans-fil risque donc de ne pas démarrer. Un câble ou un autre mode sans fil n\'en a pas besoin.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Le Bluetooth de cet appareil tente sans cesse de joindre un téléphone associé qui ne se connecte jamais, et chaque tentative peut faire saccader Android Auto sans fil. Connectez votre téléphone via le Bluetooth de l\'appareil, ou supprimez de sa liste Bluetooth le dernier téléphone auquel il s\'est connecté.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Cet appareil se reconnecte sans cesse à votre Wi-Fi domestique pendant Android Auto, ce qui peut rendre l\'image saccadée, surtout sur les appareils en 2,4 GHz. Appuyez pour désactiver la reconnexion automatique à ce réseau, ou attendez d\'être hors de sa portée.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto sur le téléphone ne répond plus via USB, et l\'application n\'a pas pu le relancer. Débranchez le téléphone, attendez cinq secondes, puis rebranchez-le.</string>
     <string name="native_aa_wake_remeasure">Remesurer le réveil Bluetooth</string>
@@ -2102,6 +2109,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Vérification de l\'accès à MainUI…</string>
     <string name="device_specific_mainui_unavailable">L\'accès à MainUI n\'est pas disponible. La fonction de caméra de recul est désactivée sur cet appareil.</string>
+    <string name="device_specific_model_nwd">K2001N et similaires (firmware NWD)</string>
+    <string name="device_specific_nwd_checking">Vérification de l\'appareil…</string>
+    <string name="device_specific_nwd_unavailable">Cet appareil n\'a pas de liste blanche des applications en arrière-plan : ce commutateur n\'a aucun effet ici.</string>
+    <string name="nwd_write_settings_message">Pour que l\'application reste active, l\'autorisation « Modifier les paramètres système » est nécessaire. Activez-la sur l\'écran suivant.</string>
     <string name="device_specific_lynk_co_wifi">Corriger le Wi-Fi pour cet autoradio</string>
     <string name="device_specific_lynk_co_wifi_summary">Permet à l\'application d\'utiliser le Wi-Fi interne de l\'autoradio.</string>
     <string name="device_specific_lynk_co_wifi_help">Testé uniquement sur Lynk &amp; Co 09.</string>

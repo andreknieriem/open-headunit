@@ -695,6 +695,11 @@
     <string name="kill_on_disconnect_boot_warning">你已啟用「開機時啟動」。如果應用程式在中斷連線時關閉，而此裝置進入休眠而非關機，下次點火時應用程式可能不會自動重新開啟，因為不會觸發開機事件，裝置只是從休眠中喚醒。</string>
     <string name="kill_on_disconnect_screen_on_warning">您已啟用「螢幕開啟時啟動」，每次螢幕開啟時都會開啟應用程式。若同時啟用中斷連線時關閉，應用程式會在中斷連線後關閉，但螢幕再次開啟時又立即重新開啟，形成重啟循環。</string>
     <string name="kill_on_disconnect_conflicts_disabled">衝突的設定已被停用</string>
+    <string name="nwd_keep_running">在此裝置上保持背景執行</string>
+    <string name="nwd_keep_running_summary">將此應用程式加入裝置允許背景執行的應用程式清單。</string>
+    <string name="nwd_whitelist_full">裝置的白名單已滿。請在汽車設定的「Whitelist setting」中移除一個應用程式，然後再試一次。</string>
+    <string name="nwd_whitelist_unreadable">此應用程式無法讀取裝置的白名單。請在汽車設定的「Whitelist setting」中設定。</string>
+    <string name="nwd_whitelist_failed">裝置未接受此變更。請在汽車設定的「Whitelist setting」中設定。</string>
     <string name="wifi_disabled_info">資訊：Wi-Fi 已停用。</string>
     <string name="bt_not_enabled">藍牙已停用</string>
 
@@ -1384,6 +1389,7 @@
     <string name="connection_issue_banner_bt_silent">手機已透過藍牙連線，但本機的藍牙無法傳送任何資料給它。輕觸以選擇不需要藍牙的模式，例如 Wireless Helper。</string>
     <string name="connection_issue_banner_bssid">手機不知道要加入哪個網路，因為本機不願分享其 Wi-Fi 位址。請開啟位置功能，或輕觸以手動輸入位址。</string>
     <string name="connection_issue_banner_hotspot_off">本機的無線基地台已關閉，手機沒有可加入的網路。請開啟無線基地台，或輕觸讓應用程式代為開啟。</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">本機不允許應用程式啟動無線基地台。輕觸可開啟無線基地台設定，請保持開啟。</string>
     <string name="connection_issue_banner_local_hotspot">本機無法啟動自己的無線基地台，手機沒有可加入的網路。輕觸即可開啟「使用系統無線基地台」。</string>
     <string name="use_system_hotspot">使用系統無線基地台</string>
     <string name="use_system_hotspot_summary">已關閉：應用程式會啟動自己的無線基地台，不需要設定。</string>
@@ -1725,6 +1731,7 @@
     <string name="exit_dialog_end_stay_armed_note">工作階段已結束。Wi-Fi 網路仍保持連線，因此您的手機可能會自行重新連線。</string>
     <string name="connection_issue_banner_stale_endpoint">手機正在嘗試連上本機的舊網路位址。如果無法連線，請在手機的 Android Auto 中忘記本機，然後重新連線。</string>
     <string name="connection_issue_banner_hands_free_record_refused">本機的藍牙拒絕了 Android Auto 所需的免持設定，因此無線連線可能無法啟動。使用傳輸線或其他無線模式則不需要此設定。</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">這台裝置的藍牙一直嘗試連線到一支始終連不上的已配對手機，每次嘗試都可能讓無線 Android Auto 卡頓。請透過這台裝置的藍牙連接手機，或從這台裝置的藍牙清單中移除最後連線的手機。</string>
     <string name="connection_issue_banner_home_wifi_rejoined">本機在 Android Auto 執行期間不斷重新加入您家中的 Wi-Fi，可能造成畫面卡頓，在僅支援 2.4 GHz 的機器上尤其明顯。輕觸以關閉該網路的自動重新連線，或等到您離開其涵蓋範圍。</string>
     <string name="connection_issue_banner_stale_usb_accessory">手機上的 Android Auto 已停止透過 USB 回應，應用程式無法將其重新啟動。請拔下手機，等待五秒後再重新插入。</string>
     <string name="native_aa_wake_remeasure">重新測量藍牙喚醒</string>
@@ -2059,6 +2066,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">正在檢查 MainUI 存取權…</string>
     <string name="device_specific_mainui_unavailable">無法存取 MainUI。此裝置上的倒車影像功能已停用。</string>
+    <string name="device_specific_model_nwd">K2001N 及類似型號（NWD 韌體）</string>
+    <string name="device_specific_nwd_checking">正在檢查本機…</string>
+    <string name="device_specific_nwd_unavailable">本機沒有背景白名單，因此這個開關在此無作用。</string>
+    <string name="nwd_write_settings_message">要讓應用程式保持執行，需要「修改系統設定」權限。請在下一個畫面中啟用。</string>
     <string name="device_specific_lynk_co_wifi">修復此車機的 Wi-Fi</string>
     <string name="device_specific_lynk_co_wifi_summary">允許此應用程式使用車機內建的 Wi-Fi。</string>
     <string name="device_specific_lynk_co_wifi_help">僅在 Lynk &amp; Co 09 上測試過。</string>

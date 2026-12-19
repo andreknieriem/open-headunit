@@ -47,7 +47,7 @@ object SessionEndGroupPolicy {
 enum class WifiLauncherMode { NATIVE }
 enum class WifiLauncherStopSequence { LAST, BEFORE_HOTSPOT_DISABLE }
 enum class HotspotExitAction { NONE, DISABLE, WARN_LEFT_UP, RELEASE_LOCAL }
-object UserExitHotspotPolicy { fun onUserExit(a: Any,b: Any,c: Any,d: Any,e: Any,f: Boolean) = HotspotExitAction.NONE }
+object UserExitHotspotPolicy { var action=HotspotExitAction.NONE; fun onUserExit(a: Any,b: Any,c: Any,d: Any,e: Any,f: Boolean) = action }
 object LocalHotspotPolicy { enum class Source { LOCAL_ONLY, SYSTEM }; fun source(sdkInt: Int, useSystemHotspot: Boolean) = Source.SYSTEM }
 object Build { object VERSION { const val SDK_INT = 0 } }
 enum class WiredRearm { NOW, ON_POWER_BACK, DROP }
@@ -56,7 +56,8 @@ object ExternalPowerDisconnectPolicy {
     fun wiredRearm(holds: Boolean, endedByPower: Boolean) = WiredRearm.DROP
 }
 object ScreenPower { fun turnOff(s: Service) = true }
-object HotspotManager { fun restart(s: Service) = true }
+object HotspotRestartPolicy { enum class Result { RESTARTED, SKIPPED, FAILED } }
+object HotspotManager { var result=HotspotRestartPolicy.Result.RESTARTED; fun restart(s: Service) = result }
 object Esp32RelaySession { fun hasSavedEsp32Relay(context: Any) = false; fun notifyProjection(up: Boolean) {} }
 class Settings {
     val wifiConnectionMode=WifiLauncherMode.NATIVE; val helperConnectionStrategy=0; val nativeApStrategy=0
@@ -268,6 +269,21 @@ fun main() {
         check(userExitedAA==!rearmed)
         serviceScope.cancel()
     }
+    // Only a restart that failed marks the unit. A hotspot left alone says nothing about it.
+    UserExitHotspotPolicy.action=HotspotExitAction.DISABLE
+    for (result in HotspotRestartPolicy.Result.values()) Service().apply {
+        HotspotManager.result=result
+        wifiLauncherManager.active=null
+        val ended=CommManager.ConnectionState.Disconnected(isUserExit=true)
+        commManager.connectionState.value=ended
+        notifyEnd(ended); commManager.gate.complete(Unit); main.drain()
+        // The restart runs on Dispatchers.IO and resumes on this queue.
+        runBlocking { withTimeout(5000) { while (serviceScope.coroutineContext[Job]!!.children.any()) { main.drain(); delay(5) } } }
+        check(settings.hotspotTeardownProvenUnsafe==(result==HotspotRestartPolicy.Result.FAILED)) { "hotspot restart $result" }
+        serviceScope.cancel()
+    }
+    UserExitHotspotPolicy.action=HotspotExitAction.NONE
     println("PASS actual disconnect callback: stale policy vs session resources, rearm across await, separate terminal and captured Stop waiter")
     println("PASS actual disconnect callback: Connecting attempt older than Self arm, superseded resource release, Bluetooth stand-down ownership")
+    println("PASS actual disconnect callback: only a failed hotspot restart marks the unit unsafe")
 }

@@ -26,4 +26,19 @@ object HotspotRestartPolicy {
         !secondAskSpent -> Outcome.ASK_AGAIN
         else -> Outcome.GIVE_UP
     }
+
+    /** What [HotspotManager.restart] did, for the caller that decides whether the unit is marked unsafe. */
+    enum class Result {
+        RESTARTED,
+        /** Left alone: says nothing about the hardware. */
+        SKIPPED,
+        FAILED
+    }
+
+    /**
+     * A restart of a hotspot this app cannot start only turns it off for good. An access point that
+     * came up during our own start is no proof either: the firmware may have brought it up.
+     */
+    fun leavesAlone(ability: HotspotDispatchPolicy.StartAbility): Boolean =
+        ability == HotspotDispatchPolicy.StartAbility.CANNOT
 }

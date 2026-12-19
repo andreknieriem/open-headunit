@@ -716,6 +716,11 @@
     <string name="kill_on_disconnect_disable_and_enable">Tắt chúng và bật</string>
     <string name="kill_on_disconnect_enable_anyway">Vẫn bật</string>
     <string name="kill_on_disconnect_conflicts_disabled">Đã tắt các cài đặt xung đột</string>
+    <string name="nwd_keep_running">Tiếp tục chạy nền trên thiết bị này</string>
+    <string name="nwd_keep_running_summary">Thêm ứng dụng này vào danh sách ứng dụng được phép chạy nền của thiết bị.</string>
+    <string name="nwd_whitelist_full">Danh sách trắng của thiết bị đã đầy. Hãy xóa một ứng dụng trong Cài đặt xe, \"Whitelist setting\", rồi thử lại.</string>
+    <string name="nwd_whitelist_unreadable">Ứng dụng này không đọc được danh sách trắng của thiết bị. Hãy đặt trong Cài đặt xe, \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">Thiết bị không chấp nhận thay đổi. Hãy đặt trong Cài đặt xe, \"Whitelist setting\".</string>
     <string name="kill_on_disconnect_boot_warning">Bạn đang bật \"Khởi động khi mở máy\". Nếu ứng dụng đóng khi ngắt kết nối và máy này ngủ đông thay vì tắt, ứng dụng có thể không tự mở lại ở lần khởi động xe tiếp theo, vì không có sự kiện khởi động. Máy chỉ thức dậy từ chế độ ngủ.</string>
     <string name="kill_on_disconnect_screen_on_warning">Bạn đang bật \"Khởi động khi bật màn hình\". Cài đặt này mở ứng dụng mỗi lần màn hình bật. Kết hợp với việc đóng khi ngắt kết nối, ứng dụng sẽ đóng sau khi ngắt nhưng mở lại ngay khi màn hình bật, tạo vòng lặp khởi động lại.</string>
 
@@ -1388,6 +1393,7 @@
     <string name="connection_issue_banner_bt_silent">Điện thoại đã kết nối qua Bluetooth, nhưng Bluetooth của thiết bị này không thể gửi được gì. Nhấn để chọn chế độ không cần đến nó, chẳng hạn như Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Điện thoại không biết cần tham gia mạng nào, vì thiết bị này không chia sẻ địa chỉ WiFi của nó. Bật Vị trí, hoặc nhấn để nhập địa chỉ thủ công.</string>
     <string name="connection_issue_banner_hotspot_off">Điểm phát sóng của thiết bị này đang tắt nên điện thoại không có mạng để kết nối. Hãy bật nó, hoặc nhấn để ứng dụng tự bật.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Thiết bị này không cho ứng dụng bật điểm phát sóng. Hãy nhấn để mở cài đặt điểm phát sóng và để nó luôn bật.</string>
     <string name="connection_issue_banner_local_hotspot">Thiết bị này không thể bật điểm phát sóng riêng nên điện thoại không có mạng để kết nối. Nhấn để bật “Dùng điểm phát sóng của hệ thống”.</string>
     <string name="use_system_hotspot">Dùng điểm phát sóng của hệ thống</string>
     <string name="use_system_hotspot_summary">Đang tắt: ứng dụng tự bật điểm phát sóng riêng và không cần thiết lập.</string>
@@ -1729,6 +1735,7 @@
     <string name="exit_dialog_end_stay_armed_note">Đã kết thúc phiên. Mạng WiFi vẫn bật, nên điện thoại của bạn có thể tự kết nối lại.</string>
     <string name="connection_issue_banner_stale_endpoint">Điện thoại đang thử một địa chỉ mạng cũ của thiết bị này. Nếu không kết nối được, hãy quên thiết bị này trong Android Auto trên điện thoại rồi kết nối lại.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bluetooth của thiết bị này đã từ chối thiết lập rảnh tay mà Android Auto cần, nên kết nối không dây có thể không khởi động. Kết nối bằng cáp hoặc chế độ không dây khác không cần đến nó.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Bluetooth của thiết bị này liên tục thử kết nối với một điện thoại đã ghép nối nhưng không bao giờ kết nối được, và mỗi lần thử có thể làm Android Auto không dây bị giật. Hãy kết nối điện thoại qua Bluetooth của thiết bị, hoặc xóa điện thoại đã kết nối gần nhất khỏi danh sách Bluetooth của thiết bị.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Thiết bị này liên tục kết nối lại WiFi nhà bạn khi dùng Android Auto, có thể làm hình bị giật, nhất là trên thiết bị 2,4 GHz. Nhấn để tắt tự động kết nối lại với mạng đó, hoặc chờ đến khi bạn ra khỏi vùng phủ sóng của mạng.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto trên điện thoại đã ngừng phản hồi qua USB và ứng dụng không thể khởi động lại. Hãy rút điện thoại, chờ năm giây rồi cắm lại.</string>
     <string name="native_aa_wake_remeasure">Đo lại việc đánh thức Bluetooth</string>
@@ -2063,6 +2070,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Đang kiểm tra quyền truy cập MainUI…</string>
     <string name="device_specific_mainui_unavailable">Không thể truy cập MainUI. Chức năng camera lùi bị tắt trên thiết bị này.</string>
+    <string name="device_specific_model_nwd">K2001N và các thiết bị tương tự (firmware NWD)</string>
+    <string name="device_specific_nwd_checking">Đang kiểm tra thiết bị này…</string>
+    <string name="device_specific_nwd_unavailable">Thiết bị này không có danh sách trắng cho ứng dụng chạy nền, nên công tắc này không có tác dụng ở đây.</string>
+    <string name="nwd_write_settings_message">Để ứng dụng luôn chạy cần có quyền \"Thay đổi cài đặt hệ thống\". Vui lòng bật ở màn hình kế tiếp.</string>
     <string name="device_specific_lynk_co_wifi">Sửa Wi-Fi cho đầu phát này</string>
     <string name="device_specific_lynk_co_wifi_summary">Cho phép ứng dụng hoạt động với Wi-Fi tích hợp của đầu phát.</string>
     <string name="device_specific_lynk_co_wifi_help">Chỉ mới thử nghiệm trên Lynk &amp; Co 09.</string>

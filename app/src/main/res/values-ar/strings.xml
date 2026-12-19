@@ -698,6 +698,11 @@
     <string name="kill_on_disconnect_boot_warning">خيار \"البدء عند التشغيل\" مفعّل لديك. إذا أُغلق التطبيق عند قطع الاتصال وكان هذا الجهاز يدخل وضع السبات بدلًا من الإيقاف الكامل، فقد لا يُعاد فتح التطبيق تلقائيًا في دورة التشغيل التالية، لأنه لا يتم إطلاق حدث إقلاع. يستيقظ الجهاز ببساطة من السكون.</string>
     <string name="kill_on_disconnect_screen_on_warning">لديك خيار \"البدء عند تشغيل الشاشة\" مفعّل. هذا الإعداد يفتح التطبيق في كل مرة تُشغّل فيها الشاشة. مع خيار الإغلاق عند قطع الاتصال، سيُغلق التطبيق بعد قطع الاتصال لكنه سيُعاد فتحه فوراً عند تشغيل الشاشة مجدداً، مما يُنشئ حلقة إعادة تشغيل.</string>
     <string name="kill_on_disconnect_conflicts_disabled">تم تعطيل الإعدادات المتعارضة</string>
+    <string name="nwd_keep_running">البقاء قيد التشغيل في الخلفية على هذه الوحدة</string>
+    <string name="nwd_keep_running_summary">يضيف هذا التطبيق إلى قائمة الوحدة للتطبيقات المسموح بتشغيلها في الخلفية.</string>
+    <string name="nwd_whitelist_full">قائمة الوحدة البيضاء ممتلئة. احذف تطبيقًا في إعدادات السيارة، \"Whitelist setting\"، ثم حاول مرة أخرى.</string>
+    <string name="nwd_whitelist_unreadable">لا يستطيع هذا التطبيق قراءة القائمة البيضاء للوحدة. اضبطه في إعدادات السيارة، \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">لم تقبل الوحدة التغيير. اضبطه في إعدادات السيارة، \"Whitelist setting\".</string>
     <string name="wifi_disabled_info">معلومات: Wi-Fi غير مفعَّل.</string>
     <string name="bt_not_enabled">بلوتوث غير مفعَّل</string>
 
@@ -1388,6 +1393,7 @@
     <string name="connection_issue_banner_bt_silent">اتصل هاتفك عبر البلوتوث، لكن بلوتوث هذه الوحدة لم يستطع إرسال أي شيء إليه. انقر لاختيار وضع لا يحتاج إليه، مثل Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">لم يُخبَر هاتفك بأي شبكة عليه الانضمام إليها، لأن هذه الوحدة رفضت مشاركة عنوان WiFi الخاص بها. شغّل خدمة الموقع، أو انقر لإدخال العنوان يدويًا.</string>
     <string name="connection_issue_banner_hotspot_off">نقطة اتصال هذه الوحدة متوقفة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. شغّلها، أو انقر للسماح للتطبيق بتشغيلها.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">هذه الوحدة لا تسمح للتطبيقات بتشغيل نقطة الاتصال. انقر لفتح إعدادات نقطة الاتصال وأبقها قيد التشغيل.</string>
     <string name="connection_issue_banner_local_hotspot">تعذّر على هذه الوحدة تشغيل نقطة اتصالها الخاصة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. انقر لتفعيل «استخدام نقطة اتصال النظام».</string>
     <string name="use_system_hotspot">استخدام نقطة اتصال النظام</string>
     <string name="use_system_hotspot_summary">متوقف: يشغّل التطبيق نقطة اتصاله الخاصة ولا يحتاج إلى أي إعداد.</string>
@@ -1728,6 +1734,7 @@
     <string name="exit_dialog_end_stay_armed_note">انتهت الجلسة. تبقى شبكة WiFi قائمة، لذا قد يعيد هاتفك الاتصال من تلقاء نفسه.</string>
     <string name="connection_issue_banner_stale_endpoint">يحاول هاتفك الوصول إلى هذه الوحدة على عنوان شبكة قديم. إذا لم يتصل، فتناسَ هذه الوحدة في Android Auto على هاتفك ثم اتصل مرة أخرى.</string>
     <string name="connection_issue_banner_hands_free_record_refused">رفض بلوتوث هذه الوحدة إعداد اليدين الحرة الذي يحتاجه Android Auto، لذا قد لا يبدأ الاتصال اللاسلكي. الاتصال بكابل أو بوضع لاسلكي آخر لا يحتاج إلى ذلك.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">يحاول بلوتوث هذه الوحدة الاتصال بهاتف مقترن مرارًا دون أن يتصل أبدًا، وقد تتسبب كل محاولة في تقطّع Android Auto اللاسلكي. اربط هاتفك ببلوتوث الوحدة، أو احذف آخر هاتف اتصلت به الوحدة من قائمة بلوتوث الخاصة بها.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">تعيد هذه الوحدة الاتصال بشبكة WiFi المنزلية باستمرار أثناء Android Auto، مما قد يسبب تقطع الصورة، خصوصاً في الوحدات التي تعمل على 2.4 غيغاهرتز. انقر لإيقاف إعادة الاتصال التلقائي بتلك الشبكة، أو انتظر حتى تبتعد عن نطاقها.</string>
     <string name="connection_issue_banner_stale_usb_accessory">توقف Android Auto على الهاتف عن الاستجابة عبر USB، ولم يتمكن التطبيق من إعادة تشغيله. افصل الهاتف، وانتظر خمس ثوانٍ، ثم أعد توصيله.</string>
     <string name="native_aa_wake_remeasure">إعادة قياس إيقاظ البلوتوث</string>
@@ -2062,6 +2069,10 @@
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">جارٍ التحقق من الوصول إلى MainUI…</string>
     <string name="device_specific_mainui_unavailable">الوصول إلى MainUI غير متاح. وظيفة كاميرا الرجوع معطلة على هذا الجهاز.</string>
+    <string name="device_specific_model_nwd">K2001N وما شابهه (البرنامج الثابت NWD)</string>
+    <string name="device_specific_nwd_checking">جارٍ فحص هذه الوحدة…</string>
+    <string name="device_specific_nwd_unavailable">هذه الوحدة لا تحتوي على قائمة بيضاء للتطبيقات في الخلفية، لذا لا يؤدي هذا المفتاح أي وظيفة هنا.</string>
+    <string name="nwd_write_settings_message">يتطلب إبقاء التطبيق قيد التشغيل إذن \"تعديل إعدادات النظام\". يرجى تفعيله في الشاشة التالية.</string>
     <string name="device_specific_lynk_co_wifi">إصلاح Wi-Fi لهذه الوحدة الرئيسية</string>
     <string name="device_specific_lynk_co_wifi_summary">يتيح لهذا التطبيق العمل مع شبكة Wi-Fi الداخلية للوحدة.</string>
     <string name="device_specific_lynk_co_wifi_help">تم اختباره على Lynk &amp; Co 09 فقط.</string>

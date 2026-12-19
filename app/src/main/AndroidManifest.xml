@@ -19,6 +19,8 @@
         <package android:name="com.olaelectric.hmiclient" />
         <!-- Tengshi stock UI: asked to hand the speakers back after its car screen. -->
         <package android:name="com.ts.MainUI" />
+        <!-- gocsdk Bluetooth app: its broadcasts show a retry loop that starves WiFi. -->
+        <package android:name="com.bt.bc03" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

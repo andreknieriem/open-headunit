@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.device
 
 import android.content.Context
 import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.utils.NwdBackgroundWhitelist
 import com.andrerinas.openheadunit.utils.Settings
 
 class DeviceSpecificHeadUnitSettings(context: Context) {
@@ -25,6 +26,28 @@ class DeviceSpecificHeadUnitSettings(context: Context) {
     }
 }
 
+/** What applying an own-state switch did. */
+sealed class ApplyResult {
+    object Done : ApplyResult()
+    /** The app needs the "Modify system settings" grant first. */
+    object NeedsGrant : ApplyResult()
+    data class Failed(val messageResId: Int) : ApplyResult()
+}
+
+/** A switch whose state is held outside our preferences, and which acts at once. */
+class OwnState(
+    val read: (Context) -> Boolean,
+    val apply: (Context, Boolean) -> ApplyResult
+)
+
+internal fun nwdResult(outcome: NwdBackgroundWhitelist.Outcome): ApplyResult = when (outcome) {
+    NwdBackgroundWhitelist.Outcome.DONE -> ApplyResult.Done
+    NwdBackgroundWhitelist.Outcome.NEEDS_GRANT -> ApplyResult.NeedsGrant
+    NwdBackgroundWhitelist.Outcome.FULL -> ApplyResult.Failed(R.string.nwd_whitelist_full)
+    NwdBackgroundWhitelist.Outcome.UNREADABLE -> ApplyResult.Failed(R.string.nwd_whitelist_unreadable)
+    NwdBackgroundWhitelist.Outcome.FAILED -> ApplyResult.Failed(R.string.nwd_whitelist_failed)
+}
+
 data class DeviceHackDefinition(
     val id: String,
     val titleResId: Int,
@@ -35,8 +58,20 @@ data class DeviceHackDefinition(
     val unavailableResId: Int,
     val isAvailable: (Context) -> Boolean,
     val scope: DeviceHackScope,
-    val create: (Context, ProjectionVideoControl) -> DeviceHack
-)
+    /** Null for an [ownState] switch: it runs nothing during a session. */
+    val create: ((Context, ProjectionVideoControl) -> DeviceHack)?,
+    val ownState: OwnState? = null
+) {
+    /** The switch as it stands: the own state when there is one, else our preference. */
+    fun isOn(context: Context, settings: DeviceSpecificHeadUnitSettings): Boolean =
+        ownState?.read?.invoke(context) ?: settings.isEnabled(this)
+
+    fun change(context: Context, settings: DeviceSpecificHeadUnitSettings, enabled: Boolean): ApplyResult {
+        ownState?.let { return it.apply(context, enabled) }
+        settings.setEnabled(this, enabled)
+        return ApplyResult.Done
+    }
+}
 
 data class DeviceProfile(
     val id: String,
@@ -83,6 +118,26 @@ object DeviceProfiles {
             ))
         ),
         DeviceProfile(
+            "nwd",
+            R.string.device_specific_model_nwd,
+            listOf(DeviceHackDefinition(
+                id = "nwd.keep_running",
+                titleResId = R.string.nwd_keep_running,
+                descriptionResId = R.string.nwd_keep_running_summary,
+                // Never read or written: the unit's own whitelist is the state.
+                preferenceKey = "device-specific-nwd-keep-running",
+                checkingResId = R.string.device_specific_nwd_checking,
+                unavailableResId = R.string.device_specific_nwd_unavailable,
+                isAvailable = { NwdBackgroundWhitelist.isAvailable() },
+                scope = DeviceHackScope.SERVICE,
+                create = null,
+                ownState = OwnState(
+                    read = { NwdBackgroundWhitelist.isListed(it) },
+                    apply = { context, on -> nwdResult(NwdBackgroundWhitelist.set(context, on)) }
+                )
+            ))
+        ),
+        DeviceProfile(
             "tengshi_mainui",
             R.string.device_specific_model_tengshi,
             listOf(DeviceHackDefinition(
@@ -121,7 +176,9 @@ object DeviceProfiles {
         all.firstOrNull { it.id == settings.modelKey } ?: all.first()
 
     fun enabledHacks(context: Context, settings: DeviceSpecificHeadUnitSettings): List<DeviceHackSpec> =
-        selected(settings).hacks.filter { settings.isEnabled(it) }.map { hack ->
-            DeviceHackSpec(hack.id, scope = hack.scope, create = { video -> hack.create(context, video) })
+        selected(settings).hacks.filter { settings.isEnabled(it) }.mapNotNull { hack ->
+            hack.create?.let { create ->
+                DeviceHackSpec(hack.id, scope = hack.scope, create = { video -> create(context, video) })
+            }
         }
 }

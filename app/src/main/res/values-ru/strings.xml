@@ -733,6 +733,11 @@ Open Headunit предоставляется «как есть» без каки
     <string name="kill_on_disconnect_boot_warning">У вас включён параметр «Запуск при загрузке». Если приложение закроется при отключении, а устройство перейдёт в спящий режим вместо выключения, приложение может не открыться автоматически при следующем включении зажигания: событие загрузки не возникнет, устройство просто выйдет из сна.</string>
     <string name="kill_on_disconnect_screen_on_warning">У вас включена опция «Запуск при включении экрана». Эта настройка открывает приложение каждый раз при включении экрана. В сочетании с закрытием при отключении приложение закроется после отключения, но сразу откроется снова при включении экрана, создавая цикл перезапуска.</string>
     <string name="kill_on_disconnect_conflicts_disabled">Конфликтующие настройки были отключены</string>
+    <string name="nwd_keep_running">Работа в фоне на этом устройстве</string>
+    <string name="nwd_keep_running_summary">Добавляет приложение в список приложений, которым устройство разрешает работать в фоне.</string>
+    <string name="nwd_whitelist_full">Белый список устройства заполнен. Удалите приложение в разделе \"Настройки автомобиля\", \"Whitelist setting\", и повторите попытку.</string>
+    <string name="nwd_whitelist_unreadable">Приложение не может прочитать белый список устройства. Настройте его в разделе \"Настройки автомобиля\", \"Whitelist setting\".</string>
+    <string name="nwd_whitelist_failed">Устройство не приняло изменение. Настройте его в разделе \"Настройки автомобиля\", \"Whitelist setting\".</string>
     <string name="wifi_disabled_info">Wi-Fi выключен.</string>
     <string name="bt_not_enabled">Bluetooth выключен</string>
 
@@ -1413,6 +1418,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="connection_issue_banner_bt_silent">Телефон подключился по Bluetooth, но Bluetooth этого устройства ничего не смог отправить. Нажмите, чтобы выбрать режим, которому это не нужно, например Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Телефон не узнал, к какой сети подключаться, потому что это устройство не сообщило свой адрес WiFi. Включите геолокацию или нажмите, чтобы ввести адрес вручную.</string>
     <string name="connection_issue_banner_hotspot_off">Точка доступа этого устройства выключена, поэтому телефону не к чему было подключиться. Включите её или нажмите, чтобы приложение включило её само.</string>
+    <string name="connection_issue_banner_hotspot_cannot_start">Это устройство не позволяет приложениям включать точку доступа. Нажмите, чтобы открыть её настройки, и оставьте её включённой.</string>
     <string name="connection_issue_banner_local_hotspot">Это устройство не смогло запустить собственную точку доступа, поэтому телефону не к чему было подключиться. Нажмите, чтобы включить параметр «Использовать точку доступа системы».</string>
     <string name="use_system_hotspot">Использовать точку доступа системы</string>
     <string name="use_system_hotspot_summary">Выключено: приложение запускает собственную точку доступа, настройка не нужна.</string>
@@ -1646,6 +1652,10 @@ Open Headunit предоставляется «как есть» без каки
     <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
     <string name="device_specific_mainui_checking">Проверка доступа к MainUI…</string>
     <string name="device_specific_mainui_unavailable">Нет доступа к MainUI. Функция камеры заднего вида на этом устройстве отключена.</string>
+    <string name="device_specific_model_nwd">K2001N и аналогичные (прошивка NWD)</string>
+    <string name="device_specific_nwd_checking">Проверка устройства…</string>
+    <string name="device_specific_nwd_unavailable">На этом устройстве нет фонового белого списка, поэтому этот переключатель здесь ничего не делает.</string>
+    <string name="nwd_write_settings_message">Чтобы приложение продолжало работать, нужно разрешение «Изменение системных настроек». Включите его на следующем экране.</string>
     <string name="device_specific_lynk_co_wifi">Исправить Wi-Fi для этого головного устройства</string>
     <string name="device_specific_lynk_co_wifi_summary">Позволяет этому приложению работать со встроенным в ГУ Wi-Fi.</string>
     <string name="device_specific_lynk_co_wifi_help">Проверено только на Lynk &amp; Co 09</string>
@@ -1764,6 +1774,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="exit_dialog_end_stay_armed_note">Сеанс завершён. Сеть WiFi остаётся включённой, поэтому телефон может подключиться заново сам.</string>
     <string name="connection_issue_banner_stale_endpoint">Телефон пытается подключиться по старому сетевому адресу этого устройства. Если подключение не устанавливается, забудьте это устройство в Android Auto на телефоне и подключитесь снова.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bluetooth этого устройства отклонил настройку громкой связи, необходимую Android Auto, поэтому беспроводное соединение может не начаться. Кабель или другой беспроводной режим этого не требуют.</string>
+    <string name="connection_issue_banner_unit_bluetooth_retry_loop">Bluetooth этого устройства постоянно пытается подключиться к сопряжённому телефону, который так и не подключается, и каждая попытка может вызывать подтормаживание беспроводного Android Auto. Подключите телефон через Bluetooth устройства или удалите из списка Bluetooth устройства телефон, к которому оно подключалось последним.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Это устройство постоянно переподключается к вашему домашнему WiFi во время Android Auto, из-за чего изображение может подтормаживать, особенно на устройствах с 2,4 ГГц. Нажмите, чтобы отключить автоподключение к этой сети, или подождите, пока вы окажетесь вне её зоны действия.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto на телефоне перестал отвечать по USB, и приложению не удалось его перезапустить. Отсоедините телефон, подождите пять секунд и подключите его снова.</string>
     <string name="native_aa_wake_remeasure">Измерить пробуждение по Bluetooth заново</string>

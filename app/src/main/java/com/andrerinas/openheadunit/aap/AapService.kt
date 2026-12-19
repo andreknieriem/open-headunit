@@ -1899,7 +1899,7 @@ class AapService : Service() {
         maybeStartSessionDummyVpn()
 
         // Activate session-scoped car key receivers (e.g. FYT)
-        carKeysManager.onSessionStarted(this)
+        carKeysManager.onSessionStarted(this, carPlay = false)
 
         // Reactivate the existing MediaSession (created in onCreate, kept alive across disconnects)
         val shouldActivate = shouldActivateMediaSession()

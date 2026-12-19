@@ -260,7 +260,6 @@ class CarPlayNativeActivity : CarPlayScreenActivity() {
             ContextCompat.registerReceiver(this, keyEventReceiver, IntentFilters.keyEvent, ContextCompat.RECEIVER_EXPORTED)
             isKeyEventReceiverRegistered = true
         }
-        App.provide(this).carKeysManager.onSessionStarted(this)
     }
 
     override fun onPause() {
@@ -268,7 +267,6 @@ class CarPlayNativeActivity : CarPlayScreenActivity() {
             runCatching { unregisterReceiver(keyEventReceiver) }
             isKeyEventReceiverRegistered = false
         }
-        App.provide(this).carKeysManager.onSessionEnded()
         super.onPause()
     }
 

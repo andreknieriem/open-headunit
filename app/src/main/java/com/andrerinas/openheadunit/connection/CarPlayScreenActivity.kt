@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.app.SurfaceActivity
+import com.andrerinas.openheadunit.connection.carkey.CarKeysManager
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxViewFit
 import com.andrerinas.openheadunit.decoder.video.DecoderStopPolicy
 import com.andrerinas.openheadunit.decoder.video.VideoSurfaceKind
@@ -25,11 +26,14 @@ import com.andrerinas.openheadunit.view.ProjectionView
 abstract class CarPlayScreenActivity : SurfaceActivity(), IProjectionView.Callbacks {
 
     protected val settings: Settings by lazy { Settings(this) }
+    protected open val carKeys: CarKeysManager by lazy { App.provide(this).carKeysManager }
     private val videoDecoder by lazy { App.provide(this).videoDecoder }
     private lateinit var container: FrameLayout
     private lateinit var picture: View
     private var projectionView: ProjectionView? = null
     private var ownedSurface: Surface? = null
+    private var live = false
+    private var keysStarted = false
 
     /** The size of the live picture, or null before the first frame. */
     protected abstract fun currentVideoSize(): Pair<Int, Int>?
@@ -66,8 +70,9 @@ abstract class CarPlayScreenActivity : SurfaceActivity(), IProjectionView.Callba
         }
     }
 
-    /** Start the surface hand-off. Call it only for a live session, so no decoder wakes for none. */
+    /** Marks the session live and starts the surface hand-off. Call it only after the live check. */
     protected fun attachSurface() {
+        live = true
         projectionView?.addCallback(this)
     }
 
@@ -111,6 +116,19 @@ abstract class CarPlayScreenActivity : SurfaceActivity(), IProjectionView.Callba
     override fun onResume() {
         super.onResume()
         if (::container.isInitialized) applySystemUi()
+        // The vendor key receivers register per session; a screen with no live session starts none.
+        if (live) {
+            carKeys.onSessionStarted(this, carPlay = true)
+            keysStarted = true
+        }
+    }
+
+    override fun onPause() {
+        if (keysStarted) {
+            carKeys.onSessionEnded()
+            keysStarted = false
+        }
+        super.onPause()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

@@ -1,12 +1,14 @@
 package com.andrerinas.openheadunit.connection
 
 import android.app.Application
+import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.andrerinas.openheadunit.connection.carkey.CarKeysManager
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxViewFit
 import com.andrerinas.openheadunit.utils.Settings
 import org.junit.After
@@ -28,6 +30,10 @@ import org.robolectric.shadows.ShadowLooper
 class CarPlayScreenActivityTest {
 
     class TestScreen : CarPlayScreenActivity() {
+        companion object {
+            var hasSession = true
+        }
+
         var videoSize: Pair<Int, Int>? = null
         lateinit var picture: View
         lateinit var root: FrameLayout
@@ -40,6 +46,13 @@ class CarPlayScreenActivityTest {
             root.addView(picture, FrameLayout.LayoutParams(1, 1))
             setContentView(root)
             bindScreen(root, picture)
+            if (hasSession) attachSurface()
+        }
+
+        val keyLog = mutableListOf<String>()
+        override val carKeys = object : CarKeysManager() {
+            override fun onSessionStarted(context: Context, carPlay: Boolean) { keyLog += "start carplay=$carPlay" }
+            override fun onSessionEnded() { keyLog += "end" }
         }
 
         override fun currentVideoSize() = videoSize
@@ -68,6 +81,7 @@ class CarPlayScreenActivityTest {
 
     @After
     fun tearDown() {
+        TestScreen.hasSession = true
         if (::controller.isInitialized) controller.pause().stop().destroy()
         RuntimeEnvironment.getApplication().applicationInfo.targetSdkVersion = originalTarget
     }
@@ -136,5 +150,24 @@ class CarPlayScreenActivityTest {
         val second = expected()
         assertTrue(second != first)
         assertEquals(second, screen.picture.layoutParams.width to screen.picture.layoutParams.height)
+    }
+
+    @Test
+    fun `resume starts the session key receivers and pause ends them`() {
+        create(Settings.FullscreenMode.NONE)
+        val screen = controller.get()
+        assertEquals(listOf("start carplay=true"), screen.keyLog)
+        controller.pause()
+        assertEquals(listOf("start carplay=true", "end"), screen.keyLog)
+        controller.resume()
+        assertEquals(listOf("start carplay=true", "end", "start carplay=true"), screen.keyLog)
+    }
+
+    @Test
+    fun `a screen with no live session starts no key receivers`() {
+        TestScreen.hasSession = false
+        create(Settings.FullscreenMode.NONE)
+        controller.pause()
+        assertEquals(emptyList<String>(), controller.get().keyLog)
     }
 }

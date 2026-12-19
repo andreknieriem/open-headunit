@@ -26,6 +26,7 @@ import com.andrerinas.openheadunit.input.TouchCoordinateMapper
 import com.andrerinas.openheadunit.view.ProjectionView
 import com.andrerinas.openheadunit.view.ProjectionViewScaler
 import org.junit.After
+import android.os.Build
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
@@ -226,10 +227,11 @@ class SystemUIInsetsTest {
         height: Int = 600,
         resolution: Settings.Resolution = Settings.Resolution._1280x720,
         fitMode: Settings.VideoFitMode = Settings.VideoFitMode.FILL,
+        orientation: Settings.ScreenOrientation = Settings.ScreenOrientation.LANDSCAPE,
     ): Settings {
         val activity = controller.get()
         val settings = Settings(activity).apply {
-            screenOrientation = Settings.ScreenOrientation.LANDSCAPE
+            screenOrientation = orientation
             fullscreenMode = Settings.FullscreenMode.IMMERSIVE
             viewMode = Settings.ViewMode.SURFACE
             videoFitMode = fitMode
@@ -915,6 +917,56 @@ class SystemUIInsetsTest {
         } finally {
             other.pause().stop().destroy()
         }
+    }
+
+    // Split screen: the service context reads the landscape display, the activity a portrait window.
+    // A new transport must keep the window's shape, or the redraw check ends the session in a loop.
+    private fun assertSplitScreenKeepsSession(
+        orientation: Settings.ScreenOrientation,
+        serviceSmallestDp: Int,
+        expectPortrait: Boolean,
+    ) {
+        val activity = controller.get()
+        val settings = prepareProjection(600, 1000, orientation = orientation)
+        val windowConfig = activity.resources.configuration
+        val serviceConfig = android.content.res.Configuration(windowConfig).apply {
+            this.orientation = android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            screenWidthDp = 1000
+            screenHeightDp = serviceSmallestDp
+            smallestScreenWidthDp = serviceSmallestDp
+        }
+        val service = RuntimeEnvironment.getApplication().createConfigurationContext(serviceConfig)
+        assertEquals(android.content.res.Configuration.ORIENTATION_LANDSCAPE, service.resources.configuration.orientation)
+        assertEquals(android.content.res.Configuration.ORIENTATION_PORTRAIT, windowConfig.orientation)
+
+        HeadUnitScreenConfig.announceGeometry(Any(), service, activity.resources.displayMetrics, settings)
+
+        val window = ScreenOrientationPolicy.Normalisation.PORTRAIT
+        if (expectPortrait) assertEquals(window, HeadUnitScreenConfig.announcedShape())
+        val setting = ScreenOrientationPolicy.effective(
+            settings.screenOrientation, Build.VERSION.SDK_INT, windowConfig.smallestScreenWidthDp,
+        )
+        assertFalse(
+            ScreenOrientationPolicy.redrawsSession(setting, HeadUnitScreenConfig.announcedShape(), window, true, null),
+        )
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w600dp-h1000dp-port-mdpi")
+    fun `split screen window under SYSTEM keeps its session after a new transport`() {
+        assertSplitScreenKeepsSession(Settings.ScreenOrientation.SYSTEM, 700, expectPortrait = true)
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w700dp-h1000dp-port-mdpi")
+    fun `split screen large window under forced landscape keeps its session on Android 16`() {
+        assertSplitScreenKeepsSession(Settings.ScreenOrientation.LANDSCAPE, 700, expectPortrait = true)
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w500dp-h1000dp-port-mdpi")
+    fun `split screen small window under forced landscape keeps its session on Android 16`() {
+        assertSplitScreenKeepsSession(Settings.ScreenOrientation.LANDSCAPE, 700, expectPortrait = false)
     }
 
     @Test

@@ -36,7 +36,13 @@ class CarPlayBluetoothIap2(
     private val closed = AtomicBoolean(false)
     @Volatile private var iap2Server: BluetoothServerSocket? = null
     @Volatile private var carPlayServer: BluetoothServerSocket? = null
-    private val activeLink = ActiveLink<BluetoothSocket>()
+    private val activeLink = LinkChooser<BluetoothSocket>(
+        open = { it.inputStream to it.outputStream },
+        closeLink = { runCatching { it.close() } },
+        onLink = { sock, stream -> onIap2Connected(sock.remoteDevice, stream) },
+        isBusy = isBusy,
+        log = { AppLog.i("CarPlayWireless: Bluetooth iAP2 $it") },
+    )
     private val carPlayChannelSockets = ArrayList<BluetoothSocket>()
 
     val isIap2Connected: Boolean
@@ -78,13 +84,10 @@ class CarPlayBluetoothIap2(
             sock = device.createRfcommSocketToServiceRecord(UUID_IAP2_DEVICE)
             sock.connect()
             AppLog.i("CarPlayWireless: Bluetooth iAP2 connected to ${device.address}")
-            val late = LateDialPolicy.refusal(closed.get(), isBusy(), isIap2Connected)
-            if (late != null) {
-                AppLog.i("CarPlayWireless: Bluetooth iAP2 dial to ${device.address} dropped (${late.reason})")
-                runCatching { sock.close() }
+            activeLink.offer(sock, dial = true)?.let {
+                AppLog.i("CarPlayWireless: Bluetooth iAP2 dial to ${device.address} dropped (${it.reason})")
                 return false
             }
-            handOffIap2(sock)
             true
         } catch (e: Exception) {
             AppLog.w("CarPlayWireless: Bluetooth iAP2 connect to ${device.address} failed (${e.message})")
@@ -93,19 +96,14 @@ class CarPlayBluetoothIap2(
         }
     }
 
-    /** Drops the current active Bluetooth iAP2 link (e.g. once Wi-Fi AirPlay is up). */
-    fun dropActiveLink() {
-        activeLink.take()?.let { runCatching { it.close() } }
-    }
-
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
         running.set(false)
+        activeLink.close()
         runCatching { iap2Server?.close() }
         iap2Server = null
         runCatching { carPlayServer?.close() }
         carPlayServer = null
-        dropActiveLink()
         synchronized(carPlayChannelSockets) {
             carPlayChannelSockets.forEach { runCatching { it.close() } }
             carPlayChannelSockets.clear()
@@ -129,21 +127,14 @@ class CarPlayBluetoothIap2(
             }
             if (isIap2) {
                 AppLog.i("CarPlayWireless: BT iAP2 accepted from ${remote?.address}")
-                handOffIap2(sock)
+                activeLink.offer(sock, dial = false)?.let {
+                    AppLog.i("CarPlayWireless: Bluetooth iAP2 accept from ${remote?.address} dropped (${it.reason})")
+                }
             } else {
                 AppLog.i("CarPlayWireless: BT CarPlay channel accepted from ${remote?.address}")
                 synchronized(carPlayChannelSockets) { carPlayChannelSockets += sock }
             }
         }
-    }
-
-    private fun handOffIap2(sock: BluetoothSocket) {
-        activeLink.replace(sock)?.let { runCatching { it.close() } }
-        val stream = BluetoothDuplexStream(sock.inputStream, sock.outputStream, { sock.close() }) {
-            AppLog.i("CarPlayWireless: Bluetooth iAP2 link to ${sock.remoteDevice?.address} closed")
-            activeLink.clearIf(sock)
-        }
-        onIap2Connected(sock.remoteDevice, stream)
     }
 
     companion object {
@@ -160,13 +151,14 @@ class CarPlayBluetoothIap2(
 
 /**
  * Wraps an RFCOMM socket's streams in [BlockingDuplexByteStream] so [com.andrerinas.openheadunit.connection.carplaynative.iap2.Iap2Pump] can drive it.
- * When the read side ends, it closes the socket: `isConnected` stays true until then. [onEnded] runs once per read end.
+ * When the read side ends, it closes the socket: `isConnected` stays true until then. [onEnded] runs once per read end. [onData] runs per read.
  */
 internal class BluetoothDuplexStream(
     private val input: InputStream,
     private val output: OutputStream,
     private val closeSocket: () -> Unit,
     private val onEnded: () -> Unit,
+    private val onData: () -> Unit,
 ) : BlockingDuplexByteStream {
     private val closed = AtomicBoolean(false)
     private val rxQueue = LinkedBlockingQueue<ByteArray>(64)
@@ -178,7 +170,10 @@ internal class BluetoothDuplexStream(
             while (!closed.get()) {
                 val n = input.read(buf)
                 if (n < 0) break
-                if (n > 0) rxQueue.put(buf.copyOf(n))
+                if (n > 0) {
+                    onData()
+                    rxQueue.put(buf.copyOf(n))
+                }
             }
         } catch (_: IOException) {
             // Socket closed
@@ -214,32 +209,109 @@ internal class BluetoothDuplexStream(
     }
 }
 
-/** The newest link. The end of an old link must not clear a newer one. */
-internal class ActiveLink<T : Any> {
-    @Volatile var current: T? = null
-        private set
-
-    @Synchronized fun replace(link: T): T? = current.also { current = link }
-
-    @Synchronized fun take(): T? = current.also { current = null }
-
-    @Synchronized fun clearIf(link: T) {
-        if (current === link) current = null
-    }
-}
-
-/** A dial blocks for seconds. Its socket must not replace a newer link or disturb a live session. */
+/** Why a new iAP2 link is refused. */
 internal object LateDialPolicy {
     enum class Refusal(val reason: String) {
         CLOSED("manager closed"),
         BUSY("session active"),
-        LINKED("newer link active"),
+        LINKED("active link answered"),
+        FAILED("link setup failed"),
     }
 
-    fun refusal(closed: Boolean, busy: Boolean, linked: Boolean): Refusal? = when {
+    fun refusal(closed: Boolean, busy: Boolean): Refusal? = when {
         closed -> Refusal.CLOSED
         busy -> Refusal.BUSY
-        linked -> Refusal.LINKED
         else -> null
+    }
+}
+
+/**
+ * Both sides may open an iAP2 link, and the phone serves only one. A new link waits up to [limitMs] for bytes on the active one.
+ * Bytes refuse the new link; an end or silence hands over. An accept replaces an older answered link: the phone calls again after a loss.
+ */
+internal class LinkChooser<S : Any>(
+    private val open: (S) -> Pair<InputStream, OutputStream>,
+    private val closeLink: (S) -> Unit,
+    private val onLink: (S, BlockingDuplexByteStream) -> Unit,
+    private val isBusy: () -> Boolean,
+    private val log: (String) -> Unit,
+    private val clock: () -> Long = { System.nanoTime() / 1_000_000L },
+    private val limitMs: Long = 3000L,
+    private val pollMs: Long = 100L,
+) {
+    @Volatile var current: S? = null
+        private set
+    @Volatile private var closed = false
+    private var heard = false
+    private var since = 0L
+    private val handOff = Any()
+
+    private fun wake() = (this as Object).notifyAll()
+
+    @Synchronized fun replace(link: S): S? =
+        current.also { current = link; heard = false; since = clock(); wake() }
+
+    @Synchronized fun take(): S? = current.also { current = null; heard = false; wake() }
+
+    @Synchronized fun clearIf(link: S) {
+        if (current === link) take()
+    }
+
+    @Synchronized fun markHeard(link: S) {
+        if (current === link) { heard = true; wake() }
+    }
+
+    fun close() {
+        closed = true
+        take()?.let(closeLink)
+    }
+
+    /** Returns null when [sock] is now the active link, or why it was refused (and closed). */
+    fun offer(sock: S, dial: Boolean): LateDialPolicy.Refusal? {
+        claim(sock, dial)?.let { closeLink(sock); return it }
+        synchronized(handOff) {
+            if (current !== sock) { // Displaced by a newer offer, or taken by close().
+                closeLink(sock)
+                return LateDialPolicy.refusal(closed, false) ?: LateDialPolicy.Refusal.LINKED
+            }
+            try {
+                val (input, output) = open(sock)
+                val stream = BluetoothDuplexStream(input, output, { closeLink(sock) }, { clearIf(sock) }, { markHeard(sock) })
+                onLink(sock, stream)
+                if (!closed) return null
+                stream.close()
+                return LateDialPolicy.Refusal.CLOSED
+            } catch (e: Exception) {
+                log("link setup failed (${e.message})")
+                clearIf(sock)
+                closeLink(sock)
+                return LateDialPolicy.Refusal.FAILED
+            }
+        }
+    }
+
+    // Checks, decides and takes the slot in one step. A newer link restarts its own wait; the whole wait is bounded.
+    private fun claim(sock: S, dial: Boolean): LateDialPolicy.Refusal? {
+        val start = clock()
+        var waited = false
+        while (true) {
+            var old: S? = null
+            val claimed = synchronized(this) {
+                LateDialPolicy.refusal(closed, isBusy())?.let { return it }
+                val now = clock()
+                val left = maxOf(since, start) + limitMs - now
+                when {
+                    current == null -> true
+                    heard && (dial || waited || now - since < limitMs) -> return LateDialPolicy.Refusal.LINKED
+                    heard || left <= 0 -> true
+                    now - start >= 2 * limitMs -> return LateDialPolicy.Refusal.LINKED
+                    else -> { waited = true; (this as Object).wait(minOf(left, pollMs)); false }
+                }.also { if (it) old = replace(sock) }
+            }
+            if (claimed) {
+                old?.let { log("link replaced"); closeLink(it) }
+                return null
+            }
+        }
     }
 }

@@ -240,6 +240,7 @@ object SystemUI {
         val automatic: Boolean,
         val manual: Insets,
         val orientation: Int,
+        val smallestWidthDp: Int,
         val settingsHash: Int,
     )
 
@@ -322,7 +323,10 @@ object SystemUI {
             mode, mode == Settings.FullscreenMode.NONE && !enforcesEdgeToEdge(window),
             Insets.of(settings.insetLeft, settings.insetTop, settings.insetRight, settings.insetBottom),
             root.resources.configuration.orientation,
-            HeadUnitScreenConfig.computeSettingsHash(settings, root.resources.configuration.orientation),
+            root.resources.configuration.smallestScreenWidthDp,
+            HeadUnitScreenConfig.computeSettingsHash(
+                settings, root.resources.configuration.orientation, root.resources.configuration.smallestScreenWidthDp
+            ),
         )
 
         fun configure(mode: Settings.FullscreenMode, notesCanvas: Boolean, callback: (() -> Unit)?) {
@@ -396,6 +400,7 @@ object SystemUI {
                 previous.insets.padding.right == root.paddingRight &&
                 previous.insets.padding.bottom == root.paddingBottom &&
                 previous.insets.policy.orientation == root.resources.configuration.orientation &&
+                previous.insets.policy.smallestWidthDp == root.resources.configuration.smallestScreenWidthDp &&
                 (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ||
                     previous.insets.ime == (window.currentFocus?.onCheckIsTextEditor() == true))
             ) return true
@@ -430,7 +435,7 @@ object SystemUI {
                     owner, root.context, root.resources.displayMetrics, settings,
                     layout.width, layout.height,
                     sample.padding.left, sample.padding.top, sample.padding.right, sample.padding.bottom,
-                    sample.policy.orientation, sample.policy.settingsHash,
+                    sample.policy.orientation, sample.policy.smallestWidthDp, sample.policy.settingsHash,
                 )
             }
             delivered = layout

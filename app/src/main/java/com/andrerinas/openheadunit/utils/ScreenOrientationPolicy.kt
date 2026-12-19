@@ -19,6 +19,25 @@ object ScreenOrientationPolicy {
         AS_READ,
     }
 
+    /** Android 16 stops honouring a forced orientation on a screen this wide (smallest width, dp). */
+    const val LARGE_SCREEN_MIN_SW_DP = 600
+    const val FORCED_ORIENTATION_IGNORED_SDK = 36
+
+    /**
+     * The setting the window will really follow. Android 16+ ignores a forced orientation on a large
+     * screen, so the session is negotiated as SYSTEM there, or a landscape stream is stretched into a portrait window.
+     */
+    fun effective(setting: Settings.ScreenOrientation, sdkInt: Int, smallestWidthDp: Int): Settings.ScreenOrientation =
+        when (setting) {
+            Settings.ScreenOrientation.LANDSCAPE,
+            Settings.ScreenOrientation.LANDSCAPE_REVERSE,
+            Settings.ScreenOrientation.PORTRAIT,
+            Settings.ScreenOrientation.PORTRAIT_REVERSE ->
+                if (sdkInt >= FORCED_ORIENTATION_IGNORED_SDK && smallestWidthDp >= LARGE_SCREEN_MIN_SW_DP)
+                    Settings.ScreenOrientation.SYSTEM else setting
+            else -> setting
+        }
+
     /** AUTO and SYSTEM take the orientation the configuration is actually in. */
     fun normalisation(
         setting: Settings.ScreenOrientation,

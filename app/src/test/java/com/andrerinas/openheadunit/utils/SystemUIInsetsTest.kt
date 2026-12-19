@@ -27,6 +27,7 @@ import com.andrerinas.openheadunit.view.ProjectionView
 import com.andrerinas.openheadunit.view.ProjectionViewScaler
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -169,6 +170,26 @@ class SystemUIInsetsTest {
         assertGeometry(3, 5, 7, 11, width = 970, height = 520)
         assertFalse(dispatch(insets(ime = Insets.of(0, 0, 0, 240))).isConsumed)
         assertGeometry(3, 5, 7, 11, width = 970, height = 328)
+    }
+
+    // Android 16 ignores forced landscape on a sw600dp screen: the window stays portrait, so the
+    // stream is announced portrait and the hash is taken on the same shape.
+    @Test
+    @Config(sdk = [36], qualifiers = "w700dp-h1000dp-port-mdpi")
+    fun `forced landscape on a large Android 16 portrait window announces portrait`() {
+        val settings = Settings(controller.get()).apply { screenOrientation = Settings.ScreenOrientation.LANDSCAPE }
+        val activity = controller.get()
+        HeadUnitScreenConfig.announceGeometry(this, activity, activity.resources.displayMetrics, settings)
+        assertEquals(ScreenOrientationPolicy.Normalisation.PORTRAIT, HeadUnitScreenConfig.announcedShape())
+        val portrait = android.content.res.Configuration.ORIENTATION_PORTRAIT
+        assertEquals(
+            HeadUnitScreenConfig.computeSettingsHash(settings),
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 700),
+        )
+        assertNotEquals(
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 700),
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 599),
+        )
     }
 
     @Test

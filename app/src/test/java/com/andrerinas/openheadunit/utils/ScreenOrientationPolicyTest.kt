@@ -300,4 +300,41 @@ class ScreenOrientationPolicyTest {
             )
         }
     }
+
+    private val forced = listOf(
+        Settings.ScreenOrientation.LANDSCAPE, Settings.ScreenOrientation.LANDSCAPE_REVERSE,
+        Settings.ScreenOrientation.PORTRAIT, Settings.ScreenOrientation.PORTRAIT_REVERSE,
+    )
+
+    @Test
+    fun `a forced orientation acts as system on a large screen from Android 16`() {
+        for (setting in forced) {
+            assertEquals("$setting", Settings.ScreenOrientation.SYSTEM, ScreenOrientationPolicy.effective(setting, 36, 600))
+            assertEquals("$setting", Settings.ScreenOrientation.SYSTEM, ScreenOrientationPolicy.effective(setting, 37, 800))
+        }
+    }
+
+    @Test
+    fun `a forced orientation stays on Android 15 or a screen under 600dp`() {
+        for (setting in forced) {
+            assertEquals("$setting", setting, ScreenOrientationPolicy.effective(setting, 35, 800))
+            assertEquals("$setting", setting, ScreenOrientationPolicy.effective(setting, 36, 599))
+        }
+    }
+
+    @Test
+    fun `auto and system never change`() {
+        for (setting in listOf(Settings.ScreenOrientation.AUTO, Settings.ScreenOrientation.SYSTEM)) {
+            assertEquals(setting, ScreenOrientationPolicy.effective(setting, 36, 800))
+        }
+    }
+
+    // The window is portrait and the stream was announced from it, so the session is not redrawn.
+    @Test
+    fun `a forced landscape session in a portrait large window is announced portrait and kept`() {
+        val portrait = ScreenOrientationPolicy.Normalisation.PORTRAIT
+        val effective = ScreenOrientationPolicy.effective(Settings.ScreenOrientation.LANDSCAPE, 36, 700)
+        assertEquals(portrait, ScreenOrientationPolicy.normalisation(effective, configLandscape = false, configPortrait = true))
+        assertFalse(redraws(negotiated = portrait, window = portrait, setting = effective))
+    }
 }

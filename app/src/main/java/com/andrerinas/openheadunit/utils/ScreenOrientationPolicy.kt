@@ -108,15 +108,18 @@ object ScreenOrientationPolicy {
      * is changed mid-session. AUTO holds the window in the session's shape, so it never differs there.
      * Only for a window that is ours: the keyguard reads portrait whatever the mount. Only to the
      * other shape: reverse landscape is still landscape. And once per window shape, so a session that
-     * comes back in the old shape is not redrawn on every landing.
+     * comes back in the old shape is not redrawn on every landing. Never to a shape [setting] will not
+     * negotiate: Android 16+ ignores a forced orientation on a large screen, and that redraw loops.
      */
     fun redrawsSession(
+        setting: Settings.ScreenOrientation,
         negotiated: Normalisation?,
         window: Normalisation?,
         readingIsOurs: Boolean,
         alreadyRedrawnFor: Normalisation?,
     ): Boolean = readingIsOurs &&
-        negotiated != null && window != null && window != negotiated && window != alreadyRedrawnFor
+        negotiated != null && window != null && window != negotiated && window != alreadyRedrawnFor &&
+        normalisation(setting, window == Normalisation.LANDSCAPE, window == Normalisation.PORTRAIT) == window
 
     private fun fixedShape(landscape: Boolean): Int =
         if (landscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT

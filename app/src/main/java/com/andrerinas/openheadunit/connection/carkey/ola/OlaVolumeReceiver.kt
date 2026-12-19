@@ -29,6 +29,7 @@ class OlaVolumeReceiver : BroadcastReceiver(), CarKeyReceiver {
     override val isSessionScoped = true
     // Volume steps need no learning, and arming moves the dash volume, so the keymap screen skips it.
     override val servesLearning = false
+    override val servesCarPlay = false
 
     override fun isSupportedOn(context: Context): Boolean = runCatching {
         context.packageManager.getPackageInfo(MOVE_OS_PACKAGE, 0)

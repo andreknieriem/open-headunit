@@ -19,6 +19,25 @@ object ScreenOrientationPolicy {
         AS_READ,
     }
 
+    /** Android 16 stops honouring a forced orientation on a screen this wide (smallest width, dp). */
+    const val LARGE_SCREEN_MIN_SW_DP = 600
+    const val FORCED_ORIENTATION_IGNORED_SDK = 36
+
+    /**
+     * The setting the window will really follow. Android 16+ ignores a forced orientation on a large
+     * screen, so the session is negotiated as SYSTEM there, or a landscape stream is stretched into a portrait window.
+     */
+    fun effective(setting: Settings.ScreenOrientation, sdkInt: Int, smallestWidthDp: Int): Settings.ScreenOrientation =
+        when (setting) {
+            Settings.ScreenOrientation.LANDSCAPE,
+            Settings.ScreenOrientation.LANDSCAPE_REVERSE,
+            Settings.ScreenOrientation.PORTRAIT,
+            Settings.ScreenOrientation.PORTRAIT_REVERSE ->
+                if (sdkInt >= FORCED_ORIENTATION_IGNORED_SDK && smallestWidthDp >= LARGE_SCREEN_MIN_SW_DP)
+                    Settings.ScreenOrientation.SYSTEM else setting
+            else -> setting
+        }
+
     /** AUTO and SYSTEM take the orientation the configuration is actually in. */
     fun normalisation(
         setting: Settings.ScreenOrientation,
@@ -108,15 +127,18 @@ object ScreenOrientationPolicy {
      * is changed mid-session. AUTO holds the window in the session's shape, so it never differs there.
      * Only for a window that is ours: the keyguard reads portrait whatever the mount. Only to the
      * other shape: reverse landscape is still landscape. And once per window shape, so a session that
-     * comes back in the old shape is not redrawn on every landing.
+     * comes back in the old shape is not redrawn on every landing. Never to a shape [setting] will not
+     * negotiate: Android 16+ ignores a forced orientation on a large screen, and that redraw loops.
      */
     fun redrawsSession(
+        setting: Settings.ScreenOrientation,
         negotiated: Normalisation?,
         window: Normalisation?,
         readingIsOurs: Boolean,
         alreadyRedrawnFor: Normalisation?,
     ): Boolean = readingIsOurs &&
-        negotiated != null && window != null && window != negotiated && window != alreadyRedrawnFor
+        negotiated != null && window != null && window != negotiated && window != alreadyRedrawnFor &&
+        normalisation(setting, window == Normalisation.LANDSCAPE, window == Normalisation.PORTRAIT) == window
 
     private fun fixedShape(landscape: Boolean): Int =
         if (landscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT

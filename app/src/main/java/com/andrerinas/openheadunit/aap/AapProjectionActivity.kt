@@ -3465,12 +3465,15 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
         val connected = commManager.isConnected
         val ours = HeadUnitScreenConfig.readingDescribesProjection(this)
-        if (!connected || !ScreenOrientationPolicy.redrawsSession(negotiated, window, ours, shapeRedrawnFor)) {
+        val setting = ScreenOrientationPolicy.effective(
+            settings.screenOrientation, Build.VERSION.SDK_INT, resources.configuration.smallestScreenWidthDp
+        )
+        if (!connected || !ScreenOrientationPolicy.redrawsSession(setting, negotiated, window, ours, shapeRedrawnFor)) {
             // Only when the two disagree: the same shape is the common case and has nothing to say.
             if (window != null && window != negotiated) {
                 AppLog.i(
                     "[AapProjectionActivity] The window is $window and the stream ${negotiated ?: "unknown"}, " +
-                        "not redrawing: connected=$connected, our window=$ours, already redrawn for ${shapeRedrawnFor ?: "nothing"}."
+                        "not redrawing: setting=${settings.screenOrientation} (effective $setting), connected=$connected, our window=$ours, already redrawn for ${shapeRedrawnFor ?: "nothing"}."
                 )
             }
             return

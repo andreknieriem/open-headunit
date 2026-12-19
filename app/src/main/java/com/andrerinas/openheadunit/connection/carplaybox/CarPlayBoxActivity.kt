@@ -2,54 +2,30 @@ package com.andrerinas.openheadunit.connection.carplaybox
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
-import android.view.Surface
 import android.view.View
-import android.view.WindowManager
-import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.lifecycle.lifecycleScope
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapService
-import com.andrerinas.openheadunit.app.SurfaceActivity
-import com.andrerinas.openheadunit.decoder.video.DecoderStopPolicy
+import com.andrerinas.openheadunit.connection.CarPlayScreenActivity
 import com.andrerinas.openheadunit.input.TouchCoordinateMapper
 import com.andrerinas.openheadunit.utils.AppLog
-import com.andrerinas.openheadunit.utils.Settings
-import com.andrerinas.openheadunit.decoder.video.VideoSurfaceKind
-import com.andrerinas.openheadunit.view.IProjectionView
-import com.andrerinas.openheadunit.view.ProjectionView
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /** Shows a CarPlay box session full screen. It follows the box session, never the Android Auto state. */
-class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
+class CarPlayBoxActivity : CarPlayScreenActivity() {
 
-    private val settings: Settings by lazy { Settings(this) }
-    private val videoDecoder by lazy { App.provide(this).videoDecoder }
     private val manager: CarPlayBoxManager? get() = AapService.instance?.carPlayBoxManager
-    private lateinit var container: FrameLayout
-    private lateinit var projectionView: ProjectionView
-    private var ownedSurface: Surface? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // After super.onCreate, as AapProjectionActivity does: the window must exist before it locks.
-        requestedOrientation = if (settings.screenOrientation == Settings.ScreenOrientation.AUTO) {
-            ActivityInfo.SCREEN_ORIENTATION_SENSOR
-        } else {
-            settings.screenOrientation.androidOrientation
-        }
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        setContentView(R.layout.activity_carplay_box)
-        container = findViewById(R.id.carplay_box_container)
-        projectionView = findViewById(R.id.carplay_box_view)
-        projectionView.appliesProjectionScale = false
+        setUpScreen()
 
         val box = manager
         if (box == null || !box.isLive) {
@@ -64,8 +40,8 @@ class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
                 finish()
             }
         })
-        container.setOnTouchListener { _, event -> onTouch(event) }
-        projectionView.addCallback(this)
+        setTouchListener { onTouch(it) }
+        attachSurface()
 
         val startUiRequests = box.hostUiRequests.value
         var sawPhoneConnected = (box.state.value as? CarPlayBoxLinkSession.Phase.Linked)?.phoneConnected == true
@@ -106,46 +82,14 @@ class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
         }
     }
 
-    private fun handleOemReturn() {
-        when (settings.aaExitAction) {
-            com.andrerinas.openheadunit.utils.Settings.ExitAction.OEM_LAUNCHER -> {
-                try {
-                    startActivity(
-                        Intent(Intent.ACTION_MAIN)
-                            .addCategory(Intent.CATEGORY_HOME)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                } catch (_: Exception) {
-                    moveTaskToBack(true)
-                }
-            }
-            com.andrerinas.openheadunit.utils.Settings.ExitAction.APP_HOME -> {
-                startActivity(
-                    Intent(this, com.andrerinas.openheadunit.main.MainActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                )
-            }
-            com.andrerinas.openheadunit.utils.Settings.ExitAction.DISCONNECT -> {
-                manager?.stop("oem exit")
-                finish()
-            }
-        }
+    override fun currentVideoSize(): Pair<Int, Int>? = manager?.videoSize?.value
+
+    override fun onSurfaceReady(width: Int, height: Int) {
+        manager?.onSurfaceReady(width, height)
     }
 
-    private fun fitView(videoW: Int, videoH: Int) {
-        container.post {
-            val (cw, ch) = CarPlayBoxViewFit.contentSize(
-                container.width, container.height,
-                container.paddingLeft, container.paddingTop, container.paddingRight, container.paddingBottom,
-            )
-            val (w, h) = CarPlayBoxViewFit.size(cw, ch, videoW, videoH, settings.videoFitMode)
-            val lp = projectionView.layoutParams as FrameLayout.LayoutParams
-            if (lp.width != w || lp.height != h) {
-                lp.width = w
-                lp.height = h
-                projectionView.layoutParams = lp
-            }
-        }
+    override fun endSession() {
+        manager?.stop("oem exit")
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -170,37 +114,14 @@ class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
             else -> return true
         }
         // Single touch only: the first pointer. No HUD mirroring: this activity never mirrors the picture.
-        val (cw, ch) = CarPlayBoxViewFit.contentSize(
-            container.width, container.height,
-            container.paddingLeft, container.paddingTop, container.paddingRight, container.paddingBottom,
-        )
-        val (x, y) = CarPlayBoxViewFit.toContent(event.getX(0), event.getY(0), container.paddingLeft, container.paddingTop)
+        val (cw, ch) = contentSize()
+        val (x, y) = toContent(event.getX(0), event.getY(0))
         val mapped = TouchCoordinateMapper.map(
             x, y, cw.toFloat(), ch.toFloat(),
             size.first, size.second, 0f, 0f, settings.videoFitMode, hudMirroring = false,
         )
         box.sendTouch(action, CarPlayBoxTouchScaler.scale(mapped, size.first, size.second))
         return true
-    }
-
-    override fun onSurfaceCreated(surface: Surface) = Unit
-
-    override fun onSurfaceChanged(surface: Surface, width: Int, height: Int, kind: VideoSurfaceKind) {
-        videoDecoder.setSurface(surface)
-        ownedSurface = surface
-        manager?.onSurfaceReady(width, height)
-    }
-
-    override fun onSurfaceDestroyed(surface: Surface) {
-        videoDecoder.detachSurfaceIfCurrent(surface, DecoderStopPolicy.REASON_SURFACE_DESTROYED)
-        if (ownedSurface === surface) ownedSurface = null
-    }
-
-    override fun onDestroy() {
-        ownedSurface?.let { videoDecoder.detachSurfaceIfCurrent(it, DecoderStopPolicy.REASON_SURFACE_DESTROYED) }
-        ownedSurface = null
-        projectionView.removeCallback(this)
-        super.onDestroy()
     }
 
     companion object {

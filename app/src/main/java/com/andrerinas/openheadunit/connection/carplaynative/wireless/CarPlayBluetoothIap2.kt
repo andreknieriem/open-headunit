@@ -9,6 +9,8 @@ import com.andrerinas.openheadunit.connection.carplaynative.usb.BlockingDuplexBy
 import com.andrerinas.openheadunit.utils.AppLog
 import java.io.Closeable
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -34,11 +36,11 @@ class CarPlayBluetoothIap2(
     private val closed = AtomicBoolean(false)
     @Volatile private var iap2Server: BluetoothServerSocket? = null
     @Volatile private var carPlayServer: BluetoothServerSocket? = null
-    @Volatile private var activeIap2Socket: BluetoothSocket? = null
+    private val activeLink = ActiveLink<BluetoothSocket>()
     private val carPlayChannelSockets = ArrayList<BluetoothSocket>()
 
     val isIap2Connected: Boolean
-        get() = activeIap2Socket?.isConnected == true
+        get() = activeLink.current?.isConnected == true
 
     @SuppressLint("MissingPermission")
     fun start(): Boolean {
@@ -76,6 +78,12 @@ class CarPlayBluetoothIap2(
             sock = device.createRfcommSocketToServiceRecord(UUID_IAP2_DEVICE)
             sock.connect()
             AppLog.i("CarPlayWireless: Bluetooth iAP2 connected to ${device.address}")
+            val late = LateDialPolicy.refusal(closed.get(), isBusy(), isIap2Connected)
+            if (late != null) {
+                AppLog.i("CarPlayWireless: Bluetooth iAP2 dial to ${device.address} dropped (${late.reason})")
+                runCatching { sock.close() }
+                return false
+            }
             handOffIap2(sock)
             true
         } catch (e: Exception) {
@@ -87,8 +95,7 @@ class CarPlayBluetoothIap2(
 
     /** Drops the current active Bluetooth iAP2 link (e.g. once Wi-Fi AirPlay is up). */
     fun dropActiveLink() {
-        val sock = synchronized(this) { activeIap2Socket.also { activeIap2Socket = null } }
-        if (sock != null) runCatching { sock.close() }
+        activeLink.take()?.let { runCatching { it.close() } }
     }
 
     override fun close() {
@@ -131,58 +138,12 @@ class CarPlayBluetoothIap2(
     }
 
     private fun handOffIap2(sock: BluetoothSocket) {
-        synchronized(this) {
-            activeIap2Socket?.let { runCatching { it.close() } }
-            activeIap2Socket = sock
+        activeLink.replace(sock)?.let { runCatching { it.close() } }
+        val stream = BluetoothDuplexStream(sock.inputStream, sock.outputStream, { sock.close() }) {
+            AppLog.i("CarPlayWireless: Bluetooth iAP2 link to ${sock.remoteDevice?.address} closed")
+            activeLink.clearIf(sock)
         }
-        val stream = BluetoothDuplexStream(sock)
         onIap2Connected(sock.remoteDevice, stream)
-    }
-
-    /** Wraps a [BluetoothSocket] in [BlockingDuplexByteStream] so [com.andrerinas.openheadunit.connection.carplaynative.iap2.Iap2Pump] can drive it. */
-    private class BluetoothDuplexStream(private val socket: BluetoothSocket) : BlockingDuplexByteStream {
-        private val closed = AtomicBoolean(false)
-        private val rxQueue = LinkedBlockingQueue<ByteArray>(64)
-        private val reader = Thread({ readLoop() }, "carplay-bt-iap2-rx").apply { isDaemon = true; start() }
-
-        private fun readLoop() {
-            val buf = ByteArray(1024)
-            try {
-                val input = socket.inputStream
-                while (!closed.get()) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    if (n > 0) rxQueue.put(buf.copyOf(n))
-                }
-            } catch (_: IOException) {
-                // Socket closed
-            } catch (_: InterruptedException) {
-                // Closed
-            } finally {
-                closed.set(true)
-            }
-        }
-
-        override fun send(bytes: ByteArray) {
-            if (closed.get()) throw IOException("Bluetooth iAP2 stream closed")
-            socket.outputStream.write(bytes)
-            socket.outputStream.flush()
-        }
-
-        override fun recv(maxBytes: Int, timeoutMs: Long): ByteArray? {
-            if (closed.get() && rxQueue.isEmpty()) return null
-            return try {
-                rxQueue.poll(timeoutMs.coerceAtLeast(1L), TimeUnit.MILLISECONDS)
-            } catch (_: InterruptedException) {
-                null
-            }
-        }
-
-        override fun close() {
-            if (!closed.compareAndSet(false, true)) return
-            runCatching { socket.close() }
-            reader.interrupt()
-        }
     }
 
     companion object {
@@ -194,5 +155,91 @@ class CarPlayBluetoothIap2(
 
         /** Apple Wireless CarPlay Bluetooth RFCOMM service UUID. */
         val UUID_CARPLAY_SERVICE: UUID = UUID.fromString("ec884348-cd41-40a2-9727-575d50bf1fd3")
+    }
+}
+
+/**
+ * Wraps an RFCOMM socket's streams in [BlockingDuplexByteStream] so [com.andrerinas.openheadunit.connection.carplaynative.iap2.Iap2Pump] can drive it.
+ * When the read side ends, it closes the socket: `isConnected` stays true until then. [onEnded] runs once per read end.
+ */
+internal class BluetoothDuplexStream(
+    private val input: InputStream,
+    private val output: OutputStream,
+    private val closeSocket: () -> Unit,
+    private val onEnded: () -> Unit,
+) : BlockingDuplexByteStream {
+    private val closed = AtomicBoolean(false)
+    private val rxQueue = LinkedBlockingQueue<ByteArray>(64)
+    private val reader = Thread({ readLoop() }, "carplay-bt-iap2-rx").apply { isDaemon = true; start() }
+
+    private fun readLoop() {
+        val buf = ByteArray(1024)
+        try {
+            while (!closed.get()) {
+                val n = input.read(buf)
+                if (n < 0) break
+                if (n > 0) rxQueue.put(buf.copyOf(n))
+            }
+        } catch (_: IOException) {
+            // Socket closed
+        } catch (_: InterruptedException) {
+            // Closed
+        } finally {
+            closed.set(true)
+            runCatching { closeSocket() }
+            onEnded()
+        }
+    }
+
+    override fun send(data: ByteArray) {
+        if (closed.get()) throw IOException("Bluetooth iAP2 stream closed")
+        output.write(data)
+        output.flush()
+    }
+
+    // An empty array is the end of the stream; null would make the runner spin on a dead link.
+    override fun recv(maxBytes: Int, timeoutMillis: Long): ByteArray? {
+        if (closed.get() && rxQueue.isEmpty()) return ByteArray(0)
+        return try {
+            rxQueue.poll(timeoutMillis.coerceAtLeast(1L), TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) {
+            null
+        }
+    }
+
+    override fun close() {
+        if (!closed.compareAndSet(false, true)) return
+        runCatching { closeSocket() }
+        reader.interrupt()
+    }
+}
+
+/** The newest link. The end of an old link must not clear a newer one. */
+internal class ActiveLink<T : Any> {
+    @Volatile var current: T? = null
+        private set
+
+    @Synchronized fun replace(link: T): T? = current.also { current = link }
+
+    @Synchronized fun take(): T? = current.also { current = null }
+
+    @Synchronized fun clearIf(link: T) {
+        if (current === link) current = null
+    }
+}
+
+/** A dial blocks for seconds. Its socket must not replace a newer link or disturb a live session. */
+internal object LateDialPolicy {
+    enum class Refusal(val reason: String) {
+        CLOSED("manager closed"),
+        BUSY("session active"),
+        LINKED("newer link active"),
+    }
+
+    fun refusal(closed: Boolean, busy: Boolean, linked: Boolean): Refusal? = when {
+        closed -> Refusal.CLOSED
+        busy -> Refusal.BUSY
+        linked -> Refusal.LINKED
+        else -> null
     }
 }

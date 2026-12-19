@@ -1,4 +1,4 @@
-package com.andrerinas.openheadunit.connection.bluetooth
+package com.andrerinas.openheadunit.phonecall
 
 import android.annotation.SuppressLint
 import android.Manifest
@@ -11,7 +11,7 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.andrerinas.openheadunit.aap.GalHandsFreeLink
-import com.andrerinas.openheadunit.connection.bluetooth.HandsFreeHoldPolicy.Step
+import com.andrerinas.openheadunit.phonecall.HandsFreeHoldPolicy.Step
 import com.andrerinas.openheadunit.connection.wifi.MacAddressPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.BluetoothWakePolicy
 import com.andrerinas.openheadunit.decoder.audio.MicRecorder
@@ -289,7 +289,8 @@ class HandsFreeHold(
 
     private fun logReleased(reason: String) {
         if (openedAt == 0L) return
-        AppLog.i("HandsFreeHold: released ${label()} after ${(SystemClock.elapsedRealtime() - openedAt) / 1000} s: $reason.")
+        // The app never reads this socket, so the phone may have closed it earlier. Say so.
+        AppLog.i("HandsFreeHold: released ${label()}, ${(SystemClock.elapsedRealtime() - openedAt) / 1000} s after we opened it (the phone may have closed it sooner): $reason.")
     }
 
     private fun label() = "${holdName ?: "unnamed"} (${holdAddress ?: "?"})"

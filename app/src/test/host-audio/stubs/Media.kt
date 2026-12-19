@@ -12,6 +12,7 @@ class AudioManager {
         const val AUDIOFOCUS_REQUEST_GRANTED=1; const val AUDIOFOCUS_REQUEST_FAILED=0
     }
     fun interface OnAudioFocusChangeListener { fun onAudioFocusChange(change: Int) }
+    var mode = 0
     val focus = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Any, Boolean>())
     val requestThreads = CopyOnWriteArrayList<String>()
     var onRequest: (() -> Unit)? = null

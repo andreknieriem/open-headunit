@@ -268,6 +268,19 @@ class LinkGapMonitorTest {
         assertTrue("an idle screen is not a fault, got $reports", reports.isEmpty())
     }
 
+    @Test
+    fun `quiet time before the end counts from the last message`() {
+        val monitor = LinkGapMonitor()
+        assertNull("no message yet", monitor.quietMs(5_000L))
+        monitor.onMessage(0L)
+        monitor.onMessage(14_000L)
+        assertEquals(9_000L, monitor.quietMs(23_000L))
+        monitor.skipExpectedGap(20_000L)
+        assertEquals(3_000L, monitor.quietMs(23_000L))
+        monitor.reset()
+        assertNull("reset forgets the last message", monitor.quietMs(30_000L))
+    }
+
     /**
      * The idle screen as hardware actually produces it, which is not what the recurrence floor was
      * designed against.

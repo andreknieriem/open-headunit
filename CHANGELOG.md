@@ -1,4 +1,7 @@
 # Changelog
+### 4.2.3 (unreleased)
+- Apple CarPlay: coordinate shared Wi-Fi Direct group startup/teardown with Native AA when Platform is set to Both (avoiding `BUSY` + `removeGroup()` contention), and never fall back to the open/passwordless station Wi-Fi during the Bluetooth iAP2 handshake (#1478)
+
 ### 4.2.2
 - USB auto-start: show the loading screen immediately when plugging in a phone while Open Headunit is already open or in the background (handling `LAUNCH_SOURCE_USB` in `MainActivity.onNewIntent()`, replacing an automatic Bluetooth start pill if active) (#1477, fixes #808), thanks to @mark-alexander-hub
 - Exit: prevent `AapService.onTaskRemoved()` from restarting the foreground service during user-initiated shutdown (`finishAndRemoveTask()` with "Exit stops everything"), so no lingering notification stays in the shade (#1475, fixes #1458), thanks to @FasteryXD

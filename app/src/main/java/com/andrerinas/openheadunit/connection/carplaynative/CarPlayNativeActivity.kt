@@ -79,11 +79,10 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
             finish()
         }
         projectionView.appliesProjectionScale = false
-        SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
+        applySystemUi()
         container.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
-                val size = if (usingWireless) wirelessManager?.videoSize?.value else wiredManager?.videoSize?.value
-                if (size != null) fitView(size.first, size.second)
+                refitView()
             }
         }
 
@@ -268,7 +267,11 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
 
     private fun fitView(videoW: Int, videoH: Int) {
         container.post {
-            val (w, h) = CarPlayBoxViewFit.size(container.width, container.height, videoW, videoH, settings.videoFitMode)
+            val (cw, ch) = CarPlayBoxViewFit.contentSize(
+                container.width, container.height,
+                container.paddingLeft, container.paddingTop, container.paddingRight, container.paddingBottom,
+            )
+            val (w, h) = CarPlayBoxViewFit.size(cw, ch, videoW, videoH, settings.videoFitMode)
             val lp = projectionView.layoutParams as FrameLayout.LayoutParams
             if (lp.width != w || lp.height != h) {
                 lp.width = w
@@ -283,10 +286,15 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
         if (size == null) return true
         val ending = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL
         val lifting = if (event.actionMasked == MotionEvent.ACTION_POINTER_UP) event.actionIndex else -1
+        val (cw, ch) = CarPlayBoxViewFit.contentSize(
+            container.width, container.height,
+            container.paddingLeft, container.paddingTop, container.paddingRight, container.paddingBottom,
+        )
         val points = (0 until event.pointerCount).map { i ->
-            CarPlayNativeTouch.Point(event.getPointerId(i), event.getX(i), event.getY(i), down = !ending && i != lifting)
+            val (x, y) = CarPlayBoxViewFit.toContent(event.getX(i), event.getY(i), container.paddingLeft, container.paddingTop)
+            CarPlayNativeTouch.Point(event.getPointerId(i), x, y, down = !ending && i != lifting)
         }
-        val contacts = touch.contacts(points, container.width.toFloat(), container.height.toFloat(), size.first, size.second, settings.videoFitMode)
+        val contacts = touch.contacts(points, cw.toFloat(), ch.toFloat(), size.first, size.second, settings.videoFitMode)
         if (contacts.isNotEmpty()) {
             if (usingWireless) wirelessManager?.sendTouch(contacts) else wiredManager?.sendTouch(contacts)
         }
@@ -331,7 +339,7 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
     override fun onResume() {
         super.onResume()
         if (::container.isInitialized) {
-            SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
+            applySystemUi()
         }
         if (!isKeyEventReceiverRegistered) {
             ContextCompat.registerReceiver(this, keyEventReceiver, IntentFilters.keyEvent, ContextCompat.RECEIVER_EXPORTED)
@@ -352,8 +360,18 @@ class CarPlayNativeActivity : SurfaceActivity(), IProjectionView.Callbacks {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && ::container.isInitialized) {
-            SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false)
+            applySystemUi()
         }
+    }
+
+    private fun refitView() {
+        val size = if (usingWireless) wirelessManager?.videoSize?.value else wiredManager?.videoSize?.value
+        if (size != null) fitView(size.first, size.second)
+    }
+
+    // The padding the bars and insets leave changes without a bounds change, so it refits too.
+    private fun applySystemUi() {
+        SystemUI.apply(window, container, settings.fullscreenMode, notesCanvas = false) { refitView() }
     }
 
     override fun onDestroy() {

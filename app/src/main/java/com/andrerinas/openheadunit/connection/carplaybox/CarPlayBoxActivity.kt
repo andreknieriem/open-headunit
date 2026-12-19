@@ -134,7 +134,11 @@ class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
 
     private fun fitView(videoW: Int, videoH: Int) {
         container.post {
-            val (w, h) = CarPlayBoxViewFit.size(container.width, container.height, videoW, videoH, settings.videoFitMode)
+            val (cw, ch) = CarPlayBoxViewFit.contentSize(
+                container.width, container.height,
+                container.paddingLeft, container.paddingTop, container.paddingRight, container.paddingBottom,
+            )
+            val (w, h) = CarPlayBoxViewFit.size(cw, ch, videoW, videoH, settings.videoFitMode)
             val lp = projectionView.layoutParams as FrameLayout.LayoutParams
             if (lp.width != w || lp.height != h) {
                 lp.width = w
@@ -166,8 +170,13 @@ class CarPlayBoxActivity : SurfaceActivity(), IProjectionView.Callbacks {
             else -> return true
         }
         // Single touch only: the first pointer. No HUD mirroring: this activity never mirrors the picture.
+        val (cw, ch) = CarPlayBoxViewFit.contentSize(
+            container.width, container.height,
+            container.paddingLeft, container.paddingTop, container.paddingRight, container.paddingBottom,
+        )
+        val (x, y) = CarPlayBoxViewFit.toContent(event.getX(0), event.getY(0), container.paddingLeft, container.paddingTop)
         val mapped = TouchCoordinateMapper.map(
-            event.getX(0), event.getY(0), container.width.toFloat(), container.height.toFloat(),
+            x, y, cw.toFloat(), ch.toFloat(),
             size.first, size.second, 0f, 0f, settings.videoFitMode, hudMirroring = false,
         )
         box.sendTouch(action, CarPlayBoxTouchScaler.scale(mapped, size.first, size.second))

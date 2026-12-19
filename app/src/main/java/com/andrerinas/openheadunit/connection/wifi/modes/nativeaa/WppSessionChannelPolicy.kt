@@ -4,10 +4,8 @@ package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
  * The one channel this unit can name in a WPP version request, or why it cannot name one.
  *
  * The version request carries both the endpoint the phone is told to remember and the channel the
- * group runs on. A phone that matches the channel accepts the exchange; one that matches nothing
- * answers `NO_SUPPORTED_WIFI_CHANNELS(-8)` and stops talking, and an endpoint it already stored is
- * dialled in preference to Bluetooth for as long as Android Auto runs. So an endpoint and a channel
- * have to be decided together: a request that names no channel must not carry an endpoint either.
+ * group runs on. A phone that matches no channel answers `NO_SUPPORTED_WIFI_CHANNELS(-8)` and
+ * carries on, so an unnamed channel does not hold back the endpoint.
  */
 sealed class WppSessionChannel {
 
@@ -60,23 +58,4 @@ object WppSessionChannelPolicy {
         is WppSessionChannel.Measured -> WppChannelListPolicy.forGroup(channel.mhz)
         is WppSessionChannel.Unavailable -> emptyList()
     }
-
-    /** The resolved frequency, or 0 when nothing real was resolved. */
-    fun mhzOf(channel: WppSessionChannel?): Int = (channel as? WppSessionChannel.Measured)?.mhz ?: 0
-
-    /**
-     * Whether the phone has already refused exactly this channel.
-     *
-     * Compared against the channel in hand rather than remembered as a flag, so a group that
-     * genuinely moves to another channel is advertised again without anyone clearing a latch.
-     */
-    fun withheldAfterRefusal(channel: WppSessionChannel, refusedChannelMhz: Int): Boolean =
-        channel is WppSessionChannel.Measured &&
-            refusedChannelMhz > 0 &&
-            refusedChannelMhz == channel.mhz
-
-    /** Why a refused channel stops the advertisement, written to be logged as-is. */
-    fun refusalReason(channel: WppSessionChannel): String =
-        "the phone already answered NO_SUPPORTED_WIFI_CHANNELS(-8) to this unit's channel " +
-            "${mhzOf(channel)}MHz, so it is not being given an endpoint for it again"
 }

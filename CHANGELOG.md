@@ -1,5 +1,9 @@
 # Changelog
 ### 4.2.3 (unreleased)
+- Video: release video focus (`VIDEO_FOCUS_NATIVE`) cleanly when minimizing or exiting projection to the OEM launcher / app Home (`userMovedToHome`), instead of mistaking the Exit tap on `SurfaceView` for a phone-keyboard pop-up (#1490), thanks to @savaha
+- Wireless & Diagnostics: surface Google Location Accuracy (`NETWORK_PROVIDER`) background Wi-Fi scan diagnostics and guidance in Wi-Fi scan settings & logs (#1489), thanks to @savaha
+- Audio: clear held focus state and notify the phone on permanent external Android audio focus loss (`AUDIOFOCUS_LOSS`, e.g. switching to OEM FM radio), and re-request system audio focus cleanly when playback resumes (#1488), thanks to @savaha
+- Wi-Fi Direct: detect Android framework restarts caused by a head unit's broken Wi-Fi Direct stack (e.g. MT8163), explain it on a Home banner, and offer switching to Hotspot mode (#1463, fixes #1457), thanks to @o-jcardenass
 - Apple CarPlay: coordinate shared Wi-Fi Direct group startup/teardown with Native AA when Platform is set to Both (avoiding `BUSY` + `removeGroup()` contention), and never fall back to the open/passwordless station Wi-Fi during the Bluetooth iAP2 handshake (#1478)
 
 ### 4.2.2

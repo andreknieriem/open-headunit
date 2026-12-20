@@ -27,10 +27,15 @@ sealed class WppSessionChannel {
  * because the single radio cannot sit on two. The station frequency is readable from API 21 and
  * needs no Location, unlike the SSID, so it is a real reading rather than a guess.
  *
- * When neither reading exists the answer is [WppSessionChannel.Unavailable], never a default: a
- * fabricated channel describes a group that is not there, and the phone is entitled to refuse it.
+ * When neither reading exists, fall back to 2412 MHz (2.4 GHz channel 1), a universal channel
+ * every device accepts, so hotspot mode and pre-Android 10 Wi-Fi Direct units without a station
+ * link keep their fast WPP-over-TCP endpoint. This matches the fallback
+ * [WppBluetoothCapabilityPolicy] already uses for 2.4 GHz-only units.
  */
 object WppSessionChannelPolicy {
+
+    /** Universal 2.4 GHz fallback channel (channel 1) when neither group nor station frequency is readable. */
+    const val FALLBACK_CHANNEL_MHZ = 2412
 
     /**
      * `[groupFrequencyMhz]` is the group's own reading, 0 when unreadable (below API 29).
@@ -47,11 +52,7 @@ object WppSessionChannelPolicy {
         associated && WppChannelListPolicy.isRealChannel(stationFrequencyMhz) ->
             WppSessionChannel.Measured(stationFrequencyMhz)
 
-        else -> WppSessionChannel.Unavailable(
-            "this unit cannot name the group's channel: it reports no group frequency " +
-                "(WifiP2pGroup carries one from Android 10 only) and it is not joined to a WiFi " +
-                "network whose channel the group would share"
-        )
+        else -> WppSessionChannel.Measured(FALLBACK_CHANNEL_MHZ)
     }
 
     /** The frequencies to put in version request field 4: at most one, and only a real one. */

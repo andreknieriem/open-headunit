@@ -48,6 +48,7 @@ fun main() {
     protocolPlaybackFocusRegression()
     staticSessionFocusRegression()
     protocolFocusIdentityRegression()
+    externalFocusLossRegression()
     throwingSessionClosureRegression()
     protocolSessionClosureRegression()
     delayedSetupRegression(true)
@@ -586,6 +587,53 @@ private fun focusPostingRegression() {
     check(neverCalled.requestThreads.isEmpty())
     handler.reset()
     println("PASS protocol focus leaves transport free and invalidates queued or in-flight acquisition at teardown")
+}
+
+private fun externalFocusLossRegression() {
+    val handler = android.os.Handler
+    handler.reset()
+    val originalSdk = Build.VERSION.SDK_INT
+    try {
+        for (sdk in listOf(16, 33)) {
+            Build.VERSION.SDK_INT = sdk
+            val manager = AudioManager()
+            val decoder = AudioDecoder()
+            var lossNotified = 0
+            val audio = com.andrerinas.openheadunit.aap.AapAudio(
+                decoder, manager, com.andrerinas.openheadunit.utils.Settings(),
+                onSystemAudioFocusLost = { lossNotified++ }
+            )
+            try {
+                decoder.start(6, 3, 48000, 16, 2)
+                audio.preparePlayback(6)
+                handler.runAll()
+                check(manager.focus.size == 1 && lossNotified == 0)
+
+                // External source (e.g. car FM radio) takes permanent focus and abandons it.
+                val external = AudioManager.OnAudioFocusChangeListener {}
+                manager.requestAudioFocus(external, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+                manager.abandonAudioFocus(external)
+                handler.runAll()
+                check(manager.focus.isEmpty() && lossNotified == 1)
+
+                // In-flight packet activity before phone pauses must not steal focus back.
+                val owner = decoder.getTrack(6)!!.playbackOwner
+                decoder.playbackCallbacks.activity(6, owner)
+                handler.runAll()
+                check(manager.focus.isEmpty() && lossNotified == 1)
+
+                // Next explicit Media Start re-acquires system focus cleanly.
+                audio.preparePlayback(6)
+                handler.runAll()
+                check(manager.focus.size == 1 && lossNotified == 1)
+            } finally {
+                audio.releaseAllFocus(); handler.runAll(); decoder.stop(); handler.reset()
+            }
+        }
+    } finally {
+        Build.VERSION.SDK_INT = originalSdk
+    }
+    println("PASS external permanent focus loss notifies phone, ignores in-flight activity, and re-acquires on Start (API 16 & 33)")
 }
 
 private fun closedTailRegression() {

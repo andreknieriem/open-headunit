@@ -1,4 +1,4 @@
-package com.andrerinas.openheadunit.connection.self
+package com.andrerinas.openheadunit.phonecall
 
 import android.media.AudioManager
 import com.andrerinas.openheadunit.decoder.audio.CallState
@@ -8,7 +8,7 @@ import com.andrerinas.openheadunit.decoder.audio.CallState
  * connected session. The raise is bounded: a few attempts, then silence, so a user who
  * left for the Dialer on purpose stays there.
  */
-object SelfModeCallRaisePolicy {
+object CallRaisePolicy {
 
     /** How long to let the call screen settle before the first attempt. */
     const val FIRST_ATTEMPT_DELAY_MS = 600L
@@ -51,6 +51,9 @@ object SelfModeCallRaisePolicy {
      */
     const val ATTEMPT_CARRY_WINDOW_MS = 5_000L
 
+    /** How long a ring raise stays spent for a new episode, on units that report no audio mode change. */
+    const val RING_CARRY_WINDOW_MS = 60_000L
+
     /** Tick spacing while attempts remain. */
     const val TICK_MS = 400L
 
@@ -68,67 +71,6 @@ object SelfModeCallRaisePolicy {
         DONE,
     }
 
-    /** Whether a cover is one to watch for a call, and if not, why not. */
-    enum class CoverVerdict(val reason: String) {
-        /** Nothing in the way. */
-        OPEN("watching for a call"),
-
-        /** Home or Recents. Someone who chose to leave is not argued with. */
-        USER_LEFT("the user left deliberately"),
-
-        /** No Self Mode and no connected session: nothing is projected to keep in front. */
-        NO_SESSION("no session is connected"),
-
-        PIP("picture-in-picture owns the screen"),
-
-        DISABLED("the setting is off"),
-
-        /** The episode already running keeps its own clock and budget. */
-        ALREADY_OPEN("already watching this cover"),
-
-        FOREIGN_COVER("another app covered our screen without the user"),
-
-        REVERSE("the reverse camera owns the screen"),
-    }
-
-    /** Which start asks the gate. [COVER] is the call episode's own check. */
-    enum class Trigger {
-        COVER, CALL_RAISE, AUTOMATION, SSL, RAISE_RETRY, SINK_SETUP, HOME_SCREEN, SCREEN_ON,
-        TURN_SCREEN_ON, BOOT, WAKE, USB_REOPEN, WIFI_AUTO_START, BLUETOOTH, AFTER_REVERSE,
-    }
-
-    /**
-     * Whether this cover is one to watch.
-     *
-     * Says nothing about the audio mode on purpose: the cover routinely arrives before the call
-     * registers, so the mode is something the episode observes rather than a condition for opening
-     * one.
-     */
-    fun coverVerdict(
-        userLeft: Boolean,
-        selfMode: Boolean,
-        sessionConnected: Boolean,
-        pipActive: Boolean,
-        enabled: Boolean,
-        episodeOpen: Boolean,
-        trigger: Trigger = Trigger.COVER,
-        covered: Boolean = false,
-        reverseHeld: Boolean = false,
-    ): CoverVerdict = when {
-        trigger != Trigger.COVER -> when {
-            reverseHeld -> CoverVerdict.REVERSE
-            trigger == Trigger.CALL_RAISE || trigger == Trigger.AUTOMATION -> CoverVerdict.OPEN
-            covered -> CoverVerdict.FOREIGN_COVER
-            else -> CoverVerdict.OPEN
-        }
-        episodeOpen -> CoverVerdict.ALREADY_OPEN
-        userLeft -> CoverVerdict.USER_LEFT
-        !selfMode && !sessionConnected -> CoverVerdict.NO_SESSION
-        pipActive -> CoverVerdict.PIP
-        !enabled -> CoverVerdict.DISABLED
-        else -> CoverVerdict.OPEN
-    }
-
     // Call-related audio modes above MODE_IN_COMMUNICATION, from API 29 and 30.
     private const val MODE_CALL_SCREENING = 4
     private const val MODE_CALL_REDIRECT = 5
@@ -137,7 +79,7 @@ object SelfModeCallRaisePolicy {
     /**
      * Whether the audio mode says a call is up. Self Mode keeps [CallState.isCallActive]; another
      * session also counts screening and redirect modes, which a unit's own hands-free stack sets.
-     * Ringing is no live call in either: it only opens the watch, so the answer keeps its attempts.
+     * Ringing is no live call in either: it has its own single raise, so the answer keeps its attempts.
      */
     fun isCallMode(audioMode: Int, appHoldsCommunicationMode: Boolean, selfMode: Boolean): Boolean {
         if (selfMode) return CallState.isCallActive(audioMode, appHoldsCommunicationMode)
@@ -159,31 +101,6 @@ object SelfModeCallRaisePolicy {
     fun sessionEnded(selfMode: Boolean, sessionConnected: Boolean): Boolean = !selfMode && !sessionConnected
 
     /**
-     * Whether a pause is a foreign cover: no leave hint, screen on and unlocked, no PiP, no split
-     * screen, not finishing. An unknown screen state ([Boolean] null) is not a cover.
-     */
-    fun isForeignCover(
-        userLeft: Boolean,
-        interactive: Boolean?,
-        keyguardLocked: Boolean?,
-        pipOrMultiWindow: Boolean,
-        finishing: Boolean,
-        changingConfigurations: Boolean,
-    ): Boolean = !userLeft && interactive == true && keyguardLocked == false &&
-        !pipOrMultiWindow && !finishing && !changingConfigurations
-
-    /**
-     * Whether a settings pause puts the projection back. A foreign cover over settings raises only
-     * for a Self Mode call, which the user can switch off.
-     */
-    fun raisesAfterSettingsPause(
-        sessionConnected: Boolean,
-        foreignCover: Boolean,
-        selfMode: Boolean,
-        callRaiseEnabled: Boolean,
-    ): Boolean = sessionConnected && (!foreignCover || (selfMode && callRaiseEnabled))
-
-    /**
      * What the caller carries between ticks.
      *
      * @param startedAtMs when the projection was covered.
@@ -192,6 +109,8 @@ object SelfModeCallRaisePolicy {
      * @param lastAttemptAtMs when the last attempt was made, or 0 if none.
      * @param callEndedAtMs when the call was first observed to have ended, or 0 while it is up.
      * @param postCallAttemptUsed whether the one attempt after the call has been made.
+     * @param lastRingAtMs when the phone was last seen ringing, or 0.
+     * @param ringRaiseUsed whether the one raise for this ring has been made.
      */
     data class Episode(
         val startedAtMs: Long,
@@ -200,13 +119,18 @@ object SelfModeCallRaisePolicy {
         val lastAttemptAtMs: Long = 0L,
         val callEndedAtMs: Long = 0L,
         val postCallAttemptUsed: Boolean = false,
+        val lastRingAtMs: Long = 0L,
+        val ringRaiseUsed: Boolean = false,
     )
 
     /** Folds this tick's observation of the call into [episode]. Call before [decide]. */
-    fun observe(episode: Episode, nowMs: Long, callActive: Boolean): Episode = when {
-        callActive -> episode.copy(sawCallActive = true, callEndedAtMs = 0L)
-        episode.sawCallActive && episode.callEndedAtMs == 0L -> episode.copy(callEndedAtMs = nowMs)
-        else -> episode
+    fun observe(episode: Episode, nowMs: Long, callActive: Boolean, ringing: Boolean = false): Episode {
+        val seen = if (ringing) episode.copy(lastRingAtMs = nowMs) else episode
+        return when {
+            callActive -> seen.copy(sawCallActive = true, callEndedAtMs = 0L)
+            seen.sawCallActive && seen.callEndedAtMs == 0L -> seen.copy(callEndedAtMs = nowMs)
+            else -> seen
+        }
     }
 
     /**
@@ -214,6 +138,8 @@ object SelfModeCallRaisePolicy {
      * @param isForeground whether the projection activity is resumed again.
      * @param pipActive whether picture-in-picture owns the screen, in which case being covered is
      *   the point.
+     * @param ringing whether the phone rings and is not answered yet. Only Self Mode raises for it,
+     *   once: elsewhere the unit's own call page may be the only place to answer.
      */
     fun decide(
         nowMs: Long,
@@ -223,6 +149,8 @@ object SelfModeCallRaisePolicy {
         pipActive: Boolean,
         selfMode: Boolean,
         sessionConnected: Boolean,
+        ringing: Boolean = false,
+        ringMayRaise: Boolean = true,
     ): Action {
         if (isForeground || pipActive || sessionEnded(selfMode, sessionConnected)) return Action.DONE
 
@@ -236,8 +164,14 @@ object SelfModeCallRaisePolicy {
             return if (nowMs >= dueAtMs) Action.RAISE else Action.WAIT
         }
 
+        if (ringing) {
+            val due = selfMode && ringMayRaise && !episode.ringRaiseUsed && nowMs >= episode.startedAtMs + FIRST_ATTEMPT_DELAY_MS
+            return if (due) Action.RAISE else Action.WAIT
+        }
+
         if (!episode.sawCallActive) {
-            return if (nowMs - episode.startedAtMs >= CALL_CONFIRM_WINDOW_MS) Action.DONE else Action.WAIT
+            val sinceMs = nowMs - maxOf(episode.startedAtMs, episode.lastRingAtMs)
+            return if (sinceMs >= CALL_CONFIRM_WINDOW_MS) Action.DONE else Action.WAIT
         }
 
         if (episode.postCallAttemptUsed) return Action.DONE
@@ -246,11 +180,16 @@ object SelfModeCallRaisePolicy {
     }
 
     /** The episode to carry forward after an attempt at [nowMs]. */
-    fun onRaised(episode: Episode, nowMs: Long, callActive: Boolean): Episode = episode.copy(
-        attempts = if (callActive) episode.attempts + 1 else episode.attempts,
-        lastAttemptAtMs = nowMs,
-        postCallAttemptUsed = episode.postCallAttemptUsed || !callActive,
-    )
+    fun onRaised(episode: Episode, nowMs: Long, callActive: Boolean, ringing: Boolean = false): Episode =
+        if (ringing && !callActive) {
+            episode.copy(ringRaiseUsed = true)
+        } else {
+            episode.copy(
+                attempts = if (callActive) episode.attempts + 1 else episode.attempts,
+                lastAttemptAtMs = nowMs,
+                postCallAttemptUsed = episode.postCallAttemptUsed || !callActive,
+            )
+        }
 
     /**
      * Attempts to start a new episode with, given what the last one spent.
@@ -259,6 +198,14 @@ object SelfModeCallRaisePolicy {
      */
     fun carriedAttempts(previousAttempts: Int, lastAttemptAtMs: Long, nowMs: Long): Int =
         if (lastAttemptAtMs > 0L && nowMs - lastAttemptAtMs <= ATTEMPT_CARRY_WINDOW_MS) previousAttempts else 0
+
+    /** A ring may raise only on a lit, unlocked screen: a locked phone shows its call page on its own. Unknown does not raise. */
+    fun ringScreenAllows(interactive: Boolean?, keyguardLocked: Boolean?): Boolean =
+        interactive == true && keyguardLocked == false
+
+    /** Whether a ring raise made at [ringRaiseAtMs] still counts as spent for a new episode. */
+    fun ringRaiseCarried(ringRaiseAtMs: Long, nowMs: Long): Boolean =
+        ringRaiseAtMs > 0L && nowMs - ringRaiseAtMs <= RING_CARRY_WINDOW_MS
 
     /** How long until the next tick. */
     fun nextTickDelayMs(episode: Episode): Long =
@@ -271,21 +218,27 @@ object SelfModeCallRaisePolicy {
         callActive: Boolean,
         isForeground: Boolean,
         sessionEnded: Boolean = false,
+        ringing: Boolean = false,
+        ringMayRaise: Boolean = true,
     ): String =
         when (action) {
             Action.WAIT -> when {
                 callActive && episode.attempts >= MAX_ATTEMPTS_PER_CALL ->
                     "attempts spent, leaving the call screen alone"
                 callActive -> "waiting for the next attempt"
+                ringing && !ringMayRaise -> "the phone is ringing, the screen is off or locked"
+                ringing -> "the phone is ringing, waiting for the answer"
                 !episode.sawCallActive -> "no call yet"
                 else -> "waiting for the call screen to close on its own"
             }
             Action.RAISE ->
-                if (callActive) "attempt ${episode.attempts + 1} of $MAX_ATTEMPTS_PER_CALL during the call"
+                if (ringing && !callActive) "the phone is ringing"
+                else if (callActive) "attempt ${episode.attempts + 1} of $MAX_ATTEMPTS_PER_CALL during the call"
                 else "the call ended and the projection is still covered"
             Action.DONE -> when {
                 isForeground -> "the projection is back in front"
                 sessionEnded -> "the session ended"
+                !episode.sawCallActive && episode.lastRingAtMs > 0L -> "the phone stopped ringing and no call followed"
                 !episode.sawCallActive -> "whatever covered the projection was not a call"
                 else -> "nothing left to do"
             }

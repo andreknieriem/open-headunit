@@ -2,7 +2,7 @@ package com.andrerinas.openheadunit.app
 
 import android.app.Activity
 import android.os.SystemClock
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.Trigger
+import com.andrerinas.openheadunit.app.ProjectionCoverPolicy.Trigger
 import com.andrerinas.openheadunit.device.ReverseCameraHold
 import org.junit.After
 import org.junit.Assert.assertEquals

@@ -1,24 +1,22 @@
-package com.andrerinas.openheadunit.connection.self
+package com.andrerinas.openheadunit.phonecall
 
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.Action
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.ATTEMPT_CARRY_WINDOW_MS
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.CALL_CONFIRM_WINDOW_MS
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.CoverVerdict
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.Episode
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.FIRST_ATTEMPT_DELAY_MS
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.IDLE_TICK_MS
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.MAX_ATTEMPTS_PER_CALL
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.POST_CALL_SETTLE_MS
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.RETRY_INTERVAL_MS
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.TICK_MS
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.Trigger
+import com.andrerinas.openheadunit.phonecall.CallRaisePolicy.Action
+import com.andrerinas.openheadunit.phonecall.CallRaisePolicy.ATTEMPT_CARRY_WINDOW_MS
+import com.andrerinas.openheadunit.phonecall.CallRaisePolicy.CALL_CONFIRM_WINDOW_MS
+import com.andrerinas.openheadunit.phonecall.CallRaisePolicy.Episode
+import com.andrerinas.openheadunit.phonecall.CallRaisePolicy.FIRST_ATTEMPT_DELAY_MS
+import com.andrerinas.openheadunit.phonecall.CallRaisePolicy.IDLE_TICK_MS
+import com.andrerinas.openheadunit.phonecall.CallRaisePolicy.MAX_ATTEMPTS_PER_CALL
+import com.andrerinas.openheadunit.phonecall.CallRaisePolicy.POST_CALL_SETTLE_MS
+import com.andrerinas.openheadunit.phonecall.CallRaisePolicy.RETRY_INTERVAL_MS
+import com.andrerinas.openheadunit.phonecall.CallRaisePolicy.TICK_MS
 import android.media.AudioManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class SelfModeCallRaisePolicyTest {
+class CallRaisePolicyTest {
 
     private val start = 10_000L
 
@@ -30,9 +28,9 @@ class SelfModeCallRaisePolicyTest {
         pipActive: Boolean = false,
         selfMode: Boolean = true,
         sessionConnected: Boolean = false,
-    ): Action = SelfModeCallRaisePolicy.decide(
+    ): Action = CallRaisePolicy.decide(
         nowMs = nowMs,
-        episode = SelfModeCallRaisePolicy.observe(episode, nowMs, callActive),
+        episode = CallRaisePolicy.observe(episode, nowMs, callActive),
         callActive = callActive,
         isForeground = isForeground,
         pipActive = pipActive,
@@ -48,8 +46,8 @@ class SelfModeCallRaisePolicyTest {
         selfMode: Boolean = true,
         sessionConnected: Boolean = false,
     ): Pair<Action, Episode> {
-        val observed = SelfModeCallRaisePolicy.observe(episode, nowMs, callActive)
-        val action = SelfModeCallRaisePolicy.decide(
+        val observed = CallRaisePolicy.observe(episode, nowMs, callActive)
+        val action = CallRaisePolicy.decide(
             nowMs = nowMs,
             episode = observed,
             callActive = callActive,
@@ -59,7 +57,7 @@ class SelfModeCallRaisePolicyTest {
             sessionConnected = sessionConnected,
         )
         val next = if (action == Action.RAISE) {
-            SelfModeCallRaisePolicy.onRaised(observed, nowMs, callActive)
+            CallRaisePolicy.onRaised(observed, nowMs, callActive)
         } else {
             observed
         }
@@ -169,7 +167,7 @@ class SelfModeCallRaisePolicyTest {
     @Test
     fun `the post-call attempt does not spend a call attempt`() {
         val episode = Episode(startedAtMs = start, sawCallActive = true, attempts = 1, callEndedAtMs = start + 5_000)
-        val raised = SelfModeCallRaisePolicy.onRaised(episode, start + 6_000, callActive = false)
+        val raised = CallRaisePolicy.onRaised(episode, start + 6_000, callActive = false)
         assertEquals(1, raised.attempts)
         assertTrue(raised.postCallAttemptUsed)
     }
@@ -179,7 +177,7 @@ class SelfModeCallRaisePolicyTest {
         val spentAtMs = start + 3_000
         assertEquals(
             MAX_ATTEMPTS_PER_CALL,
-            SelfModeCallRaisePolicy.carriedAttempts(
+            CallRaisePolicy.carriedAttempts(
                 previousAttempts = MAX_ATTEMPTS_PER_CALL,
                 lastAttemptAtMs = spentAtMs,
                 nowMs = spentAtMs + ATTEMPT_CARRY_WINDOW_MS,
@@ -203,7 +201,7 @@ class SelfModeCallRaisePolicyTest {
     fun `a later call starts with a full budget`() {
         assertEquals(
             0,
-            SelfModeCallRaisePolicy.carriedAttempts(
+            CallRaisePolicy.carriedAttempts(
                 previousAttempts = MAX_ATTEMPTS_PER_CALL,
                 lastAttemptAtMs = start,
                 nowMs = start + ATTEMPT_CARRY_WINDOW_MS + 1,
@@ -211,7 +209,7 @@ class SelfModeCallRaisePolicyTest {
         )
         assertEquals(
             0,
-            SelfModeCallRaisePolicy.carriedAttempts(
+            CallRaisePolicy.carriedAttempts(
                 previousAttempts = MAX_ATTEMPTS_PER_CALL,
                 lastAttemptAtMs = 0L,
                 nowMs = start,
@@ -222,13 +220,13 @@ class SelfModeCallRaisePolicyTest {
     @Test
     fun `ticking slows down once the attempts are spent`() {
         val spending = Episode(startedAtMs = start, sawCallActive = true, attempts = MAX_ATTEMPTS_PER_CALL - 1)
-        assertEquals(TICK_MS, SelfModeCallRaisePolicy.nextTickDelayMs(spending))
+        assertEquals(TICK_MS, CallRaisePolicy.nextTickDelayMs(spending))
 
         val spent = spending.copy(attempts = MAX_ATTEMPTS_PER_CALL)
-        assertEquals(IDLE_TICK_MS, SelfModeCallRaisePolicy.nextTickDelayMs(spent))
+        assertEquals(IDLE_TICK_MS, CallRaisePolicy.nextTickDelayMs(spent))
 
         val ended = spent.copy(callEndedAtMs = start + 30_000)
-        assertEquals(TICK_MS, SelfModeCallRaisePolicy.nextTickDelayMs(ended))
+        assertEquals(TICK_MS, CallRaisePolicy.nextTickDelayMs(ended))
     }
 
     /**
@@ -253,36 +251,16 @@ class SelfModeCallRaisePolicyTest {
         assertTrue(after.sawCallActive)
     }
 
-    @Test
-    fun `a cover is watched unless something says otherwise`() {
-        assertEquals(CoverVerdict.OPEN, coverVerdict())
-        assertEquals(CoverVerdict.USER_LEFT, coverVerdict(userLeft = true))
-        assertEquals(CoverVerdict.NO_SESSION, coverVerdict(selfMode = false))
-        assertEquals(CoverVerdict.PIP, coverVerdict(pipActive = true))
-        assertEquals(CoverVerdict.DISABLED, coverVerdict(enabled = false))
-        assertEquals(CoverVerdict.ALREADY_OPEN, coverVerdict(episodeOpen = true))
-    }
-
-    @Test
-    fun `any connected session is watched without Self Mode`() {
-        assertEquals(CoverVerdict.OPEN, coverVerdict(selfMode = false, sessionConnected = true))
-        assertEquals(CoverVerdict.NO_SESSION, coverVerdict(selfMode = false, sessionConnected = false))
-        assertEquals(CoverVerdict.DISABLED, coverVerdict(selfMode = false, sessionConnected = true, enabled = false))
-        assertEquals(CoverVerdict.PIP, coverVerdict(selfMode = false, sessionConnected = true, pipActive = true))
-        assertEquals(CoverVerdict.USER_LEFT, coverVerdict(selfMode = false, sessionConnected = true, userLeft = true))
-        assertEquals(CoverVerdict.ALREADY_OPEN, coverVerdict(selfMode = false, sessionConnected = true, episodeOpen = true))
-    }
-
     /** Pins the Self Mode answers: the same modes as CallState, ringing only as "starting". */
     @Test
     fun `Self Mode call test is unchanged`() {
         val expected = mapOf(0 to false, 1 to false, 2 to true, 3 to true, 4 to false, 5 to false, 6 to false)
         for ((mode, call) in expected) {
-            assertEquals("mode $mode", call, SelfModeCallRaisePolicy.isCallMode(mode, false, selfMode = true))
-            assertEquals("mode $mode held", call && mode != 3, SelfModeCallRaisePolicy.isCallMode(mode, true, selfMode = true))
+            assertEquals("mode $mode", call, CallRaisePolicy.isCallMode(mode, false, selfMode = true))
+            assertEquals("mode $mode held", call && mode != 3, CallRaisePolicy.isCallMode(mode, true, selfMode = true))
         }
-        assertTrue(SelfModeCallRaisePolicy.isCallish(AudioManager.MODE_RINGTONE, false, selfMode = true))
-        assertFalse(SelfModeCallRaisePolicy.isCallish(AudioManager.MODE_NORMAL, false, selfMode = true))
+        assertTrue(CallRaisePolicy.isCallish(AudioManager.MODE_RINGTONE, false, selfMode = true))
+        assertFalse(CallRaisePolicy.isCallish(AudioManager.MODE_NORMAL, false, selfMode = true))
     }
 
     @Test
@@ -290,16 +268,16 @@ class SelfModeCallRaisePolicyTest {
         val free = mapOf(0 to false, 1 to false, 2 to true, 3 to true, 4 to true, 5 to true, 6 to true)
         val held = mapOf(0 to false, 1 to false, 2 to true, 3 to false, 4 to true, 5 to true, 6 to false)
         for (mode in 0..6) {
-            assertEquals("mode $mode", free[mode], SelfModeCallRaisePolicy.isCallMode(mode, false, selfMode = false))
-            assertEquals("mode $mode held", held[mode], SelfModeCallRaisePolicy.isCallMode(mode, true, selfMode = false))
-            assertEquals("mode $mode callish", free[mode] == true || mode == 1, SelfModeCallRaisePolicy.isCallish(mode, false, selfMode = false))
-            assertEquals("mode $mode callish held", held[mode] == true || mode == 1, SelfModeCallRaisePolicy.isCallish(mode, true, selfMode = false))
+            assertEquals("mode $mode", free[mode], CallRaisePolicy.isCallMode(mode, false, selfMode = false))
+            assertEquals("mode $mode held", held[mode], CallRaisePolicy.isCallMode(mode, true, selfMode = false))
+            assertEquals("mode $mode callish", free[mode] == true || mode == 1, CallRaisePolicy.isCallish(mode, false, selfMode = false))
+            assertEquals("mode $mode callish held", held[mode] == true || mode == 1, CallRaisePolicy.isCallish(mode, true, selfMode = false))
         }
     }
 
     @Test
     fun `a ring opens the watch and raises nothing until the call is live`() {
-        assertTrue(SelfModeCallRaisePolicy.isCallish(AudioManager.MODE_RINGTONE, false, selfMode = false))
+        assertTrue(CallRaisePolicy.isCallish(AudioManager.MODE_RINGTONE, false, selfMode = false))
         var episode = Episode(startedAtMs = start)
         var now = start
         while (now < start + 3_000L) {
@@ -321,122 +299,76 @@ class SelfModeCallRaisePolicyTest {
         assertEquals(Action.RAISE, decide(now, episode, selfMode = false, sessionConnected = true))
         assertEquals(Action.DONE, decide(now, episode, selfMode = false, sessionConnected = false))
         assertEquals(Action.RAISE, decide(now, episode, selfMode = true, sessionConnected = false))
-        assertEquals("the session ended", SelfModeCallRaisePolicy.describe(Action.DONE, episode, true, false, true))
+        assertEquals("the session ended", CallRaisePolicy.describe(Action.DONE, episode, true, false, true))
     }
 
-    /** An episode already running owns the cover, whatever else is true of it. */
+    private fun ringDecide(now: Long, episode: Episode, selfMode: Boolean = true) = CallRaisePolicy.decide(
+        nowMs = now, episode = episode, callActive = false, isForeground = false, pipActive = false,
+        selfMode = selfMode, sessionConnected = true, ringing = true,
+    )
+
     @Test
-    fun `an open episode is never restarted`() {
+    fun `a ring in Self Mode raises once after the settle delay and never ends the watch`() {
+        val episode = Episode(startedAtMs = start, lastRingAtMs = start)
+        assertEquals(Action.WAIT, ringDecide(start + FIRST_ATTEMPT_DELAY_MS - 1, episode))
+        assertEquals(Action.RAISE, ringDecide(start + FIRST_ATTEMPT_DELAY_MS, episode))
+        val raised = CallRaisePolicy.onRaised(episode, start + 700, callActive = false, ringing = true)
+        assertTrue(raised.ringRaiseUsed)
+        assertEquals(0, raised.attempts)
+        assertFalse(raised.postCallAttemptUsed)
+        assertEquals(Action.WAIT, ringDecide(start + CALL_CONFIRM_WINDOW_MS + 60_000L, raised))
+    }
+
+    @Test
+    fun `a ring outside Self Mode never raises`() {
+        assertEquals(Action.WAIT, ringDecide(start + 30_000L, Episode(startedAtMs = start), selfMode = false))
+    }
+
+    @Test
+    fun `the confirm window counts from the last ring`() {
+        val episode = Episode(startedAtMs = start, lastRingAtMs = start + 8_000L, ringRaiseUsed = true)
+        val now = start + 8_000L + CALL_CONFIRM_WINDOW_MS
+        assertEquals(Action.WAIT, decide(now - 1, episode, callActive = false))
+        assertEquals(Action.DONE, decide(now, episode, callActive = false))
+    }
+
+    @Test
+    fun `a ring raise is carried up to its window and not past it`() {
+        val at = start + 700
+        assertFalse(CallRaisePolicy.ringRaiseCarried(0L, start))
+        assertTrue(CallRaisePolicy.ringRaiseCarried(at, at + 1))
+        assertTrue(CallRaisePolicy.ringRaiseCarried(at, at + CallRaisePolicy.RING_CARRY_WINDOW_MS))
+        assertFalse(CallRaisePolicy.ringRaiseCarried(at, at + CallRaisePolicy.RING_CARRY_WINDOW_MS + 1))
+    }
+
+    @Test
+    fun `the log texts name the ring`() {
+        val episode = Episode(startedAtMs = start, lastRingAtMs = start)
+        assertEquals("the phone is ringing", CallRaisePolicy.describe(Action.RAISE, episode, false, false, ringing = true))
         assertEquals(
-            CoverVerdict.ALREADY_OPEN,
-            coverVerdict(userLeft = true, pipActive = true, episodeOpen = true)
+            "the phone is ringing, waiting for the answer",
+            CallRaisePolicy.describe(Action.WAIT, episode, false, false, ringing = true),
+        )
+        assertEquals(
+            "the phone stopped ringing and no call followed",
+            CallRaisePolicy.describe(Action.DONE, episode, false, false),
         )
     }
 
-    private val automaticTriggers = Trigger.values().filter {
-        it != Trigger.COVER && it != Trigger.CALL_RAISE && it != Trigger.AUTOMATION
-    }
-
     @Test
-    fun `an automatic raise waits behind a foreign cover`() {
-        automaticTriggers.forEach {
-            assertEquals(it.name, CoverVerdict.FOREIGN_COVER, coverVerdict(trigger = it, covered = true))
-        }
+    fun `a ring raises only on a lit unlocked screen`() {
+        assertTrue(CallRaisePolicy.ringScreenAllows(interactive = true, keyguardLocked = false))
+        assertFalse(CallRaisePolicy.ringScreenAllows(interactive = true, keyguardLocked = true))
+        assertFalse(CallRaisePolicy.ringScreenAllows(interactive = false, keyguardLocked = false))
+        assertFalse(CallRaisePolicy.ringScreenAllows(interactive = null, keyguardLocked = false))
+        assertFalse(CallRaisePolicy.ringScreenAllows(interactive = true, keyguardLocked = null))
+        val episode = Episode(startedAtMs = start, lastRingAtMs = start)
+        val now = start + FIRST_ATTEMPT_DELAY_MS
+        val barred = CallRaisePolicy.decide(now, episode, false, false, false, true, true, ringing = true, ringMayRaise = false)
+        assertEquals(Action.WAIT, barred)
+        assertEquals(
+            "the phone is ringing, the screen is off or locked",
+            CallRaisePolicy.describe(Action.WAIT, episode, false, false, ringing = true, ringMayRaise = false),
+        )
     }
-
-    @Test
-    fun `an automatic raise goes ahead with nothing in the way`() {
-        automaticTriggers.forEach {
-            assertEquals(it.name, CoverVerdict.OPEN, coverVerdict(trigger = it, covered = false))
-        }
-    }
-
-    @Test
-    fun `the call raise keeps its behaviour behind a foreign cover`() {
-        assertEquals(CoverVerdict.OPEN, coverVerdict(trigger = Trigger.CALL_RAISE, covered = true))
-        assertEquals(CoverVerdict.OPEN, coverVerdict(trigger = Trigger.AUTOMATION, covered = true))
-    }
-
-    @Test
-    fun `a settings pause under a foreign cover raises only for a Self Mode call`() {
-        val cover = foreignCover()
-        assertTrue(cover)
-        fun raises(session: Boolean, covered: Boolean, self: Boolean, callRaise: Boolean) =
-            SelfModeCallRaisePolicy.raisesAfterSettingsPause(session, covered, self, callRaise)
-        assertTrue(raises(session = true, covered = false, self = false, callRaise = false))
-        assertFalse(raises(session = true, covered = cover, self = false, callRaise = true))
-        assertFalse(raises(session = true, covered = cover, self = true, callRaise = false))
-        assertTrue(raises(session = true, covered = cover, self = true, callRaise = true))
-        for (covered in listOf(false, cover)) {
-            assertFalse(raises(session = false, covered = covered, self = true, callRaise = true))
-        }
-    }
-
-    @Test
-    fun `the call episode's own check ignores the cover fact`() {
-        assertEquals(CoverVerdict.OPEN, coverVerdict(covered = true))
-        assertEquals(CoverVerdict.USER_LEFT, coverVerdict(userLeft = true, covered = true))
-        assertEquals(CoverVerdict.ALREADY_OPEN, coverVerdict(episodeOpen = true, covered = true))
-    }
-
-    @Test
-    fun `only a pause no one explains is a foreign cover`() {
-        assertTrue(foreignCover())
-        assertFalse(foreignCover(userLeft = true))
-        assertFalse(foreignCover(interactive = false))
-        assertFalse(foreignCover(interactive = null))
-        assertFalse(foreignCover(keyguardLocked = true))
-        assertFalse(foreignCover(keyguardLocked = null))
-        assertFalse(foreignCover(pipOrMultiWindow = true))
-        assertFalse(foreignCover(finishing = true))
-        assertFalse(foreignCover(changingConfigurations = true))
-    }
-
-    @Test
-    fun `a reverse hold stops every raise, the call raise included`() {
-        Trigger.values().filter { it != Trigger.COVER }.forEach {
-            assertEquals(it.name, CoverVerdict.REVERSE, coverVerdict(trigger = it, reverseHeld = true))
-            assertEquals(it.name, CoverVerdict.REVERSE, coverVerdict(trigger = it, reverseHeld = true, covered = true))
-        }
-    }
-
-    @Test
-    fun `the call episode's own check ignores a reverse hold`() {
-        assertEquals(CoverVerdict.OPEN, coverVerdict(reverseHeld = true))
-        assertEquals(CoverVerdict.USER_LEFT, coverVerdict(userLeft = true, reverseHeld = true))
-        assertEquals(CoverVerdict.ALREADY_OPEN, coverVerdict(episodeOpen = true, reverseHeld = true))
-    }
-
-    private fun foreignCover(
-        userLeft: Boolean = false,
-        interactive: Boolean? = true,
-        keyguardLocked: Boolean? = false,
-        pipOrMultiWindow: Boolean = false,
-        finishing: Boolean = false,
-        changingConfigurations: Boolean = false,
-    ) = SelfModeCallRaisePolicy.isForeignCover(
-        userLeft, interactive, keyguardLocked, pipOrMultiWindow, finishing, changingConfigurations
-    )
-
-    private fun coverVerdict(
-        userLeft: Boolean = false,
-        selfMode: Boolean = true,
-        sessionConnected: Boolean = false,
-        pipActive: Boolean = false,
-        enabled: Boolean = true,
-        episodeOpen: Boolean = false,
-        trigger: Trigger = Trigger.COVER,
-        covered: Boolean = false,
-        reverseHeld: Boolean = false,
-    ): CoverVerdict = SelfModeCallRaisePolicy.coverVerdict(
-        userLeft = userLeft,
-        selfMode = selfMode,
-        sessionConnected = sessionConnected,
-        pipActive = pipActive,
-        enabled = enabled,
-        episodeOpen = episodeOpen,
-        trigger = trigger,
-        covered = covered,
-        reverseHeld = reverseHeld,
-    )
 }

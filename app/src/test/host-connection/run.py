@@ -184,6 +184,8 @@ class AapTransport(
  private val micSessions=MicSessions()
  private fun retireMicrophone(){micSessions.close(shutdown=true)}
  private fun resetMicrophone(){}
+ // Log only; LinkGapMonitorTest covers the quiet time it prints.
+ private fun logQuietBeforeEnd(){}
  private val focusCycleGainRunnable=Runnable{}
  private val unrepairedCheckRunnable=Runnable{}
  // Delayed callback execution is doubled; IdlePingTest exercises its real body and frames.

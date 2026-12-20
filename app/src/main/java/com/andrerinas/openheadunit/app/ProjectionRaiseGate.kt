@@ -4,9 +4,8 @@ import android.app.Activity
 import android.os.Build
 import android.os.SystemClock
 import com.andrerinas.openheadunit.App
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.CoverVerdict
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy.Trigger
+import com.andrerinas.openheadunit.app.ProjectionCoverPolicy.CoverVerdict
+import com.andrerinas.openheadunit.app.ProjectionCoverPolicy.Trigger
 import com.andrerinas.openheadunit.device.DeviceProfiles
 import com.andrerinas.openheadunit.device.DeviceSpecificHeadUnitSettings
 import com.andrerinas.openheadunit.device.ReverseCameraHold
@@ -16,7 +15,7 @@ import com.andrerinas.openheadunit.utils.ScreenPower
 
 /**
  * The one gate before every automatic start of our screens. It holds the cover fact: another app
- * covered one of our screens with no user leave. The rule itself is [SelfModeCallRaisePolicy].
+ * covered one of our screens with no user leave. The rule itself is [ProjectionCoverPolicy].
  */
 object ProjectionRaiseGate {
 
@@ -38,7 +37,7 @@ object ProjectionRaiseGate {
         val pipOrMultiWindow = App.isPiPActive ||
             (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
                 (activity.isInPictureInPictureMode || activity.isInMultiWindowMode))
-        return SelfModeCallRaisePolicy.isForeignCover(
+        return ProjectionCoverPolicy.isForeignCover(
             userLeft = userLeft,
             interactive = ScreenPower.isInteractive(activity),
             keyguardLocked = ScreenPower.isKeyguardLocked(activity),
@@ -65,13 +64,14 @@ object ProjectionRaiseGate {
             DeviceProfiles.isHackOn(DeviceSpecificHeadUnitSettings(it), TengshiReverseCameraHack.ID)
         } == true
         val reverseHeld = hold.holds(now) || hold.heldBeforeArm(configured, now)
-        val verdict = SelfModeCallRaisePolicy.coverVerdict(
+        val verdict = ProjectionCoverPolicy.coverVerdict(
             userLeft = false,
             selfMode = true,
             sessionConnected = true,
             pipActive = false,
             enabled = true,
             episodeOpen = false,
+            appExit = false,
             trigger = trigger,
             covered = coveredBy != null,
             reverseHeld = reverseHeld,

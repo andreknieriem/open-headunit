@@ -1,8 +1,8 @@
-package com.andrerinas.openheadunit.connection.bluetooth
+package com.andrerinas.openheadunit.phonecall
 
-import com.andrerinas.openheadunit.connection.bluetooth.HandsFreeHoldPolicy.Refusal
-import com.andrerinas.openheadunit.connection.bluetooth.HandsFreeHoldPolicy.Source
-import com.andrerinas.openheadunit.connection.bluetooth.HandsFreeHoldPolicy.Step
+import com.andrerinas.openheadunit.phonecall.HandsFreeHoldPolicy.Refusal
+import com.andrerinas.openheadunit.phonecall.HandsFreeHoldPolicy.Source
+import com.andrerinas.openheadunit.phonecall.HandsFreeHoldPolicy.Step
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeHandoffPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

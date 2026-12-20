@@ -24,8 +24,8 @@ object CallState {
     /**
      * A call is ringing but has not been answered.
      *
-     * Deliberately not part of [isCallActive]: the call screen takes over at answer, not at ring,
-     * so this only exists to let an episode open a moment early and wait for the mode to catch up.
+     * Deliberately not part of [isCallActive]: most call screens take over at answer, but some
+     * phones cover the projection at the ring, so a ring has its own single raise.
      */
     fun isCallStarting(audioMode: Int): Boolean = audioMode == AudioManager.MODE_RINGTONE
 }

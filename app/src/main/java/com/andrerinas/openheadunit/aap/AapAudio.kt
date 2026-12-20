@@ -198,7 +198,7 @@ internal class AapAudio(
     }
     private val playbackFocusListener = object : AudioManager.OnAudioFocusChangeListener {
         override fun onAudioFocusChange(change: Int) {
-            AppLog.i("AapAudio: playback audio focus changed: $change")
+            AppLog.i("AapAudio: playback audio focus changed: $change (audioMode=${currentAudioMode()})")
             if (change == AudioManager.AUDIOFOCUS_LOSS) {
                 postExternalAudioFocusLoss(change, fromProtocolListener = false)
             }
@@ -241,6 +241,9 @@ internal class AapAudio(
             onSystemAudioFocusLost()
         }
     }
+
+    /** The system audio mode (2 or 3 during a call), or -1 when it cannot be read. */
+    internal fun currentAudioMode(): Int = runCatching { audioManager.mode }.getOrDefault(-1)
 
     @Volatile
     private var holdingPlaybackFocus = false

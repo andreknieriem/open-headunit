@@ -1,8 +1,8 @@
-package com.andrerinas.openheadunit.connection.bluetooth.hzbhd
+package com.andrerinas.openheadunit.phonecall.hzbhd
 
-import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.DeviceAction
-import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.Failure
-import com.andrerinas.openheadunit.connection.bluetooth.hzbhd.HzbhdBtServicePolicy.Marker
+import com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtServicePolicy.DeviceAction
+import com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtServicePolicy.Failure
+import com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtServicePolicy.Marker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -106,13 +106,13 @@ class HzbhdBtServicePolicyTest {
     @Test
     fun `endActions covers the four combinations in reverse`() {
         assertEquals(emptyList<Pair<String, String>>(), names(HzbhdBtServicePolicy.endActions(false, false, phone)))
-        assertEquals(listOf("SET_AA_DEVICE" to ""), names(HzbhdBtServicePolicy.endActions(true, false, phone)))
+        assertEquals(listOf("CLEAR_AA_DEVICE" to phone), names(HzbhdBtServicePolicy.endActions(true, false, phone)))
         assertEquals(
             listOf("ENABLE_HFP" to phone, "CONN_HFP" to phone),
             names(HzbhdBtServicePolicy.endActions(false, true, phone))
         )
         assertEquals(
-            listOf("ENABLE_HFP" to phone, "CONN_HFP" to phone, "SET_AA_DEVICE" to ""),
+            listOf("ENABLE_HFP" to phone, "CONN_HFP" to phone, "CLEAR_AA_DEVICE" to phone),
             names(HzbhdBtServicePolicy.endActions(true, true, phone))
         )
     }
@@ -133,7 +133,9 @@ class HzbhdBtServicePolicyTest {
         assertFalse(HzbhdBtServicePolicy.mayTransmit(DeviceAction(HzbhdBtServicePolicy.PROBE_ACTION, "")))
         assertFalse(HzbhdBtServicePolicy.mayTransmit(DeviceAction("ENABLE_HFP", "")))
         assertFalse(HzbhdBtServicePolicy.mayTransmit(DeviceAction("ENABLE_HFP", "aa:bb:cc:dd:ee:01")))
-        assertTrue(HzbhdBtServicePolicy.mayTransmit(DeviceAction("SET_AA_DEVICE", "")))
+        assertFalse(HzbhdBtServicePolicy.mayTransmit(DeviceAction("SET_AA_DEVICE", "")))
+        assertFalse(HzbhdBtServicePolicy.mayTransmit(DeviceAction("CLEAR_AA_DEVICE", "")))
+        assertTrue(HzbhdBtServicePolicy.mayTransmit(DeviceAction("CLEAR_AA_DEVICE", phone)))
     }
 
     // marker and stale repair
@@ -181,6 +183,47 @@ class HzbhdBtServicePolicyTest {
     }
 
     @Test
+    fun `describeDescriptor names a descriptor, a null answer and a failed read`() {
+        assertEquals("com.x.IFoo", HzbhdBtServicePolicy.describeDescriptor("com.x.IFoo", null))
+        assertEquals("none", HzbhdBtServicePolicy.describeDescriptor(null, null))
+        assertEquals("no answer (DeadObjectException)", HzbhdBtServicePolicy.describeDescriptor(null, "DeadObjectException"))
+    }
+
+    @Test
+    fun `describeDescriptor cuts a long descriptor`() {
+        assertEquals(120, HzbhdBtServicePolicy.describeDescriptor("a".repeat(300), null).length)
+    }
+
+    @Test
+    fun `the verdict lists the routes read on any failure`() {
+        val routes = listOf("bindService" to "com.x.IFoo", "ServiceManager hzbhd_BtService" to "none")
+        val list = " (bindService=com.x.IFoo, ServiceManager hzbhd_BtService=none)"
+        assertEquals("hzbhd not used: the service has another interface$list",
+            HzbhdBtServicePolicy.verdict(Failure.DESCRIPTOR_MISMATCH, routes, false))
+        assertEquals("hzbhd not used: no phone to act on$list",
+            HzbhdBtServicePolicy.verdict(Failure.NO_TARGET, routes, false))
+        assertEquals("hzbhd not used: no hzbhd Bluetooth service answered",
+            HzbhdBtServicePolicy.verdict(Failure.NO_SERVICE, emptyList(), false))
+        assertEquals(list, HzbhdBtServicePolicy.routesText(routes))
+        assertEquals("", HzbhdBtServicePolicy.routesText(emptyList()))
+    }
+
+    @Test
+    fun `the verdict for success and for the silent hold`() {
+        assertEquals("hzbhd in use", HzbhdBtServicePolicy.verdict(null, listOf("a" to "b"), false))
+        assertEquals("hzbhd not used: no hzbhd Bluetooth service answered, silent hold on",
+            HzbhdBtServicePolicy.verdict(Failure.NO_SERVICE, emptyList(), true))
+    }
+
+    @Test
+    fun `settingsText names both settings`() {
+        assertEquals("stay in Android Auto during calls on, keep calls on the phone on", HzbhdBtServicePolicy.settingsText(true, true))
+        assertEquals("stay in Android Auto during calls on, keep calls on the phone off", HzbhdBtServicePolicy.settingsText(true, false))
+        assertEquals("stay in Android Auto during calls off, keep calls on the phone on", HzbhdBtServicePolicy.settingsText(false, true))
+        assertEquals("stay in Android Auto during calls off, keep calls on the phone off", HzbhdBtServicePolicy.settingsText(false, false))
+    }
+
+    @Test
     fun `markerFor reads which actions were sent`() {
         val sent = HzbhdBtServicePolicy.beginActions(true, true, phone)
         assertEquals(Marker(phone, bubble = true, hfp = true), HzbhdBtServicePolicy.markerFor(phone, sent))
@@ -191,7 +234,7 @@ class HzbhdBtServicePolicyTest {
     @Test
     fun `staleRepair sends ENABLE_HFP and clears the bubble, never CONN_HFP`() {
         assertEquals(
-            listOf("ENABLE_HFP" to phone, "SET_AA_DEVICE" to ""),
+            listOf("ENABLE_HFP" to phone, "CLEAR_AA_DEVICE" to phone),
             names(HzbhdBtServicePolicy.staleRepair(Marker(phone, bubble = true, hfp = true)))
         )
         assertEquals(
@@ -199,7 +242,7 @@ class HzbhdBtServicePolicyTest {
             names(HzbhdBtServicePolicy.staleRepair(Marker(phone, bubble = false, hfp = true)))
         )
         assertEquals(
-            listOf("SET_AA_DEVICE" to ""),
+            listOf("CLEAR_AA_DEVICE" to phone),
             names(HzbhdBtServicePolicy.staleRepair(Marker(phone, bubble = true, hfp = false)))
         )
         assertTrue(HzbhdBtServicePolicy.staleRepair(Marker(phone, bubble = false, hfp = false)).isEmpty())
@@ -240,8 +283,64 @@ class HzbhdBtServicePolicyTest {
         assertEquals(4, HzbhdBtServicePolicy.TRANSACTION_SEND_DEVICE_ACTION)
         assertNotNull(HzbhdBtServicePolicy.SERVICE_NAMES.firstOrNull { it == "hzbhd_BtService" })
         assertEquals(
-            setOf("SET_AA_DEVICE", "DISABLE_HFP", "DISCONN_HFP", "ENABLE_HFP", "CONN_HFP"),
+            setOf("SET_AA_DEVICE", "CLEAR_AA_DEVICE", "DISABLE_HFP", "DISCONN_HFP", "ENABLE_HFP", "CONN_HFP"),
             HzbhdBtServicePolicy.ALLOWED_ACTIONS
         )
+    }
+
+    // IBtService, the newer interface: numbered actions on transaction 8
+
+    @Test
+    fun `each descriptor picks its dialect and an unknown one picks none`() {
+        assertEquals(HzbhdBtServicePolicy.Dialect.NAMES, HzbhdBtServicePolicy.dialectOf("com.hzbhd.proxy.bluetooth.aidl.IBtManager"))
+        assertEquals(HzbhdBtServicePolicy.Dialect.NUMBERS, HzbhdBtServicePolicy.dialectOf("com.hzbhd.proxy.bluetooth.aidl.IBtService"))
+        assertNull(HzbhdBtServicePolicy.dialectOf("com.hzbhd.proxy.bluetooth.aidl.IBtOther"))
+        assertNull(HzbhdBtServicePolicy.dialectOf(null))
+    }
+
+    @Test
+    fun `the old interface still clears the Android Auto phone with an empty address`() {
+        assertEquals(DeviceAction("SET_AA_DEVICE", ""), HzbhdBtServicePolicy.named(DeviceAction("CLEAR_AA_DEVICE", phone)))
+        assertEquals(DeviceAction("SET_AA_DEVICE", phone), HzbhdBtServicePolicy.named(DeviceAction("SET_AA_DEVICE", phone)))
+        assertEquals(DeviceAction("DISABLE_HFP", phone), HzbhdBtServicePolicy.named(DeviceAction("DISABLE_HFP", phone)))
+    }
+
+    @Test
+    fun `the new interface sends only the bubble flag, as its DEVICE_ACTION number and an argument`() {
+        // useAndroidAutoHfp is 9 in BtConstants.DEVICE_ACTION of the 2024-07 B200 service.
+        assertEquals(9 to 1, HzbhdBtServicePolicy.numbered(DeviceAction("SET_AA_DEVICE", phone)))
+        assertEquals(9 to 0, HzbhdBtServicePolicy.numbered(DeviceAction("CLEAR_AA_DEVICE", phone)))
+        // Only the bubble flag can be read back, so hands-free actions never go out on unproven numbers.
+        for (name in listOf("DISABLE_HFP", "ENABLE_HFP", "DISCONN_HFP", "CONN_HFP", "CALL")) {
+            assertNull(name, HzbhdBtServicePolicy.numbered(DeviceAction(name, phone)))
+        }
+        assertEquals(8, HzbhdBtServicePolicy.TRANSACTION_V2_SEND_DEVICE_ACTION)
+    }
+
+    @Test
+    fun `on the new interface keep calls adds no vendor action and the silent hold keeps calls`() {
+        val numbers = HzbhdBtServicePolicy.Dialect.NUMBERS
+        assertEquals(listOf("SET_AA_DEVICE" to phone), names(HzbhdBtServicePolicy.beginActions(true, true, phone, numbers)))
+        assertTrue(HzbhdBtServicePolicy.beginActions(false, true, phone, numbers).isEmpty())
+        assertTrue(HzbhdBtServicePolicy.startHold(keepCalls = true, failure = null, dialect = numbers))
+        assertFalse(HzbhdBtServicePolicy.startHold(keepCalls = false, failure = null, dialect = numbers))
+        assertFalse(HzbhdBtServicePolicy.startHold(keepCalls = true, failure = null, dialect = HzbhdBtServicePolicy.Dialect.NAMES))
+    }
+
+    @Test
+    fun `the new interface passes the probe only when getBtAddress gives an address`() {
+        assertTrue(HzbhdBtServicePolicy.addressProbeVerdict("00:00:46:BE:89:8D").pass)
+        assertFalse(HzbhdBtServicePolicy.addressProbeVerdict(null).pass)
+        assertFalse(HzbhdBtServicePolicy.addressProbeVerdict("").pass)
+        assertFalse(HzbhdBtServicePolicy.addressProbeVerdict("[AA:BB]").pass)
+    }
+
+    @Test
+    fun `the Android Auto flag is bit 13 of a known device's status`() {
+        assertTrue(HzbhdBtServicePolicy.aaFlagSet(1 shl 13))
+        assertTrue(HzbhdBtServicePolicy.aaFlagSet((1 shl 13) or 0x41))
+        assertFalse(HzbhdBtServicePolicy.aaFlagSet(0x41))
+        // An unknown device answers -1, every bit set: that is no proof the flag took.
+        assertFalse(HzbhdBtServicePolicy.aaFlagSet(-1))
     }
 }

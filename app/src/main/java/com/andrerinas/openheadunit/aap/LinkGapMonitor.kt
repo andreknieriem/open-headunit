@@ -63,8 +63,9 @@ class LinkGapMonitor(
      * sentinel value of [lastMessageMs], because zero is a timestamp a monotonic clock can legally
      * produce and overloading it makes the very first interval of a session unmeasurable.
      */
-    private var started = false
-    private var lastMessageMs = 0L
+    // Volatile: the read path writes these, and quit() reads them from another thread.
+    @Volatile private var started = false
+    @Volatile private var lastMessageMs = 0L
     private var windowStartMs = 0L
     private var gapCount = 0
     private var deadMs = 0L
@@ -154,6 +155,12 @@ class LinkGapMonitor(
         if (silenceMs > 0) windowStartMs += silenceMs
         lastMessageMs = nowMs
     }
+
+    /**
+     * Time since the last message, or `null` if none arrived since [reset]. A [skipExpectedGap]
+     * moves the last-message stamp, so this counts from that call when it came later.
+     */
+    fun quietMs(nowMs: Long): Long? = if (started) nowMs - lastMessageMs else null
 
     fun reset() {
         started = false

@@ -124,6 +124,9 @@ class WppTcpServer(
         /** How often the exchange services its timers. Matches the Bluetooth path. */
         private const val TICK_MS = 250L
 
+        /** The phone drops a channel it read nothing from for 10 s, and dials again at once. */
+        private const val KEEPALIVE_MS = 4_000L
+
         /** How long a dial waits for our credentials to be read. Inside the phone's 10 s read limit. */
         private const val ADMISSION_WAIT_MS = 8_000L
 
@@ -612,11 +615,9 @@ class WppTcpServer(
     /**
      * Holds the control channel open once the handshake is done, answering the phone's pings.
      *
-     * WPP pings are the phone's to send: Android Auto's own dispatcher lists WifiPingRequest among
-     * the messages it does not expect to receive, so we answer pings and never open with one. 17.5
-     * sends none over TCP and drops the channel about ten seconds after the exchange, which costs
-     * nothing because projection has its own connection; we hold it anyway, because a build that
-     * does ping counts the answers as a health check and reads our closing as a failure.
+     * A phone that answered -8 never pings, so silence here makes it dial again every 10 s for the
+     * whole session. An unasked ping response stops that: the phone only counts it. A ping request
+     * is a message it does not expect, and a version request would restart its setup.
      */
     private suspend fun holdOpen(
         output: OutputStream,
@@ -625,13 +626,22 @@ class WppTcpServer(
     ) {
         AppLog.i("WppTcpServer: holding the control channel open for the session")
         var pings = 0
+        var lastSentAt = elapsedRealtime()
+        var keepalives = 0
         while (isCurrentRun(generation) && callbacks.projectionSessionUp()) {
             val result = inbound.tryReceive()
             val msg = result.getOrNull()
             if (msg == null) {
                 if (result.isClosed) {
-                    AppLog.i("WppTcpServer: the phone closed the control channel after $pings pings")
+                    AppLog.i("WppTcpServer: the phone closed the control channel after $pings pings and $keepalives keepalives")
                     return
+                }
+                if (elapsedRealtime() - lastSentAt >= KEEPALIVE_MS) {
+                    val alive = Wireless.WifiPingResponse.newBuilder().setTimestamp(System.currentTimeMillis()).build()
+                    output.write(WppFraming.encodeFrame(alive.toByteArray(), WppMessageType.PING_RESPONSE))
+                    output.flush()
+                    lastSentAt = elapsedRealtime()
+                    keepalives++
                 }
                 delay(TICK_MS)
                 continue
@@ -641,11 +651,12 @@ class WppTcpServer(
                 // Quietly: one line per ping for the length of a drive is not worth reading.
                 output.write(WppFraming.encodeFrame(msg.payload, WppMessageType.PING_RESPONSE))
                 output.flush()
+                lastSentAt = elapsedRealtime()
             } else {
                 AppLog.i("WppTcpServer: [RX] Type ${msg.type} after the handshake (${msg.payload.size} bytes)")
             }
         }
-        AppLog.i("WppTcpServer: the session ended; closing the control channel after $pings pings")
+        AppLog.i("WppTcpServer: the session ended; closing the control channel after $pings pings and $keepalives keepalives")
     }
 
     /** The exception and everything under it, so one log line carries the whole chain. */

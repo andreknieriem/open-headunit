@@ -22,6 +22,20 @@ object StationScanCadencePolicy {
     const val MAX_PLACED = 10
 
     /**
+     * Snapshot of Android scan sources observed on this unit when a scan summary is emitted.
+     *
+     * Because `LogExporter` only captures this app's process, Google Play Services `WifiScanner`
+     * requests never appear in reporter logs. Including these flags lets one line distinguish
+     * framework auto-join scans from Google Location Accuracy (`NETWORK_PROVIDER`) or background
+     * Wi-Fi scanning.
+     */
+    data class ScanSourceContext(
+        val networkLocationEnabled: Boolean? = null,
+        val wifiScanAlwaysAvailable: Boolean? = null,
+        val scanControlActive: Boolean? = null
+    )
+
+    /**
      * One line about the scans in this window, or null when there were none.
      *
      * @param scanTimesMs when each scan result landed, oldest first; the last is the one that
@@ -30,11 +44,13 @@ object StationScanCadencePolicy {
      * @param station what the bring-up did to this unit's own association. A disconnected station
      *   is the state that scans, so a cadence read without it attributes nothing; the deciding
      *   lines rotate out of a head unit's buffer long before a stutter is noticed.
+     * @param sources observed Android scan-source flags, or all-null to omit the clause
      */
     fun summarise(
         scanTimesMs: List<Long>,
         windowMs: Long,
-        station: StationStandDownOutcome = StationStandDownOutcome.UNKNOWN
+        station: StationStandDownOutcome = StationStandDownOutcome.UNKNOWN,
+        sources: ScanSourceContext = ScanSourceContext()
     ): String? {
         if (scanTimesMs.isEmpty()) return null
 
@@ -49,8 +65,27 @@ object StationScanCadencePolicy {
             }
         }
         val whose = station.scanClause?.let { " $it" } ?: ""
+        val sourceNotes = sourceClause(sources)?.let { " $it" } ?: ""
         return "station scans: ${scanTimesMs.size} in ${windowMs}ms, $cadence. Each one takes the " +
-            "radio off the group's channel.$whose"
+            "radio off the group's channel.$whose$sourceNotes"
+    }
+
+    internal fun sourceClause(sources: ScanSourceContext): String? {
+        val parts = mutableListOf<String>()
+        val active = mutableListOf<String>()
+        if (sources.networkLocationEnabled == true) active.add("network location")
+        if (sources.wifiScanAlwaysAvailable == true) active.add("Wi-Fi scanning")
+        when {
+            active.isNotEmpty() -> parts.add("Active scan sources: ${active.joinToString(", ")}.")
+            sources.networkLocationEnabled == false && sources.wifiScanAlwaysAvailable == false ->
+                parts.add("Network location and Wi-Fi scanning are off.")
+            sources.networkLocationEnabled == false -> parts.add("Network location is off.")
+            sources.wifiScanAlwaysAvailable == false -> parts.add("Wi-Fi scanning is off.")
+        }
+        if (sources.scanControlActive == true) {
+            parts.add("Shizuku scan control is active.")
+        }
+        return parts.takeIf { it.isNotEmpty() }?.joinToString(" ")
     }
 
     // Only the line's own scan carries a log timestamp; a stutter is matched to the others by these.

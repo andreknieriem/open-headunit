@@ -99,4 +99,79 @@ class StationScanCadencePolicyTest {
             assertTrue(outcome.name, outcome.token.isNotBlank())
         }
     }
+
+    @Test
+    fun `active network location and Wi-Fi scanning are reported alongside Shizuku scan control`() {
+        val line = StationScanCadencePolicy.summarise(
+            listOf(0L, 120_000L),
+            120_000L,
+            StationStandDownOutcome.NOT_JOINED,
+            StationScanCadencePolicy.ScanSourceContext(
+                networkLocationEnabled = true,
+                wifiScanAlwaysAvailable = true,
+                scanControlActive = true
+            )
+        )!!
+        assertTrue(line, line.contains("Active scan sources: network location, Wi-Fi scanning."))
+        assertTrue(line, line.contains("Shizuku scan control is active."))
+    }
+
+    @Test
+    fun `single active scan source names only the active one`() {
+        val networkOnly = StationScanCadencePolicy.summarise(
+            listOf(0L, 120_000L),
+            120_000L,
+            sources = StationScanCadencePolicy.ScanSourceContext(
+                networkLocationEnabled = true,
+                wifiScanAlwaysAvailable = false,
+                scanControlActive = false
+            )
+        )!!
+        assertTrue(networkOnly, networkOnly.contains("Active scan sources: network location."))
+        assertTrue(networkOnly, !networkOnly.contains("Wi-Fi scanning"))
+        assertTrue(networkOnly, !networkOnly.contains("Shizuku scan control"))
+
+        val scanAlwaysOnly = StationScanCadencePolicy.summarise(
+            listOf(0L, 120_000L),
+            120_000L,
+            sources = StationScanCadencePolicy.ScanSourceContext(
+                networkLocationEnabled = false,
+                wifiScanAlwaysAvailable = true
+            )
+        )!!
+        assertTrue(scanAlwaysOnly, scanAlwaysOnly.contains("Active scan sources: Wi-Fi scanning."))
+        assertTrue(scanAlwaysOnly, !scanAlwaysOnly.contains("network location"))
+    }
+
+    @Test
+    fun `both scan sources explicitly off are reported so reports rule them out`() {
+        val line = StationScanCadencePolicy.summarise(
+            listOf(0L, 60_000L),
+            60_000L,
+            sources = StationScanCadencePolicy.ScanSourceContext(
+                networkLocationEnabled = false,
+                wifiScanAlwaysAvailable = false,
+                scanControlActive = true
+            )
+        )!!
+        assertTrue(line, line.contains("Network location and Wi-Fi scanning are off."))
+        assertTrue(line, line.contains("Shizuku scan control is active."))
+    }
+
+    @Test
+    fun `partial off observation names only the observed source`() {
+        val networkOff = StationScanCadencePolicy.sourceClause(
+            StationScanCadencePolicy.ScanSourceContext(networkLocationEnabled = false)
+        )
+        assertEquals("Network location is off.", networkOff)
+
+        val scanOff = StationScanCadencePolicy.sourceClause(
+            StationScanCadencePolicy.ScanSourceContext(wifiScanAlwaysAvailable = false)
+        )
+        assertEquals("Wi-Fi scanning is off.", scanOff)
+
+        assertNull(
+            StationScanCadencePolicy.sourceClause(StationScanCadencePolicy.ScanSourceContext())
+        )
+    }
 }

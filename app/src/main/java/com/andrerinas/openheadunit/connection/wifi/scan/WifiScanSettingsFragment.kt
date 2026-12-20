@@ -44,6 +44,8 @@ class WifiScanSettingsFragment : Fragment() {
     private lateinit var restoreAdb: MaterialButton
     private lateinit var permissionHelp: TextView
     private lateinit var details: TextView
+    private lateinit var locationDetails: TextView
+    private lateinit var locationSettings: MaterialButton
     private lateinit var fytDetails: TextView
     private lateinit var manager: MaterialButton
     private lateinit var developerSettings: MaterialButton
@@ -210,6 +212,12 @@ class WifiScanSettingsFragment : Fragment() {
         }
         // Only Android 8–12 Hotspot needs regular Wi-Fi turned off; newer versions never need this.
         wifiSettings = button(R.string.wifi_scan_wifi_settings, outlined = true) { open(Intent(Settings.ACTION_WIFI_SETTINGS)) }
+        section(R.string.wifi_scan_section_location)
+        text(R.string.wifi_scan_location_help)
+        locationDetails = text(R.string.wifi_scan_detail_network_location_unknown)
+        locationSettings = button(R.string.wifi_scan_location_settings, outlined = true) {
+            open(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+        }
         button(R.string.wifi_scan_done, outlined = true) { findNavController().navigateUp() }
         return ScrollView(context).apply { setBackgroundColor(surface); addView(layout) }
     }
@@ -297,6 +305,7 @@ class WifiScanSettingsFragment : Fragment() {
             getString(if (usbDebugging) R.string.wifi_scan_detail_debugging_on else R.string.wifi_scan_detail_debugging_off)
         ).joinToString("\n")
         if (details.text.toString() != detailText) details.text = detailText
+        renderLocationGuidance()
         val fytText = listOf(getString(actions.fytDetail),
             getString(if (ownedAdb) R.string.wifi_scan_fyt_adb_owned else R.string.wifi_scan_fyt_adb_unowned)).joinToString("\n")
         if (fytDetails.text.toString() != fytText) fytDetails.text = fytText
@@ -310,11 +319,48 @@ class WifiScanSettingsFragment : Fragment() {
         permission.isEnabled = actions.permissionEnabled
         retry.isEnabled = actions.retryEnabled
         wifiSettings.isEnabled = !changing
+        locationSettings.isEnabled = !changing
         restoreAdb.isEnabled = !changing && ownedAdb
         systemRestore.isEnabled = !changing && state == WifiScanControl.State.RECOVERY &&
             WifiScanControl.canRestoreWithoutShizuku()
         fyt.isEnabled = actions.fytEnabled
     }
+    private fun renderLocationGuidance() {
+        val observed = ScanSourceProbe.read(requireContext())
+        val status = ScanLocationGuidancePolicy.assess(
+            observed.networkLocationEnabled,
+            observed.wifiScanAlwaysAvailable
+        )
+        val lines = mutableListOf(
+            getString(
+                when (observed.networkLocationEnabled) {
+                    true -> R.string.wifi_scan_detail_network_location_on
+                    false -> R.string.wifi_scan_detail_network_location_off
+                    null -> R.string.wifi_scan_detail_network_location_unknown
+                }
+            ),
+            getString(
+                when (observed.wifiScanAlwaysAvailable) {
+                    true -> R.string.wifi_scan_detail_scan_always_on
+                    false -> R.string.wifi_scan_detail_scan_always_off
+                    null -> R.string.wifi_scan_detail_scan_always_unknown
+                }
+            )
+        )
+        val guidanceRes = when (status) {
+            ScanLocationGuidancePolicy.Status.NETWORK_LOCATION_ON ->
+                R.string.wifi_scan_location_guidance_network_on
+            ScanLocationGuidancePolicy.Status.SCAN_ALWAYS_ONLY ->
+                R.string.wifi_scan_location_guidance_scan_always_only
+            ScanLocationGuidancePolicy.Status.QUIET ->
+                R.string.wifi_scan_location_guidance_quiet
+            ScanLocationGuidancePolicy.Status.UNKNOWN -> null
+        }
+        if (guidanceRes != null) lines.add(getString(guidanceRes))
+        val text = lines.joinToString("\n")
+        if (locationDetails.text.toString() != text) locationDetails.text = text
+    }
+
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun showHelp() {
         MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.wifi_scan_help)

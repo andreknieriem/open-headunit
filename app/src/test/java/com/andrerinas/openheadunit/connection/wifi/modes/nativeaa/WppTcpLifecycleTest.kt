@@ -77,7 +77,7 @@ class WppTcpLifecycleTest {
         `when`(callbacks.credentials()).thenReturn(NativeNetworkCredentials("DIRECT-AA", "12345678", "192.168.49.1", "02:11:22:33:44:55", GroupIdentityStability.RENAMED))
         `when`(callbacks.projectionSessionUp()).thenAnswer { projecting.get() }
         val owner = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        val server = WppTcpServer(mock(Context::class.java), owner, callbacks)
+        val server = WppTcpServer(mock(Context::class.java), owner, callbacks, elapsedRealtime = { 0L })
         WppTcpServer::class.java.getDeclaredField("running").apply {
             isAccessible = true
             setBoolean(server, true)

@@ -124,6 +124,9 @@ class WppTcpServer(
         /** How often the exchange services its timers. Matches the Bluetooth path. */
         private const val TICK_MS = 250L
 
+        /** How long a dial waits for our credentials to be read. Inside the phone's 10 s read limit. */
+        private const val ADMISSION_WAIT_MS = 8_000L
+
         /**
          * How long to wait for this head unit's own credentials before giving up.
          *
@@ -289,8 +292,21 @@ class WppTcpServer(
             // unsafe to be remembered by. Serving it hands out a name the next create replaces,
             // which it then retries instead of falling back to Bluetooth - fifteen minutes of it,
             // measured. See [WppTcpServePolicy].
-            // Read once: the exchange below is held to the network admitted here.
-            val admitted = callbacks.credentials()
+            // Credentials we have not read yet are our own state: a rejection would make the phone
+            // forget a good endpoint, where a close only makes it dial again.
+            // The value that ends the wait is the one the exchange below is held to.
+            val dialledAt = elapsedRealtime()
+            var read = callbacks.credentials()
+            while (read == null && !callbacks.projectionSessionUp() && isCurrentRun(generation) &&
+                elapsedRealtime() - dialledAt < ADMISSION_WAIT_MS) {
+                delay(TICK_MS)
+                read = callbacks.credentials()
+            }
+            val admitted = read
+            if (admitted == null && !callbacks.projectionSessionUp()) {
+                AppLog.i("WppTcpServer: our credentials are not read yet; closing this dial without a rejection")
+                return@withContext
+            }
             val identity = admitted?.identity ?: GroupIdentityStability.UNPROVEN
             val decision = WppEndpointPolicy.decide(
                 callbacks.strategy(), listeningPort, identity

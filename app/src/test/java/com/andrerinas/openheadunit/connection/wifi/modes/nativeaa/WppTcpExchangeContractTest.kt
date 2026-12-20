@@ -148,6 +148,26 @@ class WppTcpExchangeContractTest {
             WppTcpServer.PORT, Wireless.WifiVersionRequest.parseFrom(version).wppInfo.port)
     }
 
+    @Test fun `a dial before our credentials are read waits for them and is not rejected`() = runBlocking {
+        published.set(null)
+        server.start()
+        val phone = dial()
+        assertNull("nothing may go out yet", phone.frames.poll(700, TimeUnit.MILLISECONDS))
+        published.set(stable)
+        phone.expect(WppMessageType.VERSION_REQUEST)
+        Unit
+    }
+
+    @Test fun `a dial whose credentials never come is closed so the phone keeps the endpoint`() = runBlocking {
+        published.set(null)
+        server.start()
+        val phone = dial()
+        assertNull("nothing may go out yet", phone.frames.poll(700, TimeUnit.MILLISECONDS))
+        // Inside the phone's 10 s read limit.
+        clock.addAndGet(9_000)
+        phone.expectClosedWithout(WppMessageType.CONNECTION_REJECTION)
+    }
+
     @Test fun `an incomplete network after Type 1 ends the whole exchange and frees the peer`() = runBlocking {
         server.start()
         val phone = dial()

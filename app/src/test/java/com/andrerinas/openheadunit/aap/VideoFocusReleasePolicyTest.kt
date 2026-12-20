@@ -44,6 +44,13 @@ class VideoFocusReleasePolicyTest {
     }
 
     @Test
+    fun `an intentional exit or move to home releases even right after a touch`() {
+        // Tapping Exit inside Android Auto sends a forwarded touch right before minimizeToHome or
+        // returnToAppHome tears down the surface; it is not the phone keyboard.
+        assertTrue(release(userMovedToHome = true))
+    }
+
+    @Test
     fun `the touch window is inclusive at its edge`() {
         val start = 10_000L
         assertTrue(VideoFocusReleasePolicy.coverFollowsTouch(start, start + TOUCH_WINDOW_MS))
@@ -61,11 +68,13 @@ class VideoFocusReleasePolicyTest {
         activityEnding: Boolean = false,
         pipActive: Boolean = false,
         focusCycleInFlight: Boolean = false,
+        userMovedToHome: Boolean = false,
     ): Boolean = VideoFocusReleasePolicy.shouldReleaseOnSurfaceLost(
         coverFollowsTouch = coverFollowsTouch,
         sessionConnected = sessionConnected,
         activityEnding = activityEnding,
         pipActive = pipActive,
         focusCycleInFlight = focusCycleInFlight,
+        userMovedToHome = userMovedToHome,
     )
 }

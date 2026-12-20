@@ -3023,6 +3023,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                 activityEnding = isFinishing || isChangingConfigurations,
                 pipActive = App.isPiPActive,
                 focusCycleInFlight = focusCycleGainPending,
+                userMovedToHome = userMovedToHome,
             )
         ) {
             commManager.send(VideoFocusEvent(gain = false, unsolicited = false))

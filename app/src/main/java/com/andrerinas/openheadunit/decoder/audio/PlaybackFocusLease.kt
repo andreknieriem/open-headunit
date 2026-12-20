@@ -29,10 +29,13 @@ internal class PlaybackFocusLease {
         pending = null; ready = false
         return revision
     }
-    @Synchronized fun activity(channel: Int, owner: Any, nowMs: Long): Request? {
+    @Synchronized fun activity(
+        channel: Int, owner: Any, nowMs: Long, forceAcquire: Boolean = false
+    ): Request? {
         if (closed || owners[channel] !== owner) return null
         active[channel] = Activity(owner, ++revision)
-        if (ready || pending != null) return null
+        if (pending != null || (!forceAcquire && ready)) return null
+        ready = false
         return Request(revision, nowMs).also { pending = it }
     }
     @Synchronized fun accepts(request: Request): Boolean = !closed && pending == request

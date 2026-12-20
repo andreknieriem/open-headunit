@@ -91,4 +91,15 @@ class PlaybackFocusLeaseTest {
         assertTrue(lease.canRender(1))
         assertTrue(lease.release(4, lease.snapshot().getValue(4)))
     }
+
+    @Test fun `forceAcquire requests focus again while ordinary packet activity stays quiet`() {
+        val lease = lease()
+        assertTrue(lease.complete(lease.activity(4, 0)!!))
+        assertNull(lease.activity(4, owner, 10, forceAcquire = false))
+        val reacquire = lease.activity(5, owner, 20, forceAcquire = true)
+        assertNotNull(reacquire)
+        assertFalse(lease.canRender(20))
+        assertTrue(lease.complete(reacquire!!))
+        assertTrue(lease.canRender(21))
+    }
 }

@@ -138,4 +138,30 @@ object PlaybackFocusPolicy {
         leased.any { (channel, activity) -> mayDrain(channel, activity.owner) } -> DRAIN_POLL_MS
         else -> OPEN_INPUT_POLL_MS
     }
+
+    /**
+     * Whether a system audio-focus callback means another media source (for example the car's
+     * native FM radio) took permanent focus and we should forward an unsolicited `STATE_LOSS` to
+     * the phone.
+     *
+     * Only permanent `AUDIOFOCUS_LOSS` (-1) qualifies: transient losses (-2, -3) pause or duck
+     * briefly without tearing down AA media. Static mode, Self Mode, disabled sinks, and callbacks
+     * for focus we no longer hold (including self-eviction when the protocol path takes permanent
+     * `GAIN`) are ignored.
+     */
+    fun shouldNotifyFocusLoss(
+        focusChange: Int,
+        staticAudioFocus: Boolean,
+        audioSinkEnabled: Boolean,
+        isLoopbackSession: Boolean,
+        heldFocus: Boolean
+    ): Boolean =
+        focusChange == SYSTEM_AUDIOFOCUS_LOSS &&
+            !staticAudioFocus &&
+            audioSinkEnabled &&
+            !isLoopbackSession &&
+            heldFocus
+
+    /** Mirrors [android.media.AudioManager.AUDIOFOCUS_LOSS] without an Android import. */
+    private const val SYSTEM_AUDIOFOCUS_LOSS = -1
 }

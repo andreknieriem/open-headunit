@@ -98,4 +98,21 @@ class CarPlayBoxPolicyTest {
         assertEquals("1314:1521", CarPlayBoxPolicy.label(0x1314, 0x1521))
         assertEquals("0abc:00ef", CarPlayBoxPolicy.label(0x0ABC, 0x00EF))
     }
+
+    @Test
+    fun `a tap on a box row raises a live screen, starts a closed box, and never asks for the Android Auto switch`() {
+        assertEquals(CarPlayBoxPolicy.RowTap.RaiseScreen, CarPlayBoxPolicy.rowTap(enabled = true, boxSessionLive = true))
+        assertEquals(CarPlayBoxPolicy.RowTap.RaiseScreen, CarPlayBoxPolicy.rowTap(enabled = false, boxSessionLive = true))
+        assertEquals(CarPlayBoxPolicy.RowTap.Start, CarPlayBoxPolicy.rowTap(enabled = true, boxSessionLive = false))
+        assertEquals(CarPlayBoxPolicy.RowTap.SettingOff, CarPlayBoxPolicy.rowTap(enabled = false, boxSessionLive = false))
+    }
+
+    @Test
+    fun `a user tap opens the box after a user exit, an automatic attach does not`() {
+        assertEquals(Attach.UserExited, CarPlayBoxPolicy.attach(true, true, false, true, false, true))
+        assertEquals(Attach.Open, CarPlayBoxPolicy.attach(true, true, false, true, false, true, userRequested = true))
+        assertEquals(Attach.AlreadyLive, CarPlayBoxPolicy.attach(true, true, true, true, false, true, userRequested = true))
+        assertEquals(Attach.RefusedAaLive, CarPlayBoxPolicy.attach(true, true, false, true, true, true, userRequested = true))
+        assertEquals(Attach.Disabled, CarPlayBoxPolicy.attach(true, false, false, true, false, true, userRequested = true))
+    }
 }

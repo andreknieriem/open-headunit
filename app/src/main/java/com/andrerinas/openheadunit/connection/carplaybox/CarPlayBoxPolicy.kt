@@ -42,14 +42,24 @@ object CarPlayBoxPolicy {
         boxUserExited: Boolean,
         aaSessionLive: Boolean,
         hasPermission: Boolean,
+        userRequested: Boolean = false,
     ): Attach = when {
         !isBox -> Attach.NotABox
         !enabled -> Attach.Disabled
         boxSessionLive -> Attach.AlreadyLive
-        boxUserExited -> Attach.UserExited
+        boxUserExited && !userRequested -> Attach.UserExited
         aaSessionLive -> Attach.RefusedAaLive
         !hasPermission -> Attach.AskPermission
         else -> Attach.Open
+    }
+
+    enum class RowTap { RaiseScreen, Start, SettingOff }
+
+    /** What a tap on a box row in the USB list does. It never asks for the Android Auto switch. */
+    fun rowTap(enabled: Boolean, boxSessionLive: Boolean): RowTap = when {
+        boxSessionLive -> RowTap.RaiseScreen
+        !enabled -> RowTap.SettingOff
+        else -> RowTap.Start
     }
 
     /** The box id the CarPlayBox log lines carry, as `1314:1520`. */

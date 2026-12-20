@@ -294,6 +294,14 @@ class AapService : Service() {
     /** The one CarPlay box session this service runs; stopped in [onDestroy]. */
     val carPlayBoxManager: CarPlayBoxManager get() = carPlayBoxLazy.value
 
+    /** The box manager if one was made, without making it: for a path that only asks whether a session is live. */
+    val carPlayBoxManagerIfMade: CarPlayBoxManager? get() = if (carPlayBoxLazy.isInitialized()) carPlayBoxLazy.value else null
+
+    /** Opens a box the user tapped in the USB list. The exit latch does not stop it. */
+    fun openCarPlayBoxByUser(device: android.hardware.usb.UsbDevice) {
+        usbLauncherManager.handleCarPlayBox(device, userRequested = true)
+    }
+
     private val carPlayNativeLazy = lazy {
         CarPlayNativeWiring.manager(
             this,

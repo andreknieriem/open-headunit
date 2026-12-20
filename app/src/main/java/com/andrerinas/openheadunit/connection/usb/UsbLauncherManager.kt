@@ -728,7 +728,7 @@ class UsbLauncherManager(val service: AapService) {
      * Opens, asks for or refuses a CarPlay box. False when [device] is not a box, or the setting
      * is off and the device falls through to the Android Auto rules.
      */
-    internal fun handleCarPlayBox(device: UsbDevice): Boolean {
+    internal fun handleCarPlayBox(device: UsbDevice, userRequested: Boolean = false): Boolean {
         if (!CarPlayBoxPolicy.isBox(UsbDeviceCompat.describe(device))) return false
         val settings = App.provide(service).settings
         val id = CarPlayBoxPolicy.label(device.vendorId, device.productId)
@@ -744,6 +744,7 @@ class UsbLauncherManager(val service: AapService) {
             aaSessionLive = commManager.isConnected ||
                 commManager.connectionState.value is CommManager.ConnectionState.Connecting,
             hasPermission = usbManager.hasPermission(device),
+            userRequested = userRequested,
         )
         when (verdict) {
             CarPlayBoxPolicy.Attach.NotABox, CarPlayBoxPolicy.Attach.Disabled -> return false

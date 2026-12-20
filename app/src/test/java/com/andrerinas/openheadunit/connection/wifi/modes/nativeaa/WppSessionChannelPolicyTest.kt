@@ -34,26 +34,27 @@ class WppSessionChannelPolicyTest {
             stationFrequencyMhz = 2447,
             associated = false,
         )
-        assertEquals(WppSessionChannel.Measured(WppSessionChannelPolicy.FALLBACK_CHANNEL_MHZ), channel)
+        assertTrue(channel is WppSessionChannel.Unavailable)
     }
 
     @Test
-    fun `nothing readable falls back to a 2_4 GHz channel every device accepts`() {
+    fun `nothing readable means no channel rather than a guess`() {
         val channel = WppSessionChannelPolicy.resolve(
             groupFrequencyMhz = 0,
             stationFrequencyMhz = 0,
             associated = false,
         )
-        assertEquals(WppSessionChannel.Measured(WppSessionChannelPolicy.FALLBACK_CHANNEL_MHZ), channel)
+        assertTrue(channel is WppSessionChannel.Unavailable)
+        assertTrue((channel as WppSessionChannel.Unavailable).reason.contains("cannot name"))
     }
 
     @Test
-    fun `a value that describes no real channel falls back to 2412 MHz`() {
+    fun `a value that describes no real channel is never resolved`() {
         for (bogus in listOf(-1, 2399, 2501, 5000, 6000)) {
             val group = WppSessionChannelPolicy.resolve(bogus, 0, false)
-            assertEquals("group $bogus", WppSessionChannel.Measured(WppSessionChannelPolicy.FALLBACK_CHANNEL_MHZ), group)
+            assertTrue("group $bogus", group is WppSessionChannel.Unavailable)
             val station = WppSessionChannelPolicy.resolve(0, bogus, true)
-            assertEquals("station $bogus", WppSessionChannel.Measured(WppSessionChannelPolicy.FALLBACK_CHANNEL_MHZ), station)
+            assertTrue("station $bogus", station is WppSessionChannel.Unavailable)
         }
     }
 

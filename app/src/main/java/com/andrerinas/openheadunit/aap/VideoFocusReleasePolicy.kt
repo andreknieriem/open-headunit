@@ -45,6 +45,10 @@ object VideoFocusReleasePolicy {
      * @param pipActive whether picture-in-picture owns the screen, where being covered is the point.
      * @param focusCycleInFlight whether a keyframe cycle already has focus released. Withholding
      *   here would change nothing and the cycle owns the regain.
+     * @param userMovedToHome whether this app itself moved the projection to Home (for example
+     *   via Android Auto's Exit action or a Home/minimize command). Tapping Exit inside Android
+     *   Auto falls within [TOUCH_WINDOW_MS], so without this signal it is mistaken for a keyboard
+     *   cover and leaves the return to the slow warm-relaunch cycle.
      */
     fun shouldReleaseOnSurfaceLost(
         coverFollowsTouch: Boolean,
@@ -52,9 +56,11 @@ object VideoFocusReleasePolicy {
         activityEnding: Boolean,
         pipActive: Boolean,
         focusCycleInFlight: Boolean,
+        userMovedToHome: Boolean = false,
     ): Boolean {
         if (!coverFollowsTouch) return true
         if (!sessionConnected || activityEnding || pipActive || focusCycleInFlight) return true
+        if (userMovedToHome) return true
         return false
     }
 }

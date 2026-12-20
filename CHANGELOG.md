@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.3 (unreleased)
+- Calls: support the newer `hzbhd` vendor Bluetooth call interface, keep radio cycling off `hzbhd` units, prevent an intentional app exit from being undone during a call, and bring Open Headunit back to the foreground on incoming ringing calls in Self Mode (#1429, fixes #1491), thanks to @o-jcardenass
 - Native AA: restore the fast WPP-over-TCP endpoint in hotspot mode and on pre-Android 10 Wi-Fi Direct units without a station link by falling back to 2412 MHz (2.4 GHz channel 1) when no group/station frequency is readable (#1486, refs #1476), thanks to @benzntech
 - Video: release video focus (`VIDEO_FOCUS_NATIVE`) cleanly when minimizing or exiting projection to the OEM launcher / app Home (`userMovedToHome`), instead of mistaking the Exit tap on `SurfaceView` for a phone-keyboard pop-up (#1490), thanks to @savaha
 - Wireless & Diagnostics: surface Google Location Accuracy (`NETWORK_PROVIDER`) background Wi-Fi scan diagnostics and guidance in Wi-Fi scan settings & logs (#1489), thanks to @savaha

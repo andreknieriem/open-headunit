@@ -63,6 +63,10 @@ class CarPlayBoxManager(
     /** Incremented when the user taps the OEM "Return to Car" icon inside CarPlay on the dongle. */
     val hostUiRequests: StateFlow<Int> get() = hostUiRequestsFlow
 
+    private val screenRaisesFlow = MutableStateFlow(0)
+    /** Incremented when the phone comes back after its unplug closed the screen. A new value means: open the screen. */
+    val screenRaises: StateFlow<Int> get() = screenRaisesFlow
+
     override val isLive: Boolean get() = live
 
     /** Set by a user exit; only [onBoxDetached] clears it, so the box is not reopened until it leaves the bus. */
@@ -302,6 +306,11 @@ class CarPlayBoxManager(
             Action.RequestHostUi -> {
                 AppLog.i("CarPlayBox: box requested host UI (OEM icon tapped)")
                 hostUiRequestsFlow.value = hostUiRequestsFlow.value + 1
+            }
+            Action.RaiseScreen -> screenRaisesFlow.value = screenRaisesFlow.value + 1
+            Action.ClearPicture -> {
+                lastVideoSize = null
+                videoSizeFlow.value = null
             }
             is Action.End -> stop(action.reason)
             is Action.Log -> AppLog.i("CarPlayBox: ${action.line}")

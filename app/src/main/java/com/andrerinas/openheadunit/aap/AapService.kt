@@ -250,7 +250,21 @@ class AapService : Service() {
             },
         ).also {
             watchCarModeSource(it.state)
+            watchCarPlayBoxRaises(it)
             commManager.boxKeys = it
+        }
+    }
+
+    /** Raises the box screen when the phone returns to a live box. A counter, so a quick gone and back pair is not lost. */
+    private fun watchCarPlayBoxRaises(box: CarPlayBoxManager) {
+        serviceScope.launch(Dispatchers.Main) {
+            var raisedAt = box.screenRaises.value
+            box.screenRaises.collect { raises ->
+                if (raises != raisedAt) {
+                    raisedAt = raises
+                    if (box.isLive) raiseCarPlayBox()
+                }
+            }
         }
     }
 

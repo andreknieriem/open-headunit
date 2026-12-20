@@ -138,6 +138,60 @@ class CarPlayBoxLinkSessionTest {
         assertTrue(run.actions.ends().isEmpty())
     }
 
+    private fun List<Action>.raises() = filterIsInstance<Action.RaiseScreen>()
+
+    private fun linkedWithPhone(): Run = started().also {
+        it.step(Event.OpenEchoed, 10)
+        it.step(Event.PhoneConnected, 20)
+    }
+
+    @Test
+    fun `the first phone connect raises nothing, the attach path already raised the screen`() {
+        val run = started()
+        run.step(Event.OpenEchoed, 10)
+        assertTrue(run.step(Event.PhoneConnected, 20).raises().isEmpty())
+        assertTrue(run.step(Event.PhoneConnected, 25).raises().isEmpty())
+    }
+
+    @Test
+    fun `a phone back after phone gone raises the screen once and clears the old picture`() {
+        val run = linkedWithPhone()
+        assertTrue(run.step(Event.PhoneGone, 30).contains(Action.ClearPicture))
+        assertEquals(1, run.step(Event.PhoneConnected, 40).raises().size)
+        assertTrue(run.step(Event.PhoneConnected, 50).raises().isEmpty())
+    }
+
+    @Test
+    fun `every gone and back pair raises again`() {
+        val run = linkedWithPhone()
+        run.step(Event.PhoneGone, 30)
+        run.step(Event.PhoneConnected, 31)
+        run.step(Event.PhoneGone, 32)
+        run.step(Event.PhoneConnected, 33)
+        assertEquals(2, run.actions.raises().size)
+    }
+
+    @Test
+    fun `a gone event with no phone connected clears nothing and a phone back raises nothing`() {
+        val run = started()
+        run.step(Event.OpenEchoed, 10)
+        assertTrue(run.step(Event.PhoneGone, 20).isEmpty())
+        assertTrue(run.step(Event.PhoneConnected, 30).raises().isEmpty())
+    }
+
+    @Test
+    fun `a phone back raises nothing after the session ended or the user left`() {
+        val ended = linkedWithPhone()
+        ended.step(Event.PhoneGone, 30)
+        ended.step(Event.StreamEnded("read error"), 35)
+        assertTrue(ended.step(Event.PhoneConnected, 40).raises().isEmpty())
+
+        val left = linkedWithPhone()
+        left.step(Event.PhoneGone, 30)
+        left.step(Event.UserExit, 35)
+        assertTrue(left.step(Event.PhoneConnected, 40).raises().isEmpty())
+    }
+
     @Test
     fun `nothing happens before started`() {
         val run = Run()

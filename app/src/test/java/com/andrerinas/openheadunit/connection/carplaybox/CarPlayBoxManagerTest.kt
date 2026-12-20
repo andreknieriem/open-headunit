@@ -314,4 +314,48 @@ class CarPlayBoxManagerTest {
         assertTrue(logs.any { it.contains("CarPlayBox: keyframe requested (surface ready)") })
         assertTrue(box.commands().contains(12))
     }
+
+    private fun plugged() = CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_PLUGGED, le(8).array())
+    private fun unplugged() = CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_UNPLUGGED, ByteArray(0))
+
+    @Test
+    fun `a phone back on a live box raises the screen again and the old picture size is gone`() {
+        val box = begin()
+        box.push(plugged())
+        waitFor("phone") { manager.state.value == CarPlayBoxLinkSession.Phase.Linked(true) }
+        assertEquals(0, manager.screenRaises.value)
+        box.push(videoFrame(byteArrayOf(0, 0, 0, 1, 0x67, 1)))
+        waitFor("size") { manager.videoSize.value == 1280 to 720 }
+
+        box.push(unplugged())
+        waitFor("size cleared") { manager.videoSize.value == null }
+        assertEquals(0, manager.screenRaises.value)
+
+        box.push(plugged())
+        waitFor("raise") { manager.screenRaises.value == 1 }
+        box.push(le(20).putInt(1920).putInt(640).array().let {
+            CarPlayBoxFrameCodec.encode(0x06, it + byteArrayOf(0, 0, 0, 1, 0x67, 1))
+        })
+        waitFor("new size") { manager.videoSize.value == 1920 to 640 }
+        assertTrue(logs.any { it.contains("CarPlayBox: video 1920x640") })
+    }
+
+    @Test
+    fun `a quick gone and back pair still moves the raise counter`() {
+        val box = begin()
+        box.push(plugged())
+        box.push(unplugged() + plugged())
+        waitFor("raise") { manager.screenRaises.value == 1 }
+    }
+
+    @Test
+    fun `no raise after a user exit`() {
+        val box = begin()
+        box.push(plugged())
+        box.push(unplugged())
+        manager.stop("user exit")
+        box.push(plugged())
+        Thread.sleep(100)
+        assertEquals(0, manager.screenRaises.value)
+    }
 }

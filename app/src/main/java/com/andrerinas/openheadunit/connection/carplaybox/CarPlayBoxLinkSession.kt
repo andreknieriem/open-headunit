@@ -32,6 +32,8 @@ object CarPlayBoxLinkSession {
         val echoedAt: Long = NEVER,
         val surfaceReady: Boolean = false,
         val lastKeyframeAt: Long = NEVER,
+        /** The phone left once in this session, so its next connect needs a new screen. */
+        val phoneWasGone: Boolean = false,
     )
 
     sealed class Event {
@@ -58,6 +60,10 @@ object CarPlayBoxLinkSession {
         object MicOn : Action()
         object MicOff : Action()
         object RequestHostUi : Action()
+        /** Open the box screen again: the phone came back after the screen closed on its unplug. */
+        object RaiseScreen : Action()
+        /** Forget the old picture size, so the new screen waits for the new phone's first frame. */
+        object ClearPicture : Action()
         data class End(val reason: String) : Action()
         data class Log(val line: String) : Action()
     }
@@ -110,13 +116,20 @@ object CarPlayBoxLinkSession {
             }
             is Event.VersionSeen -> Result(state, listOf(Action.Log("box version ${event.version}")))
             Event.PhoneConnected -> Result(
-                state.copy(phase = Phase.Linked(true), echoedAt = if (state.echoedAt == NEVER) nowMs else state.echoedAt),
-                listOf(Action.Log("phone connected")),
+                state.copy(
+                    phase = Phase.Linked(true),
+                    echoedAt = if (state.echoedAt == NEVER) nowMs else state.echoedAt,
+                    phoneWasGone = false,
+                ),
+                listOf(Action.Log("phone connected")) + if (state.phoneWasGone) listOf(Action.RaiseScreen) else emptyList(),
             )
             Event.PhoneGone -> {
                 val linked = state.phase as? Phase.Linked
                 if (linked == null || !linked.phoneConnected) Result(state, emptyList())
-                else Result(state.copy(phase = Phase.Linked(false)), listOf(Action.Log("phone gone")))
+                else Result(
+                    state.copy(phase = Phase.Linked(false), phoneWasGone = true),
+                    listOf(Action.Log("phone gone"), Action.ClearPicture),
+                )
             }
             Event.FrameSeen -> Result(state, emptyList())
             Event.SurfaceReady -> keyframe(state.copy(surfaceReady = true), nowMs)

@@ -301,4 +301,74 @@ class CallRaisePolicyTest {
         assertEquals(Action.RAISE, decide(now, episode, selfMode = true, sessionConnected = false))
         assertEquals("the session ended", CallRaisePolicy.describe(Action.DONE, episode, true, false, true))
     }
+
+    private fun ringDecide(now: Long, episode: Episode, selfMode: Boolean = true) = CallRaisePolicy.decide(
+        nowMs = now, episode = episode, callActive = false, isForeground = false, pipActive = false,
+        selfMode = selfMode, sessionConnected = true, ringing = true,
+    )
+
+    @Test
+    fun `a ring in Self Mode raises once after the settle delay and never ends the watch`() {
+        val episode = Episode(startedAtMs = start, lastRingAtMs = start)
+        assertEquals(Action.WAIT, ringDecide(start + FIRST_ATTEMPT_DELAY_MS - 1, episode))
+        assertEquals(Action.RAISE, ringDecide(start + FIRST_ATTEMPT_DELAY_MS, episode))
+        val raised = CallRaisePolicy.onRaised(episode, start + 700, callActive = false, ringing = true)
+        assertTrue(raised.ringRaiseUsed)
+        assertEquals(0, raised.attempts)
+        assertFalse(raised.postCallAttemptUsed)
+        assertEquals(Action.WAIT, ringDecide(start + CALL_CONFIRM_WINDOW_MS + 60_000L, raised))
+    }
+
+    @Test
+    fun `a ring outside Self Mode never raises`() {
+        assertEquals(Action.WAIT, ringDecide(start + 30_000L, Episode(startedAtMs = start), selfMode = false))
+    }
+
+    @Test
+    fun `the confirm window counts from the last ring`() {
+        val episode = Episode(startedAtMs = start, lastRingAtMs = start + 8_000L, ringRaiseUsed = true)
+        val now = start + 8_000L + CALL_CONFIRM_WINDOW_MS
+        assertEquals(Action.WAIT, decide(now - 1, episode, callActive = false))
+        assertEquals(Action.DONE, decide(now, episode, callActive = false))
+    }
+
+    @Test
+    fun `a ring raise is carried up to its window and not past it`() {
+        val at = start + 700
+        assertFalse(CallRaisePolicy.ringRaiseCarried(0L, start))
+        assertTrue(CallRaisePolicy.ringRaiseCarried(at, at + 1))
+        assertTrue(CallRaisePolicy.ringRaiseCarried(at, at + CallRaisePolicy.RING_CARRY_WINDOW_MS))
+        assertFalse(CallRaisePolicy.ringRaiseCarried(at, at + CallRaisePolicy.RING_CARRY_WINDOW_MS + 1))
+    }
+
+    @Test
+    fun `the log texts name the ring`() {
+        val episode = Episode(startedAtMs = start, lastRingAtMs = start)
+        assertEquals("the phone is ringing", CallRaisePolicy.describe(Action.RAISE, episode, false, false, ringing = true))
+        assertEquals(
+            "the phone is ringing, waiting for the answer",
+            CallRaisePolicy.describe(Action.WAIT, episode, false, false, ringing = true),
+        )
+        assertEquals(
+            "the phone stopped ringing and no call followed",
+            CallRaisePolicy.describe(Action.DONE, episode, false, false),
+        )
+    }
+
+    @Test
+    fun `a ring raises only on a lit unlocked screen`() {
+        assertTrue(CallRaisePolicy.ringScreenAllows(interactive = true, keyguardLocked = false))
+        assertFalse(CallRaisePolicy.ringScreenAllows(interactive = true, keyguardLocked = true))
+        assertFalse(CallRaisePolicy.ringScreenAllows(interactive = false, keyguardLocked = false))
+        assertFalse(CallRaisePolicy.ringScreenAllows(interactive = null, keyguardLocked = false))
+        assertFalse(CallRaisePolicy.ringScreenAllows(interactive = true, keyguardLocked = null))
+        val episode = Episode(startedAtMs = start, lastRingAtMs = start)
+        val now = start + FIRST_ATTEMPT_DELAY_MS
+        val barred = CallRaisePolicy.decide(now, episode, false, false, false, true, true, ringing = true, ringMayRaise = false)
+        assertEquals(Action.WAIT, barred)
+        assertEquals(
+            "the phone is ringing, the screen is off or locked",
+            CallRaisePolicy.describe(Action.WAIT, episode, false, false, ringing = true, ringMayRaise = false),
+        )
+    }
 }

@@ -1,6 +1,8 @@
 package com.andrerinas.openheadunit.phonecall
 
+import android.media.AudioManager
 import com.andrerinas.openheadunit.app.ProjectionCoverPolicy
+import com.andrerinas.openheadunit.decoder.audio.CallState
 import com.andrerinas.openheadunit.phonecall.fyt.FytCallScreenPolicy
 
 /**
@@ -23,6 +25,12 @@ class CallRaiseController(private val host: Host) {
         fun isForeground(): Boolean
         fun userLeft(): Boolean
 
+        /** Whether the screen is on, or null when unknown. */
+        fun interactive(): Boolean?
+
+        /** Whether the keyguard is up, or null when unknown. */
+        fun keyguardLocked(): Boolean?
+
         /** Whether a noted exit action explains this cover. Marks the exit as covered when it does. */
         fun exitCounts(): Boolean
         fun callControlVerdict(): String
@@ -40,6 +48,9 @@ class CallRaiseController(private val host: Host) {
     /** What the last episode spent, so a call screen that relaunches cannot keep buying more. */
     private var lastAttempts = 0
     private var lastAttemptAtMs = 0L
+
+    /** When the ring raise was made, so a relaunched call page cannot buy a second one. */
+    private var ringRaiseAtMs = 0L
 
     private val tickTask = Runnable { tick() }
 
@@ -85,19 +96,29 @@ class CallRaiseController(private val host: Host) {
         val callActive = CallRaisePolicy.isCallMode(audioMode, host.holdsCommunicationMode(), host.selfMode())
         val nowMs = host.nowMs()
         val carried = CallRaisePolicy.carriedAttempts(lastAttempts, lastAttemptAtMs, nowMs)
-        val what = if (callActive) "covered during a call" else "covered, watching for a call"
+        val ringUsed = CallRaisePolicy.ringRaiseCarried(ringRaiseAtMs, nowMs)
+        val what = when {
+            callActive -> "covered during a call"
+            CallState.isCallStarting(audioMode) -> "covered while the phone rings"
+            else -> "covered, watching for a call"
+        }
         host.log("CallRaiseController: $what (audioMode=$audioMode, $carried attempts already spent, callControl=$callControl)")
         episode = CallRaisePolicy.Episode(
             startedAtMs = nowMs,
             sawCallActive = callActive,
             attempts = carried,
             lastAttemptAtMs = if (carried > 0) lastAttemptAtMs else 0L,
+            ringRaiseUsed = ringUsed,
         )
         host.post(CallRaisePolicy.TICK_MS, tickTask)
     }
 
     /** The second way into an episode: a call that only registers after the cover. */
     fun onAudioModeChanged(mode: Int) {
+        // A mode that is not a ring ends that ring, even while the projection is in front.
+        if (!CallState.isCallStarting(mode) && !(mode == AudioManager.MODE_IN_COMMUNICATION && host.holdsCommunicationMode())) {
+            ringRaiseAtMs = 0L
+        }
         val callish = CallRaisePolicy.isCallish(mode, host.holdsCommunicationMode(), host.selfMode())
         if (!host.isForeground() && callish) onCovered(fromModeChange = true)
     }
@@ -128,9 +149,12 @@ class CallRaiseController(private val host: Host) {
         val nowMs = host.nowMs()
         val selfMode = host.selfMode()
         val sessionConnected = host.sessionConnected()
-        val callActive = CallRaisePolicy.isCallMode(host.audioMode(), host.holdsCommunicationMode(), selfMode)
-        val observed = CallRaisePolicy.observe(current, nowMs, callActive)
+        val audioMode = host.audioMode()
+        val callActive = CallRaisePolicy.isCallMode(audioMode, host.holdsCommunicationMode(), selfMode)
+        val ringing = CallState.isCallStarting(audioMode)
+        val observed = CallRaisePolicy.observe(current, nowMs, callActive, ringing)
         val foreground = host.isForeground()
+        val ringMayRaise = !ringing || CallRaisePolicy.ringScreenAllows(host.interactive(), host.keyguardLocked())
         val action = CallRaisePolicy.decide(
             nowMs = nowMs,
             episode = observed,
@@ -139,10 +163,12 @@ class CallRaiseController(private val host: Host) {
             pipActive = host.pipActive(),
             selfMode = selfMode,
             sessionConnected = sessionConnected,
+            ringing = ringing,
+            ringMayRaise = ringMayRaise,
         )
         val reason = CallRaisePolicy.describe(
             action, observed, callActive, foreground,
-            CallRaisePolicy.sessionEnded(selfMode, sessionConnected),
+            CallRaisePolicy.sessionEnded(selfMode, sessionConnected), ringing, ringMayRaise,
         )
 
         val next = when (action) {
@@ -152,11 +178,15 @@ class CallRaiseController(private val host: Host) {
                 return
             }
             CallRaisePolicy.Action.RAISE -> {
-                host.log("CallRaiseController: raising the projection - $reason")
+                host.log("CallRaiseController: raising the projection - $reason (audioMode=$audioMode)")
                 host.raiseProjection()
-                CallRaisePolicy.onRaised(observed, nowMs, callActive).also {
-                    lastAttempts = it.attempts
-                    lastAttemptAtMs = nowMs
+                CallRaisePolicy.onRaised(observed, nowMs, callActive, ringing).also {
+                    if (ringing && !callActive) {
+                        ringRaiseAtMs = nowMs
+                    } else {
+                        lastAttempts = it.attempts
+                        lastAttemptAtMs = nowMs
+                    }
                 }
             }
             CallRaisePolicy.Action.WAIT -> observed

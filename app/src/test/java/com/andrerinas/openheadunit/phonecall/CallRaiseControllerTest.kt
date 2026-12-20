@@ -19,6 +19,11 @@ class CallRaiseControllerTest {
         var enabled = true
         var foreground = false
         var userLeft = false
+        var holdsComm = false
+        var screenOn: Boolean? = true
+        var unlocked: Boolean? = true
+        override fun interactive() = screenOn
+        override fun keyguardLocked() = unlocked.let { if (it == null) null else !it }
         var exitMarked = false
         var fytSuppresses = true
         var raises = 0
@@ -31,7 +36,7 @@ class CallRaiseControllerTest {
         override fun post(delayMs: Long, task: Runnable) { queue += (now + delayMs) to task }
         override fun cancel(task: Runnable) { queue.removeAll { it.second === task } }
         override fun audioMode() = mode
-        override fun holdsCommunicationMode() = false
+        override fun holdsCommunicationMode() = holdsComm
         override fun selfMode() = self
         override fun sessionConnected() = session
         override fun pipActive() = pip
@@ -261,5 +266,170 @@ class CallRaiseControllerTest {
         host.advance(2_000L)
         assertTrue(controller.isEpisodeOpen)
         assertEquals(1, host.pending)
+    }
+
+    private fun ring() {
+        host.mode = AudioManager.MODE_RINGTONE
+        controller.onAudioModeChanged(AudioManager.MODE_RINGTONE)
+    }
+
+    @Test
+    fun `a long ring in Self Mode raises once and the episode stays open`() {
+        ring()
+        host.advance(30_000L)
+        assertEquals(1, host.raises)
+        assertTrue(controller.isEpisodeOpen)
+    }
+
+    @Test
+    fun `the projection back and covered again in the same ring raises nothing more`() {
+        ring()
+        host.advance(2_000L)
+        assertEquals(1, host.raises)
+        host.foreground = true
+        host.advance(CallRaisePolicy.TICK_MS)
+        controller.close("the projection is back in front")
+        host.foreground = false
+        host.advance(10_000L)
+        controller.onCovered()
+        host.advance(30_000L)
+        assertEquals(1, host.raises)
+    }
+
+    @Test
+    fun `a ring raise leaves the call its three attempts, in the same episode and a new one`() {
+        ring()
+        host.advance(2_000L)
+        assertEquals(1, host.raises)
+        host.mode = AudioManager.MODE_IN_CALL
+        host.advance(20_000L)
+        assertEquals(1 + CallRaisePolicy.MAX_ATTEMPTS_PER_CALL, host.raises)
+        controller.close("back")
+        host.now += CallRaisePolicy.ATTEMPT_CARRY_WINDOW_MS + 1_000L
+        controller.onCovered()
+        host.advance(20_000L)
+        assertEquals(1 + 2 * CallRaisePolicy.MAX_ATTEMPTS_PER_CALL, host.raises)
+    }
+
+    @Test
+    fun `a gap between the ring and the call does not end the watch`() {
+        ring()
+        host.advance(8_000L)
+        host.mode = AudioManager.MODE_NORMAL
+        host.advance(1_000L)
+        assertTrue(controller.isEpisodeOpen)
+        host.mode = AudioManager.MODE_IN_CALL
+        host.advance(1_000L)
+        assertEquals(2, host.raises)
+    }
+
+    @Test
+    fun `an unanswered ring ends the episode with no post-call raise`() {
+        ring()
+        host.advance(3_000L)
+        assertEquals(1, host.raises)
+        host.mode = AudioManager.MODE_NORMAL
+        host.advance(CallRaisePolicy.CALL_CONFIRM_WINDOW_MS + 2_000L)
+        assertEquals(1, host.raises)
+        assertFalse(controller.isEpisodeOpen)
+    }
+
+    @Test
+    fun `a second ring after a mode change in front raises again`() {
+        ring()
+        host.advance(2_000L)
+        assertEquals(1, host.raises)
+        host.foreground = true
+        host.advance(CallRaisePolicy.TICK_MS)
+        controller.close("the projection is back in front")
+        host.mode = AudioManager.MODE_NORMAL
+        controller.onAudioModeChanged(AudioManager.MODE_NORMAL)
+        host.foreground = false
+        ring()
+        host.advance(2_000L)
+        assertEquals(2, host.raises)
+    }
+
+    @Test
+    fun `outside Self Mode a ring raises nothing and the call still does`() {
+        host.self = false
+        host.session = true
+        ring()
+        host.advance(8_000L)
+        assertEquals(0, host.raises)
+        assertTrue(controller.isEpisodeOpen)
+        host.mode = AudioManager.MODE_IN_CALL
+        host.advance(1_000L)
+        assertEquals(1, host.raises)
+    }
+
+    @Test
+    fun `a ring raises nothing after the user left or with the setting off`() {
+        host.userLeft = true
+        ring()
+        host.advance(8_000L)
+        assertEquals(0, host.raises)
+        host.userLeft = false
+        host.enabled = false
+        controller.onCovered()
+        host.advance(8_000L)
+        assertEquals(0, host.raises)
+    }
+
+    @Test
+    fun `the cover log keeps the audio mode`() {
+        ring()
+        assertTrue(host.logs.any { it.contains("audioMode=${AudioManager.MODE_RINGTONE}") })
+    }
+
+    @Test
+    fun `a ring on a locked phone raises nothing and the answer still gets its raise`() {
+        host.unlocked = false
+        ring()
+        host.advance(8_000L)
+        assertEquals(0, host.raises)
+        host.mode = AudioManager.MODE_IN_CALL
+        host.advance(1_000L)
+        assertEquals(1, host.raises)
+    }
+
+    @Test
+    fun `a ring with the screen off or an unknown screen state raises nothing`() {
+        host.screenOn = false
+        ring()
+        host.advance(8_000L)
+        assertEquals(0, host.raises)
+        host.screenOn = null
+        host.advance(8_000L)
+        assertEquals(0, host.raises)
+        host.screenOn = true
+        host.unlocked = null
+        host.advance(8_000L)
+        assertEquals(0, host.raises)
+    }
+
+    @Test
+    fun `unlocking during the ring allows its raise`() {
+        host.unlocked = false
+        ring()
+        host.advance(8_000L)
+        assertEquals(0, host.raises)
+        host.unlocked = true
+        host.advance(1_000L)
+        assertEquals(1, host.raises)
+    }
+
+    @Test
+    fun `our own microphone mode does not end the ring`() {
+        ring()
+        host.advance(2_000L)
+        assertEquals(1, host.raises)
+        controller.close("back")
+        host.holdsComm = true
+        host.mode = AudioManager.MODE_IN_COMMUNICATION
+        controller.onAudioModeChanged(AudioManager.MODE_IN_COMMUNICATION)
+        ring()
+        host.advance(8_000L)
+        assertEquals(1, host.raises)
     }
 }

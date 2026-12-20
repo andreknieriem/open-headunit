@@ -188,6 +188,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         override fun raiseEnabled() = settings.raiseProjectionDuringCall
         override fun isForeground() = Companion.isForeground
         override fun userLeft() = userLeftDeliberately
+        override fun interactive() = ScreenPower.isInteractive(this@AapProjectionActivity)
+        override fun keyguardLocked() = ScreenPower.isKeyguardLocked(this@AapProjectionActivity)
         override fun exitCounts(): Boolean {
             val appExit = ProjectionCoverPolicy.exitCounts(exitActionAtMs, exitActionCovered, SystemClock.elapsedRealtime())
             if (appExit) exitActionCovered = true

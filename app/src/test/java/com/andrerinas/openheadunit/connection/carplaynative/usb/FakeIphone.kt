@@ -33,7 +33,10 @@ class FakeIphone : IphoneUsbPipe {
     fun listen(port: Int, handler: (BlockingDuplexByteStream) -> Unit) { listeners[port] = handler }
 
     fun sendToHost(bytes: ByteArray) {
-        if (readSplit <= 0) toHost.add(bytes) else bytes.toList().chunked(readSplit).forEach { toHost.add(it.toByteArray()) }
+        // The host's writer and an echo thread both send: the lock keeps the pieces of one frame together.
+        synchronized(toHost) {
+            if (readSplit <= 0) toHost.add(bytes) else bytes.toList().chunked(readSplit).forEach { toHost.add(it.toByteArray()) }
+        }
     }
 
     override fun control(requestType: Int, request: Int, value: Int, index: Int, buffer: ByteArray, length: Int, timeoutMs: Int) = control(request, buffer)

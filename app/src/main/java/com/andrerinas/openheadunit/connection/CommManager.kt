@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
+import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import com.andrerinas.openheadunit.app.FrameworkRestartWatch
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.aap.AapSslContext
 import com.andrerinas.openheadunit.aap.DimState
@@ -376,6 +378,13 @@ class CommManager(
 
     private fun readSessionLink(conn: ProjectionConnection): VideoStarvationPolicy.Link? =
         if (conn is SocketProjectionConnection && !conn.isLoopbackPeer) SessionLinkReader.read(context, conn) else null
+
+    /** Native AA only: in the other modes a P2P link is not a group this unit made for the phone. */
+    private fun watchForFrameworkRestart(conn: ProjectionConnection, link: VideoStarvationPolicy.Link?) {
+        if (link?.route != VideoStarvationPolicy.Route.P2P_GROUP) return
+        if (settings.wifiConnectionMode != WifiLauncherMode.NATIVE) return
+        FrameworkRestartWatch.sessionStarted(context) { _connection === conn && isConnected }
+    }
 
     private val _backgroundNotification = BackgroundNotification(context)
 
@@ -1141,6 +1150,8 @@ class CommManager(
                 if (_connection !== conn || (shook && _transport !== transport)) return@withContext
                 if (shook) {
                     val link = readSessionLink(conn)
+                    // Again here: a phone that rejoins by itself starts a session with no new Type 3.
+                    watchForFrameworkRestart(conn, link)
                     val live = withLiveTransport(transport, ConnectionState.StartingTransport) {
                         // A session that got this far had a working link to carry video on. See
                         // VideoStarvationPolicy for what it means when one ends without carrying any.

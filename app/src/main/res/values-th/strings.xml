@@ -1509,6 +1509,7 @@
     <string name="connection_issue_banner_hotspot_config">ยูนิตนี้ไม่แจ้งชื่อและรหัสผ่านฮอตสปอตแก่แอป แตะเพื่อป้อนด้วยตนเอง</string>
     <string name="auto_restart_wifi_summary">รีสตาร์ท Wi-Fi เองเมื่อ WiFi Direct ค้าง ต้องใช้รูทหรือ ADB ในเครื่อง</string>
     <string name="auto_restart_wifi_description">ปิดแล้วเปิด Wi-Fi เองเมื่อ WiFi Direct ค้าง ซึ่งอาจเกิดขึ้นหลังจากปิดแอปกลางเซสชัน ต้องใช้รูทหรือ ADB ในเครื่อง ไม่ทำงานระหว่างเซสชัน</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android บนยูนิตนี้รีสตาร์ทขณะที่โทรศัพท์ของคุณอยู่บนเครือข่าย Wi-Fi Direct ของยูนิต แตะเพื่อใช้ฮอตสปอตของยูนิตนี้แทน</string>
     <string name="connection_issue_banner_wifi_direct_refused">ยูนิตนี้สร้างเครือข่าย Wi-Fi Direct ให้โทรศัพท์ของคุณไม่ได้ ลองยกเลิกการเชื่อมต่อกับ Wi-Fi อื่น หรือแตะเพื่อใช้ฮอตสปอตของยูนิตนี้แทน</string>
     <string name="connection_issue_banner_wifi_direct_cycled">มีแอปอื่นปิด Wi-Fi Direct ซ้ำๆ ซึ่งมักเป็นแอปฉายภาพหน้าจอที่ติดตั้งมาล่วงหน้า เช่น ZLink หรือ CarLife ให้ปิดใช้งานแอปนั้น หรือแตะเพื่อใช้ฮอตสปอตแทน</string>
     <string name="connection_issue_banner_wifi_radio_off">Wi-Fi ของยูนิตนี้ปิดอยู่ และ Android ไม่อนุญาตให้แอปเปิดให้ เปิด Wi-Fi หรือแตะเพื่อใช้ฮอตสปอตของยูนิตนี้แทน</string>

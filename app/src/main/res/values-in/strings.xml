@@ -1509,6 +1509,7 @@
     <string name="connection_issue_banner_hotspot_config">Unit ini tidak membagikan nama dan kata sandi hotspot-nya ke aplikasi. Ketuk untuk memasukkannya secara manual.</string>
     <string name="auto_restart_wifi_summary">Memulai ulang Wi-Fi sendiri jika WiFi Direct macet. Perlu root atau ADB lokal.</string>
     <string name="auto_restart_wifi_description">Mematikan dan menyalakan Wi-Fi sendiri jika WiFi Direct macet, yang bisa terjadi setelah aplikasi ditutup di tengah sesi. Perlu root atau ADB lokal. Tidak pernah berjalan selama sesi.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android di unit ini dimulai ulang saat ponsel Anda terhubung ke jaringan Wi-Fi Direct-nya. Ketuk untuk memakai hotspot unit ini.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Unit ini tidak dapat membuat jaringan Wi-Fi Direct untuk ponsel Anda. Coba putuskan dari Wi-Fi lain, atau ketuk untuk memakai hotspot unit ini.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Aplikasi lain terus mematikan Wi-Fi Direct, biasanya aplikasi proyeksi bawaan seperti ZLink atau CarLife. Nonaktifkan aplikasi itu, atau ketuk untuk memakai hotspot.</string>
     <string name="connection_issue_banner_wifi_radio_off">Wi-Fi unit ini mati, dan Android tidak mengizinkan aplikasi menyalakannya. Nyalakan Wi-Fi, atau ketuk untuk memakai hotspot unit ini.</string>

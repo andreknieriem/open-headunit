@@ -59,6 +59,7 @@ import android.os.SystemClock
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.app.FrameworkRestartWatch
 import com.andrerinas.openheadunit.connection.ConnectionArbiter
 import com.andrerinas.openheadunit.connection.ConnectionPriorityPolicy
 import com.andrerinas.openheadunit.connection.CommManager
@@ -4133,6 +4134,7 @@ class NativeAaHandshakeManager(
                         // Before the credentials, so the screen is lit by the time the phone's DHCP
                         // goes out: dark, this unit's WiFi can drop it, and the join then fails.
                         joinScreenWake.begin(link, consecutiveJoinRefusals)
+                        if (launcher.hasWifiDirect()) FrameworkRestartWatch.phoneOnGroup(context)
                         sendWifiSecurityResponse(
                             output, credSsid, credPsk, credBssid,
                             live!!.identity

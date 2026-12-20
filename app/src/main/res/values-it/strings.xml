@@ -1394,6 +1394,7 @@
     <string name="use_system_hotspot">Usa l’hotspot di sistema</string>
     <string name="use_system_hotspot_summary">Off: l’app avvia un hotspot proprio e non richiede alcuna configurazione.</string>
     <string name="use_system_hotspot_help">Off: da Android 8 in poi l’app avvia un proprio hotspot locale e non c’è nulla da configurare. Le righe di nome, password, interfaccia e canale allora non hanno effetto, quindi sono nascoste. I tuoi valori restano salvati. On: l’app usa l’hotspot di questa unità come prima, e puoi impostare a mano nome, password e interfaccia.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android su questa unità si è riavviato mentre il telefono era sulla sua rete WiFi Direct. Tocca per usare invece il suo hotspot.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Questa unità non è riuscita a creare la rete WiFi Direct per il telefono. Prova a scollegarla da un\'altra rete WiFi, o tocca per usare invece il suo hotspot.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Un\'altra app continua a disattivare il WiFi Direct, di solito un\'app di proiezione preinstallata come ZLink o CarLife. Disattivala, o tocca per usare invece l\'hotspot.</string>
     <string name="connection_issue_banner_hotspot_config">Questa unità non condivide nome e password del suo hotspot con l\'app. Tocca per inserirli a mano.</string>

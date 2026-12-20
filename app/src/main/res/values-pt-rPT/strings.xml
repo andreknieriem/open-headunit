@@ -1509,6 +1509,7 @@
     <string name="connection_issue_banner_hotspot_config">Esta unidade não partilha com a app o nome e a palavra-passe da zona Wi-Fi. Toque para os introduzir manualmente.</string>
     <string name="auto_restart_wifi_summary">Reinicia o Wi-Fi sozinho se o WiFi Direct bloquear. Requer root ou ADB local.</string>
     <string name="auto_restart_wifi_description">Desliga e liga o Wi-Fi sozinho se o WiFi Direct bloquear, o que pode acontecer depois de fechar a app a meio de uma sessão. Requer root ou ADB local. Nunca é executado durante uma sessão.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">O Android desta unidade reiniciou enquanto o telemóvel estava na respetiva rede Wi-Fi Direct. Toque para usar antes a zona Wi-Fi.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Esta unidade não conseguiu criar a rede Wi-Fi Direct para o telemóvel. Experimente desligá-la de outras redes Wi-Fi ou toque para usar antes a zona Wi-Fi.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Outra app está sempre a desativar o Wi-Fi Direct, normalmente uma app de projeção pré-instalada, como ZLink ou CarLife. Desative-a ou toque para usar antes a zona Wi-Fi.</string>
     <string name="connection_issue_banner_wifi_radio_off">O Wi-Fi desta unidade está desativado e o Android não permite que a app o ative. Ative o Wi-Fi ou toque para usar antes a zona Wi-Fi desta unidade.</string>

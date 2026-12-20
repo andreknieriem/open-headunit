@@ -286,6 +286,19 @@ class ConnectionIssueBannerPolicyTest {
     }
 
     @Test
+    fun `only the WiFi Direct route can restart the unit`() {
+        // Moving to the hotspot is the remedy, so the banner leaves with the transport.
+        assertTrue(
+            ConnectionIssue.WIFI_DIRECT_RESTARTS_UNIT in
+                ConnectionIssueBannerPolicy.relevantNow(3, NativeTransport.WIFI_DIRECT, true)
+        )
+        assertFalse(
+            ConnectionIssue.WIFI_DIRECT_RESTARTS_UNIT in
+                ConnectionIssueBannerPolicy.relevantNow(3, NativeTransport.HOTSPOT, true)
+        )
+    }
+
+    @Test
     fun `a link too slow for the video blocks both transports`() {
         // The only condition that is not about one route's way of getting a network. Both build one
         // and hand it to the phone, and either can be too slow to carry the picture over it.

@@ -51,6 +51,7 @@ import com.andrerinas.openheadunit.connection.wifi.direct.StationStandDownReasse
 import com.andrerinas.openheadunit.connection.wifi.direct.StoredP2pIdentity
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.HelperStrategy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.LocalHotspotPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
 import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLink
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAddressRecord
@@ -2584,6 +2585,26 @@ class Settings(private val context: Context) {
                 context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             }
 
+        private const val KEY_PHONE_ON_GROUP_MARK = "phone-on-wifi-direct-group"
+
+        /** See [com.andrerinas.openheadunit.app.FrameworkRestartWatch]. */
+        fun getPhoneOnGroupMark(context: Context): String? = try {
+            bootPrefs(context).getString(KEY_PHONE_ON_GROUP_MARK, null)
+        } catch (e: Exception) {
+            AppLog.d("Settings: Could not read the WiFi Direct group mark: ${e.message}")
+            null
+        }
+
+        /** Committed, not applied: the system can die half a second after the phone gets the group. */
+        @android.annotation.SuppressLint("ApplySharedPref")
+        fun setPhoneOnGroupMark(context: Context, mark: String?) {
+            try {
+                bootPrefs(context).edit().putString(KEY_PHONE_ON_GROUP_MARK, mark).commit()
+            } catch (e: Exception) {
+                AppLog.d("Settings: Could not store the WiFi Direct group mark: ${e.message}")
+            }
+        }
+
         /** Consecutive boot-started runs that did not last. See `aap/BootLoopPolicy`. */
         fun getBootLoopStrikes(context: Context): Int = try {
             bootPrefs(context).getInt(KEY_BOOT_LOOP_STRIKES, 0)
@@ -3130,7 +3151,11 @@ class Settings(private val context: Context) {
     // means something different in every one of its five values. A wireless mode that reuses
     // another mode's selector is how the two call sites of the old usesWifiDirect() drifted apart.
     var nativeApStrategy: NativeStrategy
-        get() = NativeStrategy.byIdOrDefault(prefs.getInt("native-ap-transport", -1))
+        get() = if (prefs.contains("native-ap-transport")) {
+            NativeStrategy.byIdOrDefault(prefs.getInt("native-ap-transport", -1))
+        } else {
+            LocalHotspotPolicy.defaultTransport(Build.BOARD, Build.VERSION.SDK_INT)
+        }
         set(value) = prefs.edit().putInt("native-ap-transport", value.id).apply()
 
     var nativeDriverSelectionMode: NativeDriverSelectionPolicy.Mode
@@ -3239,6 +3264,11 @@ class Settings(private val context: Context) {
     var connectionIssueWifiDirectStuckAtEpochMs: Long
         get() = prefs.getLong("connection-issue-p2p-stuck", 0L)
         set(value) = prefs.edit().putLong("connection-issue-p2p-stuck", value).apply()
+
+    /** Android on this unit restarted while a phone was on our WiFi Direct group. */
+    var connectionIssueWifiDirectRestartsUnitAtEpochMs: Long
+        get() = prefs.getLong("connection-issue-p2p-restarts-unit", 0L)
+        set(value) = prefs.edit().putLong("connection-issue-p2p-restarts-unit", value).apply()
 
     /** This unit's WiFi was off and this Android would not let the app switch it on. */
     var connectionIssueWifiRadioOffAtEpochMs: Long

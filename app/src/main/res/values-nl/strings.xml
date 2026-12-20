@@ -1392,6 +1392,7 @@
     <string name="use_system_hotspot">Systeemhotspot gebruiken</string>
     <string name="use_system_hotspot_summary">Uit: de app start een eigen hotspot en heeft geen instelling nodig.</string>
     <string name="use_system_hotspot_help">Uit: vanaf Android 8 start de app een eigen lokale hotspot en hoef je niets in te stellen. De rijen voor naam, wachtwoord, interface en kanaal doen dan niets en zijn verborgen. Je waarden blijven bewaard. Aan: de app gebruikt de hotspot van dit apparaat zoals voorheen, en je kunt naam, wachtwoord en interface handmatig instellen.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android op dit apparaat is opnieuw opgestart terwijl je telefoon op het Wi-Fi Direct-netwerk ervan zat. Tik om in plaats daarvan de hotspot te gebruiken.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Dit apparaat kon geen Wi-Fi Direct-netwerk voor je telefoon aanmaken. Verbreek de verbinding met ander wifi, of tik om in plaats daarvan de hotspot te gebruiken.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Een andere app zet Wi-Fi Direct steeds uit, meestal een vooraf geïnstalleerde projectie-app zoals ZLink of CarLife. Schakel die uit, of tik om in plaats daarvan de hotspot te gebruiken.</string>
     <string name="connection_issue_banner_hotspot_config">Dit apparaat deelt de hotspotnaam en het wachtwoord niet met de app. Tik om ze handmatig in te voeren.</string>

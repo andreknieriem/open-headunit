@@ -497,7 +497,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
      * so left the handshake still holding its name, and the phone was handed a network that no
      * longer existed and scanned for it until it gave up.
      */
-    private fun invalidateNativeGroupCredentials(why: String) {
+    private fun invalidateNativeGroupCredentials(why: String, removing: Boolean = true) {
         lastKnownBssid = null
         lastKnownBssidIface = null
         forgetPerGroupKeys()
@@ -505,7 +505,11 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
         WifiBandCapability.reportSessionFrequency(0)
         credentialsEpoch++
         onNativeGroupInvalidated?.invoke()
-        AppLog.i("WifiDirectManager: the group is being removed ($why), so its credentials are no longer handed out.")
+        if (removing) {
+            AppLog.i("WifiDirectManager: the group is being removed ($why), so its credentials are no longer handed out.")
+        } else {
+            AppLog.i("WifiDirectManager: no existing group ($why); cleared stale credentials before creating directly.")
+        }
     }
 
     /** The group (SSID and epoch) whose late address is being watched for; one watcher per group. */
@@ -1176,6 +1180,10 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
             }
 
             groupInfoRetries = 0
+            // Cancel any pending 1 s null-group retry posted before the group became readable:
+            // once a real group arrives (e.g. via the CONNECTED broadcast), letting that stale
+            // timer fire would re-run onGroupInfoAvailable and emit duplicate credentials.
+            groupInfoEpoch++
             // A group arrived, so nothing of ours is left half-created for the framework to hold.
             acceptedCreateWithoutGroupSinceMs = 0L
             wedgeCancelSpentForStampMs = 0L
@@ -2227,7 +2235,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
         ConnectionIssues.clear(context, ConnectionIssue.WIFI_RADIO_OFF)
 
         claimNativeCreateWindow("bringing the Native AA group up")
-        AppLog.i("WifiDirectManager: startNativeAaQuietHost() requested. Removing old group if any...")
+        AppLog.i("WifiDirectManager: startNativeAaQuietHost() requested.")
         // A real restart, not a stray callback: the group goes away and is built again, so the
         // pill is allowed to fall back to this step.
         ConnectionStageTracker.beginAttempt(ConnectionStage.PREPARING_NETWORK)
@@ -2291,19 +2299,31 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                     Build.VERSION.SDK_INT, appSettings.wifiDirectStableIdentity,
                     appSettings.wifiDirectRotationPending,
                 ) && !endpointRetirementOwed()
-                if (group != null && sameIdentity && matchesSetting && !purgeRequired) {
-                    AppLog.i(
-                        "WifiDirectManager: a group named ${group.networkName} is already up from " +
-                            "before this bring-up; reading it instead of tearing it down."
-                    )
-                    nativeGroupWasRead = true
-                    nativeAdoptDecisionPending = false
-                    isGroupOwner = true
-                    mgr.requestConnectionInfo(ch, this)
-                    mgr.requestGroupInfo(ch, this)
-                } else {
-                    nativeAdoptDecisionPending = false
-                    recreateNativeGroup(forceStandard = false)
+                when (NativeGroupKeepPolicy.startAction(
+                    groupExists = group != null,
+                    sameIdentity = sameIdentity,
+                    matchesSetting = matchesSetting,
+                    purgeRequired = purgeRequired,
+                )) {
+                    NativeGroupKeepPolicy.StartAction.ADOPT -> {
+                        AppLog.i(
+                            "WifiDirectManager: a group named ${group?.networkName} is already up from " +
+                                "before this bring-up; reading it instead of tearing it down."
+                        )
+                        nativeGroupWasRead = true
+                        nativeAdoptDecisionPending = false
+                        isGroupOwner = true
+                        mgr.requestConnectionInfo(ch, this)
+                        mgr.requestGroupInfo(ch, this)
+                    }
+                    NativeGroupKeepPolicy.StartAction.CREATE_DIRECTLY -> {
+                        nativeAdoptDecisionPending = false
+                        recreateNativeGroup(forceStandard = false, skipRemove = true)
+                    }
+                    NativeGroupKeepPolicy.StartAction.REMOVE_AND_CREATE -> {
+                        nativeAdoptDecisionPending = false
+                        recreateNativeGroup(forceStandard = false, skipRemove = false)
+                    }
                 }
             }
         } else {
@@ -3022,18 +3042,25 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
      */
     @SuppressLint("MissingPermission")
     private fun recreateNativeGroup(forceStandard: Boolean) {
+        recreateNativeGroup(forceStandard = forceStandard, skipRemove = false)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun recreateNativeGroup(forceStandard: Boolean, skipRemove: Boolean) {
         nativeGroupWasRead = false
         val mgr = manager ?: return
         val ch = channel ?: return
+        val reason = if (skipRemove) "creating the group" else "recreating the group"
         // Before the async removeGroup below, not after it: the manual poke re-inits the mode and
         // immediately asks for a credential refresh, which landed in this gap and started a second
         // create chain.
-        claimNativeCreateWindow("recreating the group")
-        invalidateNativeGroupCredentials("recreating the group")
+        claimNativeCreateWindow(reason)
+        invalidateNativeGroupCredentials(reason, removing = !skipRemove)
         val gen = generation
         val appSettings = App.provide(context).settings
         val create = {
             if (forceStandard) standardCreateGroup(mgr, ch, 0, NATIVE_GROUP_MODE_STANDARD_FALLBACK)
+            else if (skipRemove) createQuietGroup(0)
             else delayedCreateQuietGroup(0)
         }
         val createFresh = {
@@ -3075,6 +3102,10 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                 lastPersistentPurgeVerdict = null
                 create()
             }
+        }
+        if (skipRemove) {
+            createFresh()
+            return
         }
         markP2pRequest()
         mgr.removeGroup(ch, object : WifiP2pManager.ActionListener {

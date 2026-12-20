@@ -5,7 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.wifi.WifiManager
+import android.os.Build
 import androidx.core.content.ContextCompat
+import com.andrerinas.openheadunit.connection.wifi.scan.ScanSourceProbe
+import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
 import com.andrerinas.openheadunit.utils.AppLog
 
 /**
@@ -19,6 +22,8 @@ class StationScanMonitor {
     private val scanTimes = mutableListOf<Long>()
     private var windowStartMs = 0L
     private var registered = false
+    @Volatile
+    private var appContext: Context? = null
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -30,15 +35,17 @@ class StationScanMonitor {
     fun start(context: Context) {
         if (registered) return
         try {
+            val app = context.applicationContext
             // EXPORTED, like the other system WiFi broadcast this service listens for: from
             // API 34 an unflagged registration throws, and NOT_EXPORTED would not hear the
             // platform.
             ContextCompat.registerReceiver(
-                context.applicationContext,
+                app,
                 receiver,
                 IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION),
                 ContextCompat.RECEIVER_EXPORTED
             )
+            appContext = app
             registered = true
             windowStartMs = System.currentTimeMillis()
             scanTimes.clear()
@@ -54,6 +61,7 @@ class StationScanMonitor {
         } catch (e: Exception) {
             AppLog.d("StationScanMonitor: receiver was already gone: ${e.message}")
         }
+        appContext = null
         registered = false
         scanTimes.clear()
         windowStartMs = 0L
@@ -68,9 +76,28 @@ class StationScanMonitor {
         val elapsed = nowMs - windowStartMs
         if (elapsed < StationScanCadencePolicy.WINDOW_MS) return
 
-        StationScanCadencePolicy.summarise(scanTimes.toList(), elapsed, StationStandDown.lastOutcome)
-            ?.let { AppLog.i("StationScanMonitor: $it") }
+        val sources = appContext?.let(::readScanSourceContext)
+            ?: StationScanCadencePolicy.ScanSourceContext()
+        StationScanCadencePolicy.summarise(
+            scanTimes.toList(), elapsed, StationStandDown.lastOutcome, sources
+        )?.let { AppLog.i("StationScanMonitor: $it") }
         scanTimes.clear()
         windowStartMs = nowMs
+    }
+
+    private fun readScanSourceContext(
+        context: Context
+    ): StationScanCadencePolicy.ScanSourceContext {
+        val observed = ScanSourceProbe.read(context)
+        val scanControlActive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WifiScanControl.state.value == WifiScanControl.State.ACTIVE
+        } else {
+            null
+        }
+        return StationScanCadencePolicy.ScanSourceContext(
+            networkLocationEnabled = observed.networkLocationEnabled,
+            wifiScanAlwaysAvailable = observed.wifiScanAlwaysAvailable,
+            scanControlActive = scanControlActive
+        )
     }
 }

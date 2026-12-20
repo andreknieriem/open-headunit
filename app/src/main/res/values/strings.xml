@@ -2174,6 +2174,18 @@
     <string name="wifi_scan_other_help">If FYT startup is unavailable, use the method below to start Shizuku.</string>
     <string name="wifi_scan_fyt_restore_scans">Wi-Fi search settings could not be restored, so wireless ADB was left open. Keep Shizuku running and allow Open Headunit, then try again. You can also use the Wi-Fi recovery action above.</string>
     <string name="wifi_scan_legacy_limit">Renewal on Android 8–10\n• Request a pause on connection, then every five minutes while connected.\n• Android may enable searches between requests. The interval limits repeated cleanup work; it cannot keep every scan stopped.\n\nIf enabling searches fails, keep Shizuku running and retry. Rebooting resets this temporary control.</string>
+    <string name="wifi_scan_section_location">Background location &amp; Wi-Fi scanning</string>
+    <string name="wifi_scan_location_help">Network location (Google Location Accuracy) and Android\'s background Wi-Fi scanning can still trigger periodic scans even while Shizuku scan control is active. Turning off Google Location Accuracy while keeping GPS / Location enabled stops those scans without breaking Wi-Fi Direct or navigation.</string>
+    <string name="wifi_scan_detail_network_location_on">Network location (Google Location Accuracy): on</string>
+    <string name="wifi_scan_detail_network_location_off">Network location (Google Location Accuracy): off</string>
+    <string name="wifi_scan_detail_network_location_unknown">Network location (Google Location Accuracy): unknown</string>
+    <string name="wifi_scan_detail_scan_always_on">Background Wi-Fi scanning: on</string>
+    <string name="wifi_scan_detail_scan_always_off">Background Wi-Fi scanning: off</string>
+    <string name="wifi_scan_detail_scan_always_unknown">Background Wi-Fi scanning: unknown</string>
+    <string name="wifi_scan_location_guidance_network_on">Network location is on and may still cause periodic audio or video dropouts.</string>
+    <string name="wifi_scan_location_guidance_scan_always_only">Background Wi-Fi scanning is still on in Android location settings.</string>
+    <string name="wifi_scan_location_guidance_quiet">Both observed background scan sources are off.</string>
+    <string name="wifi_scan_location_settings">Open location settings</string>
     <string name="native_aa_candidate_android_radio_description">Use Android Bluetooth instead of automatically selecting the head unit Bluetooth module.</string>
     <string name="external_bt_candidate_transport_description">Force connection through the head unit Bluetooth module instead of automatic selection. This requires a compatible module service. Detect automatically allows Android Bluetooth when that service does not respond; this choice prevents that fallback.</string>
 

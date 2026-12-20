@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.utils
 
 import com.andrerinas.openheadunit.utils.SystemOptimizer.DisplaySizePreset
+import com.andrerinas.openheadunit.utils.Settings.FullscreenMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,5 +59,15 @@ class CarPlayDpiPolicyTest {
         assertEquals(CarPlayDpiPolicy.MIN_DPI, CarPlayDpiPolicy.clampInput(50))
         assertEquals(175, CarPlayDpiPolicy.clampInput(175))
         assertEquals(CarPlayDpiPolicy.MAX_DPI, CarPlayDpiPolicy.clampInput(600))
+    }
+
+    @Test
+    fun `displaySize asks for the real size only in the immersive modes`() {
+        val real = 1920 to 720
+        val reported = 1920 to 640
+        assertEquals(real, CarPlayDpiPolicy.displaySize(FullscreenMode.IMMERSIVE, real, reported))
+        assertEquals(real, CarPlayDpiPolicy.displaySize(FullscreenMode.IMMERSIVE_WITH_NOTCH, real, reported))
+        assertEquals(reported, CarPlayDpiPolicy.displaySize(FullscreenMode.STATUS_ONLY, real, reported))
+        assertEquals(reported, CarPlayDpiPolicy.displaySize(FullscreenMode.NONE, real, reported))
     }
 }

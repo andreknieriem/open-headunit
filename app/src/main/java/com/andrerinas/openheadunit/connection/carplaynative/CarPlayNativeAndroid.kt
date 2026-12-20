@@ -175,7 +175,7 @@ object CarPlayNativeWiring {
                 )
             },
             product = CarPlayNativeProduct("Open Headunit", "OpenHeadunit1,1", "Open Headunit", BuildConfig.VERSION_NAME, "1.0"),
-            displaySize = { metrics.widthPixels to metrics.heightPixels },
+            displaySize = { com.andrerinas.openheadunit.utils.CarPlayScreenSize.display(context, app.settings) },
             densityDpi = { metrics.densityDpi },
             options = { optionsFor(context, app.settings) },
         )
@@ -197,7 +197,7 @@ object CarPlayNativeWiring {
             audio = AudioDecoderBoxSink(app.audioDecoder, app.settings, com.andrerinas.openheadunit.connection.carplaybox.AndroidBoxAudioFocus(context)),
             gate = ArbiterBoxGate,
             aaSessionLive = aaSessionLive,
-            displaySize = { metrics.widthPixels to metrics.heightPixels },
+            displaySize = { com.andrerinas.openheadunit.utils.CarPlayScreenSize.display(context, app.settings) },
             densityDpi = { metrics.densityDpi },
             onRaiseScreen = onRaiseScreen,
             options = { optionsFor(context, app.settings) },

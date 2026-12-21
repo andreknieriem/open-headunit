@@ -95,7 +95,11 @@ class CommManager {
     // CANCEL
     fun reportError(message: String, state: ConnectionState.Disconnected? = null) { reports++ }
     fun emitError(message: String) { reports++ }
-    fun disconnect() { cancelPendingSettingsRestart() }
+    val disconnects = mutableListOf<Pair<Boolean, Boolean>>()
+    fun disconnect(isUserExit: Boolean = true, honorKillOnDisconnect: Boolean = true) {
+        disconnects.add(isUserExit to honorKillOnDisconnect)
+        cancelPendingSettingsRestart()
+    }
     var teardown: CompletableDeferred<Unit>? = null
     suspend fun awaitDisconnectComplete() { teardown?.await() }
 }
@@ -525,6 +529,11 @@ fun main() {
         check(s.wifiLauncherManager.listenerStarts == 0 && s.activities == 0 && s.directConnects == 0)
         check(s.dummyVpnOwner == null && !s.manager.isActive && !s.manager.inFlight())
         check(!saved.holdsSettingsWake(0))
+    }
+    // The pill's X on a USB attempt stays a user exit but must not close the app on kill-on-disconnect.
+    Service().use { s ->
+        s.cancelAction(Intent().apply { putExtra(Service.EXTRA_USB_ATTEMPT, true) })
+        check(s.commManager.disconnects == listOf(true to false)) { "USB cancel disconnect: ${s.commManager.disconnects}" }
     }
     // Cancel while the actual legacy launcher is suspended in its network wait.
     Service().use { s ->

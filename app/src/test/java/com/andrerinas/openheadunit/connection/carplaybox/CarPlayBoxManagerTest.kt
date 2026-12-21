@@ -342,7 +342,8 @@ class CarPlayBoxManagerTest {
             CarPlayBoxFrameCodec.encode(0x06, it + byteArrayOf(0, 0, 0, 1, 0x67, 1))
         })
         waitFor("new size") { manager.videoSize.value == 1920 to 640 }
-        assertTrue(logs.any { it.contains("CarPlayBox: video 1920x640") })
+        // The reader thread logs the size just after it publishes it.
+        waitFor("size log") { logs.any { it.contains("CarPlayBox: video 1920x640") } }
     }
 
     @Test

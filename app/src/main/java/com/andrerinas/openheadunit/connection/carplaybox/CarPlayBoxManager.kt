@@ -241,6 +241,7 @@ class CarPlayBoxManager(
     private fun handleVideo(payload: ByteArray) {
         val header = CarPlayBoxMessages.parseVideo(payload) ?: return
         touchFlags = header.touchFlags
+        feed(Event.FrameSeen)
         val size = header.width to header.height
         if (size != lastVideoSize) {
             lastVideoSize = size

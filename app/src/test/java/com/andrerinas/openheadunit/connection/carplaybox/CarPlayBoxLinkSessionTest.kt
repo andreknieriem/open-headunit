@@ -162,6 +162,35 @@ class CarPlayBoxLinkSessionTest {
     }
 
     @Test
+    fun `after a replug no keyframe is asked until box command 4`() {
+        val run = linkedWithPhone()
+        run.step(Event.PhoneGone, 30)
+        run.step(Event.PhoneConnected, 40)
+        val held = run.step(Event.SurfaceReady, 50)
+        assertTrue(held.none { it == Action.SendKeyframeRequest })
+        assertTrue(held.any { it is Action.Log })
+        run.step(Event.BoxCommand(4), 2000)
+        assertEquals(listOf(Action.SendKeyframeRequest), run.step(Event.DecoderAskedKeyframe, 3000))
+    }
+
+    @Test
+    fun `the first video frame after a plug also ends the keyframe hold`() {
+        val run = linkedWithPhone()
+        assertTrue(run.step(Event.DecoderAskedKeyframe, 5000).none { it == Action.SendKeyframeRequest })
+        run.step(Event.FrameSeen, 5100)
+        assertEquals(listOf(Action.SendKeyframeRequest), run.step(Event.DecoderAskedKeyframe, 6000))
+    }
+
+    @Test
+    fun `a fresh session still asks at surface ready before any phone`() {
+        val run = started()
+        run.step(Event.OpenEchoed, 10)
+        assertEquals(listOf(Action.SendKeyframeRequest), run.step(Event.SurfaceReady, 300))
+        run.step(Event.PhoneConnected, 400)
+        assertEquals(1, run.actions.count { it == Action.SendKeyframeRequest })
+    }
+
+    @Test
     fun `every gone and back pair raises again`() {
         val run = linkedWithPhone()
         run.step(Event.PhoneGone, 30)

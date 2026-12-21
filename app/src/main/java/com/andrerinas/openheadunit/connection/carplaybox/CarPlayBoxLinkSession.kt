@@ -13,6 +13,7 @@ object CarPlayBoxLinkSession {
     const val NO_SCREEN_MS = 16000L
 
     const val BOX_CMD_REQUEST_HOST_UI = 3
+    const val BOX_CMD_LINK_UP = 4
     const val BOX_CMD_MIC_ON = 7
     const val BOX_CMD_MIC_OFF = 8
 
@@ -34,6 +35,8 @@ object CarPlayBoxLinkSession {
         val lastKeyframeAt: Long = NEVER,
         /** The phone left once in this session, so its next connect needs a new screen. */
         val phoneWasGone: Boolean = false,
+        /** A phone connected and its link is not up yet: a keyframe ask now ends the link. */
+        val awaitingLink: Boolean = false,
     )
 
     sealed class Event {
@@ -120,6 +123,7 @@ object CarPlayBoxLinkSession {
                     phase = Phase.Linked(true),
                     echoedAt = if (state.echoedAt == NEVER) nowMs else state.echoedAt,
                     phoneWasGone = false,
+                    awaitingLink = state.awaitingLink || (state.phase as? Phase.Linked)?.phoneConnected != true,
                 ),
                 listOf(Action.Log("phone connected")) + if (state.phoneWasGone) listOf(Action.RaiseScreen) else emptyList(),
             )
@@ -127,14 +131,15 @@ object CarPlayBoxLinkSession {
                 val linked = state.phase as? Phase.Linked
                 if (linked == null || !linked.phoneConnected) Result(state, emptyList())
                 else Result(
-                    state.copy(phase = Phase.Linked(false), phoneWasGone = true),
+                    state.copy(phase = Phase.Linked(false), phoneWasGone = true, awaitingLink = false),
                     listOf(Action.Log("phone gone"), Action.ClearPicture),
                 )
             }
-            Event.FrameSeen -> Result(state, emptyList())
+            Event.FrameSeen -> Result(state.copy(awaitingLink = false), emptyList())
             Event.SurfaceReady -> keyframe(state.copy(surfaceReady = true), nowMs)
             Event.DecoderAskedKeyframe -> keyframe(state, nowMs)
             is Event.BoxCommand -> when (event.n) {
+                BOX_CMD_LINK_UP -> Result(state.copy(awaitingLink = false), emptyList())
                 BOX_CMD_REQUEST_HOST_UI -> Result(state, listOf(Action.RequestHostUi))
                 BOX_CMD_MIC_ON -> Result(state, listOf(Action.MicOn))
                 BOX_CMD_MIC_OFF -> Result(state, listOf(Action.MicOff))
@@ -163,6 +168,7 @@ object CarPlayBoxLinkSession {
     }
 
     private fun keyframe(state: State, nowMs: Long): Result {
+        if (state.awaitingLink) return Result(state, listOf(Action.Log("keyframe ask held until the phone link is up")))
         if (nowMs - state.lastKeyframeAt < KEYFRAME_MIN_MS) return Result(state, emptyList())
         return Result(state.copy(lastKeyframeAt = nowMs), listOf(Action.SendKeyframeRequest))
     }

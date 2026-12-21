@@ -9,6 +9,7 @@ import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxLinkSession.E
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxLinkSession.Phase
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.CarPlayDpiPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -282,7 +283,14 @@ class CarPlayBoxManager(
         when (action) {
             Action.SendHeartBeat -> send(CarPlayBoxMessages.heartbeat())
             Action.SendInit -> {
-                send(CarPlayBoxMessages.sendFileInt("/tmp/screen_dpi", densityDpi()))
+                val dpi = densityDpi()
+                send(CarPlayBoxMessages.sendFileInt("/tmp/screen_dpi", dpi))
+                // CarPlay ignores screen_dpi; it scales from the size in mm, set before Open starts it.
+                val (w, h) = CarPlayBoxMessages.openSize(displaySize().first, displaySize().second)
+                val wMm = CarPlayDpiPolicy.physicalMm(w, dpi)
+                val hMm = CarPlayDpiPolicy.physicalMm(h, dpi)
+                AppLog.i("CarPlayBox: screen size ${w}x$h at $dpi dpi, sending ${wMm}x$hMm mm")
+                send(CarPlayBoxMessages.boxSettingsPhysicalSize(wMm, hMm))
                 send(CarPlayBoxMessages.command(CarPlayBoxMessages.CMD_MIC_CAR))
                 send(CarPlayBoxMessages.command(CarPlayBoxMessages.CMD_AUDIO_OVER_USB))
             }

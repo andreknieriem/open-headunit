@@ -113,4 +113,14 @@ class CarPlayBoxMessagesTest {
         assertEquals(Pair(1024, 600), CarPlayBoxMessages.openSize(1025, 601))
         assertEquals(Pair(1024, 600), CarPlayBoxMessages.openSize(1024, 600))
     }
+
+    @Test
+    fun `box settings carries the physical size as UTF-8 JSON`() {
+        val frame = CarPlayBoxMessages.boxSettingsPhysicalSize(406, 152)
+        val json = """{"screenPhysicalW":406,"screenPhysicalH":152}""".toByteArray(Charsets.UTF_8)
+        val b = ByteBuffer.wrap(frame).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(json.size, b.getInt(4))
+        assertEquals(CarPlayBoxMessages.TYPE_BOX_SETTINGS, b.getInt(8))
+        assertEquals(CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_BOX_SETTINGS, json).toList(), frame.toList())
+    }
 }

@@ -42,6 +42,13 @@ object CarPlayBoxMessages {
         return CarPlayBoxFrameCodec.encode(TYPE_OPEN, b.array())
     }
 
+    /** BoxSettings: UTF-8 JSON with no NUL, as AutoKit sends it. The box keeps both sizes for the CarPlay scale. */
+    fun boxSettingsPhysicalSize(widthMm: Int, heightMm: Int): ByteArray =
+        CarPlayBoxFrameCodec.encode(
+            TYPE_BOX_SETTINGS,
+            """{"screenPhysicalW":$widthMm,"screenPhysicalH":$heightMm}""".toByteArray(Charsets.UTF_8),
+        )
+
     fun heartbeat(): ByteArray = CarPlayBoxFrameCodec.encode(TYPE_HEARTBEAT)
 
     fun command(n: Int): ByteArray =

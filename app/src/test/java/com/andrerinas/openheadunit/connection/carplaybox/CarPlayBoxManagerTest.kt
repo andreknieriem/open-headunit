@@ -159,9 +159,14 @@ class CarPlayBoxManagerTest {
     @Test
     fun `heartbeat first then the init frames then open`() {
         val box = begin()
-        assertEquals(listOf(0xAA, 0x99, 0x08, 0x08, 0x01), box.types().take(5))
+        assertEquals(listOf(0xAA, 0x99, 0x19, 0x08, 0x08, 0x01), box.types().take(6))
         assertEquals(listOf(7, 23), box.commands().take(2))
-        val open = ByteBuffer.wrap(box.written[4]).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(
+            """{"screenPhysicalW":108,"screenPhysicalH":64}""",
+            String(box.written[2], 16, box.written[2].size - 16, Charsets.UTF_8),
+        )
+        assertTrue(logs.any { it.contains("CarPlayBox: screen size 1024x600 at 240 dpi, sending 108x64 mm") })
+        val open = ByteBuffer.wrap(box.written[5]).order(ByteOrder.LITTLE_ENDIAN)
         assertEquals(1024, open.getInt(16))
         assertEquals(600, open.getInt(20))
     }

@@ -94,6 +94,10 @@ object CarPlayDpiPolicy {
         Settings.FullscreenMode.STATUS_ONLY, Settings.FullscreenMode.NONE -> reported
     }
 
+    /** Physical size in mm that makes [px] pixels at [dpi] the density the user chose; the box accepts 1..1000. */
+    fun physicalMm(px: Int, dpi: Int): Int =
+        (px * 25.4 / dpi.coerceAtLeast(1)).roundToInt().coerceIn(1, 1000)
+
     /** Clamps user-typed input; 0 or negative means Automatic. */
     fun clampInput(dpi: Int): Int = if (dpi <= 0) 0 else dpi.coerceIn(MIN_DPI, MAX_DPI)
 

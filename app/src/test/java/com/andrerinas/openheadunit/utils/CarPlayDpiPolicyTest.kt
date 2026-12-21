@@ -70,4 +70,12 @@ class CarPlayDpiPolicyTest {
         assertEquals(reported, CarPlayDpiPolicy.displaySize(FullscreenMode.STATUS_ONLY, real, reported))
         assertEquals(reported, CarPlayDpiPolicy.displaySize(FullscreenMode.NONE, real, reported))
     }
+
+    @Test
+    fun `physicalMm turns pixels and dpi into rounded millimetres within 1 to 1000`() {
+        assertEquals(406, CarPlayDpiPolicy.physicalMm(1920, 120))
+        assertEquals(152, CarPlayDpiPolicy.physicalMm(720, 120))
+        assertEquals(1, CarPlayDpiPolicy.physicalMm(2, 480))
+        assertEquals(1000, CarPlayDpiPolicy.physicalMm(4000, 80))
+    }
 }

@@ -562,19 +562,31 @@ class NativeAaHandshakeManager(
         return verdict
     }
 
+    /** The one mode read for the 5288 and 5299 gates; [moduleCarrier] is volatile, as they run off Main. */
+    private fun gateMode() =
+        NativeDriverSelectionPolicy.gateMode(settings.nativeDriverSelectionMode, moduleCarrier != null)
+
     /** What the "Always" gate says about [remote]; the return phone counts only while its window is live. */
     private fun admissionFor(remote: String?, now: Long): NativeDriverSelectionPolicy.Admission =
         NativeDriverSelectionPolicy.admission(
-            settings.nativeDriverSelectionMode, remote, pendingSelectionTargetMac, alwaysAdmission.get().returnMacAt(now)
+            gateMode(), remote, pendingSelectionTargetMac, alwaysAdmission.get().returnMacAt(now)
         )
 
     /** Whether a client on 5288 may claim the connection; the loopback client of Self Mode always may. */
     fun admitsAapClient(peer: java.net.InetAddress): Boolean {
-        val mode = settings.nativeDriverSelectionMode
+        val mode = gateMode()
         val ip = peer.hostAddress.orEmpty()
         val loopback = peer.isLoopbackAddress
         val now = SystemClock.elapsedRealtime()
         val handoffPeer = handoffPeerAddress() ?: phoneAwaitingSession
+        if (mode == NativeDriverSelectionPolicy.Mode.AUTO) {
+            // Only a phone with a listed IP is asked; an unknown IP gets in, so a unit with no driver is never left with no session.
+            val state = alwaysAdmission.get()
+            val phone = NativeDriverSelectionPolicy.autoClientPhone(mode, ip, loopback, state.handoffIp, handoffPeer, state.phoneAt(ip))
+            if (phone != null && !autoGateAdmitsKnown(phone, ip, now, countsAsDial = true)) return false
+            updateAdmission { it.clientAdmitted(mode, ip, loopback, now) }
+            return true
+        }
         var admitted = false
         updateAdmission { state ->
             // Only the pick's (or the return phone's) handoff opens 5288, not one the pick moved away from.
@@ -614,12 +626,12 @@ class NativeAaHandshakeManager(
         }
     }
 
-    /** Stops the handshake in flight when "Always" moved the pick off its phone. Idempotent. */
-    private fun stopHandshakeOfOldPick(pickMac: String) {
+    /** Stops the handshake in flight when a hand pick moved the pick off its phone. Idempotent. */
+    private fun stopHandshakeOfOldPick(pickMac: String, handPick: Boolean) {
         val link = activeHandshakeLink ?: return
         val claimed = commManager.isConnected ||
             commManager.connectionState.value is CommManager.ConnectionState.Connecting
-        if (!NativeDriverSelectionPolicy.stopsHandshakeOnPick(settings.nativeDriverSelectionMode, link.peerAddress, pickMac, claimed)) return
+        if (!NativeDriverSelectionPolicy.stopsHandshakeOnPick(settings.nativeDriverSelectionMode, link.peerAddress, pickMac, claimed, handPick)) return
         if (activeHandshakeLink !== link) return
         AppLog.i("NativeAA: the driver picked another phone, so the handshake in flight is stopped")
         val job = activeHandshakeJob
@@ -714,9 +726,11 @@ class NativeAaHandshakeManager(
         isSelectionCanceled = false
         selectionCanceledAt = 0L
         // Reset and set under the admission lock: a 5299 tick in between would keep the old pick's state.
-        updateAdmission { pendingSelectionTargetMac = mac; it.pickChanged(mac) }
+        val mode = settings.nativeDriverSelectionMode
+        val handPick = NativeDriverSelectionPolicy.handPick(mode, explicit, fromPlan)
+        updateAdmission { pendingSelectionTargetMac = mac; it.pickChanged(mac, handPick, mode == NativeDriverSelectionPolicy.Mode.AUTO) }
         closeHeldLinks(mac)
-        stopHandshakeOfOldPick(mac)
+        stopHandshakeOfOldPick(mac, handPick)
         selectionTargetSetAt = SystemClock.elapsedRealtime()
         chosenExplicit = explicit
         chosenFromPlan = fromPlan
@@ -745,11 +759,13 @@ class NativeAaHandshakeManager(
      * listeners, so without this it simply reconnects before the driver has picked anybody.
      */
     fun beginDriverSwitch(previousMac: String) {
-        if (previousMac.isEmpty()) return
-        AppLog.i("NativeAA: a driver switch is starting, so $previousMac is not let straight back in.")
-        switchedAwayFromMac = previousMac
+        // The session's own phone when known: the last RFCOMM phone is a guess, and empty after a WPP-only session.
+        var left: String? = null
+        updateAdmission { left = it.leftPhone(previousMac); if (left == null) it else it.switchedFrom() }
+        val leftMac = left ?: return
+        switchedAwayFromMac = leftMac
+        AppLog.i("NativeAA: a driver switch is starting, so $leftMac is not let straight back in.")
         driverSwitchStartedAt = SystemClock.elapsedRealtime()
-        updateAdmission { it.userEnded() }
         clearChosenDriver()
         clearGateRefusals()
         clearListHold()
@@ -881,12 +897,11 @@ class NativeAaHandshakeManager(
      */
     fun shouldAcceptHandshake(remoteAddress: String): Boolean {
         val now = SystemClock.elapsedRealtime()
+        val mode = settings.nativeDriverSelectionMode
         // Recorded before any refusal, so a higher phone the prompt turns away still counts as here.
-        if (remoteAddress.isNotEmpty() && settings.nativePhonesList.any { it.equals(remoteAddress, ignoreCase = true) }) {
-            listDialSeenAt[remoteAddress.uppercase()] = now
-        }
+        noteDial(remoteAddress, now)
         // In "Always" nothing below runs: only the pick or the return phone gets in.
-        when (admitAtomically(remoteAddress, now) { it.admitted(settings.nativeDriverSelectionMode, remoteAddress) }) {
+        when (admitAtomically(remoteAddress, now) { it.admitted(mode, remoteAddress) }) {
             NativeDriverSelectionPolicy.Admission.HOLD -> return refuseAtGate(
                 remoteAddress, "NativeAA: holding $remoteAddress: the driver has not picked it"
             )
@@ -896,12 +911,27 @@ class NativeAaHandshakeManager(
             }
             NativeDriverSelectionPolicy.Admission.ASK_GATE -> Unit
         }
+        if (!autoGateAdmits(remoteAddress, now, countsAsDial = true)) return false
+        if (remoteAddress.isNotEmpty()) updateAdmission { it.admitted(mode, remoteAddress) }
+        return true
+    }
+
+    /** Stamps a listed phone's dial, so a lower phone can tell a higher one is still trying. */
+    private fun noteDial(remoteAddress: String, now: Long) {
+        if (remoteAddress.isNotEmpty() && settings.nativePhonesList.any { it.equals(remoteAddress, ignoreCase = true) }) {
+            listDialSeenAt[remoteAddress.uppercase()] = now
+        }
+    }
+
+    /**
+     * The timed gate of AUTO, shared by RFCOMM, 5299 and 5288: cancel window, prompt, switch and Phones list.
+     * With [countsAsDial] false a refusal is silent and uncounted, so a tick of one exchange is not a new dial.
+     */
+    private fun autoGateAdmits(remoteAddress: String, now: Long, countsAsDial: Boolean): Boolean {
+        fun refuse(message: String): Boolean = if (countsAsDial) refuseAtGate(remoteAddress, message) else false
         if (isSelectionCanceled) {
             if (now - selectionCanceledAt < NativeDriverSelectionPolicy.CANCEL_REFUSAL_MS) {
-                return refuseAtGate(
-                    remoteAddress,
-                    "NativeAA: User explicitly canceled driver selection — refusing connection from $remoteAddress"
-                )
+                return refuse("NativeAA: User explicitly canceled driver selection — refusing connection from $remoteAddress")
             }
             // A phone opening the Android Auto UUID this long after the cancel is the driver asking
             // for a session on the phone, not our poke arriving late.
@@ -918,10 +948,7 @@ class NativeAaHandshakeManager(
             } else {
                 val target = pendingSelectionTargetMac
                 if (target == null || (remoteAddress.isNotEmpty() && !remoteAddress.equals(target, ignoreCase = true))) {
-                    return refuseAtGate(
-                        remoteAddress,
-                        "NativeAA: Selection prompt active (target=$target) — refusing connection from $remoteAddress"
-                    )
+                    return refuse("NativeAA: Selection prompt active (target=$target) — refusing connection from $remoteAddress")
                 }
             }
         }
@@ -940,16 +967,14 @@ class NativeAaHandshakeManager(
             chosenWakeUnanswered = chosenWakeUnanswered,
             handshakePeerMac = handshakePeer
         )) {
-            NativeDriverSelectionPolicy.SwitchGate.WRONG_PHONE -> return refuseAtGate(
-                remoteAddress,
+            NativeDriverSelectionPolicy.SwitchGate.WRONG_PHONE -> return refuse(
                 "NativeAA: the driver chose $pendingSelectionTargetMac, so $remoteAddress waits until that phone has had its turn."
             )
-            NativeDriverSelectionPolicy.SwitchGate.SWITCHED_AWAY -> return refuseAtGate(
-                remoteAddress,
+            NativeDriverSelectionPolicy.SwitchGate.SWITCHED_AWAY -> return refuse(
                 "NativeAA: $remoteAddress is the phone this switch moved away from, so it is not let back in yet."
             )
             NativeDriverSelectionPolicy.SwitchGate.ACCEPT -> {
-                if (holdForHigherPhone(remoteAddress, now)) return false
+                if (holdForHigherPhone(remoteAddress, now, countsAsDial)) return false
                 clearGateRefusals(logSummary = true)
             }
         }
@@ -961,10 +986,11 @@ class NativeAaHandshakeManager(
      * or connecting. Refused here, not held on a socket; the phone redials and gets in after the
      * ceiling. Returns true when it refuses, and says so once at the start and once at the end.
      */
-    private fun holdForHigherPhone(remoteAddress: String, now: Long): Boolean {
+    private fun holdForHigherPhone(remoteAddress: String, now: Long, countsAsDial: Boolean): Boolean {
         val list = settings.nativePhonesList
         // An external module's phones are bonded to the module, so their links are unreadable here.
-        if (moduleCarrier != null || list.isEmpty() || remoteAddress.isEmpty()) return false
+        // A phone with no MAC has no place in the list, so it waits for no listed phone (itself included).
+        if (moduleCarrier != null || list.isEmpty() || remoteAddress.isEmpty() || remoteAddress == NativeDriverSelectionPolicy.UNNAMED_PHONE) return false
         val adapter = BluetoothHelper.getBluetoothAdapter(context)
         val linked = HashSet<String>()
         // An unpaired phone can neither dial nor be woken, so nobody waits for it; an unreadable bond rules nothing out.
@@ -1007,7 +1033,7 @@ class NativeAaHandshakeManager(
         )
         // An unchanged step returns prior itself. A lost race says nothing: the phone redials and reads the fresh state.
         if (turn.state !== prior && !listHold.compareAndSet(prior, turn.state)) {
-            gateRefusalCount++
+            if (countsAsDial) gateRefusalCount++
             return true
         }
         val ceilingMs = NativeDriverSelectionPolicy.LIST_HOLD_MS
@@ -1027,11 +1053,11 @@ class NativeAaHandshakeManager(
             }
             NativeDriverSelectionPolicy.HoldStep.GRACE_START -> {
                 AppLog.i("NativeAA: ${deviceLabel(remoteAddress)} waits up to ${graceMs / 1000}s, in case ${deviceLabel(higher)} is here: it is higher in the Phones list.")
-                gateRefusalCount++
+                if (countsAsDial) gateRefusalCount++
                 return true
             }
             NativeDriverSelectionPolicy.HoldStep.GRACE_KEEP -> {
-                gateRefusalCount++
+                if (countsAsDial) gateRefusalCount++
                 return true
             }
             NativeDriverSelectionPolicy.HoldStep.GRACE_END -> {
@@ -1042,7 +1068,7 @@ class NativeAaHandshakeManager(
         }
         if (hold == null) return false
         // A held or told phone's line comes once per phone and leaves lastRefusedMac alone, so two phones do not flood.
-        gateRefusalCount++
+        if (countsAsDial) gateRefusalCount++
         val told = turn.state.told.size > prior.told.size
         if (turn.step == NativeDriverSelectionPolicy.HoldStep.START || told) AppLog.i(holdLine(remoteAddress, hold))
         return true
@@ -5053,11 +5079,12 @@ class NativeAaHandshakeManager(
             override fun noteEndpointAdvertised(credentials: NativeNetworkCredentials) =
                 recordAdvertisedEndpoint(launcher.strategy, credentials)
 
-            override fun gatesOnPick(): Boolean = settings.nativeDriverSelectionMode == NativeDriverSelectionPolicy.Mode.ALWAYS
+            override fun gatesOnPick(): Boolean = NativeDriverSelectionPolicy.gatesEveryRoute(gateMode())
 
             // Asked on Type 5 and on each tick of a held exchange, so a pick made later gets in.
-            override fun admitsPhone(btAddress: String?, peerIp: String?): Boolean {
+            override fun admitsPhone(btAddress: String?, peerIp: String?, firstAsk: Boolean): Boolean {
                 val mode = settings.nativeDriverSelectionMode
+                if (mode == NativeDriverSelectionPolicy.Mode.AUTO) return admitsAutoTcpPhone(btAddress, peerIp, firstAsk)
                 // A held phone's IP is kept, so it cannot dial 5288 during another phone's RFCOMM handoff.
                 val verdict = admitAtomically(
                     btAddress, SystemClock.elapsedRealtime(), onHold = { it.held(mode, btAddress, peerIp) }
@@ -5069,6 +5096,37 @@ class NativeAaHandshakeManager(
         })
         wppTcpServer = server
         server.start()
+    }
+
+    /** The AUTO gate for a phone known by MAC or as [NativeDriverSelectionPolicy.UNNAMED_PHONE]; the unnamed left phone is refused first. */
+    private fun autoGateAdmitsKnown(known: String?, ip: String?, now: Long, countsAsDial: Boolean): Boolean {
+        val switchAge = if (switchedAwayFromMac != null) now - driverSwitchStartedAt else null
+        // The IP's listing counts too: the unnamed left phone may send its address on the re-dial.
+        val listed = alwaysAdmission.get().phoneAt(ip)
+        if (NativeDriverSelectionPolicy.unnamedLeftRefused(known, switchAge) || NativeDriverSelectionPolicy.unnamedLeftRefused(listed, switchAge)) {
+            if (countsAsDial) refuseAtGate(ip.orEmpty(), "NativeAA: $ip is the phone this switch moved away from, so it is not let back in yet.")
+            return false
+        }
+        // Asked as UNNAMED, not empty: an empty address skips the pick's lock and the Phones list hold.
+        return autoGateAdmits(known?.takeIf { it.isNotEmpty() } ?: NativeDriverSelectionPolicy.UNNAMED_PHONE, now, countsAsDial)
+    }
+
+    /** AUTO's 5299 verdict: the timed gate RFCOMM asks. A phone with no address is known by its IP, if listed. */
+    private fun admitsAutoTcpPhone(btAddress: String?, peerIp: String?, firstAsk: Boolean): Boolean {
+        val mode = NativeDriverSelectionPolicy.Mode.AUTO
+        val now = SystemClock.elapsedRealtime()
+        val known = btAddress?.takeIf { it.isNotEmpty() } ?: alwaysAdmission.get().phoneAt(peerIp)
+        if (firstAsk && known != null) noteDial(known, now)
+        val mac = known?.takeUnless { it == NativeDriverSelectionPolicy.UNNAMED_PHONE }
+        val pick = pendingSelectionTargetMac
+        val gate = autoGateAdmitsKnown(known, peerIp, now, countsAsDial = firstAsk)
+        var admit = false
+        updateAdmission {
+            // A pick since the verdict reset this state: hold now, and the next tick asks under the new pick.
+            admit = gate && pendingSelectionTargetMac == pick
+            if (admit) it.tcpAdmitted(mode, peerIp).admitted(mode, mac) else it.held(mode, mac, peerIp)
+        }
+        return admit
     }
 
     /** Our identity, from the same settings ServiceDiscoveryResponse announces. */
@@ -5154,7 +5212,9 @@ class NativeAaHandshakeManager(
     fun onSessionEstablished() {
         // A phone is projecting, so the switch is over and the choice has been honoured. Left
         // standing, the stamps would refuse the next session's phone on the way in.
-        updateAdmission { it.sessionUp(pendingSelectionTargetMac ?: it.admittedMac) }
+        updateAdmission {
+            it.sessionUp(NativeDriverSelectionPolicy.sessionPhone(settings.nativeDriverSelectionMode, pendingSelectionTargetMac, it.admittedMac))
+        }
         clearChosenDriver()
         clearDriverSwitch()
         clearGateRefusals(logSummary = true)

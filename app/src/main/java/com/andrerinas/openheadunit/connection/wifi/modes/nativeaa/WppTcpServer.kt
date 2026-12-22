@@ -105,11 +105,11 @@ class WppTcpServer(
         /** An endpoint went out on a served dial, so the phone now stores this network. */
         fun noteEndpointAdvertised(credentials: NativeNetworkCredentials)
 
-        /** True in "Always": an exchange sends Type 1 only for a phone the driver picked. */
+        /** True in "Always" and AUTO: an exchange sends Type 1 only for a phone the gate lets in. */
         fun gatesOnPick(): Boolean = false
 
-        /** Whether the phone at [peerIp] with Bluetooth address [btAddress] may proceed now. */
-        fun admitsPhone(btAddress: String?, peerIp: String?): Boolean = true
+        /** Whether the phone at [peerIp] with Bluetooth address [btAddress] may proceed now; [firstAsk] is the exchange's first ask. */
+        fun admitsPhone(btAddress: String?, peerIp: String?, firstAsk: Boolean = true): Boolean = true
     }
 
     companion object {
@@ -457,6 +457,13 @@ class WppTcpServer(
         val session = WppHandshakeSession(gatesOnPick = gated)
         // The phone's Bluetooth address from Type 5, the only identity a gated exchange has.
         var phoneAddress: String? = null
+        // The first ask of an exchange is the dial; the ticks after it are not.
+        var asked = false
+        fun askGate(): Boolean {
+            val first = !asked
+            asked = true
+            return callbacks.admitsPhone(phoneAddress, peerIp, first)
+        }
         var stageEnteredAt = elapsedRealtime()
         var readerClosed = false
         // The network Type 1 sent the phone to, once it has.
@@ -598,6 +605,18 @@ class WppTcpServer(
 
             if (msg != null) {
                 val status = parseStatus(msg)
+                var pickedNow = false
+                if (gated && msg.type == WppMessageType.VERSION_RESPONSE) {
+                    phoneAddress = parseDeviceAddress(msg)
+                    pickedNow = askGate()
+                    // Presence only: the address itself is never logged.
+                    AppLog.i(
+                        "WppTcpServer: [RX] WifiVersionResponse device_info address=" +
+                            "${if (phoneAddress != null) "present" else "absent"} picked=${if (pickedNow) "yes" else "no"}"
+                    )
+                }
+                // Picked first: a picked phone then never enters AWAIT_PICK or logs "holding".
+                if (pickedNow) feed(WppEvent.Picked)
                 AppLog.i(
                     "WppTcpServer: [RX] Type ${msg.type} (${msg.payload.size} bytes)" +
                         if (status != null) " status=${WppStatus.describe(status)}" else ""
@@ -613,18 +632,6 @@ class WppTcpServer(
                             "be advertised for it again: ${WppSessionChannelPolicy.refusalReason(refused)}"
                     )
                 }
-                var pickedNow = false
-                if (gated && msg.type == WppMessageType.VERSION_RESPONSE) {
-                    phoneAddress = parseDeviceAddress(msg)
-                    pickedNow = callbacks.admitsPhone(phoneAddress, peerIp)
-                    // Presence only: the address itself is never logged.
-                    AppLog.i(
-                        "WppTcpServer: [RX] WifiVersionResponse device_info address=" +
-                            "${if (phoneAddress != null) "present" else "absent"} picked=${if (pickedNow) "yes" else "no"}"
-                    )
-                }
-                // Picked first: a picked phone then never enters AWAIT_PICK or logs "holding".
-                if (pickedNow) feed(WppEvent.Picked)
                 feed(WppEvent.MessageReceived(msg.type, status), msg)
                 continue
             }
@@ -636,7 +643,7 @@ class WppTcpServer(
                     feed(WppEvent.PeerClosed)
                     continue
                 }
-                if (phoneAddress != null && callbacks.admitsPhone(phoneAddress, peerIp)) {
+                if (askGate()) {
                     feed(WppEvent.Picked)
                     continue
                 }

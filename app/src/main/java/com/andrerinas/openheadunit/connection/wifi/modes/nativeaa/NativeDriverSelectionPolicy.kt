@@ -423,6 +423,10 @@ object NativeDriverSelectionPolicy {
         }
     }
 
+    /** The mode the 5288 and 5299 gates apply. A module's route has no start prompt, so "Always" there would keep every phone out. */
+    fun gateMode(mode: Mode, moduleCarries: Boolean): Mode =
+        if (mode == Mode.ALWAYS && moduleCarries) Mode.DISABLED else mode
+
     /** What the accept gate does with a phone: let it in, hold it, or ask the older gates. */
     enum class Admission { ADMIT, HOLD, ASK_GATE }
 
@@ -439,17 +443,40 @@ object NativeDriverSelectionPolicy {
     }
 
     /**
-     * In "Always", a pick of another phone stops the handshake in flight, so the old pick cannot
+     * Whether a pick is the driver's own choice. ALWAYS counts every pick; AUTO only a hand pick in the
+     * picker, so a countdown, WiFi-button or plan pick cannot end a nearly-up session.
+     */
+    fun handPick(mode: Mode, explicit: Boolean, fromPlan: Boolean): Boolean =
+        mode == Mode.ALWAYS || (mode == Mode.AUTO && explicit && !fromPlan)
+
+    /**
+     * A [handPick] of another phone stops the handshake in flight, so the old pick cannot
      * dial 5288 with credentials it already holds. A session that already claimed 5288 is past the gate.
      */
-    fun stopsHandshakeOnPick(mode: Mode, handshakePeerMac: String?, pickMac: String, sessionClaimed: Boolean): Boolean =
-        mode == Mode.ALWAYS && !sessionClaimed && !handshakePeerMac.isNullOrEmpty() &&
+    fun stopsHandshakeOnPick(
+        mode: Mode, handshakePeerMac: String?, pickMac: String, sessionClaimed: Boolean, handPick: Boolean
+    ): Boolean =
+        mode != Mode.DISABLED && handPick && !sessionClaimed && !handshakePeerMac.isNullOrEmpty() &&
             !handshakePeerMac.equals(pickMac, ignoreCase = true)
+
+    /** Whether the admission state records this mode's routes: ALWAYS and AUTO write it, DISABLED never. */
+    fun gatesEveryRoute(mode: Mode): Boolean = mode != Mode.DISABLED
+
+    /** The phone a session belongs to. AUTO's pick may be a phone that never connected, so the admitted phone wins there. */
+    fun sessionPhone(mode: Mode, pickMac: String?, admittedMac: String?): String? =
+        if (mode == Mode.AUTO) admittedMac ?: pickMac else pickMac ?: admittedMac
+
+    /** Stands for a session phone that sent no address. It is no MAC: never pass it to `held` or `admitted`. */
+    const val UNNAMED_PHONE = "UNNAMED"
+
+    /** A phone the switch left that never named itself is refused for the switch window, whatever the pick. */
+    fun unnamedLeftRefused(knownMac: String?, switchAgeMs: Long?): Boolean =
+        knownMac == UNNAMED_PHONE && switchAgeMs != null && switchAgeMs < SWITCH_AWAY_REFUSAL_MS
 
     /** How long after a link loss the lost session's phone is let straight back in. */
     const val RETURN_WINDOW_MS = 60_000L
 
-    /** "Always" admission state, one immutable value. Only ALWAYS writes it. */
+    /** Admission state, one immutable value. ALWAYS and AUTO write it; DISABLED never. */
     data class AlwaysAdmission(
         val handoffIp: String? = null,
         val admittedMac: String? = null,
@@ -477,21 +504,33 @@ object NativeDriverSelectionPolicy {
             )
         }
         // An old pick admitted over TCP holds credentials: list its IP so it cannot claim the new pick's handoff.
-        fun pickChanged(mac: String): AlwaysAdmission {
-            val tcpPick = admittedMac?.let { m -> handoffIp?.let { ip -> mapOf(m.uppercase() to ip) } }.orEmpty()
-            return listingSessionPhone(withSessionPhone() + tcpPick - mac.uppercase())
+        fun pickChanged(mac: String, listsOldPick: Boolean, keepsAdmitted: Boolean = false): AlwaysAdmission {
+            val tcpPick = if (!listsOldPick) emptyMap() else
+                admittedMac?.let { m -> handoffIp?.let { ip -> mapOf(m.uppercase() to ip) } }.orEmpty()
+            val next = listingSessionPhone(withSessionPhone() + tcpPick - mac.uppercase())
+            // AUTO: a phone the gate let in can still form the session, so a pick keeps its name and 5288 IP.
+            return if (keepsAdmitted) next.copy(admittedMac = admittedMac, admittedClientIp = admittedClientIp) else next
         }
         fun chosenCleared() = copy(handoffIp = null, admittedMac = null, admittedClientIp = null)
-        fun tcpAdmitted(mode: Mode, ip: String?) = if (mode == Mode.ALWAYS) copy(handoffIp = ip) else this
+        fun tcpAdmitted(mode: Mode, ip: String?) = if (gatesEveryRoute(mode)) copy(handoffIp = ip) else this
+        /** The MAC [otherPhones] lists for [ip], case ignored. */
+        fun phoneAt(ip: String?): String? =
+            if (ip == null) null else otherPhones.entries.firstOrNull { it.value.equals(ip, ignoreCase = true) }?.key
+        /** The phone a switch leaves: the session's own, else the last RFCOMM phone (a guess), else [UNNAMED_PHONE] for an IP-only session; null if unknown. */
+        fun leftPhone(lastConnectedMac: String): String? =
+            returnMac ?: lastConnectedMac.ifEmpty { if (returnIp != null) UNNAMED_PHONE else null }
+        /** A session with no MAC is listed by its IP under [UNNAMED_PHONE], which no pick can match. */
+        fun switchedFrom(): AlwaysAdmission =
+            (if (returnMac == null && returnIp != null) copy(returnMac = UNNAMED_PHONE) else this).userEnded()
         // A client back through its return IP is that phone, so its next session gets a window too.
         fun clientAdmitted(mode: Mode, ip: String, loopback: Boolean, nowMs: Long) =
-            if (mode == Mode.ALWAYS && !loopback) {
+            if (gatesEveryRoute(mode) && !loopback) {
                 copy(admittedClientIp = ip, admittedMac = admittedMac ?: returnMacAt(nowMs)?.takeIf { ip == returnIpAt(nowMs) })
             } else this
         fun held(mode: Mode, mac: String?, ip: String?) =
-            if (mode != Mode.ALWAYS || mac.isNullOrEmpty() || ip.isNullOrEmpty()) this
+            if (!gatesEveryRoute(mode) || mac.isNullOrEmpty() || ip.isNullOrEmpty()) this
             else copy(otherPhones = otherPhones.filterValues { it != ip } + (mac.uppercase() to ip))
-        fun admitted(mode: Mode, mac: String) = if (mode == Mode.ALWAYS) copy(admittedMac = mac) else this
+        fun admitted(mode: Mode, mac: String?) = if (gatesEveryRoute(mode)) copy(admittedMac = mac) else this
         // Called with pick ?: admittedMac, so a phone back through its window gets the next window too.
         // The session claimed 5288, so the list has done its job: held phones list again on their tick.
         fun sessionUp(mac: String?) = AlwaysAdmission(returnMac = mac, returnIp = admittedClientIp)
@@ -528,6 +567,18 @@ object NativeDriverSelectionPolicy {
         // An RFCOMM handoff has no IP: refuse only the phones known not to be the pick.
         handoffIp == null && rfcommHandoffOutstanding && clientIp !in otherPhoneIps -> true
         else -> returnIp != null && clientIp == returnIp
+    }
+
+    /** In AUTO, the phone whose gate decides a 5288 client; null admits it, as before. */
+    fun autoClientPhone(
+        mode: Mode, clientIp: String, clientIsLoopback: Boolean, handoffIp: String?,
+        handoffPeerMac: String?, knownMac: String?
+    ): String? = when {
+        clientIsLoopback || mode != Mode.AUTO -> null
+        clientIp == handoffIp -> null
+        knownMac.isNullOrEmpty() -> null
+        knownMac.equals(handoffPeerMac, ignoreCase = true) -> null
+        else -> knownMac
     }
 
     /**

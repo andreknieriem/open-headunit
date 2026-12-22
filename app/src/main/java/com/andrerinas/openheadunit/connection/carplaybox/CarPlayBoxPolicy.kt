@@ -53,6 +53,35 @@ object CarPlayBoxPolicy {
         else -> Attach.Open
     }
 
+    enum class HandOff { NotABox, Locked, SettingOff, ConnectOnPlugInOff, ExitStopsEverything, Blacklisted, ServiceRunning, Start }
+
+    /**
+     * Whether the attach screen starts the stopped service for a box. A live service hears the attach
+     * itself. "Exit stops everything" refuses, or the box's own reset would undo the Exit.
+     */
+    fun handOff(
+        isBox: Boolean,
+        unlocked: Boolean,
+        enabled: Boolean,
+        connectOnPlugIn: Boolean,
+        exitStopsEverything: Boolean,
+        blacklisted: Boolean,
+        serviceRunning: Boolean,
+    ): HandOff = when {
+        !isBox -> HandOff.NotABox
+        !unlocked -> HandOff.Locked
+        !enabled -> HandOff.SettingOff
+        !connectOnPlugIn -> HandOff.ConnectOnPlugInOff
+        exitStopsEverything -> HandOff.ExitStopsEverything
+        blacklisted -> HandOff.Blacklisted
+        serviceRunning -> HandOff.ServiceRunning
+        else -> HandOff.Start
+    }
+
+    /** Only the plug the attach screen handed on starts with no screen; a re-attach has a new device name. */
+    fun startsInBackground(handedOff: String?, deviceName: String, userRequested: Boolean): Boolean =
+        !userRequested && handedOff == deviceName
+
     enum class RowTap { RaiseScreen, Start, SettingOff }
 
     /** What a tap on a box row in the USB list does. It never asks for the Android Auto switch. */

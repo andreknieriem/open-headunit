@@ -255,10 +255,11 @@ class AapService : Service() {
         }
     }
 
-    /** Raises the box screen when the phone returns to a live box. A counter, so a quick gone and back pair is not lost. */
+    /** Raises the box screen when a phone needs one. A counter, so a quick gone and back pair is not lost. */
     private fun watchCarPlayBoxRaises(box: CarPlayBoxManager) {
+        // Read before the launch: a phone that connects before the collector runs must still raise.
+        var raisedAt = box.screenRaises.value
         serviceScope.launch(Dispatchers.Main) {
-            var raisedAt = box.screenRaises.value
             box.screenRaises.collect { raises ->
                 if (raises != raisedAt) {
                     raisedAt = raises

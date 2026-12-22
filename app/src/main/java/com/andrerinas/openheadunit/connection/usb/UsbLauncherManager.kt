@@ -754,7 +754,12 @@ class UsbLauncherManager(val service: AapService) {
                 AppLog.i("CarPlayBox: refused, an Android Auto session is live")
             CarPlayBoxPolicy.Attach.AskPermission -> askUsbPermission(device, "CarPlayBox")
             CarPlayBoxPolicy.Attach.Open -> {
-                if (box.start(id, StandardUsbProjectionConnection(usbManager, device))) service.raiseCarPlayBox()
+                val background = CarPlayBoxPolicy.startsInBackground(backgroundBox, device.deviceName, userRequested)
+                if (box.start(id, StandardUsbProjectionConnection(usbManager, device), raiseOnPhone = background)) {
+                    backgroundBox = null
+                    if (background) AppLog.i("CarPlayBox: box $id waits for a phone with no screen")
+                    else service.raiseCarPlayBox()
+                }
             }
         }
         return true
@@ -1185,5 +1190,8 @@ class UsbLauncherManager(val service: AapService) {
         /** Delay before AapService tries to handle a normal-mode USB attach as a fallback
          *  when UsbAttachedActivity doesn't fire (common on Chinese MediaTek headunits). */
         const val ATTACH_FALLBACK_DELAY_MS = 2000L
+
+        /** The box the attach screen handed to a stopped service, until its session starts. */
+        @Volatile var backgroundBox: String? = null
     }
 }

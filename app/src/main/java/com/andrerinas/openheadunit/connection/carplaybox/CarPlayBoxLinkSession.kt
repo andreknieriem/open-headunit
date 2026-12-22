@@ -37,6 +37,12 @@ object CarPlayBoxLinkSession {
         val phoneWasGone: Boolean = false,
         /** A phone connected and its link is not up yet: a keyframe ask now ends the link. */
         val awaitingLink: Boolean = false,
+        /** A background start: no screen yet and no mic, until the first phone connect. */
+        val raiseOnPhone: Boolean = false,
+        /** The box asked for the mic in the background; it starts with the phone. */
+        val micHeld: Boolean = false,
+        /** When a background session asked for its screen; the no-screen limit counts from here. */
+        val raisedAt: Long = NEVER,
     )
 
     sealed class Event {
@@ -63,7 +69,7 @@ object CarPlayBoxLinkSession {
         object MicOn : Action()
         object MicOff : Action()
         object RequestHostUi : Action()
-        /** Open the box screen again: the phone came back after the screen closed on its unplug. */
+        /** Open the box screen: the phone came back after its unplug, or reached a background session. */
         object RaiseScreen : Action()
         /** Forget the old picture size, so the new screen waits for the new phone's first frame. */
         object ClearPicture : Action()
@@ -124,8 +130,15 @@ object CarPlayBoxLinkSession {
                     echoedAt = if (state.echoedAt == NEVER) nowMs else state.echoedAt,
                     phoneWasGone = false,
                     awaitingLink = state.awaitingLink || (state.phase as? Phase.Linked)?.phoneConnected != true,
+                    raiseOnPhone = false,
+                    micHeld = false,
+                    raisedAt = if (state.raiseOnPhone) nowMs else state.raisedAt,
                 ),
-                listOf(Action.Log("phone connected")) + if (state.phoneWasGone) listOf(Action.RaiseScreen) else emptyList(),
+                listOfNotNull(
+                    Action.Log("phone connected"),
+                    Action.RaiseScreen.takeIf { state.phoneWasGone || state.raiseOnPhone },
+                    Action.MicOn.takeIf { state.micHeld },
+                ),
             )
             Event.PhoneGone -> {
                 val linked = state.phase as? Phase.Linked
@@ -141,8 +154,10 @@ object CarPlayBoxLinkSession {
             is Event.BoxCommand -> when (event.n) {
                 BOX_CMD_LINK_UP -> Result(state.copy(awaitingLink = false), emptyList())
                 BOX_CMD_REQUEST_HOST_UI -> Result(state, listOf(Action.RequestHostUi))
-                BOX_CMD_MIC_ON -> Result(state, listOf(Action.MicOn))
-                BOX_CMD_MIC_OFF -> Result(state, listOf(Action.MicOff))
+                BOX_CMD_MIC_ON ->
+                    if (state.raiseOnPhone) Result(state.copy(micHeld = true), listOf(Action.Log("microphone held until a phone connects")))
+                    else Result(state, listOf(Action.MicOn))
+                BOX_CMD_MIC_OFF -> Result(state.copy(micHeld = false), listOf(Action.MicOff))
                 else -> Result(state, emptyList())
             }
             is Event.StreamEnded -> end(state, event.reason)
@@ -151,7 +166,10 @@ object CarPlayBoxLinkSession {
     }
 
     private fun tick(state: State, nowMs: Long): Result {
-        if (state.echoedAt != NEVER && !state.surfaceReady && nowMs - state.echoedAt >= NO_SCREEN_MS) {
+        // A background session has no screen to wait for until its phone connects.
+        if (!state.raiseOnPhone && state.echoedAt != NEVER && !state.surfaceReady &&
+            nowMs - maxOf(state.echoedAt, state.raisedAt) >= NO_SCREEN_MS
+        ) {
             return end(state, "no screen")
         }
         var next = state

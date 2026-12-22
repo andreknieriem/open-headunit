@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.connection.carplaybox
 
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxPolicy.Attach
+import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxPolicy.HandOff
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceFixtures
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceIdentityPolicy
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceIdentityPolicy.Device
@@ -114,5 +115,34 @@ class CarPlayBoxPolicyTest {
         assertEquals(Attach.AlreadyLive, CarPlayBoxPolicy.attach(true, true, true, true, false, true, userRequested = true))
         assertEquals(Attach.RefusedAaLive, CarPlayBoxPolicy.attach(true, true, false, true, true, true, userRequested = true))
         assertEquals(Attach.Disabled, CarPlayBoxPolicy.attach(true, false, false, true, false, true, userRequested = true))
+    }
+
+    private fun handOff(
+        isBox: Boolean = true, unlocked: Boolean = true, enabled: Boolean = true,
+        connectOnPlugIn: Boolean = true, exitStopsEverything: Boolean = false,
+        blacklisted: Boolean = false, serviceRunning: Boolean = false,
+    ) = CarPlayBoxPolicy.handOff(
+        isBox, unlocked, enabled, connectOnPlugIn, exitStopsEverything, blacklisted, serviceRunning,
+    )
+
+    @Test
+    fun `the attach screen hands a box to a stopped service only when every gate is open`() {
+        assertEquals(HandOff.Start, handOff())
+        assertEquals(HandOff.NotABox, handOff(isBox = false))
+        assertEquals(HandOff.Locked, handOff(unlocked = false))
+        assertEquals(HandOff.SettingOff, handOff(enabled = false))
+        assertEquals(HandOff.ConnectOnPlugInOff, handOff(connectOnPlugIn = false))
+        assertEquals(HandOff.ExitStopsEverything, handOff(exitStopsEverything = true))
+        assertEquals(HandOff.Blacklisted, handOff(blacklisted = true))
+        assertEquals(HandOff.ServiceRunning, handOff(serviceRunning = true))
+    }
+
+    @Test
+    fun `only the handed off box starts in the background and a user request never does`() {
+        val name = "/dev/bus/usb/001/005"
+        assertTrue(CarPlayBoxPolicy.startsInBackground(name, name, userRequested = false))
+        assertFalse(CarPlayBoxPolicy.startsInBackground(name, "/dev/bus/usb/001/006", userRequested = false))
+        assertFalse(CarPlayBoxPolicy.startsInBackground(null, name, userRequested = false))
+        assertFalse(CarPlayBoxPolicy.startsInBackground(name, name, userRequested = true))
     }
 }

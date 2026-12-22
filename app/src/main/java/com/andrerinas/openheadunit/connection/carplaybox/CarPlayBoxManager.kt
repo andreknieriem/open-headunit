@@ -65,7 +65,7 @@ class CarPlayBoxManager(
     val hostUiRequests: StateFlow<Int> get() = hostUiRequestsFlow
 
     private val screenRaisesFlow = MutableStateFlow(0)
-    /** Incremented when the phone comes back after its unplug closed the screen. A new value means: open the screen. */
+    /** Incremented when a phone needs a screen: back after its unplug, or first on a background start. */
     val screenRaises: StateFlow<Int> get() = screenRaisesFlow
 
     override val isLive: Boolean get() = live
@@ -74,8 +74,11 @@ class CarPlayBoxManager(
     @Volatile var boxUserExited = false
         private set
 
-    /** False, with nothing written, while a session is live or the arbiter refuses. */
-    fun start(label: String, connection: ProjectionConnection): Boolean {
+    /**
+     * False, with nothing written, while a session is live or the arbiter refuses. [raiseOnPhone]
+     * starts with no screen; the first phone connect asks for one.
+     */
+    fun start(label: String, connection: ProjectionConnection, raiseOnPhone: Boolean = false): Boolean {
         synchronized(lifecycleLock) {
             if (live) {
                 AppLog.i("CarPlayBoxManager: start refused, a session is live")
@@ -84,7 +87,7 @@ class CarPlayBoxManager(
             if (!ConnectionArbiter.beginBoxSession("CarPlay box $label", aaSessionLive())) return false
             live = true
             this.connection = connection
-            synchronized(reducerLock) { linkState = CarPlayBoxLinkSession.State() }
+            synchronized(reducerLock) { linkState = CarPlayBoxLinkSession.State(raiseOnPhone = raiseOnPhone) }
             decoder = CarPlayBoxFrameCodec.Decoder()
             commandCounts.clear()
             audioDecodeTypes.clear()

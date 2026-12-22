@@ -364,4 +364,28 @@ class CarPlayBoxManagerTest {
         Thread.sleep(100)
         assertEquals(0, manager.screenRaises.value)
     }
+
+    @Test
+    fun `a background start holds the microphone and raises the screen when the phone connects`() {
+        val box = FakeBox()
+        assertTrue(manager.start("1314:1520", box, raiseOnPhone = true))
+        waitFor("open") { box.types().size >= 5 }
+        box.push(boxCommand(7) + boxCommand(12))
+        waitFor("both read") { logs.any { it.contains("box command 12 (#1)") } }
+        assertFalse(mic.running)
+        assertEquals(0, manager.screenRaises.value)
+        box.push(plugged())
+        waitFor("raise") { manager.screenRaises.value == 1 }
+        waitFor("mic on") { mic.running }
+    }
+
+    @Test
+    fun `a normal start after a background one raises nothing at the first connect`() {
+        assertTrue(manager.start("1314:1520", FakeBox(), raiseOnPhone = true))
+        manager.stop("unplugged")
+        val box = begin()
+        box.push(plugged())
+        waitFor("phone") { manager.state.value == CarPlayBoxLinkSession.Phase.Linked(true) }
+        assertEquals(0, manager.screenRaises.value)
+    }
 }

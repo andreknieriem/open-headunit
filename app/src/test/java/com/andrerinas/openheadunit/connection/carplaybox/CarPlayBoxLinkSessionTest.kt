@@ -245,4 +245,59 @@ class CarPlayBoxLinkSessionTest {
         assertEquals(null, CarPlayBoxLinkSession.waitBtName(CarPlayBoxLinkSession.WaitPanel.CONNECTING, "AutoBox"))
         assertEquals(null, CarPlayBoxLinkSession.waitBtName(CarPlayBoxLinkSession.WaitPanel.NONE, "AutoBox"))
     }
+
+    private fun background(): Run = Run(State(raiseOnPhone = true)).also {
+        it.step(Event.Started, 0)
+        it.step(Event.OpenEchoed, 100)
+    }
+
+    @Test
+    fun `a background session raises nothing until the phone connects, then raises once`() {
+        val run = background()
+        run.step(Event.Tick, 5000)
+        assertTrue(run.actions.none { it == Action.RaiseScreen })
+        assertEquals(1, run.step(Event.PhoneConnected, 6000).count { it == Action.RaiseScreen })
+        run.step(Event.PhoneConnected, 6100)
+        assertEquals(1, run.actions.count { it == Action.RaiseScreen })
+    }
+
+    @Test
+    fun `a background session waits past 16 seconds with no screen and no phone`() {
+        val run = background()
+        run.step(Event.Tick, 100 + CarPlayBoxLinkSession.NO_SCREEN_MS)
+        run.step(Event.Tick, 600_000)
+        assertTrue(run.actions.ends().isEmpty())
+    }
+
+    @Test
+    fun `no surface 16 seconds after a background raise ends with no screen`() {
+        val run = background()
+        run.step(Event.PhoneConnected, 60_000)
+        assertTrue(run.step(Event.Tick, 60_000 + CarPlayBoxLinkSession.NO_SCREEN_MS - 1).ends().isEmpty())
+        val end = run.step(Event.Tick, 60_000 + CarPlayBoxLinkSession.NO_SCREEN_MS)
+        assertEquals(listOf(Action.End("no screen")), end.ends())
+    }
+
+    @Test
+    fun `a background session holds the microphone until the phone connects`() {
+        val run = background()
+        assertTrue(run.step(Event.BoxCommand(CarPlayBoxLinkSession.BOX_CMD_MIC_ON), 200).none { it == Action.MicOn })
+        assertTrue(run.step(Event.PhoneConnected, 300).contains(Action.MicOn))
+        run.step(Event.PhoneGone, 400)
+        assertTrue(run.step(Event.PhoneConnected, 500).none { it == Action.MicOn })
+    }
+
+    @Test
+    fun `a microphone off before the phone connects drops the held microphone`() {
+        val run = background()
+        run.step(Event.BoxCommand(CarPlayBoxLinkSession.BOX_CMD_MIC_ON), 200)
+        run.step(Event.BoxCommand(CarPlayBoxLinkSession.BOX_CMD_MIC_OFF), 250)
+        assertTrue(run.step(Event.PhoneConnected, 300).none { it == Action.MicOn })
+    }
+
+    @Test
+    fun `a normal session starts the microphone with no phone`() {
+        val run = started()
+        assertTrue(run.step(Event.BoxCommand(CarPlayBoxLinkSession.BOX_CMD_MIC_ON), 200).contains(Action.MicOn))
+    }
 }

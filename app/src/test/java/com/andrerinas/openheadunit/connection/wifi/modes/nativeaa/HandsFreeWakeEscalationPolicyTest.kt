@@ -107,9 +107,26 @@ class HandsFreeWakeEscalationPolicyTest {
         acceptedThisProcess: Boolean = false,
         targetMac: String? = phoneMac,
         lastConnectedNativeMac: String = phoneMac,
-    ) = HandsFreeWakeEscalationPolicy.pairingHasRunAaHere(
-        acceptedThisProcess, targetMac, lastConnectedNativeMac
+        explicitPickMac: String? = null,
+    ) = HandsFreeWakeEscalationPolicy.pairingMayBeWoken(
+        acceptedThisProcess, targetMac, explicitPickMac, lastConnectedNativeMac
     )
+
+    @Test
+    fun `a phone the user picked passes with no stored MAC`() {
+        assertTrue(ranAaHere(lastConnectedNativeMac = "", explicitPickMac = " ${phoneMac.lowercase()} "))
+    }
+
+    @Test
+    fun `a pick of another phone does not vouch for this one`() {
+        assertFalse(ranAaHere(lastConnectedNativeMac = "", explicitPickMac = "AA:BB:CC:DD:EE:FF"))
+    }
+
+    @Test
+    fun `a phone picked on a fresh install is woken after the wait`() {
+        val mayBeWoken = ranAaHere(lastConnectedNativeMac = "", explicitPickMac = phoneMac)
+        assertTrue(escalate(phoneEverOpenedAaChannel = mayBeWoken))
+    }
 
     @Test
     fun `an accept in this process needs no stored MAC`() {

@@ -92,7 +92,7 @@ object BluetoothRadioCyclePolicy {
      * @param reason why [BluetoothWakePolicy.wakeDecision] refused. Only the reasons in
      *   [CYCLEABLE_REASONS] cycle: TARGET_UNREADABLE could not tell whose link it is, and a guess is
      *   not a reason to drop it.
-     * @param pairingHasRunAaHere a phone paired only for calls is never disturbed.
+     * @param pairingHasRunAaHere a phone paired only for calls is not disturbed unless the user picked it.
      * @param callActive a call rides on the link this would drop.
      * @param sessionInProgress a session up, handshaking or settling; nothing touches the radio then.
      * @param waitMs how long the evidence has to have been accumulating. [CYCLE_AFTER_MS] for the

@@ -1,11 +1,16 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
 
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
 import com.andrerinas.openheadunit.aap.AapService
+import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.AlwaysAdmission
+import com.andrerinas.openheadunit.AppComponent
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,7 +24,7 @@ import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.whenever
 import java.util.concurrent.atomic.AtomicReference
 
-/** The pick gates in the manager: AUTO's 5299 timed gate, and "Always" on a module's route. */
+/** The pick gates in the manager: AUTO's 5299 timed gate and wake, and "Always" on a module's route. */
 class NativeAaAutoTcpGateTest {
     private lateinit var clock: org.mockito.MockedStatic<android.os.SystemClock>
     private lateinit var logger: AppLog.Logger
@@ -134,6 +139,44 @@ class NativeAaAutoTcpGateTest {
         assertTrue(admits(phoneA, ipA, firstAsk = false))
         assertEquals(ipA, state().handoffIp)
         assertEquals(phoneA, state().admittedMac)
+    }
+
+    @Test fun `a pick during a handshake leaves the running wake to hold the link`() {
+        val lines = mutableListOf<String>()
+        AppLog.LOGGER = object : AppLog.Logger {
+            override fun println(priority: Int, tag: String, msg: String) { lines.add(msg) }
+        }
+        val app = mock(App::class.java)
+        val component = mock(AppComponent::class.java)
+        val context = mock(AapService::class.java)
+        val ownSettings = getSettings()
+        whenever(context.applicationContext).thenReturn(app)
+        App::class.java.getDeclaredField("component\$delegate").apply { isAccessible = true }.set(app, lazyOf(component))
+        whenever(component.settings).thenReturn(ownSettings)
+        whenever(ownSettings.bluetoothManagerServiceName).thenReturn("")
+        set("context", context)
+        set("joinsWithoutSession", java.util.concurrent.ConcurrentHashMap<String, Int>())
+        // A cancelled scope, so a replacement wake is taken but never runs.
+        set("scope", CoroutineScope(Job().apply { cancel() }))
+        val adapter = mock(BluetoothAdapter::class.java)
+        whenever(adapter.getRemoteDevice(phoneB)).thenReturn(mock(BluetoothDevice::class.java))
+        org.mockito.Mockito.mockStatic(BluetoothAdapter::class.java).use { radio ->
+            radio.`when`<BluetoothAdapter> { BluetoothAdapter.getDefaultAdapter() }.thenReturn(adapter)
+            val wake = Job()
+            set("pokeJob", wake)
+            now = 1_000L
+            set("handshakeStartedAt", now)
+
+            manager.selectDriver(phoneB, explicit = false, fromPlan = true)
+
+            assertTrue(wake.isActive)
+            assertTrue(lines.any { it.endsWith("NativeAA: a handshake is running, so the wake that holds its phone's link is left alone.") })
+
+            // A handshake that never ended stops counting, so the button works again.
+            now += NativeHandoffPolicy.HANDSHAKE_TIMEOUT_MS
+            manager.manualPoke(phoneB)
+            assertTrue(wake.isCancelled)
+        }
     }
 
     private fun alwaysMode(module: Boolean) {

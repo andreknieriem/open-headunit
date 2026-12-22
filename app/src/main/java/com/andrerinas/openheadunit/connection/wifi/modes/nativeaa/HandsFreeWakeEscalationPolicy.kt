@@ -11,8 +11,8 @@ package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
  * raises no further event, so the phone may not re-trigger and the stand-down can be permanent.
  *
  * The poke is what produces that event, at the measured cost of the phone's hands-free slot, so it
- * is budgeted rather than freed: only for a pairing that has already run Android Auto on this unit,
- * only [MAX_ESCALATED_WAKES] times per arming, and only while [NativeAaWakeDamagePolicy] has not
+ * is budgeted rather than freed: only for a phone the user picked or one that has run Android Auto
+ * here, only [MAX_ESCALATED_WAKES] times per arming, and only while [NativeAaWakeDamagePolicy] has not
  * measured this unit losing the link for good.
  */
 object HandsFreeWakeEscalationPolicy {
@@ -37,8 +37,8 @@ object HandsFreeWakeEscalationPolicy {
      * @param reason why [BluetoothWakePolicy.wakeDecision] refused. Only TARGET_CONNECTED escalates:
      *   TARGET_UNREADABLE refused because it could not tell whose link it is, and a guess is not a
      *   reason to drop somebody's call.
-     * @param phoneEverOpenedAaChannel whether this pairing has ever run Android Auto on this unit. A
-     *   phone paired only for calls is never disturbed.
+     * @param phoneEverOpenedAaChannel what [pairingMayBeWoken] said. A phone paired only for calls
+     *   is not disturbed unless the user picked it.
      * @param sessionInProgress a session up, handshaking or settling; nothing touches the radio then.
      * @param standDownSinceMs when this device's stand-down began, or zero if it has not.
      * @param lastEscalationMs when the last escalated wake went out, or zero if none has.
@@ -64,20 +64,21 @@ object HandsFreeWakeEscalationPolicy {
     }
 
     /**
-     * Whether this pairing has run Android Auto on this unit, in this process or an earlier one.
-     * [acceptedThisProcess] is lost on every restart, and a radio that auto-connects hands-free at
-     * boot stands the wake down before anything can set it, so a rebooted unit could never escalate.
-     * The stored MAC is the durable half, written when a handshake completes.
+     * Whether this phone may be woken: picked by the user, or known to have run Android Auto here.
+     * A fresh install has no record, so without the pick the wake never went out. The stored MAC
+     * keeps the record across a restart, which [acceptedThisProcess] does not survive.
      */
-    fun pairingHasRunAaHere(
+    fun pairingMayBeWoken(
         acceptedThisProcess: Boolean,
         targetMac: String?,
+        explicitPickMac: String?,
         lastConnectedNativeMac: String,
     ): Boolean {
         if (acceptedThisProcess) return true
         val target = targetMac?.trim().orEmpty()
-        if (target.isEmpty() || lastConnectedNativeMac.isEmpty()) return false
-        return target.equals(lastConnectedNativeMac.trim(), ignoreCase = true)
+        if (target.isEmpty()) return false
+        return target.equals(explicitPickMac?.trim(), ignoreCase = true) ||
+            target.equals(lastConnectedNativeMac.trim(), ignoreCase = true)
     }
 
     /** Unanswered pokes allowed after an escalated wake before the loop leaves the device alone. */

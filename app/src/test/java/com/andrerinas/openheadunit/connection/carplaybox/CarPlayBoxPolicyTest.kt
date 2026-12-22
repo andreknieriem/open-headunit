@@ -120,9 +120,9 @@ class CarPlayBoxPolicyTest {
     private fun handOff(
         isBox: Boolean = true, unlocked: Boolean = true, enabled: Boolean = true,
         connectOnPlugIn: Boolean = true, exitStopsEverything: Boolean = false,
-        blacklisted: Boolean = false, serviceRunning: Boolean = false,
+        blacklisted: Boolean = false, serviceRunning: Boolean = false, phoneLeft: Boolean = false,
     ) = CarPlayBoxPolicy.handOff(
-        isBox, unlocked, enabled, connectOnPlugIn, exitStopsEverything, blacklisted, serviceRunning,
+        isBox, unlocked, enabled, connectOnPlugIn, exitStopsEverything, blacklisted, serviceRunning, phoneLeft,
     )
 
     @Test
@@ -144,5 +144,21 @@ class CarPlayBoxPolicyTest {
         assertFalse(CarPlayBoxPolicy.startsInBackground(name, "/dev/bus/usb/001/006", userRequested = false))
         assertFalse(CarPlayBoxPolicy.startsInBackground(null, name, userRequested = false))
         assertFalse(CarPlayBoxPolicy.startsInBackground(name, name, userRequested = true))
+    }
+
+    @Test
+    fun `no hand off after an Exit that left the phone in the box`() {
+        assertEquals(HandOff.PhoneLeftPlugged, handOff(phoneLeft = true))
+    }
+
+    @Test
+    fun `only a user stop with a phone connected leaves the phone plugged`() {
+        val connected = CarPlayBoxLinkSession.Phase.Linked(true)
+        assertTrue(CarPlayBoxPolicy.phoneLeftPlugged(userStop = true, phase = connected))
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(userStop = false, phase = connected))
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(true, CarPlayBoxLinkSession.Phase.Linked(false)))
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(true, CarPlayBoxLinkSession.Phase.Opening))
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(true, CarPlayBoxLinkSession.Phase.Ended("unplugged")))
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(true, null))
     }
 }

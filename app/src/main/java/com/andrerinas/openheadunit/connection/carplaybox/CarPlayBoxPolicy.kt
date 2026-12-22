@@ -53,7 +53,7 @@ object CarPlayBoxPolicy {
         else -> Attach.Open
     }
 
-    enum class HandOff { NotABox, Locked, SettingOff, ConnectOnPlugInOff, ExitStopsEverything, Blacklisted, ServiceRunning, Start }
+    enum class HandOff { NotABox, Locked, SettingOff, ConnectOnPlugInOff, ExitStopsEverything, Blacklisted, ServiceRunning, PhoneLeftPlugged, Start }
 
     /**
      * Whether the attach screen starts the stopped service for a box. A live service hears the attach
@@ -67,6 +67,7 @@ object CarPlayBoxPolicy {
         exitStopsEverything: Boolean,
         blacklisted: Boolean,
         serviceRunning: Boolean,
+        phoneLeftPlugged: Boolean,
     ): HandOff = when {
         !isBox -> HandOff.NotABox
         !unlocked -> HandOff.Locked
@@ -75,8 +76,13 @@ object CarPlayBoxPolicy {
         exitStopsEverything -> HandOff.ExitStopsEverything
         blacklisted -> HandOff.Blacklisted
         serviceRunning -> HandOff.ServiceRunning
+        phoneLeftPlugged -> HandOff.PhoneLeftPlugged
         else -> HandOff.Start
     }
+
+    /** The box reports a phone that never left, so a hand-off after that Exit would reopen CarPlay. */
+    fun phoneLeftPlugged(userStop: Boolean, phase: CarPlayBoxLinkSession.Phase?): Boolean =
+        userStop && (phase as? CarPlayBoxLinkSession.Phase.Linked)?.phoneConnected == true
 
     /** Only the plug the attach screen handed on starts with no screen; a re-attach has a new device name. */
     fun startsInBackground(handedOff: String?, deviceName: String, userRequested: Boolean): Boolean =

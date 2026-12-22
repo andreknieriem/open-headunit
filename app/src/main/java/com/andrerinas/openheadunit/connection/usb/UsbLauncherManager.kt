@@ -1193,5 +1193,8 @@ class UsbLauncherManager(val service: AapService) {
 
         /** The box the attach screen handed to a stopped service, until its session starts. */
         @Volatile var backgroundBox: String? = null
+
+        /** The user stopped the service with a phone in the box; cleared when a service starts. */
+        @Volatile var boxPhoneLeftPlugged = false
     }
 }

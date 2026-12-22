@@ -293,6 +293,7 @@ class UsbAttachedActivity : Activity() {
             exitStopsEverything = settings?.exitStopsEverything == true,
             blacklisted = Settings.isUsbDeviceBlacklisted(this, device),
             serviceRunning = AapService.instance != null,
+            phoneLeftPlugged = UsbLauncherManager.boxPhoneLeftPlugged,
         )
         if (verdict != CarPlayBoxPolicy.HandOff.Start) {
             AppLog.i("UsbAttachedActivity: CarPlay box not handed to the service ($verdict)")

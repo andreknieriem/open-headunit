@@ -93,6 +93,7 @@ import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.connection.carplaybox.AudioDecoderBoxSink
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxActivity
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxManager
+import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxPolicy
 import com.andrerinas.openheadunit.connection.carplaybox.MicRecorderBoxMic
 import com.andrerinas.openheadunit.connection.carplaybox.VideoDecoderBoxSink
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeActivity
@@ -1424,6 +1425,7 @@ class AapService : Service() {
         super.onCreate()
         AppLog.i("AapService creating...")
         instance = this
+        UsbLauncherManager.boxPhoneLeftPlugged = false
         callControl = CallControl(
             this, serviceScope, App.provide(this).settings,
             isSessionLive = { commManager.isConnected },
@@ -3938,6 +3940,9 @@ class AapService : Service() {
         deviceHackManager = null
         com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession.close(this)
         if (Build.VERSION.SDK_INT >= 26) WifiScanControl.end(this)
+        // Read before the stop, which ends the phase; destroyIsUserStop is reset further down.
+        UsbLauncherManager.boxPhoneLeftPlugged =
+            CarPlayBoxPolicy.phoneLeftPlugged(destroyIsUserStop, carPlayBoxManagerIfMade?.state?.value)
         if (carPlayBoxLazy.isInitialized()) {
             carPlayBoxLazy.value.stop("service ending")
             if (commManager.boxKeys === carPlayBoxLazy.value) commManager.boxKeys = null

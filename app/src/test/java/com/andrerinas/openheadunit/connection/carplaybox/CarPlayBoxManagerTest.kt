@@ -388,4 +388,14 @@ class CarPlayBoxManagerTest {
         waitFor("phone") { manager.state.value == CarPlayBoxLinkSession.Phase.Linked(true) }
         assertEquals(0, manager.screenRaises.value)
     }
+
+    @Test
+    fun `the phone is read as plugged before the stop and not after it`() {
+        val box = begin()
+        box.push(plugged())
+        waitFor("phone") { manager.state.value == CarPlayBoxLinkSession.Phase.Linked(true) }
+        assertTrue(CarPlayBoxPolicy.phoneLeftPlugged(true, manager.state.value))
+        manager.stop("service ending")
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(true, manager.state.value))
+    }
 }

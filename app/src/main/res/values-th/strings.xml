@@ -2141,4 +2141,13 @@
     <string name="home_action_connect_carplay_usb">ตรวจสอบการเชื่อมต่อ USB</string>
     <string name="carplay_connecting">กำลังเชื่อมต่อ Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">ออกจาก Apple CarPlay?</string>
+    <string name="mic_preferred_device">อุปกรณ์ไมโครโฟน</string>
+    <string name="mic_preferred_device_help">เลือกอินพุตไมโครโฟนที่ต้องการ (เช่น หูฟัง Bluetooth, ไมค์ USB หรือไมค์ในตัว) หากอุปกรณ์ที่เลือกไม่ได้เชื่อมต่อ Open Headunit จะสลับกลับไปใช้ไมโครโฟนเริ่มต้นของระบบโดยอัตโนมัติ</string>
+    <string name="mic_device_auto">อัตโนมัติ (ค่าเริ่มต้นของระบบ)</string>
+    <string name="mic_device_not_connected">%1$s (ไม่ได้เชื่อมต่อ — ใช้ค่าเริ่มต้น)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">หูฟังแบบมีสาย</string>
+    <string name="mic_device_type_builtin">ในตัว</string>
 </resources>

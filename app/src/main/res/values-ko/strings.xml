@@ -2086,4 +2086,13 @@
     <string name="home_action_connect_carplay_usb">USB 연결 확인</string>
     <string name="carplay_connecting">Apple CarPlay에 연결 중…</string>
     <string name="exit_dialog_title_carplay">Apple CarPlay를 종료할까요?</string>
+    <string name="mic_preferred_device">마이크 장치</string>
+    <string name="mic_preferred_device_help">특정 마이크 입력(예: Bluetooth 헤드셋, USB 마이크, 내장 마이크)을 선택합니다. 선택한 장치가 연결되어 있지 않으면 Open Headunit이 자동으로 시스템 기본 마이크로 전환합니다.</string>
+    <string name="mic_device_auto">자동 (시스템 기본값)</string>
+    <string name="mic_device_not_connected">%1$s (연결 안 됨 — 기본값 사용)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">유선 헤드셋</string>
+    <string name="mic_device_type_builtin">내장</string>
 </resources>

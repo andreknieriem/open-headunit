@@ -2087,4 +2087,13 @@
     <string name="home_action_connect_carplay_usb">USB bağlantısını kontrol et</string>
     <string name="carplay_connecting">Apple CarPlay\'e bağlanılıyor…</string>
     <string name="exit_dialog_title_carplay">Apple CarPlay\'den çıkılsın mı?</string>
+    <string name="mic_preferred_device">Mikrofon Cihazı</string>
+    <string name="mic_preferred_device_help">Belirli bir mikrofon girişi seçin (ör. Bluetooth kulaklık, USB mikrofon veya dahili mikrofon). Seçili cihaz bağlı değilse Open Headunit otomatik olarak sistem varsayılan mikrofonuna geçer.</string>
+    <string name="mic_device_auto">Otomatik (Sistem Varsayılanı)</string>
+    <string name="mic_device_not_connected">%1$s (bağlı değil — varsayılan kullanılıyor)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Kablolu Kulaklık</string>
+    <string name="mic_device_type_builtin">Dahili</string>
 </resources>

@@ -2092,4 +2092,13 @@
     <string name="home_action_connect_carplay_usb">Zkontrolovat USB připojení</string>
     <string name="carplay_connecting">Připojování k Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Ukončit Apple CarPlay?</string>
+    <string name="mic_preferred_device">Zařízení mikrofonu</string>
+    <string name="mic_preferred_device_help">Vyberte konkrétní vstup mikrofonu (např. Bluetooth headset, USB mikrofon nebo vestavěný mikrofon). Pokud vybrané zařízení není připojeno, Open Headunit se automaticky přepne na výchozí mikrofon systému.</string>
+    <string name="mic_device_auto">Automaticky (výchozí systému)</string>
+    <string name="mic_device_not_connected">%1$s (nepřipojeno — používá se výchozí)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Drátová sluchátka</string>
+    <string name="mic_device_type_builtin">Vestavěný</string>
 </resources>

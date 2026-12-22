@@ -2073,4 +2073,13 @@
     <string name="home_action_connect_carplay_usb">USB კავშირის შემოწმება</string>
     <string name="carplay_connecting">Apple CarPlay-თან დაკავშირება…</string>
     <string name="exit_dialog_title_carplay">გამოვიდეთ Apple CarPlay-დან?</string>
+    <string name="mic_preferred_device">მიკროფონის მოწყობილობა</string>
+    <string name="mic_preferred_device_help">აირჩიეთ კონკრეტული მიკროფონის შემავალი (მაგ. Bluetooth ყურსასმენი, USB მიკროფონი ან ჩაშენებული მიკროფონი). თუ არჩეული მოწყობილობა არ არის დაკავშირებული, Open Headunit ავტომატურად გადაერთვება სისტემის სტანდარტულ მიკროფონზე.</string>
+    <string name="mic_device_auto">ავტომატური (სისტემის სტანდარტული)</string>
+    <string name="mic_device_not_connected">%1$s (არ არის დაკავშირებული — სტანდარტული)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">სადენიანი ყურსასმენი</string>
+    <string name="mic_device_type_builtin">ჩაშენებული</string>
 </resources>

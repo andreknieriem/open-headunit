@@ -2133,4 +2133,13 @@ Open Headunit предоставляется «как есть» без каки
     <string name="home_action_connect_carplay_usb">Проверить USB-подключение</string>
     <string name="carplay_connecting">Подключение к Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Выйти из Apple CarPlay?</string>
+    <string name="mic_preferred_device">Устройство микрофона</string>
+    <string name="mic_preferred_device_help">Выберите конкретный микрофонный вход (например, Bluetooth-гарнитуру, USB-микрофон или встроенный микрофон). Если выбранное устройство не подключено, Open Headunit автоматически вернётся к системному микрофону по умолчанию.</string>
+    <string name="mic_device_auto">Автоматически (по умолчанию)</string>
+    <string name="mic_device_not_connected">%1$s (не подключено — используется по умолчанию)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Проводная гарнитура</string>
+    <string name="mic_device_type_builtin">Встроенный</string>
 </resources>

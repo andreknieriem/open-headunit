@@ -2092,4 +2092,13 @@
     <string name="home_action_connect_carplay_usb">USB-verbinding controleren</string>
     <string name="carplay_connecting">Verbinden met Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Apple CarPlay afsluiten?</string>
+    <string name="mic_preferred_device">Microfoonapparaat</string>
+    <string name="mic_preferred_device_help">Kies een specifieke microfooningang (zoals een Bluetooth-headset, USB-microfoon of ingebouwde microfoon). Als het gekozen apparaat niet is verbonden, schakelt Open Headunit automatisch terug naar de standaardmicrofoon.</string>
+    <string name="mic_device_auto">Automatisch (systeemstandaard)</string>
+    <string name="mic_device_not_connected">%1$s (niet verbonden — standaard actief)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Bedrade headset</string>
+    <string name="mic_device_type_builtin">Ingebouwd</string>
 </resources>

@@ -2094,4 +2094,13 @@
     <string name="home_action_connect_carplay_usb">USB接続を確認</string>
     <string name="carplay_connecting">Apple CarPlayに接続中…</string>
     <string name="exit_dialog_title_carplay">Apple CarPlayを終了しますか？</string>
+    <string name="mic_preferred_device">マイクデバイス</string>
+    <string name="mic_preferred_device_help">特定のマイク入力（Bluetoothヘッドセット、USBマイク、内蔵マイクなど）を選択します。選択したデバイスが未接続の場合、Open Headunitは自動的にシステムのデフォルトマイクにフォールバックします。</string>
+    <string name="mic_device_auto">自動（システムデフォルト）</string>
+    <string name="mic_device_not_connected">%1$s（未接続 — デフォルト使用中）</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">有線ヘッドセット</string>
+    <string name="mic_device_type_builtin">内蔵</string>
 </resources>

@@ -2090,4 +2090,13 @@
     <string name="home_action_connect_carplay_usb">Verifică conexiunea USB</string>
     <string name="carplay_connecting">Se conectează la Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Ieși din Apple CarPlay?</string>
+    <string name="mic_preferred_device">Dispozitiv microfon</string>
+    <string name="mic_preferred_device_help">Alege o intrare specifică de microfon (de ex. cască Bluetooth, microfon USB sau microfon încorporat). Dacă dispozitivul ales nu este conectat, Open Headunit revine automat la microfonul implicit al sistemului.</string>
+    <string name="mic_device_auto">Automat (implicit de sistem)</string>
+    <string name="mic_device_not_connected">%1$s (neconectat — se folosește implicit)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Căști cu fir</string>
+    <string name="mic_device_type_builtin">Încorporat</string>
 </resources>

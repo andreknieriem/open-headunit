@@ -2231,4 +2231,13 @@
     <string name="bg_color_green">Green</string>
     <string name="bg_color_blue">Blue</string>
     <string name="bg_color_hex_hint">Color (#RRGGBB)</string>
+    <string name="mic_preferred_device">Microphone Device</string>
+    <string name="mic_preferred_device_help">Choose a specific microphone input (such as a Bluetooth headset, USB mic, or built-in mic). If the selected device is not connected, Open Headunit automatically falls back to the system default microphone.</string>
+    <string name="mic_device_auto">Automatic (System Default)</string>
+    <string name="mic_device_not_connected">%1$s (not connected — using default)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Wired Headset</string>
+    <string name="mic_device_type_builtin">Built-in</string>
 </resources>

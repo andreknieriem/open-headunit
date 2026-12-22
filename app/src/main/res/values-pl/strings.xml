@@ -2093,4 +2093,13 @@
     <string name="home_action_connect_carplay_usb">Sprawdź połączenie USB</string>
     <string name="carplay_connecting">Łączenie z Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Zamknąć Apple CarPlay?</string>
+    <string name="mic_preferred_device">Urządzenie mikrofonowe</string>
+    <string name="mic_preferred_device_help">Wybierz konkretne wejście mikrofonowe (np. zestaw Bluetooth, mikrofon USB lub wbudowany mikrofon). Jeśli wybrane urządzenie nie jest podłączone, Open Headunit automatycznie przełączy się na domyślny mikrofon systemu.</string>
+    <string name="mic_device_auto">Automatycznie (domyślne systemu)</string>
+    <string name="mic_device_not_connected">%1$s (niepołączono — używany domyślny)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Zestaw przewodowy</string>
+    <string name="mic_device_type_builtin">Wbudowany</string>
 </resources>

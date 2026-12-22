@@ -2092,4 +2092,13 @@
     <string name="home_action_connect_carplay_usb">Verificar conexão USB</string>
     <string name="carplay_connecting">Conectando ao Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Sair do Apple CarPlay?</string>
+    <string name="mic_preferred_device">Dispositivo de microfone</string>
+    <string name="mic_preferred_device_help">Escolha uma entrada de microfone específica (como fone Bluetooth, microfone USB ou microfone integrado). Se o dispositivo escolhido não estiver conectado, o Open Headunit volta automaticamente para o microfone padrão do sistema.</string>
+    <string name="mic_device_auto">Automático (padrão do sistema)</string>
+    <string name="mic_device_not_connected">%1$s (não conectado — usando padrão)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Fone com fio</string>
+    <string name="mic_device_type_builtin">Integrado</string>
 </resources>

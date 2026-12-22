@@ -2138,4 +2138,13 @@
     <string name="home_action_connect_carplay_usb">USB कनेक्शन जांचें</string>
     <string name="carplay_connecting">Apple CarPlay से कनेक्ट हो रहा है…</string>
     <string name="exit_dialog_title_carplay">Apple CarPlay से बाहर निकलें?</string>
+    <string name="mic_preferred_device">माइक्रोफ़ोन डिवाइस</string>
+    <string name="mic_preferred_device_help">एक विशिष्ट माइक्रोफ़ोन इनपुट चुनें (जैसे Bluetooth हेडसेट, USB माइक या बिल्ट-इन माइक)। यदि चुना गया डिवाइस कनेक्ट नहीं है, तो Open Headunit स्वचालित रूप से सिस्टम डिफ़ॉल्ट माइक्रोफ़ोन का उपयोग करता है।</string>
+    <string name="mic_device_auto">स्वचालित (सिस्टम डिफ़ॉल्ट)</string>
+    <string name="mic_device_not_connected">%1$s (कनेक्ट नहीं — डिफ़ॉल्ट उपयोग में)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">वायर्ड हेडसेट</string>
+    <string name="mic_device_type_builtin">बिल्ट-इन</string>
 </resources>

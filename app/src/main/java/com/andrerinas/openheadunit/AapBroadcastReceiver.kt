@@ -78,13 +78,18 @@ class AapBroadcastReceiver : BroadcastReceiver() {
                 com.andrerinas.openheadunit.utils.AppLog.i("AapBroadcastReceiver: not raising the projection, this session was asked for with no_ui")
             }
             if (com.andrerinas.openheadunit.aap.ScreenlessSessionPolicy.followsProjectionRequest(
-                    screenless, component.commManager.connectionState.value is CommManager.ConnectionState.TransportStarted) &&
+                    screenless,
+                    component.commManager.connectionState.value is CommManager.ConnectionState.TransportStarted,
+                    projectionForeground = AapProjectionActivity.isForeground && !App.isPiPActive
+                ) &&
                 ProjectionRaiseGate.allows(ProjectionCoverPolicy.Trigger.SINK_SETUP, opensProjection = true)
             ) {
                 val aapIntent = Intent(context, AapProjectionActivity::class.java)
                 aapIntent.putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
-                aapIntent.flags = FLAG_ACTIVITY_NEW_TASK
-                context.startActivity(aapIntent)
+                aapIntent.flags = FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                val displayOptions = com.andrerinas.openheadunit.utils.DisplayTargets
+                    .projectionLaunchOptions(context, component.settings)
+                context.startActivity(aapIntent, displayOptions)
             }
         }
     }

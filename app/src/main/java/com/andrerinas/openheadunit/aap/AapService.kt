@@ -198,6 +198,7 @@ class AapService : Service() {
 
     private var uiModeManager: UiModeManager? = null
     private var carModeState = CarModeSessionPolicy.State()
+    private var carModeEnableJob: Job? = null
     private var nightModeManager: NightModeManager? = null
     private var wifiAutoStartReceiver: WifiAutoStartReceiver? = null
     private var mediaSession: MediaSessionCompat? = null
@@ -1543,19 +1544,53 @@ class AapService : Service() {
         if (carPlayBoxLazy.isInitialized()) carPlayBoxLazy.value.state.value else null,
     )
 
-    /** Car Mode follows a live Android Auto session or a secured CarPlay session. */
+    /**
+     * Car Mode follows a live Android Auto session or a secured CarPlay session.
+     * See [CarModeSessionPolicy.aaSync] for why Android Auto enables after a short settle delay.
+     */
     private fun syncCarMode(state: CommManager.ConnectionState) {
-        val aaLive = state is CommManager.ConnectionState.HandshakeComplete ||
-            state is CommManager.ConnectionState.TransportStarted
-        stepCarMode(aaLive, carPlayLiveNow(), state is CommManager.ConnectionState.Disconnected)
+        val carPlayLive = carPlayLiveNow()
+        when (CarModeSessionPolicy.aaSync(
+            transportStarted = state is CommManager.ConnectionState.TransportStarted,
+            disconnected = state is CommManager.ConnectionState.Disconnected,
+            connecting = state is CommManager.ConnectionState.Connecting,
+            currentlyEnabled = carModeState.enabled,
+        )) {
+            CarModeSessionPolicy.AaSyncAction.DEFER_ENABLE -> {
+                if (carModeEnableJob?.isActive == true) return
+                carModeEnableJob = serviceScope.launch {
+                    delay(CarModeSessionPolicy.AA_ENABLE_SETTLE_MS)
+                    if (commManager.connectionState.value is CommManager.ConnectionState.TransportStarted) {
+                        stepCarMode(aaLive = true, carPlayLive = carPlayLiveNow(), ended = false)
+                    }
+                }
+            }
+            CarModeSessionPolicy.AaSyncAction.CANCEL_AND_END -> {
+                carModeEnableJob?.cancel()
+                carModeEnableJob = null
+                stepCarMode(aaLive = false, carPlayLive = carPlayLive, ended = true)
+            }
+            CarModeSessionPolicy.AaSyncAction.CANCEL -> {
+                carModeEnableJob?.cancel()
+                carModeEnableJob = null
+                stepCarMode(aaLive = false, carPlayLive = carPlayLive, ended = false)
+            }
+            CarModeSessionPolicy.AaSyncAction.KEEP -> {
+                if (state !is CommManager.ConnectionState.TransportStarted) {
+                    stepCarMode(aaLive = false, carPlayLive = carPlayLive, ended = false)
+                }
+            }
+        }
     }
 
     private fun syncCarModeFromCarPlay() {
         val state = commManager.connectionState.value
-        val aaLive = state is CommManager.ConnectionState.HandshakeComplete ||
+        val aaActive = state is CommManager.ConnectionState.HandshakeComplete ||
             state is CommManager.ConnectionState.TransportStarted
+        val aaLive = state is CommManager.ConnectionState.TransportStarted && carModeState.enabled
         val carPlayLive = carPlayLiveNow()
-        stepCarMode(aaLive, carPlayLive, !carPlayLive)
+        val ended = CarModeSessionPolicy.carPlaySyncEnded(aaActive, carPlayLive)
+        stepCarMode(aaLive, carPlayLive, ended)
     }
 
     private fun stepCarMode(aaLive: Boolean, carPlayLive: Boolean, ended: Boolean) {
@@ -2329,6 +2364,8 @@ class AapService : Service() {
         if (!isDestroying) updateNotification()
         autoResumePlaybackJob?.cancel()
         autoResumePlaybackJob = null
+        carModeEnableJob?.cancel()
+        carModeEnableJob = null
         mediaMetadataDecodeJob?.cancel()
         mediaMetadataDecodeJob = null
         lastAaMediaMetadata = null
@@ -3931,6 +3968,8 @@ class AapService : Service() {
         selfLauncherManager.isActive = false
         autoResumePlaybackJob?.cancel()
         autoResumePlaybackJob = null
+        carModeEnableJob?.cancel()
+        carModeEnableJob = null
         mediaMetadataDecodeJob?.cancel()
         cachedAaAlbumArtBitmap = null
         mediaNotification.cancel()

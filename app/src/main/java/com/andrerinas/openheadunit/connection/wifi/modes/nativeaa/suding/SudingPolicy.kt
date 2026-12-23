@@ -7,12 +7,15 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zjsocket.ZjSoc
  * Pure decision logic for probing and driving Suding's `sdsdk816` external Bluetooth stack
  * (`/dev/rf_serial` + `/dev/socket/goc_rfcom`).
  *
- * A file on disk proves nothing about a live daemon, so only an accepted connect to
- * `/dev/socket/goc_rfcom` counts as reachable.
+ * Unlike ZJ's daemon, stock `sdsdk816` must not be probed by connecting and closing
+ * `/dev/socket/goc_rfcom`: its IAP client thread loops on `poll()`/`read()` without exiting on
+ * EOF (`read() == 0`), pinning a CPU core at 100% until reboot. Opening the control PTY
+ * (`/dev/rf_serial`, backed by `sdsdk816`'s devpts master) alongside verifying the socket file
+ * proves the daemon is live and reachable without spawning a zombie socket thread.
  */
 object SudingPolicy {
 
-    /** A connect that never returns is not an answer; the probe closes the socket after this. */
+    /** A connect that never returns is not an answer; the carrier closes the socket after this. */
     const val CONNECT_DEADLINE_MS = ZjSocketPolicy.CONNECT_DEADLINE_MS
 
     /** A refusal can be a daemon still starting, so it is asked again once it is this old. */
@@ -29,17 +32,31 @@ object SudingPolicy {
     fun connects(outcome: ZjSocketPolicy.Outcome): Boolean = ZjSocketPolicy.connects(outcome)
 
     /**
-     * Walks [paths] in order; a missing path costs no connect and the first accepted one wins.
-     * Requires the control node [controlNodeExists] so a stray socket cannot masquerade as Suding.
+     * Walks [socketPaths] in order; requires the control node [controlNodeExists] so a stray
+     * socket cannot masquerade as Suding, verifies socket permissions via [canAccessSocket], and
+     * verifies the live daemon via [probeControlNode] without dialing the RFCOMM socket.
      */
     fun probe(
         controlNodeExists: Boolean,
         socketPaths: List<String>,
         exists: (String) -> Boolean,
-        connect: (String) -> ZjSocketPolicy.Outcome
+        probeControlNode: () -> ZjSocketPolicy.Outcome,
+        canAccessSocket: (String) -> Boolean = { true }
     ): ZjSocketPolicy.Probe {
         if (!controlNodeExists) return ZjSocketPolicy.Probe(null, ZjSocketPolicy.Outcome.MISSING)
-        return ZjSocketPolicy.probe(socketPaths, exists, connect)
+        var last = ZjSocketPolicy.Probe(null, ZjSocketPolicy.Outcome.MISSING)
+        var controlOutcome: ZjSocketPolicy.Outcome? = null
+        for (path in socketPaths) {
+            if (!exists(path)) continue
+            if (!canAccessSocket(path)) {
+                last = ZjSocketPolicy.Probe(path, ZjSocketPolicy.Outcome.DENIED)
+                continue
+            }
+            val outcome = controlOutcome ?: probeControlNode().also { controlOutcome = it }
+            if (connects(outcome)) return ZjSocketPolicy.Probe(path, outcome)
+            last = ZjSocketPolicy.Probe(path, outcome)
+        }
+        return last
     }
 
     /** A positive answer holds for the process; a negative one until it is [NEGATIVE_MAX_AGE_MS] old. */

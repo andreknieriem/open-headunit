@@ -16,8 +16,13 @@ object ScreenlessSessionPolicy {
 
     /**
      * The phone's video setup asks for the projection screen on every connect. Following that in a
-     * screenless session would raise it after all.
+     * screenless session would raise it after all, and following it when the projection activity is
+     * already in the foreground causes an unnecessary onPause -> onNewIntent -> onResume bounce
+     * right during startup.
      */
-    fun followsProjectionRequest(screenless: Boolean, transportStarted: Boolean): Boolean =
-        !screenless && transportStarted
+    fun followsProjectionRequest(
+        screenless: Boolean,
+        transportStarted: Boolean,
+        projectionForeground: Boolean = false
+    ): Boolean = !screenless && transportStarted && !projectionForeground
 }

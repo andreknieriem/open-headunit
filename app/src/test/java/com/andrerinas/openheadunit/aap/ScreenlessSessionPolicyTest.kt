@@ -19,5 +19,8 @@ class ScreenlessSessionPolicyTest {
         assertTrue(ScreenlessSessionPolicy.followsProjectionRequest(screenless = false, transportStarted = true))
         assertFalse(ScreenlessSessionPolicy.followsProjectionRequest(screenless = true, transportStarted = true))
         assertFalse(ScreenlessSessionPolicy.followsProjectionRequest(screenless = false, transportStarted = false))
+        assertFalse(ScreenlessSessionPolicy.followsProjectionRequest(
+            screenless = false, transportStarted = true, projectionForeground = true
+        ))
     }
 }

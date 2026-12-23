@@ -104,6 +104,12 @@ class WppTcpServer(
 
         /** An endpoint went out on a served dial, so the phone now stores this network. */
         fun noteEndpointAdvertised(credentials: NativeNetworkCredentials)
+
+        /** True in "Always" and AUTO: an exchange sends Type 1 only for a phone the gate lets in. */
+        fun gatesOnPick(): Boolean = false
+
+        /** Whether the phone at [peerIp] with Bluetooth address [btAddress] may proceed now; [firstAsk] is the exchange's first ask. */
+        fun admitsPhone(btAddress: String?, peerIp: String?, firstAsk: Boolean = true): Boolean = true
     }
 
     companion object {
@@ -212,8 +218,10 @@ class WppTcpServer(
                         break
                     }
                     val peer = socket.inetAddress
+                    var sameOpen = false
                     val admitted = synchronized(connections) {
-                        if (!isCurrentRun(generation) || connections.containsKey(peer) || connections.size >= MAX_CONTROL_PEERS) {
+                        sameOpen = connections.containsKey(peer)
+                        if (!isCurrentRun(generation) || sameOpen || connections.size >= MAX_CONTROL_PEERS) {
                             false
                         } else {
                             connections[peer] = socket
@@ -221,6 +229,7 @@ class WppTcpServer(
                         }
                     }
                     if (!admitted) {
+                        if (sameOpen) AppLog.i("WppTcpServer: a dial from ${peer.hostAddress} is closed: an exchange with it is still open")
                         try { socket.close() } catch (_: Exception) {}
                         continue
                     }
@@ -329,7 +338,7 @@ class WppTcpServer(
             }
 
             if (servesDial && admitted != null) {
-                runExchange(output, inbound, generation, admitted)
+                runExchange(output, inbound, generation, admitted, tls.inetAddress?.hostAddress)
             } else {
                 // An active projection is not stranded on the withheld endpoint. Keep its
                 // control socket alive without sending setup or rejection messages. If the
@@ -442,8 +451,19 @@ class WppTcpServer(
         inbound: Channel<NativeAaHandshakeManager.ProtobufMessage>,
         generation: Long,
         admitted: NativeNetworkCredentials,
+        peerIp: String?,
     ) {
-        val session = WppHandshakeSession()
+        val gated = callbacks.gatesOnPick()
+        val session = WppHandshakeSession(gatesOnPick = gated)
+        // The phone's Bluetooth address from Type 5, the only identity a gated exchange has.
+        var phoneAddress: String? = null
+        // The first ask of an exchange is the dial; the ticks after it are not.
+        var asked = false
+        fun askGate(): Boolean {
+            val first = !asked
+            asked = true
+            return callbacks.admitsPhone(phoneAddress, peerIp, first)
+        }
         var stageEnteredAt = elapsedRealtime()
         var readerClosed = false
         // The network Type 1 sent the phone to, once it has.
@@ -533,6 +553,7 @@ class WppTcpServer(
                 // The poke and the settling window belong to the Bluetooth path; over TCP the phone
                 // is already on our network, so there is nothing to wake and nothing to extend.
                 WppAction.ExtendSettle, WppAction.AwaitSession, WppAction.ResumePoke, is WppAction.Release -> {}
+                WppAction.AwaitPick -> AppLog.i("WppTcpServer: holding $peerIp: the driver has not picked this phone")
             }
         }
 
@@ -584,6 +605,18 @@ class WppTcpServer(
 
             if (msg != null) {
                 val status = parseStatus(msg)
+                var pickedNow = false
+                if (gated && msg.type == WppMessageType.VERSION_RESPONSE) {
+                    phoneAddress = parseDeviceAddress(msg)
+                    pickedNow = askGate()
+                    // Presence only: the address itself is never logged.
+                    AppLog.i(
+                        "WppTcpServer: [RX] WifiVersionResponse device_info address=" +
+                            "${if (phoneAddress != null) "present" else "absent"} picked=${if (pickedNow) "yes" else "no"}"
+                    )
+                }
+                // Picked first: a picked phone then never enters AWAIT_PICK or logs "holding".
+                if (pickedNow) feed(WppEvent.Picked)
                 AppLog.i(
                     "WppTcpServer: [RX] Type ${msg.type} (${msg.payload.size} bytes)" +
                         if (status != null) " status=${WppStatus.describe(status)}" else ""
@@ -605,6 +638,16 @@ class WppTcpServer(
 
             val waitedInStage = elapsedRealtime() - stageEnteredAt
 
+            if (session.stage == WppStage.AWAIT_PICK) {
+                if (readerClosed) {
+                    feed(WppEvent.PeerClosed)
+                    continue
+                }
+                if (askGate()) {
+                    feed(WppEvent.Picked)
+                    continue
+                }
+            }
             if (session.stage == WppStage.AWAIT_CREDENTIALS) {
                 if (callbacks.credentials() != null) {
                     feed(WppEvent.CredentialsReady)
@@ -635,6 +678,13 @@ class WppTcpServer(
         }
         if (session.stage == WppStage.DONE && !readerClosed) holdOpen(output, inbound, generation)
     }
+
+    /** The phone's Bluetooth address from a Type 5, or null when it sent none or the message is unreadable. */
+    private fun parseDeviceAddress(msg: NativeAaHandshakeManager.ProtobufMessage): String? = try {
+        Wireless.WifiVersionResponse.parseFrom(msg.payload).let { v ->
+            if (v.hasDeviceInfo() && v.deviceInfo.hasBluetoothAddress()) v.deviceInfo.bluetoothAddress.takeIf { it.isNotEmpty() } else null
+        }
+    } catch (_: Exception) { null }
 
     /**
      * Holds the control channel open once the handshake is done, answering the phone's pings.

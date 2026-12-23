@@ -1939,9 +1939,9 @@
     <string name="native_driver_selection_mode_off">Disabled</string>
     <string name="native_driver_selection_mode_auto">Auto</string>
     <string name="native_driver_selection_mode_always">Always Ask</string>
-    <string name="native_driver_selection_help">Chooses when the app asks which phone to use. Disabled: never asks, and the WiFi button connects to the most likely phone. Auto: asks only when more than one phone is paired. With one phone connected over Bluetooth, or one known phone, it uses that phone. Always Ask: asks at every start with more than one phone paired. While the list is open, no phone connects until you pick one or the countdown ends. With two phones connected, the most likely phone is the higher one in the Phones list.</string>
+    <string name="native_driver_selection_help">Chooses when the app asks which phone to use. Disabled: never asks, and the WiFi button connects to the most likely phone. Auto: asks only when more than one phone is paired. With one phone connected over Bluetooth, or one known phone, it uses that phone. Always Ask: asks at every start, even with one phone paired, and waits for your pick with no countdown. No phone connects until you pick one. With two phones connected, the most likely phone is the higher one in the Phones list.</string>
     <string name="native_driver_selection_timeout">Auto-Connect Countdown</string>
-    <string name="native_driver_selection_timeout_help">When the driver list opens, it counts down and then connects to the most likely phone. This sets the countdown, from 3 to 30 seconds. Tap a phone before the end to choose it yourself.</string>
+    <string name="native_driver_selection_timeout_help">In Auto, when the driver list opens, it counts down and then connects to the most likely phone. This sets the countdown, from 3 to 30 seconds. Tap a phone before the end to choose it yourself. Always Ask has no countdown.</string>
     <string name="switch_driver">Switch Phone</string>
     <string name="driver_device_connected">In vehicle / Connected</string>
     <string name="driver_device_paired">Paired</string>

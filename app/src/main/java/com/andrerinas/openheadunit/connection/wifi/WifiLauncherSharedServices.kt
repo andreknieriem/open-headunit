@@ -171,6 +171,8 @@ class WifiLauncherSharedServices(val service: AapService) {
             shouldRegisterNsd,
             service,
             wirelessServerHistory,
+            // Read at each accept: the server can outlive a mode change.
+            admitsPhone = { peer -> launcher.manager.active?.admitsAapClient(peer) ?: true },
         ).apply { start() }
     }
 

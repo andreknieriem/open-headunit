@@ -39,8 +39,13 @@ class NativeAaDiscoveryResumeTest {
         val manager = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
         set(manager, "measuringDaemon", true)
         set(manager, "measureGeneration", 4)
-        set(manager, "settings", mock(Settings::class.java))
+        // A bare mock answers null for the mode; the real getter falls back to AUTO.
+        set(manager, "settings", mock(Settings::class.java).also {
+            whenever(it.nativeDriverSelectionMode).thenReturn(NativeDriverSelectionPolicy.Mode.AUTO)
+        })
         // A mock skips the constructor, so the pick's own state needs its initial value here.
+        set(manager, "alwaysAdmission", java.util.concurrent.atomic.AtomicReference(NativeDriverSelectionPolicy.AlwaysAdmission()))
+        set(manager, "heldLinks", java.util.concurrent.ConcurrentHashMap<String, android.bluetooth.BluetoothSocket>())
         set(manager, "refusingPick", java.util.concurrent.atomic.AtomicStampedReference<HandsFreeRefusalPolicy.RefusingPick?>(null, 0))
         val wakes = mutableListOf<String>()
         doAnswer {

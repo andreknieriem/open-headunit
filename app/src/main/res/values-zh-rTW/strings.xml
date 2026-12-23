@@ -1526,9 +1526,9 @@
     <string name="native_driver_selection_mode_off">已停用</string>
     <string name="native_driver_selection_mode_auto">自動</string>
     <string name="native_driver_selection_mode_always">每次詢問</string>
-    <string name="native_driver_selection_help">選擇應用程式何時詢問要使用哪支手機。已停用：不會詢問，WiFi 按鈕會連線最可能的手機。自動：只有在已配對多支手機時才詢問。如果只有一支手機透過藍牙連線，或只知道一支手機，應用程式會使用該手機。每次詢問：已配對多支手機時，應用程式每次啟動都會詢問。清單開啟期間，在你選擇手機或倒數結束前，不會有手機連線。如果有兩支手機已連線，最可能的是手機清單中較上方的一支。</string>
+    <string name="native_driver_selection_help">選擇應用程式何時詢問要使用哪支手機。已停用：不會詢問，WiFi 按鈕會連線最可能的手機。自動：只有在已配對多支手機時才詢問。如果只有一支手機透過藍牙連線，或只知道一支手機，應用程式會使用該手機。每次詢問：即使只配對一支手機，應用程式每次啟動也會詢問，且不倒數，等待你選擇。在你選擇手機前，不會有手機連線。如果有兩支手機已連線，最可能的是手機清單中較上方的一支。</string>
     <string name="native_driver_selection_timeout">自動連線倒數</string>
-    <string name="native_driver_selection_timeout_help">主控手機清單開啟後會倒數，然後連線到最可能的手機。此項設定倒數時間，範圍為 3 到 30 秒。在結束前輕觸某支手機即可自行選擇。</string>
+    <string name="native_driver_selection_timeout_help">在「自動」模式下，主控手機清單開啟後會倒數，然後連線到最可能的手機。此項設定倒數時間，範圍為 3 到 30 秒。在結束前輕觸某支手機即可自行選擇。「每次詢問」模式沒有倒數。</string>
     <string name="switch_driver">切換手機</string>
     <string name="driver_device_connected">車內 / 已連線</string>
     <string name="driver_device_paired">已配對</string>

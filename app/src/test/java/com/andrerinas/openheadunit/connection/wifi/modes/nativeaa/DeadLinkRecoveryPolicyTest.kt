@@ -84,4 +84,14 @@ class DeadLinkRecoveryPolicyTest {
         // must not also qualify as a dead-link streak, or one pass would spend two levers.
         assertFalse(DeadLinkRecoveryPolicy.shouldCycle(9, WakeReason.TARGET_CONNECTED, ripe))
     }
+
+    @Test
+    fun `a cancelled poke never counts toward a dead link`() {
+        assertFalse(DeadLinkRecoveryPolicy.countsPokeFailure(cancelled = true))
+    }
+
+    @Test
+    fun `a failed poke still counts`() {
+        assertTrue(DeadLinkRecoveryPolicy.countsPokeFailure(cancelled = false))
+    }
 }

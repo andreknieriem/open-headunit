@@ -58,4 +58,7 @@ object DeadLinkRecoveryPolicy {
             streakAgeMs >= MIN_STREAK_MS &&
             (reason == BluetoothWakePolicy.WakeReason.NO_LINK ||
                 reason == BluetoothWakePolicy.WakeReason.TARGET_ABSENT)
+
+    /** A poke cut short by the user's cancel says nothing about the link, so it is not a failure. */
+    fun countsPokeFailure(cancelled: Boolean): Boolean = !cancelled
 }

@@ -43,6 +43,120 @@ class WppHandshakeSessionTest {
         assertEquals(WppStage.DONE, s.stage)
     }
 
+    // --- "Always": a gated session holds for a pick ---------------------------------------
+
+    private fun gated(versionNegotiated: Boolean = false) =
+        WppHandshakeSession(gatesOnPick = true, versionNegotiated = versionNegotiated)
+
+    private fun gatedAwaitingPick(): WppHandshakeSession =
+        gated().also { it.on(WppEvent.SocketReady); it.on(msg(WppMessageType.VERSION_RESPONSE)) }
+
+    @Test fun `a gated session waits for a pick after type 5`() {
+        val s = gated()
+        s.on(WppEvent.SocketReady)
+        s.on(WppEvent.CredentialsReady)
+        assertEquals(listOf(WppAction.AwaitPick), s.on(msg(WppMessageType.VERSION_RESPONSE)))
+        assertEquals(WppStage.AWAIT_PICK, s.stage)
+    }
+
+    @Test fun `a gated session waits for a pick after the version timeout`() {
+        val s = gated()
+        s.on(WppEvent.SocketReady)
+        s.on(WppEvent.CredentialsReady)
+        assertEquals(listOf(WppAction.AwaitPick), s.on(WppEvent.StageTimeout))
+        assertEquals(WppStage.AWAIT_PICK, s.stage)
+    }
+
+    @Test fun `a negotiated gated session starts in AWAIT_PICK`() {
+        val s = gated(versionNegotiated = true)
+        assertEquals(listOf(WppAction.AwaitPick), s.on(WppEvent.SocketReady))
+        assertEquals(WppStage.AWAIT_PICK, s.stage)
+    }
+
+    @Test fun `AWAIT_PICK ends after PICK_HOLD_MS with no message sent`() {
+        val s = gatedAwaitingPick()
+        assertEquals(WppHandshakeSession.PICK_HOLD_MS, s.currentStageTimeoutMs())
+        val actions = s.on(WppEvent.StageTimeout)
+        assertEquals(WppStage.FAILED, s.stage)
+        assertTrue(actions.single() is WppAction.Fail)
+    }
+
+    @Test fun `Picked leaves AWAIT_PICK with the start request when credentials are latched`() {
+        val s = gated()
+        s.on(WppEvent.SocketReady)
+        s.on(WppEvent.CredentialsReady)
+        s.on(msg(WppMessageType.VERSION_RESPONSE))
+        assertEquals(listOf(WppAction.SendStartRequest), s.on(WppEvent.Picked))
+        assertEquals(WppStage.AWAIT_INFO_REQUEST, s.stage)
+    }
+
+    @Test fun `Picked without credentials waits for them`() {
+        val s = gatedAwaitingPick()
+        assertEquals(emptyList<WppAction>(), s.on(WppEvent.Picked))
+        assertEquals(WppStage.AWAIT_CREDENTIALS, s.stage)
+        assertEquals(listOf(WppAction.SendStartRequest), s.on(WppEvent.CredentialsReady))
+    }
+
+    @Test fun `Picked before type 5 sends nothing`() {
+        val s = gated()
+        s.on(WppEvent.SocketReady)
+        assertEquals(emptyList<WppAction>(), s.on(WppEvent.Picked))
+        assertEquals(WppStage.AWAIT_VERSION, s.stage)
+    }
+
+    @Test fun `a phone picked on its type 5 never enters AWAIT_PICK`() {
+        val s = gated()
+        s.on(WppEvent.SocketReady)
+        s.on(WppEvent.CredentialsReady)
+        s.on(WppEvent.Picked)
+        assertEquals(listOf(WppAction.SendStartRequest), s.on(msg(WppMessageType.VERSION_RESPONSE)))
+        assertEquals(WppStage.AWAIT_INFO_REQUEST, s.stage)
+    }
+
+    @Test fun `PeerClosed in AWAIT_PICK ends the exchange`() {
+        val s = gatedAwaitingPick()
+        assertTrue(s.on(WppEvent.PeerClosed).single() is WppAction.Fail)
+        assertEquals(WppStage.FAILED, s.stage)
+    }
+
+    @Test fun `TcpSessionUp in AWAIT_PICK leaves as AWAIT_VERSION does`() {
+        val s = gatedAwaitingPick()
+        assertEquals(listOf(WppAction.CompleteSuccess), s.on(WppEvent.TcpSessionUp))
+        assertEquals(WppStage.DONE, s.stage)
+    }
+
+    @Test fun `a gated session that gets type 2 first waits for a pick`() {
+        val s = gated()
+        s.on(WppEvent.SocketReady)
+        s.on(WppEvent.CredentialsReady)
+        assertEquals(listOf(WppAction.AwaitPick), s.on(msg(WppMessageType.INFO_REQUEST)))
+        assertEquals(WppStage.AWAIT_PICK, s.stage)
+    }
+
+    @Test fun `Picked after a latched type 2 sends type 1 and type 3 together`() {
+        val s = gated()
+        s.on(WppEvent.SocketReady)
+        s.on(WppEvent.CredentialsReady)
+        s.on(msg(WppMessageType.INFO_REQUEST))
+        assertEquals(listOf(WppAction.SendStartRequest, WppAction.SendInfoResponse), s.on(WppEvent.Picked))
+    }
+
+    @Test fun `a type 2 in AWAIT_PICK is latched, not answered`() {
+        val s = gatedAwaitingPick()
+        s.on(WppEvent.CredentialsReady)
+        assertEquals(emptyList<WppAction>(), s.on(msg(WppMessageType.INFO_REQUEST)))
+        assertEquals(WppStage.AWAIT_PICK, s.stage)
+        assertEquals(listOf(WppAction.SendStartRequest, WppAction.SendInfoResponse), s.on(WppEvent.Picked))
+    }
+
+    @Test fun `an ungated session keeps today's table`() {
+        val s = WppHandshakeSession(gatesOnPick = false)
+        s.on(WppEvent.SocketReady)
+        s.on(WppEvent.CredentialsReady)
+        assertEquals(listOf(WppAction.SendStartRequest), s.on(msg(WppMessageType.VERSION_RESPONSE)))
+        assertEquals(WppStage.AWAIT_INFO_REQUEST, s.stage)
+    }
+
     // --- opening the exchange -------------------------------------------------------------
 
     @Test

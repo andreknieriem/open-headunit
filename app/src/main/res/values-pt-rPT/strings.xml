@@ -1738,9 +1738,9 @@
     <string name="native_driver_selection_mode_off">Desativado</string>
     <string name="native_driver_selection_mode_auto">Automático</string>
     <string name="native_driver_selection_mode_always">Perguntar sempre</string>
-    <string name="native_driver_selection_help">Define quando a aplicação pergunta que telemóvel usar. Desativado: nunca pergunta, e o botão WiFi liga ao telemóvel mais provável. Automático: só pergunta quando há mais de um telemóvel emparelhado. Com um telemóvel ligado por Bluetooth, ou só um telemóvel conhecido, usa esse. Perguntar sempre: pergunta em cada arranque com mais de um telemóvel emparelhado. Enquanto a lista está aberta, nenhum telemóvel se liga até escolher um ou a contagem decrescente terminar. Se houver dois telemóveis ligados, o mais provável é o que está mais acima na lista de telemóveis.</string>
+    <string name="native_driver_selection_help">Define quando a aplicação pergunta que telemóvel usar. Desativado: nunca pergunta, e o botão WiFi liga ao telemóvel mais provável. Automático: só pergunta quando há mais de um telemóvel emparelhado. Com um telemóvel ligado por Bluetooth, ou só um telemóvel conhecido, usa esse. Perguntar sempre: pergunta em cada arranque, mesmo com um só telemóvel emparelhado, e espera pela sua escolha sem contagem decrescente. Nenhum telemóvel se liga até escolher um. Se houver dois telemóveis ligados, o mais provável é o que está mais acima na lista de telemóveis.</string>
     <string name="native_driver_selection_timeout">Contagem decrescente</string>
-    <string name="native_driver_selection_timeout_help">Quando a lista de condutores abre, faz uma contagem decrescente e depois liga ao telemóvel mais provável. Aqui define a contagem, de 3 a 30 segundos. Toque num telemóvel antes do fim para escolher você mesmo.</string>
+    <string name="native_driver_selection_timeout_help">No modo Automático, quando a lista de condutores abre, faz uma contagem decrescente e depois liga ao telemóvel mais provável. Aqui define a contagem, de 3 a 30 segundos. Toque num telemóvel antes do fim para escolher você mesmo. Perguntar sempre não tem contagem decrescente.</string>
     <string name="switch_driver">Mudar de telemóvel</string>
     <string name="driver_device_connected">No veículo / Ligado</string>
     <string name="driver_device_paired">Emparelhado</string>

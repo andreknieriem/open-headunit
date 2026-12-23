@@ -1541,9 +1541,9 @@
     <string name="native_driver_selection_mode_off">Desactivado</string>
     <string name="native_driver_selection_mode_auto">Automático</string>
     <string name="native_driver_selection_mode_always">Preguntar siempre</string>
-    <string name="native_driver_selection_help">Elige cuándo la app pregunta qué móvil usar. Desactivado: nunca pregunta, y el botón WiFi conecta el móvil más probable. Automático: pregunta solo cuando hay más de un móvil emparejado. Si hay un móvil conectado por Bluetooth, o solo uno conocido, usa ese. Preguntar siempre: pregunta en cada inicio con más de un móvil emparejado. Mientras la lista está abierta, ningún móvil se conecta hasta que elijas uno o termine la cuenta atrás. Si hay dos móviles conectados, el más probable es el que está más arriba en la lista de móviles.</string>
+    <string name="native_driver_selection_help">Elige cuándo la app pregunta qué móvil usar. Desactivado: nunca pregunta, y el botón WiFi conecta el móvil más probable. Automático: pregunta solo cuando hay más de un móvil emparejado. Si hay un móvil conectado por Bluetooth, o solo uno conocido, usa ese. Preguntar siempre: pregunta en cada inicio, incluso con un solo móvil emparejado, y espera tu elección sin cuenta atrás. Ningún móvil se conecta hasta que elijas uno. Si hay dos móviles conectados, el más probable es el que está más arriba en la lista de móviles.</string>
     <string name="native_driver_selection_timeout">Cuenta atrás de conexión automática</string>
-    <string name="native_driver_selection_timeout_help">Cuando se abre la lista de conductores, hace una cuenta regresiva y luego se conecta al móvil más probable. Esto define la cuenta regresiva, de 3 a 30 segundos. Pulsa un móvil antes del final para elegirlo tú.</string>
+    <string name="native_driver_selection_timeout_help">En Automático, cuando se abre la lista de conductores, hace una cuenta regresiva y luego se conecta al móvil más probable. Esto define la cuenta regresiva, de 3 a 30 segundos. Pulsa un móvil antes del final para elegirlo tú. Preguntar siempre no tiene cuenta atrás.</string>
     <string name="switch_driver">Cambiar de teléfono</string>
     <string name="driver_device_connected">En el vehículo / Conectado</string>
     <string name="driver_device_paired">Emparejado</string>

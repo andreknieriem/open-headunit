@@ -908,6 +908,7 @@ class AapTransport(
         AppLog.i("AapTransport: Pausing media/audio/mic and hardware video decoder for sleep")
         aapAudio.pauseAllAudio()
         closeMicSession()
+        MicRecorder.postLifecycle { micRecorder.releaseSessionRouting() }
         videoDecoder.stop(DecoderStopPolicy.REASON_SCREEN_OFF_SLEEP)
     }
 
@@ -937,6 +938,7 @@ class AapTransport(
     /** Keep capture teardown separate from transport worker retirement. */
     private fun retireMicrophone() {
         micSessions.close(shutdown = true)
+        MicRecorder.postLifecycle { micRecorder.releaseSessionRouting() }
     }
 
     private fun resetMicrophone() {

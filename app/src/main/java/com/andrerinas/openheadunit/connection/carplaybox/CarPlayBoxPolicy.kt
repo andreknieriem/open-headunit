@@ -6,6 +6,8 @@ import java.util.Locale
 /** Which USB devices are a CarPlay box, and whether an attach may open one. */
 object CarPlayBoxPolicy {
 
+    /** A box with no app session resets itself and is back within 18 s; a later attach is a real plug-in. */
+    const val REATTACH_AFTER_EXIT_MS = 30_000L
     private const val CARLINKIT_VID = 0x1314
     private const val PID_1520 = 0x1520
     private const val PID_1521 = 0x1521
@@ -84,9 +86,13 @@ object CarPlayBoxPolicy {
     fun phoneLeftPlugged(userStop: Boolean, phase: CarPlayBoxLinkSession.Phase?): Boolean =
         userStop && (phase as? CarPlayBoxLinkSession.Phase.Linked)?.phoneConnected == true
 
-    /** Only the plug the attach screen handed on starts with no screen; a re-attach has a new device name. */
-    fun startsInBackground(handedOff: String?, deviceName: String, userRequested: Boolean): Boolean =
-        !userRequested && handedOff == deviceName
+    /**
+     * No screen for the plug the attach screen handed on, or for the box's own reset after a Back with
+     * no phone, which would reopen the screen after every Back.
+     */
+    fun startsInBackground(handedOff: String?, deviceName: String, userRequested: Boolean, userExitAgeMs: Long?): Boolean =
+        !userRequested &&
+            (handedOff == deviceName || (userExitAgeMs != null && userExitAgeMs <= REATTACH_AFTER_EXIT_MS))
 
     enum class RowTap { RaiseScreen, Start, SettingOff }
 

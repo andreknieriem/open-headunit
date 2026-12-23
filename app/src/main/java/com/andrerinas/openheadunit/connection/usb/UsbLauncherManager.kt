@@ -754,7 +754,9 @@ class UsbLauncherManager(val service: AapService) {
                 AppLog.i("CarPlayBox: refused, an Android Auto session is live")
             CarPlayBoxPolicy.Attach.AskPermission -> askUsbPermission(device, "CarPlayBox")
             CarPlayBoxPolicy.Attach.Open -> {
-                val background = CarPlayBoxPolicy.startsInBackground(backgroundBox, device.deviceName, userRequested)
+                val background = CarPlayBoxPolicy.startsInBackground(
+                    backgroundBox, device.deviceName, userRequested, box.userExitAgeMs(),
+                )
                 if (box.start(id, StandardUsbProjectionConnection(usbManager, device), raiseOnPhone = background)) {
                     backgroundBox = null
                     if (background) AppLog.i("CarPlayBox: box $id waits for a phone with no screen")

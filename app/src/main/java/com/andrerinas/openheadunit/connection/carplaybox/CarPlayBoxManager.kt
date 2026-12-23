@@ -86,6 +86,7 @@ class CarPlayBoxManager(
             }
             if (!ConnectionArbiter.beginBoxSession("CarPlay box $label", aaSessionLive())) return false
             live = true
+            exitedWithNoPhoneAt = null
             this.connection = connection
             synchronized(reducerLock) { linkState = CarPlayBoxLinkSession.State(raiseOnPhone = raiseOnPhone) }
             decoder = CarPlayBoxFrameCodec.Decoder()
@@ -125,7 +126,12 @@ class CarPlayBoxManager(
             live = false
             closing = connection
             connection = null
-            if (reason == "user exit") boxUserExited = true
+            if (reason == "user exit") {
+                boxUserExited = true
+                // Read before the phase turns to Ended below.
+                val phase = synchronized(reducerLock) { linkState.phase }
+                if ((phase as? Phase.Linked)?.phoneConnected != true) exitedWithNoPhoneAt = clock()
+            }
         }
         synchronized(reducerLock) {
             if (linkState.phase !is Phase.Ended) linkState = linkState.copy(phase = Phase.Ended(reason))
@@ -144,6 +150,11 @@ class CarPlayBoxManager(
         AppLog.i("CarPlayBox: link lost ($reason)")
         phaseFlow.value = Phase.Ended(reason)
     }
+
+    /** When the user left a box with no phone; a detach keeps it, the next successful start clears it. */
+    @Volatile private var exitedWithNoPhoneAt: Long? = null
+
+    fun userExitAgeMs(): Long? = exitedWithNoPhoneAt?.let { clock() - it }
 
     /** The box left the bus; it may be opened again when it returns. */
     fun onBoxDetached() {

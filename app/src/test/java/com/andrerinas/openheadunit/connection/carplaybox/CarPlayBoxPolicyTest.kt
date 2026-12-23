@@ -140,10 +140,23 @@ class CarPlayBoxPolicyTest {
     @Test
     fun `only the handed off box starts in the background and a user request never does`() {
         val name = "/dev/bus/usb/001/005"
-        assertTrue(CarPlayBoxPolicy.startsInBackground(name, name, userRequested = false))
-        assertFalse(CarPlayBoxPolicy.startsInBackground(name, "/dev/bus/usb/001/006", userRequested = false))
-        assertFalse(CarPlayBoxPolicy.startsInBackground(null, name, userRequested = false))
-        assertFalse(CarPlayBoxPolicy.startsInBackground(name, name, userRequested = true))
+        assertTrue(CarPlayBoxPolicy.startsInBackground(name, name, userRequested = false, userExitAgeMs = null))
+        assertFalse(CarPlayBoxPolicy.startsInBackground(name, "/dev/bus/usb/001/006", false, null))
+        assertFalse(CarPlayBoxPolicy.startsInBackground(null, name, userRequested = false, userExitAgeMs = null))
+        assertFalse(CarPlayBoxPolicy.startsInBackground(name, name, userRequested = true, userExitAgeMs = null))
+    }
+
+    @Test
+    fun `a re-attach soon after a Back with no phone starts in the background`() {
+        val name = "/dev/bus/usb/001/008"
+        fun quiet(age: Long?, userRequested: Boolean = false) =
+            CarPlayBoxPolicy.startsInBackground(null, name, userRequested, age)
+        assertTrue(quiet(0L))
+        assertTrue(quiet(18_000L))
+        assertTrue(quiet(CarPlayBoxPolicy.REATTACH_AFTER_EXIT_MS))
+        assertFalse(quiet(CarPlayBoxPolicy.REATTACH_AFTER_EXIT_MS + 1))
+        assertFalse(quiet(null))
+        assertFalse(quiet(18_000L, userRequested = true))
     }
 
     @Test

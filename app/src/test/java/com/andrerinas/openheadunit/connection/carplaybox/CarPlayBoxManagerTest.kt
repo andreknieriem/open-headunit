@@ -389,6 +389,65 @@ class CarPlayBoxManagerTest {
         assertEquals(0, manager.screenRaises.value)
     }
 
+    private fun quietReattach() = CarPlayBoxPolicy.startsInBackground(
+        null, "/dev/bus/usb/001/008", userRequested = false, userExitAgeMs = manager.userExitAgeMs(),
+    )
+
+    @Test
+    fun `a box back after a Back with no phone starts quietly and raises once at the phone`() {
+        begin()
+        manager.stop("user exit")
+        manager.onBoxDetached()
+        now += 18_000
+        assertEquals(18_000L, manager.userExitAgeMs())
+        val box = FakeBox()
+        assertTrue(manager.start("1314:1520", box, raiseOnPhone = quietReattach()))
+        waitFor("open") { box.types().size >= 5 }
+        box.push(boxCommand(12))
+        waitFor("read") { logs.any { it.contains("box command 12 (#1)") } }
+        assertEquals(0, manager.screenRaises.value)
+        box.push(plugged())
+        waitFor("raise") { manager.screenRaises.value == 1 }
+        box.push(plugged() + boxCommand(12))
+        waitFor("second read") { logs.any { it.contains("box command 12 (#2)") } }
+        assertEquals(1, manager.screenRaises.value)
+    }
+
+    @Test
+    fun `a Back with a phone connected leaves no quiet start`() {
+        val box = begin()
+        box.push(plugged())
+        waitFor("phone") { manager.state.value == CarPlayBoxLinkSession.Phase.Linked(true) }
+        manager.stop("user exit")
+        manager.onBoxDetached()
+        assertEquals(null, manager.userExitAgeMs())
+        assertFalse(quietReattach())
+    }
+
+    @Test
+    fun `a Back after the phone left the box marks the exit`() {
+        val box = begin()
+        box.push(plugged() + unplugged() + boxCommand(12))
+        waitFor("read") { logs.any { it.contains("box command 12 (#1)") } }
+        manager.stop("user exit")
+        assertTrue(quietReattach())
+    }
+
+    @Test
+    fun `only a successful start clears the exit mark`() {
+        begin()
+        manager.stop("unplugged")
+        assertEquals(null, manager.userExitAgeMs())
+        begin()
+        manager.stop("user exit")
+        aaLive = true
+        assertFalse(manager.start("1314:1520", FakeBox()))
+        assertEquals(0L, manager.userExitAgeMs())
+        aaLive = false
+        begin()
+        assertEquals(null, manager.userExitAgeMs())
+    }
+
     @Test
     fun `the phone is read as plugged before the stop and not after it`() {
         val box = begin()

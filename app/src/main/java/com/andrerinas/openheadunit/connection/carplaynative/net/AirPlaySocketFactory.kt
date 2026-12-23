@@ -105,8 +105,7 @@ class JvmAirPlaySocketFactory(override val localAddress: InetAddress) : AirPlayS
     }
 
     override fun bindUdp(port: Int, receiveBufferBytes: Int): AirPlayUdpEndpoint {
-        val socket = DatagramSocket(null).apply {
-            bind(InetSocketAddress(localAddress, port))
+        val socket = DatagramSocket(InetSocketAddress(localAddress, port)).apply {
             if (receiveBufferBytes > 0) runCatching { receiveBufferSize = receiveBufferBytes }
         }
         return object : AirPlayUdpEndpoint {

@@ -102,4 +102,35 @@ class PlaybackFocusLeaseTest {
         assertTrue(lease.complete(reacquire!!))
         assertTrue(lease.canRender(21))
     }
+
+    @Test fun `transient suspension blocks rendering and mid-call focus grabs then holds across resume grace`() {
+        val lease = lease()
+        assertTrue(lease.complete(lease.activity(4, 0)!!))
+        assertTrue(lease.canRender(10))
+
+        // Incoming phone call (AUDIOFOCUS_LOSS_TRANSIENT).
+        assertTrue(lease.suspendTransient())
+        assertTrue(lease.isTransientlySuspended())
+        assertTrue(lease.isHeldForTransientResume(100))
+        assertFalse(lease.canRender(100))
+
+        // In-flight packets or recovery retries during the call must NOT trigger new focus requests.
+        assertNull(lease.activity(4, owner, 200, forceAcquire = false))
+        assertNull(lease.activity(4, owner, 300, forceAcquire = true))
+        assertFalse(lease.canRender(300))
+
+        // Call hangs up (AUDIOFOCUS_GAIN): rendering resumes and focus is held across the 4s grace window.
+        assertTrue(lease.resumeTransient(nowMs = 1_000L, holdMs = 4_000L))
+        assertFalse(lease.isTransientlySuspended())
+        assertTrue(lease.canRender(1_000L))
+        assertTrue(lease.isHeldForTransientResume(4_999L))
+        assertFalse(lease.isHeldForTransientResume(5_000L))
+
+        // New media start clears the grace hold early and keeps rendering enabled.
+        assertTrue(lease.suspendTransient())
+        assertTrue(lease.resumeTransient(nowMs = 6_000L, holdMs = 4_000L))
+        assertNull(lease.activity(4, owner, 6_500L, forceAcquire = false))
+        assertFalse(lease.isHeldForTransientResume(6_500L))
+        assertTrue(lease.canRender(6_500L))
+    }
 }

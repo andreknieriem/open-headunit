@@ -156,6 +156,12 @@ internal class AapAudio(
     }
 
     private fun rescheduleDrainPoll() {
+        val nowMs = SystemClock.elapsedRealtime()
+        if (playbackLease.isTransientlySuspended()) return
+        if (playbackLease.isHeldForTransientResume(nowMs)) {
+            scheduleOpenInputPoll()
+            return
+        }
         when (PlaybackFocusPolicy.drainPollDelayMs(playbackLease.snapshot(), audioDecoder::mayDrain)) {
             PlaybackFocusPolicy.DRAIN_POLL_MS -> scheduleDrainPoll()
             PlaybackFocusPolicy.OPEN_INPUT_POLL_MS -> scheduleOpenInputPoll()
@@ -168,6 +174,7 @@ internal class AapAudio(
     }
 
     private fun releaseDrainedPlaybackFocus(nowMs: Long) {
+        if (playbackLease.isHeldForTransientResume(nowMs)) return
         for ((channel, activity) in playbackLease.snapshot()) {
             if (audioDecoder.isQuiescent(channel, activity.owner, nowMs) && playbackLease.release(channel, activity)) {
                 holdingPlaybackFocus = false
@@ -199,8 +206,47 @@ internal class AapAudio(
     private val playbackFocusListener = object : AudioManager.OnAudioFocusChangeListener {
         override fun onAudioFocusChange(change: Int) {
             AppLog.i("AapAudio: playback audio focus changed: $change (audioMode=${currentAudioMode()})")
-            if (change == AudioManager.AUDIOFOCUS_LOSS) {
-                postExternalAudioFocusLoss(change, fromProtocolListener = false)
+            when (change) {
+                AudioManager.AUDIOFOCUS_LOSS -> {
+                    postExternalAudioFocusLoss(change, fromProtocolListener = false)
+                }
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                    if (!staticAudioFocus && holdingPlaybackFocus) {
+                        // Suspend rendering immediately so AudioMixer stops writing into an
+                        // output blocked by HFP/ringtone before a single 500 ms write stall.
+                        playbackLease.suspendTransient()
+                        mainHandler.post {
+                            if (!playbackLease.isOpen() || !holdingPlaybackFocus || staticAudioFocus) {
+                                return@post
+                            }
+                            playbackLease.suspendTransient()
+                            audioDecoder.discardBufferedPcm(decoderSession)
+                            AppLog.i(
+                                "AapAudio: playback focus suspended transiently " +
+                                    "(holding stack slot during interruption)"
+                            )
+                        }
+                    }
+                }
+                AudioManager.AUDIOFOCUS_GAIN -> {
+                    mainHandler.post {
+                        if (!playbackLease.isOpen() || !holdingPlaybackFocus || staticAudioFocus) {
+                            return@post
+                        }
+                        if (playbackLease.isTransientlySuspended()) {
+                            audioDecoder.discardBufferedPcm(decoderSession)
+                            playbackLease.resumeTransient(
+                                SystemClock.elapsedRealtime(),
+                                PlaybackFocusPolicy.POST_TRANSIENT_GAIN_HOLD_MS
+                            )
+                            scheduleOpenInputPoll()
+                            AppLog.i(
+                                "AapAudio: playback focus regained after transient interruption " +
+                                    "(holding ${PlaybackFocusPolicy.POST_TRANSIENT_GAIN_HOLD_MS}ms for resume)"
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -236,6 +282,7 @@ internal class AapAudio(
             focusAcquiredAtMs = 0L
             playbackFocusRequest = null
             legacyPlaybackFocusListener = null
+            playbackLease.clearTransientState()
             val source = if (fromProtocolListener) "protocol" else "playback"
             AppLog.i("AapAudio: permanent system focus loss ($source) - notifying phone")
             onSystemAudioFocusLost()
@@ -388,6 +435,7 @@ internal class AapAudio(
             focusAcquiredAtMs = 0L
             playbackFocusRequest = null
             legacyPlaybackFocusListener = null
+            playbackLease.clearTransientState()
         }
         if (isRelease) {
             holdingProtocolFocus = false
@@ -681,7 +729,9 @@ internal class AapAudio(
      */
     private fun onAudioPlaybackStopped(channel: Int) {
         if (staticAudioFocus || !enableAudioSink || !Channel.isAudio(channel)) return
-        if (holdingPlaybackFocus) noteStopWhileHoldingFocus(channel)
+        if (holdingPlaybackFocus && !playbackLease.isTransientlySuspended()) {
+            noteStopWhileHoldingFocus(channel)
+        }
         scheduleDrainPoll()
     }
 
@@ -787,6 +837,12 @@ internal class AapAudio(
     }
 
     private fun decode(channel: Int, start: Int, buf: ByteArray, len: Int) {
+        if (!staticAudioFocus && playbackLease.isTransientlySuspended()) {
+            // Drop incoming audio while output is suspended by a transient focus loss
+            // (e.g. an HFP call), so the decoder/mixer PCM bank never overflows mid-call.
+            return
+        }
+
         var length = len
         if (length > AUDIO_BUFS_SIZE) {
             AppLog.e("Error audio len: %d  aud_buf_BUFS_SIZE: %d", length, AUDIO_BUFS_SIZE)

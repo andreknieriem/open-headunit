@@ -10,6 +10,8 @@ internal class PlaybackFocusLease {
     private var pending: Request? = null
     private var ready = false
     private var closed = false
+    private var transientlySuspended = false
+    private var transientResumeHoldUntilMs = 0L
 
     /** Replacement retires only the old registration's demand, without announcing new audio. */
     @Synchronized fun register(channel: Int, owner: Any): Long? {
@@ -27,6 +29,7 @@ internal class PlaybackFocusLease {
         revision++
         if (active.isNotEmpty()) return null
         pending = null; ready = false
+        transientlySuspended = false; transientResumeHoldUntilMs = 0L
         return revision
     }
     @Synchronized fun activity(
@@ -34,6 +37,13 @@ internal class PlaybackFocusLease {
     ): Request? {
         if (closed || owners[channel] !== owner) return null
         active[channel] = Activity(owner, ++revision)
+        if (transientlySuspended) {
+            // Focus is paused underneath a transient owner (e.g. an active phone call).
+            // Never request a fresh focus grant while suspended; Android will deliver
+            // AUDIOFOCUS_GAIN automatically when the interruption ends.
+            return null
+        }
+        transientResumeHoldUntilMs = 0L
         if (pending != null || (!forceAcquire && ready)) return null
         ready = false
         return Request(revision, nowMs).also { pending = it }
@@ -46,8 +56,37 @@ internal class PlaybackFocusLease {
         ready = true
         return true
     }
-    @Synchronized fun canRender(nowMs: Long): Boolean {
+    /**
+     * Pauses audio rendering while Android's focus stack holds our slot underneath a transient
+     * interrupter (such as an incoming ringtone or HFP call). Keeps the lease open so focus is
+     * not abandoned mid-call.
+     */
+    @Synchronized fun suspendTransient(): Boolean {
         if (closed || active.isEmpty()) return false
+        transientlySuspended = true
+        transientResumeHoldUntilMs = 0L
+        return true
+    }
+    /**
+     * Resumes rendering after Android delivers AUDIOFOCUS_GAIN at the end of a transient
+     * interruption, optionally holding focus for [holdMs] so the phone has time to send a new
+     * Media Start without dropping focus to zero in between.
+     */
+    @Synchronized fun resumeTransient(nowMs: Long, holdMs: Long = 0L): Boolean {
+        if (closed || !transientlySuspended) return false
+        transientlySuspended = false
+        transientResumeHoldUntilMs = if (holdMs > 0L) nowMs + holdMs else 0L
+        return true
+    }
+    @Synchronized fun clearTransientState() {
+        transientlySuspended = false
+        transientResumeHoldUntilMs = 0L
+    }
+    @Synchronized fun isTransientlySuspended(): Boolean = !closed && transientlySuspended
+    @Synchronized fun isHeldForTransientResume(nowMs: Long): Boolean =
+        !closed && (transientlySuspended || nowMs < transientResumeHoldUntilMs)
+    @Synchronized fun canRender(nowMs: Long): Boolean {
+        if (closed || active.isEmpty() || transientlySuspended) return false
         val request = pending
         if (!ready && request != null && nowMs - request.sinceMs >= 500) {
             // A blocked main/Binder must not permanently mute audio. Invalidate a late acquire.
@@ -63,11 +102,13 @@ internal class PlaybackFocusLease {
         active.remove(channel)
         if (active.isNotEmpty()) return false
         pending = null; ready = false
+        transientlySuspended = false; transientResumeHoldUntilMs = 0L
         return true
     }
     @Synchronized fun isOpen(): Boolean = !closed
     @Synchronized fun clear(): Long {
         active.clear(); pending = null; ready = false
+        transientlySuspended = false; transientResumeHoldUntilMs = 0L
         return ++revision
     }
     @Synchronized fun acceptsRelease(version: Long): Boolean =

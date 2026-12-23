@@ -6,11 +6,14 @@ import android.media.AudioManager
 import android.os.Looper
 import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.aap.protocol.proto.Control
+import com.andrerinas.openheadunit.aap.protocol.proto.Media
 import com.andrerinas.openheadunit.decoder.audio.AudioDecoder
 import com.andrerinas.openheadunit.decoder.audio.AudioTimeCorrectionMode
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy
 import com.andrerinas.openheadunit.utils.Settings
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.*
@@ -18,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
+import java.time.Duration
 
 /**
  * Verifies how AapAudio reacts when an external audio source (e.g. the car's native FM radio)
@@ -258,6 +262,100 @@ class AapAudioFocusLossTest {
 
         f.dispatchFocusChange(playbackReq, AudioManager.AUDIOFOCUS_LOSS)
         assertEquals(0, f.focusLossNotifications)
+    }
+
+    @Test
+    fun `transient call loss suspends rendering, discards stale PCM, holds focus across hangup resume, and releases if idle`() {
+        val f = Fixture()
+        val owner = f.startPlayback(Channel.ID_AUD)
+        val playbackReq = f.requested.last()
+        whenever(f.decoder.isQuiescent(eq(Channel.ID_AUD), eq(owner), any())).thenReturn(true)
+        whenever(f.decoder.mayDrain(eq(Channel.ID_AUD), eq(owner))).thenReturn(true)
+        assertEquals(1, f.requested.size)
+
+        // Incoming HFP call delivers AUDIOFOCUS_LOSS_TRANSIENT (-2).
+        f.dispatchFocusChange(playbackReq, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertEquals(0, f.focusLossNotifications)
+        assertFalse(f.callbacks!!.canRender())
+        verify(f.decoder, times(1)).discardBufferedPcm(f.session)
+
+        // Phone pauses media during the call and sends Media Sink Stop.
+        // Focus must NOT be abandoned mid-call, and the stop must NOT count as self-defeating.
+        f.audio.stopAudio(Channel.ID_AUD)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        verify(f.audioManager, never()).abandonAudioFocusRequest(any())
+        verify(f.settings, never()).playbackFocusSelfDefeating = true
+
+        // Straggling audio activity during the call must NOT re-request focus mid-call.
+        f.callbacks!!.activity(Channel.ID_AUD, owner)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1, f.requested.size)
+
+        // Call hangs up: Android delivers AUDIOFOCUS_GAIN (+1).
+        f.dispatchFocusChange(playbackReq, AudioManager.AUDIOFOCUS_GAIN)
+        verify(f.decoder, times(2)).discardBufferedPcm(f.session)
+        assertTrue(f.callbacks!!.canRender())
+
+        // 2.5 seconds after hangup (inside the 4s grace window), focus is STILL held so FM radio never bleeds.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2_500))
+        verify(f.audioManager, never()).abandonAudioFocusRequest(any())
+
+        // If nothing resumes after the 4s grace window expires, focus is cleanly released.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2_500))
+        verify(f.audioManager, times(1)).abandonAudioFocusRequest(eq(playbackReq))
+    }
+
+    @Test
+    fun `transient call followed by media start within grace window keeps focus seamlessly`() {
+        val f = Fixture()
+        val owner = f.startPlayback(Channel.ID_AUD)
+        val playbackReq = f.requested.last()
+        whenever(f.decoder.isQuiescent(eq(Channel.ID_AUD), eq(owner), any())).thenReturn(true)
+        whenever(f.decoder.mayDrain(eq(Channel.ID_AUD), eq(owner))).thenReturn(true)
+
+        f.dispatchFocusChange(playbackReq, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        f.audio.stopAudio(Channel.ID_AUD)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+
+        // Call ends -> AUDIOFOCUS_GAIN.
+        f.dispatchFocusChange(playbackReq, AudioManager.AUDIOFOCUS_GAIN)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2_500))
+        verify(f.audioManager, never()).abandonAudioFocusRequest(any())
+
+        // Media resumes via Media Start Request AUDIO within the grace window.
+        whenever(f.decoder.preparePlayback(Channel.ID_AUD, f.session)).thenReturn(owner)
+        whenever(f.decoder.isQuiescent(eq(Channel.ID_AUD), eq(owner), any())).thenReturn(false)
+        whenever(f.decoder.mayDrain(eq(Channel.ID_AUD), eq(owner))).thenReturn(false)
+        f.audio.preparePlayback(Channel.ID_AUD)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+
+        // Still only the original focus request — never abandoned, never re-requested.
+        assertEquals(1, f.requested.size)
+        verify(f.audioManager, never()).abandonAudioFocusRequest(any())
+        assertTrue(f.callbacks!!.canRender())
+    }
+
+    @Test
+    fun `incoming audio packets are dropped while transiently suspended and decoded again after regain`() {
+        val f = Fixture()
+        f.startPlayback(Channel.ID_AUD)
+        val playbackReq = f.requested.last()
+        val packet = AapMessage(
+            channel = Channel.ID_AUD,
+            flags = 0,
+            type = Media.MsgType.MEDIA_MESSAGE_DATA_VALUE,
+            dataOffset = 2,
+            size = 26,
+            data = ByteArray(26)
+        )
+
+        f.dispatchFocusChange(playbackReq, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertTrue(f.audio.process(packet))
+        verify(f.decoder, never()).decode(any(), any(), any(), any(), any(), any())
+
+        f.dispatchFocusChange(playbackReq, AudioManager.AUDIOFOCUS_GAIN)
+        assertTrue(f.audio.process(packet))
+        verify(f.decoder, times(1)).decode(eq(Channel.ID_AUD), any(), eq(10), eq(16), eq(f.session), any())
     }
 }
 

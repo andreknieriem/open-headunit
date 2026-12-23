@@ -131,6 +131,12 @@ class AudioDecoder {
         tracks.forEach { it.pauseForIdle(retainPresentation = true) }
     }
 
+    /** Discard buffered PCM on all channels across a transient focus interruption (e.g. phone call). */
+    internal fun discardBufferedPcm(session: PlaybackSession = activeSession) {
+        val tracks = synchronized(this) { if (accepts(session)) audioTracks.values.toList() else emptyList() }
+        tracks.forEach { it.discardBuffered() }
+    }
+
     @Synchronized fun stop(chan: Int, session: PlaybackSession = activeSession) {
         if (!accepts(session)) return
         audioTracks.remove(chan)?.stopPlayback()

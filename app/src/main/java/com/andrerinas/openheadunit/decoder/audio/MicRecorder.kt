@@ -91,12 +91,10 @@ class MicRecorder(
     var listener: Listener? = null
     private var claimedForeground: ForegroundMicrophoneClaim? = null
 
-    // Tracks whether this instance started legacy Bluetooth SCO so we can clean it up on stop()
+    // Tracks whether this instance started Bluetooth SCO / communication routing so we can clean it up on stop()
     private var bluetoothScoStarted = false
     private var ownedCommunicationMode = false
     private var scoReceiver: BroadcastReceiver? = null
-    // Tracks the API 31+ communication device held across mic open/close cycles within a session
-    private var heldCommunicationDeviceId: Int? = null
     private var routingChangedListener: Any? = null
 
     companion object {
@@ -218,26 +216,6 @@ class MicRecorder(
             "($percent% of expected) emptyReads=${run.emptyReads} peak=${run.peak}/32767")
     }
 
-    /**
-     * Releases any API 31+ Bluetooth communication device held across mic capture cycles.
-     * Called on the microphone lifecycle worker when the projection session ends or sleeps.
-     */
-    fun releaseSessionRouting() {
-        clearHeldCommunicationDevice()
-    }
-
-    private fun clearHeldCommunicationDevice() {
-        val heldId = heldCommunicationDeviceId ?: return
-        heldCommunicationDeviceId = null
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            cleanup("communication device") {
-                val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                audioManager.clearCommunicationDevice()
-                AppLog.i("MicRecorder: cleared held communicationDevice (id=$heldId)")
-            }
-        }
-    }
-
     private fun cleanupSco() {
         val receiver = scoReceiver
         scoReceiver = null // Invalidate callbacks even when unregister or route cleanup throws.
@@ -249,10 +227,14 @@ class MicRecorder(
         if (!ownedRouting) return
         cleanup("SCO routing") {
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            cleanup("Bluetooth SCO") { audioManager.stopBluetoothSco() }
-            cleanup("SCO routing flag") {
-                @Suppress("DEPRECATION")
-                audioManager.isBluetoothScoOn = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                cleanup("communication device") { audioManager.clearCommunicationDevice() }
+            } else {
+                cleanup("Bluetooth SCO") { audioManager.stopBluetoothSco() }
+                cleanup("SCO routing flag") {
+                    @Suppress("DEPRECATION")
+                    audioManager.isBluetoothScoOn = false
+                }
             }
             if (restoreCommMode) {
                 cleanup("audio mode") { audioManager.mode = AudioManager.MODE_NORMAL }
@@ -348,7 +330,6 @@ class MicRecorder(
         return if (configuredSource == SOURCE_BLUETOOTH_SCO) {
             startScoAndRecord(preferredInput = null)
         } else {
-            clearHeldCommunicationDevice()
             startRecording(configuredSource, preferredInput = null)
         }
     }
@@ -362,15 +343,11 @@ class MicRecorder(
         return when (val res = MicInputDevicePolicy.resolve(settings.micPreferredDevice, mapped)) {
             MicInputDevicePolicy.Resolution.SystemDefault -> {
                 if (configuredSource == SOURCE_BLUETOOTH_SCO) startScoAndRecord(preferredInput = null)
-                else {
-                    clearHeldCommunicationDevice()
-                    startRecording(configuredSource, preferredInput = null)
-                }
+                else startRecording(configuredSource, preferredInput = null)
             }
             is MicInputDevicePolicy.Resolution.FallbackToDefault -> {
                 val label = res.missing.productName.ifEmpty { "type ${res.missing.type}" }
                 AppLog.i("MicRecorder: preferred mic '$label' is not connected; falling back to system default microphone")
-                clearHeldCommunicationDevice()
                 val fallbackSource = if (configuredSource == SOURCE_BLUETOOTH_SCO) MediaRecorder.AudioSource.DEFAULT else configuredSource
                 startRecording(fallbackSource, preferredInput = null)
             }
@@ -380,7 +357,6 @@ class MicRecorder(
                 if (MicInputDevicePolicy.needsBluetoothRouting(res.device.type) || configuredSource == SOURCE_BLUETOOTH_SCO) {
                     startScoAndRecord(preferredInput = targetInfo, preferredPolicyDevice = res.device)
                 } else {
-                    clearHeldCommunicationDevice()
                     startRecording(configuredSource, preferredInput = targetInfo)
                 }
             }
@@ -431,19 +407,13 @@ class MicRecorder(
                 }
             }
             if (bluetoothDevice != null) {
-                val currentCommId = runCatching { audioManager.communicationDevice?.id }.getOrNull()
-                if (heldCommunicationDeviceId == bluetoothDevice.id && currentCommId == bluetoothDevice.id) {
-                    AppLog.i("MicRecorder: communicationDevice '${bluetoothDevice.productName}' (${bluetoothDevice.type}) already active")
-                } else {
-                    val success = runCatching { audioManager.setCommunicationDevice(bluetoothDevice) }
-                        .onFailure { AppLog.e("MicRecorder: setCommunicationDevice failed", it) }
-                        .getOrDefault(false)
-                    AppLog.i("MicRecorder: setCommunicationDevice result: $success for device: ${bluetoothDevice.productName} (${bluetoothDevice.type})")
-                    if (success) {
-                        heldCommunicationDeviceId = bluetoothDevice.id
-                    } else {
-                        clearHeldCommunicationDevice()
-                    }
+                bluetoothScoStarted = true
+                val success = runCatching { audioManager.setCommunicationDevice(bluetoothDevice) }
+                    .onFailure { AppLog.e("MicRecorder: setCommunicationDevice failed", it) }
+                    .getOrDefault(false)
+                AppLog.i("MicRecorder: setCommunicationDevice result: $success for device: ${bluetoothDevice.productName} (${bluetoothDevice.type})")
+                if (!success) {
+                    bluetoothScoStarted = false
                 }
                 val inputTarget = preferredInput ?: runCatching {
                     audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull {
@@ -453,7 +423,6 @@ class MicRecorder(
                 return startRecording(MediaRecorder.AudioSource.VOICE_COMMUNICATION, preferredInput = inputTarget)
             } else {
                 AppLog.w("MicRecorder: No Bluetooth SCO/BLE headset found in available communication devices; falling back to default mic.")
-                clearHeldCommunicationDevice()
                 return startRecording(MediaRecorder.AudioSource.DEFAULT, preferredInput = null)
             }
         } else {

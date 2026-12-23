@@ -225,9 +225,6 @@ class MicRecorderBoxMic(private val micRecorder: MicRecorder) : BoxMic {
     }
 
     override fun stop() {
-        MicRecorder.postLifecycle {
-            micRecorder.stop()
-            micRecorder.releaseSessionRouting()
-        }
+        MicRecorder.postLifecycle { micRecorder.stop() }
     }
 }

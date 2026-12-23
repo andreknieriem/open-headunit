@@ -404,7 +404,9 @@ class MicRecorder(
                     .onFailure { AppLog.e("MicRecorder: setCommunicationDevice failed", it) }
                     .getOrDefault(false)
                 AppLog.i("MicRecorder: setCommunicationDevice result: $success for device: ${bluetoothDevice.productName} (${bluetoothDevice.type})")
-                if (!success) {
+                if (success) {
+                    awaitCommunicationDeviceReady(audioManager, bluetoothDevice)
+                } else {
                     bluetoothScoStarted = false
                 }
                 val inputTarget = preferredInput ?: runCatching {
@@ -555,6 +557,38 @@ class MicRecorder(
         } catch (e: Exception) {
             AppLog.e("MicRecorder: Error during startRecording", e)
             return ERROR_RECORDER_FAILED
+        }
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.S)
+    private fun awaitCommunicationDeviceReady(
+        audioManager: AudioManager,
+        target: AudioDeviceInfo,
+        timeoutMs: Long = 800L,
+    ): Boolean {
+        if (runCatching { audioManager.communicationDevice?.id == target.id }.getOrDefault(false)) {
+            return true
+        }
+        val startedMs = SystemClock.elapsedRealtime()
+        val latch = java.util.concurrent.CountDownLatch(1)
+        val changeListener = AudioManager.OnCommunicationDeviceChangedListener { device ->
+            if (device?.id == target.id) latch.countDown()
+        }
+        return try {
+            audioManager.addOnCommunicationDeviceChangedListener({ it.run() }, changeListener)
+            if (runCatching { audioManager.communicationDevice?.id == target.id }.getOrDefault(false)) {
+                true
+            } else {
+                val ready = latch.await(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+                val elapsed = SystemClock.elapsedRealtime() - startedMs
+                AppLog.i("MicRecorder: communicationDevice '${target.productName}' ready=$ready after ${elapsed}ms")
+                ready
+            }
+        } catch (e: Exception) {
+            AppLog.w("MicRecorder: failed waiting for communicationDevice: ${e.message}")
+            false
+        } finally {
+            runCatching { audioManager.removeOnCommunicationDeviceChangedListener(changeListener) }
         }
     }
 

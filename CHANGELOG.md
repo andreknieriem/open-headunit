@@ -1,5 +1,7 @@
 # Changelog
 ### 4.2.3 (unreleased)
+- USB: when Connection mode is set to Wi-Fi only, no longer connect a phone plugged in solely to charge (#1503), thanks to @o-jcardenass
+- Native AA: in "Always" driver selection mode, strictly connect only the picked phone (gating ports 5299 and 5288 as well as Bluetooth, and fixing "Switch phone" for WPP sessions without a Bluetooth key) (#1467, fixes #1403), thanks to @o-jcardenass
 - Calls: support the newer `hzbhd` vendor Bluetooth call interface, keep radio cycling off `hzbhd` units, prevent an intentional app exit from being undone during a call, and bring Open Headunit back to the foreground on incoming ringing calls in Self Mode (#1429, fixes #1491), thanks to @o-jcardenass
 - Native AA: restore the fast WPP-over-TCP endpoint in hotspot mode and on pre-Android 10 Wi-Fi Direct units without a station link by falling back to 2412 MHz (2.4 GHz channel 1) when no group/station frequency is readable (#1486, refs #1476), thanks to @benzntech
 - Video: release video focus (`VIDEO_FOCUS_NATIVE`) cleanly when minimizing or exiting projection to the OEM launcher / app Home (`userMovedToHome`), instead of mistaking the Exit tap on `SurfaceView` for a phone-keyboard pop-up (#1490), thanks to @savaha

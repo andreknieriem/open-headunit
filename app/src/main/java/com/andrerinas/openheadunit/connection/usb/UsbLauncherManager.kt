@@ -782,7 +782,7 @@ class UsbLauncherManager(val service: AapService) {
 
     /**
      * Hands an iPhone to the native CarPlay session. False when it is no iPhone, or when the setting is off or this unit
-     * cannot run native CarPlay (below API 21, no tunnel, no identity), so the device keeps today's handling.
+     * cannot run native CarPlay (below API 17, no identity), so the device keeps today's handling.
      */
     internal fun handleCarPlayNative(device: UsbDevice): Boolean {
         if (!IphoneUsbPolicy.isIphone(device.vendorId, device.productId, null)) return false

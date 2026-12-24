@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.carplaynative
 
+import com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolicy.ChipText
 import com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolicy.Location
 import com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolicy.Verdict
 import org.junit.Assert.assertEquals
@@ -92,6 +93,29 @@ class MfiChipLocationPolicyTest {
         assertEquals("read failed", MfiChipLocationPolicy.reason(Verdict.ReadFailed))
         assertEquals("no chip", MfiChipLocationPolicy.reason(Verdict.NoChip))
         assertEquals("absent", MfiChipLocationPolicy.reason(Verdict.Absent))
+    }
+
+    @Test
+    fun `no chip search below the CarPlay floor`() {
+        assertFalse(MfiChipLocationPolicy.searchOffered(16))
+        assertTrue(MfiChipLocationPolicy.searchOffered(17))
+    }
+
+    @Test
+    fun `the chip text says only what the search showed`() {
+        fun text(verdict: Verdict?, chipSaved: Boolean = false) = MfiChipLocationPolicy.chipText(verdict, chipSaved)
+        assertEquals(ChipText.SEARCH, text(null))
+        assertEquals(ChipText.FOUND, text(null, chipSaved = true))
+        assertEquals(ChipText.FOUND, text(Verdict.Found(5, 0x10, 3), chipSaved = true))
+        // Found, then cleared by a later denied bus.
+        assertEquals(ChipText.SEARCH, text(Verdict.Found(5, 0x10, 3)))
+        for (saved in listOf(false, true)) {
+            assertEquals(ChipText.NEEDS_ROOT, text(Verdict.NeedsRoot, saved))
+            assertEquals(ChipText.UNREAD, text(Verdict.InUse, saved))
+            assertEquals(ChipText.UNREAD, text(Verdict.ReadFailed, saved))
+            assertEquals(ChipText.NONE, text(Verdict.NoChip, saved))
+            assertEquals(ChipText.NONE, text(Verdict.Absent, saved))
+        }
     }
 
     @Test

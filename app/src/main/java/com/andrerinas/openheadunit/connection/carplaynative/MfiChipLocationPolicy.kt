@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.connection.carplaynative
 
+import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbPolicy
+
 /**
  * Which I2C bus holds the MFi chip, from what each bus gave. A bus that opens proves no chip: only a DER
  * certificate read back from it does.
@@ -18,6 +20,9 @@ object MfiChipLocationPolicy {
         object NoChip : Verdict()
         object Absent : Verdict()
     }
+
+    /** What Settings and the wizard say about the chip. */
+    enum class ChipText { SEARCH, FOUND, NEEDS_ROOT, UNREAD, NONE }
 
     /** Where a confirmed chip is, as the saved file holds it. */
     data class Location(val bus: Int, val address: Int) {
@@ -71,6 +76,19 @@ object MfiChipLocationPolicy {
     fun choose(results: List<Verdict>): Verdict = results.firstOrNull { it is Verdict.Found }
         ?: listOf(Verdict.NeedsRoot, Verdict.InUse, Verdict.ReadFailed, Verdict.NoChip).firstOrNull { it in results }
         ?: Verdict.Absent
+
+    /** [verdict] is the last search's, or null before one. A denied bus proves no chip. */
+    fun chipText(verdict: Verdict?, chipSaved: Boolean): ChipText = when (verdict) {
+        null -> if (chipSaved) ChipText.FOUND else ChipText.SEARCH
+        // A later denied bus clears the saved chip while the screen still holds this verdict.
+        is Verdict.Found -> if (chipSaved) ChipText.FOUND else ChipText.SEARCH
+        Verdict.NeedsRoot -> ChipText.NEEDS_ROOT
+        Verdict.InUse, Verdict.ReadFailed -> ChipText.UNREAD
+        Verdict.NoChip, Verdict.Absent -> ChipText.NONE
+    }
+
+    /** Whether this Android version can run native CarPlay, so the wizard may look for a chip. */
+    fun searchOffered(sdk: Int): Boolean = sdk >= IphoneUsbPolicy.API_FLOOR
 
     /** The short reason for a verdict without a chip, or null for [Verdict.Found]. */
     fun reason(verdict: Verdict): String? = when (verdict) {

@@ -229,4 +229,30 @@ class SettingsStringLimitsTest {
         }
         assertTrue("strings that still carry a label (${bad.size}): ${bad.take(30)}", bad.isEmpty())
     }
+
+    @Test
+    fun `no CarPlay row names a VPN, a cable in the title or an untested iPhone`() {
+        val dirs = listOf(File(res, "values")) + localeDirs()
+        assertTrue("the scan found only ${dirs.size} locale files", dirs.size >= 20)
+        val bad = mutableListOf<String>()
+        dirs.forEach { dir ->
+            val have = strings(File(dir, "strings.xml"))
+            have.filter { it.key.startsWith("carplay_native_") && it.value.contains("VPN", ignoreCase = true) }
+                .forEach { bad.add("${dir.name}: ${it.key}") }
+            if (have["carplay_native_title"]?.contains("USB", ignoreCase = true) == true) bad.add("${dir.name}: title")
+            if (have["carplay_box_description"]?.contains("iPhone") == true) bad.add("${dir.name}: box, untested claim")
+        }
+        assertTrue("stale wording (${bad.size}): ${bad.take(30)}", bad.isEmpty())
+    }
+
+    @Test
+    fun `every native CarPlay string is used outside the values folders`() {
+        val keys = defaults.keys.filter { it.startsWith("carplay_native_") }
+        assertTrue("the scan found only ${keys.size} native CarPlay keys", keys.size >= 15)
+        val sources = File("src/main").walkTopDown()
+            .filter { (it.extension == "kt" || it.extension == "xml") && !it.parentFile.name.startsWith("values") }
+            .joinToString("\n") { it.readText() }
+        val unused = keys.filterNot { Regex("""(R\.string\.|@string/)$it\b""").containsMatchIn(sources) }
+        assertTrue("unused strings: $unused", unused.isEmpty())
+    }
 }

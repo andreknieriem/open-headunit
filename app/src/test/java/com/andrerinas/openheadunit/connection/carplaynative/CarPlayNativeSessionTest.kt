@@ -48,7 +48,7 @@ class CarPlayNativeSessionTest {
     }
 
     @Test fun aRefusingVerdictNamesItAndStaysIdle() {
-        for (verdict in listOf(Attach.BelowApiFloor, Attach.NoTunnel, Attach.NoSigner, Attach.AlreadyLive, Attach.UserExited, Attach.RefusedAaLive)) {
+        for (verdict in listOf(Attach.BelowApiFloor, Attach.NoSigner, Attach.AlreadyLive, Attach.UserExited, Attach.RefusedAaLive)) {
             val run = Run().at(0, Event.Attached(verdict))
             assertEquals(Phase.Idle, run.phase)
             assertEquals(listOf<Action>(Action.Refused(verdict)), run.take())

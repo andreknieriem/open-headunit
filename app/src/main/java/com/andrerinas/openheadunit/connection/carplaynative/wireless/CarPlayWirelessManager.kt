@@ -19,6 +19,8 @@ import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeManager
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeProduct
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeSession.Phase
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySigner
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySignerSource
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySigners
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayStatusTracker
 import com.andrerinas.openheadunit.connection.carplaynative.SignerException
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.AirPlayServer
@@ -205,9 +207,9 @@ class CarPlayWirelessManager(
             if (!isLive && !aaSessionLive()) nudgeReconnect()
             return true
         }
-        val signer = CarPlayIdentityFile.signer(appContext, base64)
+        val signer = CarPlaySigners.create(appContext, base64)
         if (signer == null) {
-            AppLog.i("CarPlayWireless: not started (no MFi identity configured)")
+            AppLog.i("CarPlayWireless: not started (no MFi signer is set up)")
             running.set(false)
             return false
         }
@@ -374,7 +376,7 @@ class CarPlayWirelessManager(
     private fun onBluetoothIap2Connected(
         device: BluetoothDevice,
         stream: BlockingDuplexByteStream,
-        signer: CarPlaySigner,
+        signer: CarPlaySignerSource,
         btMacBytes: ByteArray,
         hasRealBtMac: Boolean,
         macText: String,
@@ -404,7 +406,7 @@ class CarPlayWirelessManager(
         }
         val runner = WirelessIap2Runner(
             stream = stream,
-            signer = signer,
+            signers = signer,
             product = product,
             serialNumber = pairingId,
             btMacBytes = btMacBytes,
@@ -784,7 +786,7 @@ class CarPlayWirelessManager(
      */
     private class WirelessIap2Runner(
         private val stream: BlockingDuplexByteStream,
-        private val signer: CarPlaySigner,
+        private val signers: CarPlaySignerSource,
         private val product: CarPlayNativeProduct,
         private val serialNumber: String,
         private val btMacBytes: ByteArray,
@@ -803,6 +805,8 @@ class CarPlayWirelessManager(
         private var retriedIdentify = false
         private var wifiInfoSent = 0
         private var startSent = false
+        /** The identity the last certificate came from; its signature answers the challenge. */
+        private var signer: CarPlaySigner? = null
 
         fun start() {
             thread = Thread({ run() }, "carplay-bt-iap2-ctrl").apply { isDaemon = true; start() }
@@ -866,7 +870,7 @@ class CarPlayWirelessManager(
         private fun onFrame(frame: Iap2Frame) {
             when (frame.messageId) {
                 Iap2Messages.REQUEST_CERTIFICATE -> {
-                    val cert = try { signer.certificate() } catch (e: SignerException) {
+                    val cert = try { signers.identity().also { signer = it }.certificate() } catch (e: SignerException) {
                         AppLog.w("CarPlayWireless: MFi cert failed (${e.message})")
                         stop()
                         return
@@ -875,7 +879,9 @@ class CarPlayWirelessManager(
                 }
                 Iap2Messages.REQUEST_CHALLENGE -> {
                     val challenge = Iap2Messages.challenge(frame) ?: return
-                    val sig = try { signer.sign(challenge) } catch (e: SignerException) {
+                    val sig = try {
+                        (signer ?: throw SignerException("no certificate was read")).sign(challenge)
+                    } catch (e: SignerException) {
                         AppLog.w("CarPlayWireless: MFi sign failed (${e.message})")
                         stop()
                         return

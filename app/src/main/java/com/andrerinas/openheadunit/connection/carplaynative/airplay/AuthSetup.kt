@@ -1,6 +1,6 @@
 package com.andrerinas.openheadunit.connection.carplaynative.airplay
 
-import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySigner
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySignerSource
 import com.andrerinas.openheadunit.connection.carplaynative.crypto.CarPlayCrypto
 
 /**
@@ -14,8 +14,8 @@ object AuthSetup {
     private const val KEY_SIZE = 32
     private const val AES_SIZE = 16
 
-    /** Returns null for a malformed request or a low-order key. A [CarPlaySigner] failure propagates. */
-    fun handle(body: ByteArray, signer: CarPlaySigner): ByteArray? {
+    /** Returns null for a malformed request or a low-order key. A signer failure propagates. */
+    fun handle(body: ByteArray, source: CarPlaySignerSource): ByteArray? {
         if (body.size != 1 + KEY_SIZE || body[0].toInt() != VERSION) return null
         val peer = body.copyOfRange(1, body.size)
         val pair = CarPlayCrypto.x25519Generate()
@@ -28,6 +28,7 @@ object AuthSetup {
 
         val aesKey = CarPlayCrypto.sha1(ascii("AES-KEY"), shared).copyOf(AES_SIZE)
         val aesIv = CarPlayCrypto.sha1(ascii("AES-IV"), shared).copyOf(AES_SIZE)
+        val signer = source.identity()
         val certificate = signer.certificate()
         val digest = if (signer.protocolMajor() == 2) {
             CarPlayCrypto.sha1(pair.publicKey, peer)

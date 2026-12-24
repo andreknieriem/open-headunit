@@ -14,9 +14,41 @@ object MfiChipLocationPolicy {
         data class Found(val bus: Int, val address: Int, val major: Int) : Verdict()
         object NeedsRoot : Verdict()
         object InUse : Verdict()
+        object ReadFailed : Verdict()
         object NoChip : Verdict()
         object Absent : Verdict()
     }
+
+    /** Where a confirmed chip is, as the saved file holds it. */
+    data class Location(val bus: Int, val address: Int) {
+        fun stored(): String = "$bus:$address"
+
+        companion object {
+            /** Null for no value and for a malformed one. */
+            fun parse(text: String?): Location? {
+                val parts = text?.split(':')?.takeIf { it.size == 2 } ?: return null
+                val bus = parts[0].toIntOrNull()?.takeIf { it >= 0 } ?: return null
+                val address = parts[1].toIntOrNull()?.takeIf { it in MfiChipClient.ADDRESS_CANDIDATES } ?: return null
+                return Location(bus, address)
+            }
+        }
+    }
+
+    /** What a probe saw: the unit's verdict and each visited bus's own result. */
+    class Scan(val verdict: Verdict, val buses: Map<Int, Verdict>, val interrupted: Boolean = false)
+
+    /** What a probe leaves saved. The saved bus's own result decides, and an unclear one keeps the chip. */
+    fun remember(scan: Scan, saved: Location?): Location? {
+        (scan.verdict as? Verdict.Found)?.let { return Location(it.bus, it.address) }
+        if (saved == null) return null
+        // With no result the bus is no longer listed, unless the probe stopped before it.
+        val own = scan.buses[saved.bus] ?: return saved.takeIf { scan.interrupted }
+        return saved.takeIf { own == Verdict.InUse || own == Verdict.ReadFailed }
+    }
+
+    /** Whether opening Settings probes by itself. A probe writes to the bus, so a unit with no sign of a chip waits for a tap. */
+    fun probeOnOpen(chipSaved: Boolean, propertyBus: Int?, carPlayShown: Boolean): Boolean =
+        carPlayShown && (chipSaved || (propertyBus != null && propertyBus >= 0))
 
     private val BUS_NODE = Regex("i2c-(\\d+)")
     private val UNLISTED_BUSES = (0..31).toList()
@@ -37,7 +69,7 @@ object MfiChipLocationPolicy {
 
     /** A denied bus outranks a busy one: an unrelated driver may own 0x10 on an open bus. */
     fun choose(results: List<Verdict>): Verdict = results.firstOrNull { it is Verdict.Found }
-        ?: listOf(Verdict.NeedsRoot, Verdict.InUse, Verdict.NoChip).firstOrNull { it in results }
+        ?: listOf(Verdict.NeedsRoot, Verdict.InUse, Verdict.ReadFailed, Verdict.NoChip).firstOrNull { it in results }
         ?: Verdict.Absent
 
     /** The short reason for a verdict without a chip, or null for [Verdict.Found]. */
@@ -45,8 +77,26 @@ object MfiChipLocationPolicy {
         is Verdict.Found -> null
         Verdict.NeedsRoot -> "permission denied"
         Verdict.InUse -> "in use"
+        Verdict.ReadFailed -> "read failed"
         Verdict.NoChip -> "no chip"
         Verdict.Absent -> "absent"
+    }
+
+    /** Each existing bus's own result, for the log: the verdict alone hides a bus that opened behind a denied one. */
+    fun busReport(buses: Map<Int, Verdict>): String = buses.filterValues { it != Verdict.Absent }
+        .entries.joinToString { (bus, own) -> "i2c-$bus ${reason(own) ?: "chip"}" }
+
+    /** The log's last line. A bus that was not read leaves the answer open, so the line must not say "no chip". */
+    fun summary(scan: Scan): String {
+        val found = scan.verdict as? Verdict.Found
+        val unread = scan.buses.filterValues { it == Verdict.NeedsRoot || it == Verdict.InUse || it == Verdict.ReadFailed }
+        return when {
+            found != null -> "MFi chip on i2c-${found.bus} at 0x${found.address.toString(16)}, protocol major ${found.major}"
+            scan.interrupted -> "MFi chip search stopped before the end, so the result is not known"
+            unread.isNotEmpty() -> "MFi chip not found, but not ruled out: ${busReport(unread)}"
+            scan.verdict == Verdict.NoChip -> "no MFi chip on the I2C buses of this unit"
+            else -> "no MFi chip: this unit has no I2C bus"
+        }
     }
 
     /** A DER sequence. No challenge goes to a part that gives anything else. */

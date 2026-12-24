@@ -15,6 +15,8 @@ internal class FakeI2cCalls : I2cBusCalls {
     class Chip {
         val registers = HashMap<Int, ByteArray>()
         var selected = -1
+        /** After this many reads the chip stops answering; negative never. */
+        var readsBeforeSilent = -1
     }
 
     class Bus(var openError: Int = 0) {
@@ -68,6 +70,8 @@ internal class FakeI2cCalls : I2cBusCalls {
     override fun read(fd: Int, buffer: ByteArray): Int {
         val d = descriptor(fd) ?: return -9
         val chip = d.bus.chips[d.address] ?: return -6
+        if (chip.readsBeforeSilent == 0) return -6
+        if (chip.readsBeforeSilent > 0) chip.readsBeforeSilent--
         val value = if (chip.selected == 0x10) byteArrayOf(0x10) else chip.registers[chip.selected] ?: ByteArray(0)
         value.copyOf(buffer.size).copyInto(buffer)
         return buffer.size - shortBy

@@ -170,7 +170,7 @@ object CarPlayNativeWiring {
                     sdk = Build.VERSION.SDK_INT,
                     // Userspace IPv6/TCP/UDP stack runs directly over USB CDC-NCM without VpnService.
                     tunAvailable = true,
-                    signer = CarPlayIdentityFile.signer(context, base64),
+                    signer = CarPlaySigners.create(context, base64),
                     aaSessionLive = aaSessionLive(),
                 )
             },
@@ -242,8 +242,8 @@ object CarPlayNativeWiring {
         val settings = com.andrerinas.openheadunit.App.provide(context).settings
         if (!settings.showsCarPlay() || !settings.carPlayNativeEnabled) return false
         val sdk = android.os.Build.VERSION.SDK_INT
-        // A file stat, not a parse: the session parses the identity when it starts.
-        val signer = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = CarPlayIdentityFile.present(context, sdk))
+        // Two small file checks, no I2C and no key parse: the session opens the signer when it starts.
+        val signer = CarPlaySignerPolicy.choose(chipConfirmed = MfiChipFile.read(context) != null, linkReachable = false, identityFileValid = CarPlayIdentityFile.present(context, sdk))
         val unavailable = CarPlayNativeAvailability.check(sdk, tunAvailable = true, signerChoice = signer)
         return CarPlayNativeAvailability.effectiveEnabled(true, unavailable)
     }

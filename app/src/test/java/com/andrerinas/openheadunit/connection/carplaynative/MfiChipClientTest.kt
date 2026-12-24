@@ -147,6 +147,23 @@ class MfiChipClientTest {
     }
 
     @Test
+    fun `an interrupt during a status poll or the major read passes through`() {
+        val chip = FakeChip(0x10)
+        chip.registers[0x02] = byteArrayOf(3)
+        var interrupt = false
+        var now = 0L
+        val client = MfiChipClient(chip, { now }, {
+            now += it
+            if (interrupt) { interrupt = false; throw SignerInterruptedException() }
+            if (it == MfiChipClient.AUTH_START_WAIT) { chip.refusals = 1; interrupt = true }
+        }).also { it.probe() }
+        try { client.sign(ByteArray(32)); org.junit.Assert.fail("status poll swallowed it") } catch (e: SignerInterruptedException) { }
+        chip.refusals = 1
+        interrupt = true
+        try { ChipSigner(client).protocolMajor(); org.junit.Assert.fail("major read swallowed it") } catch (e: SignerInterruptedException) { }
+    }
+
+    @Test
     fun `a chip that never finishes gives a timeout with its error code`() {
         val chip = FakeChip(0x10)
         chip.neverDone = true

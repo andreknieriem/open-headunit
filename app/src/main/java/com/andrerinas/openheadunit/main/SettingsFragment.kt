@@ -104,6 +104,7 @@ import com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityImpor
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeAvailability
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySignerPolicy
+import com.andrerinas.openheadunit.connection.carplaynative.MfiChipFile
 import com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolicy
 import com.andrerinas.openheadunit.connection.carplaynative.MfiChipProbe
 import android.content.pm.PackageManager
@@ -424,6 +425,7 @@ class SettingsFragment : Fragment() {
     private var mfiVerdict: MfiChipLocationPolicy.Verdict? = null
     private var carPlayIdentityValid = false
     private var carPlayNativeChecked = false
+    private var carPlayNativeLoaded = false
 
     private val androidBase64: (String) -> ByteArray = { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
 
@@ -1249,7 +1251,7 @@ class SettingsFragment : Fragment() {
             nameResId = R.string.carplay_native_status,
             value = carPlayNativeStatusText(),
             searchKeywords = "carplay apple iphone mfi chip signer certificate native wireless",
-            onClick = { _ -> checkCarPlayNative() }
+            onClick = { _ -> checkCarPlayNative(userAsked = true) }
         ))
         items.add(SettingItem.SettingEntry(
             stableId = "carPlayIdentityImport",
@@ -4095,20 +4097,26 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    /** Probes the MFi paths and the imported file off the main thread, then redraws the status row. */
-    private fun checkCarPlayNative() {
+    /** Checks the imported file, and probes for a chip when asked or expected, off the main thread. Then redraws the status row. */
+    private fun checkCarPlayNative(userAsked: Boolean = false) {
         val appContext = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
             val (verdict, valid) = withContext(Dispatchers.IO) {
-                MfiChipProbe.probe() to CarPlayIdentityFile.isValid(appContext, androidBase64)
+                val probe = userAsked || MfiChipLocationPolicy.probeOnOpen(
+                    chipSaved = MfiChipFile.read(appContext) != null,
+                    propertyBus = MfiChipProbe.propertyBus(),
+                    carPlayShown = settings.showsCarPlay(),
+                )
+                val scan = if (probe) MfiChipProbe.probe(userAsked = userAsked) else null
+                if (scan != null) MfiChipFile.write(appContext, MfiChipLocationPolicy.remember(scan, MfiChipFile.read(appContext)))
+                scan?.verdict to CarPlayIdentityFile.isValid(appContext, androidBase64)
             }
             if (!isAdded) return@launch
-            mfiVerdict = verdict
+            if (verdict != null) mfiVerdict = verdict
             carPlayIdentityValid = valid
             carPlayNativeChecked = true
-            // No code confirms a chip or reaches a Link yet, so only the file can make a signer.
-            val signer = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = valid)
-            AppLog.i("CarPlayNative: signer ${signer.label}")
+            carPlayNativeLoaded = true
+            AppLog.i("CarPlayNative: signer ${carPlaySignerChoice().label}")
             updateSettingsList()
         }
     }
@@ -4127,7 +4135,14 @@ class SettingsFragment : Fragment() {
     private fun carPlayNativeUnavailable(): CarPlayNativeAvailability.Unavailable? = CarPlayNativeAvailability.check(
         sdk = Build.VERSION.SDK_INT,
         tunAvailable = true,
-        signerChoice = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = carPlayIdentityValid),
+        signerChoice = carPlaySignerChoice(),
+    )
+
+    // No code reaches a Link yet.
+    private fun carPlaySignerChoice(): CarPlaySignerPolicy.Choice = CarPlaySignerPolicy.choose(
+        chipConfirmed = MfiChipFile.read(requireContext()) != null,
+        linkReachable = false,
+        identityFileValid = carPlayIdentityValid,
     )
 
     private fun carPlayNativeUnavailableRes(reason: CarPlayNativeAvailability.Unavailable): Int = when (reason) {
@@ -4148,16 +4163,15 @@ class SettingsFragment : Fragment() {
             carPlayNativeChecked = true
             checkCarPlayNative()
         }
-        val verdict = mfiVerdict ?: return getString(R.string.carplay_native_checking)
-        val choice = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = carPlayIdentityValid)
-        val signer = when (choice) {
+        if (!carPlayNativeLoaded) return getString(R.string.carplay_native_checking)
+        val signer = when (carPlaySignerChoice()) {
             CarPlaySignerPolicy.Choice.CHIP -> getString(R.string.carplay_native_signer_chip)
             CarPlaySignerPolicy.Choice.LINK -> getString(R.string.carplay_native_signer_link)
             CarPlaySignerPolicy.Choice.FILE -> getString(R.string.carplay_native_signer_file)
             CarPlaySignerPolicy.Choice.NONE -> getString(R.string.carplay_native_signer_none)
         }
         // A found chip needs no text of its own: the signer line names it.
-        val chip = MfiChipLocationPolicy.reason(verdict)?.let { getString(R.string.carplay_native_chip_none, it) }
+        val chip = mfiVerdict?.let { MfiChipLocationPolicy.reason(it) }?.let { getString(R.string.carplay_native_chip_none, it) }
         val wireless = com.andrerinas.openheadunit.aap.AapService.instance?.carPlayWirelessManagerIfMade
         val wirelessStatus = when {
             wireless == null -> null

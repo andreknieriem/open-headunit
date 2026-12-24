@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.connection.carplaynative.airplay
 
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySigner
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySignerSource
 import com.andrerinas.openheadunit.connection.carplaynative.EcdsaSignature
 import com.andrerinas.openheadunit.connection.carplaynative.FileSigner
 import com.andrerinas.openheadunit.connection.carplaynative.SignerException
@@ -82,6 +83,18 @@ class AuthSetupTest {
         assertNull(AuthSetup.handle(byteArrayOf(1) + key + 0, signer))
         assertNull(AuthSetup.handle(byteArrayOf(1) + ByteArray(32), signer))
         assertEquals(0, signer.signed)
+    }
+
+    @Test
+    fun theReplyComesFromOneIdentity() {
+        val signers = arrayListOf<CarPlaySigner>(FileSigner(cert, ec.private), FileSigner(byteArrayOf(0x30, 0), rsa.private))
+        var asked = 0
+        val source = CarPlaySignerSource { signers[asked++] }
+        val phone = CarPlayCrypto.x25519Generate()
+        val out = AuthSetup.handle(byteArrayOf(1) + phone.publicKey, source)!!
+        assertEquals(1, asked)
+        assertArrayEquals(cert, out.copyOfRange(36, 36 + u32(out, 32)))
+        assertEquals(64, u32(out, 36 + cert.size))
     }
 
     @Test

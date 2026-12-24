@@ -107,7 +107,7 @@ class CarPlayNativeInputs(
     val sdk: Int,
     val tunAvailable: Boolean,
     /** The signer, or null when none is set up. */
-    val signer: CarPlaySigner?,
+    val signer: CarPlaySignerSource?,
     val aaSessionLive: Boolean,
 )
 

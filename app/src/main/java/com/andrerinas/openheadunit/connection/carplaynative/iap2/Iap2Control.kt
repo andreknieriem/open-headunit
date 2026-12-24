@@ -1,17 +1,18 @@
 package com.andrerinas.openheadunit.connection.carplaynative.iap2
 
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySigner
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySignerSource
 import com.andrerinas.openheadunit.connection.carplaynative.MfiLimits
 import com.andrerinas.openheadunit.connection.carplaynative.SignerException
 
 /**
- * The wired control session on session 10: identify, authenticate through [signer], send power, subscriptions and the
+ * The wired control session on session 10: identify, authenticate through [signers], send power, subscriptions and the
  * media remote, then answer each 0x4300 with a 0x4301. No I/O or clock: the caller sends each [Action.Send] and reports frames and ticks.
  * Follows xcertplay (https://github.com/shilapi/xcertplay) `Iap2WiredControlClient.kt`, `Iap2IdentificationClient.kt`
  * and `Iap2MfiAuthenticationClient.kt`; the cap and the one identification retry follow DiPlay (https://github.com/shihabal3amri/DiPlay).
  */
 class Iap2Control(
-    private val signer: CarPlaySigner,
+    private val signers: CarPlaySignerSource,
     private val identification: Iap2Identification.Config,
     private val startSession: Iap2Messages.StartSession,
 ) {
@@ -39,6 +40,8 @@ class Iap2Control(
     private var deadlineMs = 0L
     private var omitted: Set<Int> = emptySet()
     private var retried = false
+    /** The identity the last certificate came from; its signature answers the challenge. */
+    private var signer: CarPlaySigner? = null
     private var availabilityReplies = 0
     private var mediaRemoteOn = false
 
@@ -99,7 +102,11 @@ class Iap2Control(
                 authStarted = true
                 deadlineMs = maxOf(deadlineMs, nowMs + AUTHENTICATE_TIMEOUT_MS)
             }
-            signed { Iap2Messages.certificate(signer.certificate()) }
+            signed {
+                val chosen = signers.identity()
+                signer = chosen
+                Iap2Messages.certificate(chosen.certificate())
+            }
         }
         Iap2Messages.REQUEST_CHALLENGE -> challenge(frame)
         Iap2Messages.AUTHENTICATION_SUCCEEDED -> {
@@ -145,7 +152,10 @@ class Iap2Control(
         if (challenge.size < MfiLimits.CHALLENGE_MIN || challenge.size > MfiLimits.CHALLENGE_MAX) {
             return fail("CarPlayNative: the MFi challenge has ${challenge.size} bytes; the signer takes ${MfiLimits.CHALLENGE_MIN} to ${MfiLimits.CHALLENGE_MAX}")
         }
-        return signed { Iap2Messages.response(signer.sign(challenge)) }
+        return signed {
+            val chosen = signer ?: throw SignerException("no certificate was read")
+            Iap2Messages.response(chosen.sign(challenge))
+        }
     }
 
     /** Runs the signer. A signer that fails, or an answer too long for a parameter, ends the session. */

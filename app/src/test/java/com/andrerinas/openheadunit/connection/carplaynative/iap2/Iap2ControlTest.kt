@@ -46,6 +46,12 @@ class Iap2ControlTest {
         return c
     }
 
+    private fun certified(c: Iap2Control): Iap2Control {
+        authenticating(c)
+        c.onFrame(frame(0xAA00), 0)
+        return c
+    }
+
     private fun running(c: Iap2Control = control()): Iap2Control {
         authenticating(c)
         c.onFrame(frame(0xAA05), 0)
@@ -192,7 +198,7 @@ class Iap2ControlTest {
     @Test fun challengesOfOneAndOf128BytesReachTheSigner() {
         for (size in listOf(1, 128)) {
             val signer = FakeSigner(certificate, signature)
-            val c = authenticating(control(signer))
+            val c = certified(control(signer))
             val challenge = ByteArray(size) { (it + 1).toByte() }
             val out = c.onFrame(frame(0xAA02) { bytes(0, challenge) }, 0)
             assertEquals(listOf(0xAA03), ids(out))
@@ -201,13 +207,32 @@ class Iap2ControlTest {
         }
     }
 
+    @Test fun theChallengeIsSignedByTheIdentityOfTheCertificate() {
+        val first = FakeSigner(certificate, signature)
+        val second = FakeSigner(certificate, ByteArray(64) { 1 })
+        val signers = arrayListOf<CarPlaySigner>(first, second)
+        var asked = 0
+        val c = certified(Iap2Control({ signers[asked++] }, config, start))
+        c.onFrame(frame(0xAA02) { bytes(0, ByteArray(32)) }, 0)
+        assertEquals(1, asked)
+        assertEquals(1, first.challenges.size)
+        assertEquals(0, second.challenges.size)
+    }
+
+    @Test fun aChallengeBeforeTheCertificateRequestIsASignerFailure() {
+        val signer = FakeSigner(certificate, signature)
+        val out = authenticating(control(signer)).onFrame(frame(0xAA02) { bytes(0, ByteArray(32)) }, 0)
+        assertEquals(listOf("CarPlayNative: the MFi signer failed (no certificate was read)"), fails(out))
+        assertEquals(0, signer.challenges.size)
+    }
+
     @Test fun aChallengeWithNoDataIsRefused() {
         val c = authenticating(control())
         assertEquals(listOf("CarPlayNative: the iPhone sent an MFi challenge with no data"), fails(c.onFrame(frame(0xAA02), 0)))
     }
 
     @Test fun aSignerThatFailsEndsTheSessionWithoutItsDetailsInAFrame() {
-        val c = authenticating(control(FakeSigner(certificate, signature, failSigning = true)))
+        val c = certified(control(FakeSigner(certificate, signature, failSigning = true)))
         val out = c.onFrame(frame(0xAA02) { bytes(0, ByteArray(32)) }, 0)
         assertEquals(listOf("CarPlayNative: the MFi signer failed (chip did not answer)"), fails(out))
         assertEquals(emptyList<Int>(), ids(out))

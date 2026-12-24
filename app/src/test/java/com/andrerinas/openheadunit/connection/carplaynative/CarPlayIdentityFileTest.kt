@@ -1,7 +1,14 @@
 package com.andrerinas.openheadunit.connection.carplaynative
 
 import android.app.Application
+import android.content.Context
+import android.content.pm.ApplicationInfo
+import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.AppComponent
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityFixtures as F
+import com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolicy.Location
+import com.andrerinas.openheadunit.utils.Settings
+import java.io.File
 import java.security.MessageDigest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -11,6 +18,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -97,5 +106,47 @@ class CarPlayIdentityFileTest {
     @Config(application = Application::class, sdk = [23, 35])
     fun `on API 21 and later the app keeps backup on, as before`() {
         assertTrue(CarPlayIdentityFile.backupAllowed(context))
+    }
+
+    private fun chipContext(): Context {
+        val root = java.nio.file.Files.createTempDirectory("mfi").toFile()
+        val chipContext = mock(Context::class.java)
+        `when`(chipContext.noBackupFilesDir).thenReturn(root.resolve("no_backup"))
+        `when`(chipContext.filesDir).thenReturn(root.resolve("files"))
+        return chipContext
+    }
+
+    @Test
+    fun `the saved chip reads back, and a missing or malformed file is no chip`() {
+        val chipContext = chipContext()
+        assertNull(MfiChipFile.read(chipContext))
+        MfiChipFile.write(chipContext, Location(5, 0x11))
+        assertEquals(Location(5, 0x11), MfiChipFile.read(chipContext))
+        val file = File(chipContext.noBackupFilesDir, "carplay/mfi-chip")
+        assertTrue(file.isFile)
+        file.writeText("5:")
+        assertNull(MfiChipFile.read(chipContext))
+        MfiChipFile.write(chipContext, Location(1, 0x10))
+        MfiChipFile.write(chipContext, null)
+        assertFalse(file.exists())
+        assertNull(MfiChipFile.read(chipContext))
+    }
+
+    @Test
+    fun `a saved chip turns native CarPlay on with no import, and neither leaves it off`() {
+        val chipContext = chipContext()
+        val app = mock(App::class.java)
+        val component = mock(AppComponent::class.java)
+        val settings = mock(Settings::class.java)
+        `when`(chipContext.applicationContext).thenReturn(app)
+        `when`(chipContext.applicationInfo).thenReturn(ApplicationInfo())
+        `when`(component.settings).thenReturn(settings)
+        `when`(settings.showsCarPlay()).thenReturn(true)
+        `when`(settings.carPlayNativeEnabled).thenReturn(true)
+        App::class.java.getDeclaredField("component\$delegate").apply { isAccessible = true }.set(app, lazyOf(component))
+
+        assertFalse(CarPlayNativeWiring.enabled(chipContext))
+        MfiChipFile.write(chipContext, Location(5, 0x10))
+        assertTrue(CarPlayNativeWiring.enabled(chipContext))
     }
 }

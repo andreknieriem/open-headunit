@@ -2,7 +2,7 @@ package com.andrerinas.openheadunit.connection.carplaynative.airplay
 
 import com.andrerinas.openheadunit.connection.carplaybox.BoxAudioSink
 import com.andrerinas.openheadunit.connection.carplaybox.BoxVideoSink
-import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySigner
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySignerSource
 import com.andrerinas.openheadunit.connection.carplaynative.SignerException
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.RtspRoutes.Route
 import com.andrerinas.openheadunit.connection.carplaynative.codec.BinaryPlist
@@ -33,7 +33,7 @@ class AirPlayServer(
     private val info: InfoPlist.Config,
     private val identity: AirPlayIdentity,
     private val pairings: PairingStore,
-    private val signer: CarPlaySigner,
+    private val signer: CarPlaySignerSource,
     private val video: BoxVideoSink,
     private val audio: BoxAudioSink,
     private val listener: Listener,

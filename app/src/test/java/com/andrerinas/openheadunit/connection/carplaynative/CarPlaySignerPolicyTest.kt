@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.connection.carplaynative
 
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySignerPolicy.Choice
+import com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolicy.Verdict
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -20,11 +21,14 @@ class CarPlaySignerPolicyTest {
     }
 
     @Test
-    fun `a probe without a chip and a valid file gives the file signer`() {
-        val verdict = MfiChipLocationPolicy.choose(listOf(MfiChipLocationPolicy.Verdict.NoChip))
-        assertEquals(false, verdict is MfiChipLocationPolicy.Verdict.Found)
-        // A bus that opens confirms no chip, so the caller passes false.
-        assertEquals(Choice.FILE, choose(chip = false, link = false, file = true))
+    fun `the probe's result on the saved bus reaches the signer choice`() {
+        val saved = MfiChipLocationPolicy.Location(5, 0x10)
+        fun signer(own: Verdict, other: Verdict): Choice {
+            val scan = MfiChipLocationPolicy.Scan(MfiChipLocationPolicy.choose(listOf(other, own)), mapOf(0 to other, 5 to own))
+            return choose(chip = MfiChipLocationPolicy.remember(scan, saved) != null, link = false, file = true)
+        }
+        assertEquals(Choice.CHIP, signer(own = Verdict.InUse, other = Verdict.NeedsRoot))
+        assertEquals(Choice.FILE, signer(own = Verdict.NoChip, other = Verdict.InUse))
     }
 
     @Test

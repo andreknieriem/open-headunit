@@ -31,7 +31,7 @@ class MfiChipClient(
             for (candidate in addresses) {
                 if (transport.read(candidate, 1) != null) {
                     address = candidate
-                    AppLog.i("CarPlayNative: MFi chip answers at 0x${candidate.toString(16)}")
+                    AppLog.i("CarPlayNative: a part answers at 0x${candidate.toString(16)}")
                     return true
                 }
             }
@@ -44,7 +44,7 @@ class MfiChipClient(
 
     fun readCertificate(): ByteArray {
         val size = readLength(REG_CERT_LENGTH)
-        if (size !in CERT_MIN..CERT_MAX) throw SignerException("the MFi chip gives no plausible certificate length ($size)")
+        if (size !in CERT_MIN..CERT_MAX) throw NoCertificateException("the MFi chip gives no plausible certificate length ($size)")
         return readRegister(REG_CERT_DATA, size)
     }
 
@@ -57,10 +57,10 @@ class MfiChipClient(
         sleepNanos(AUTH_START_WAIT)
         val deadline = nanoClock() + AUTH_TIMEOUT
         while (true) {
-            val status = try { readRegister(REG_AUTH_CONTROL_STATUS, 1)[0] } catch (e: SignerException) { null }
+            val status = signerOrNull { readRegister(REG_AUTH_CONTROL_STATUS, 1)[0] }
             if (status == AUTH_DONE) break
             if (nanoClock() >= deadline) {
-                val code = try { readRegister(REG_ERROR_CODE, 1)[0].toInt() and 0xff } catch (e: SignerException) { null }
+                val code = signerOrNull { readRegister(REG_ERROR_CODE, 1)[0].toInt() and 0xff }
                 throw SignerException("auth failed (error code ${code?.let { "0x" + it.toString(16) } ?: "unreadable"})")
             }
             sleepNanos(AUTH_POLL)
@@ -148,7 +148,7 @@ class ChipSigner(private val client: MfiChipClient) : CarPlaySigner {
 
     override fun protocolMajor(): Int {
         if (major != 0) return major
-        val register = try { client.protocolMajorRegister() } catch (e: SignerException) { 0 }
+        val register = signerOrNull { client.protocolMajorRegister() } ?: 0
         // A register that reads neither 2 nor 3 falls back on the certificate size, as LIVI's server does.
         major = if (register == 2 || register == 3) register else if (certificate().size < CERT_LEN_SPLIT) 3 else 2
         return major

@@ -18,8 +18,7 @@ class AapService {
     var releaseParked: () -> Unit = {}
     fun releaseParkedHct() = releaseParked()
     val appliedSettings = mutableListOf<Boolean>()
-    val carPlayWirelessManagerIfMade: CarPlayWirelessStub? = null
-    val carPlayWirelessManager: CarPlayWirelessStub? = null
+    fun startCarPlayWireless(trigger: StartTrigger) = Unit
     companion object {
         var instance: AapService? = null
         fun applyWirelessSettings(context: AapService, startWireless: Boolean) {
@@ -29,8 +28,7 @@ class AapService {
     }
     // STOP_WIRELESS
 }
-class CarPlayWirelessStub { fun close() = Unit; suspend fun start() = Unit }
-object CarPlayNativeWiring { fun enabled(context: AapService) = false }
+enum class StartTrigger { USER }
 interface CancelRestart { fun cancelPendingSettingsRestart() = Unit }
 class RecordingLauncher { var onStop: () -> Unit = {}; fun stop() = onStop() }
 class Settings {

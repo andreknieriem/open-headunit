@@ -40,7 +40,7 @@ class OnboardingChipSearchViewModel : ViewModel() {
             var verdict: Verdict? = null
             try {
                 verdict = withContext(Dispatchers.IO) { MfiChipSearch.run(appContext, userAsked) }
-                if (userAsked && verdict is Verdict.Found) App.provide(appContext).settings.carPlayNativeEnabled = true
+                if (verdict is Verdict.Found && userAsked) App.provide(appContext).settings.carPlayNativeEnabled = true
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

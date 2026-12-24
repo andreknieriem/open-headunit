@@ -5,6 +5,7 @@ import com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolic
 import com.andrerinas.openheadunit.utils.AppLog
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The one signer factory, for wired and wireless. It does no I2C, and on a unit with a chip it parses no file. */
 object CarPlaySigners {
@@ -12,6 +13,9 @@ object CarPlaySigners {
     /** Set when a chip signature fails: a valid imported file then goes first. Process-wide, since each attach builds a new source. */
     @Volatile
     var chipSignFailed = false
+
+    /** Moved by a saved identity or a newly saved chip, so a listener that runs knows its signer is old. */
+    val revision = AtomicInteger()
 
     fun create(context: Context, base64: (String) -> ByteArray): CarPlaySignerSource? = create(
         chip = MfiChipFile.read(context),
@@ -44,6 +48,7 @@ object MfiChipFile {
 
     fun write(context: Context, location: Location?) {
         val file = file(context)
+        if (location != null && location != read(context)) CarPlaySigners.revision.incrementAndGet()
         try {
             if (location == null) {
                 file.delete()

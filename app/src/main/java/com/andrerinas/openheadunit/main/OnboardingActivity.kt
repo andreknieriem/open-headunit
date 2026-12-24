@@ -25,8 +25,10 @@ import android.widget.Toast
 import android.widget.ViewFlipper
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.aap.VehicleTypePolicy
 import com.andrerinas.openheadunit.app.BaseActivity
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.StartTrigger
 import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import com.andrerinas.openheadunit.decoder.video.preflight.VideoPreflightClipOutcome
 import com.andrerinas.openheadunit.decoder.video.preflight.VideoPreflightFailure
@@ -928,6 +930,7 @@ class OnboardingActivity : BaseActivity() {
         deferredThisSession = true
         settings.onboardingVersion = CURRENT_ONBOARDING_VERSION
         settings.commit()
+        AapService.instance?.startCarPlayWireless(StartTrigger.USER)
         finish()
     }
 
@@ -1050,6 +1053,8 @@ class OnboardingActivity : BaseActivity() {
             AppLog.i("OnboardingActivity: the app holds the home role, keeping the launcher alias")
         }
         settings.commit()
+        // The service started before the wizard, with the settings as they were then.
+        AapService.instance?.startCarPlayWireless(StartTrigger.USER)
     }
 
     // --- Language ---

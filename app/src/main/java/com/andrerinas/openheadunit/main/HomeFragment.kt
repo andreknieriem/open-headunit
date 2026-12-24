@@ -2329,7 +2329,7 @@ class HomeFragment : Fragment() {
                 showNativeAaDeviceSelector(autoCountdown = false)
             }
         } else if (appSettings.wifiConnectionMode == WifiLauncherMode.NATIVE && !commManager.isConnected) {
-            if (!hasCheckedNativeDriverSelection) checkNativeDriverSelectionOnStartup()
+            if (!AapService.driverPromptChecked && !checkNativeDriverSelectionOnStartup()) AapService.noDriverPrompt()
         }
 
         activity?.let { act ->
@@ -2756,7 +2756,7 @@ class HomeFragment : Fragment() {
     /** @return whether this put something on screen, or started connecting, so nothing else should. */
     private fun checkNativeDriverSelectionOnStartup(): Boolean {
         if (!isAdded) return false
-        hasCheckedNativeDriverSelection = true
+        AapService.driverPromptChecked = true
         if (ExternalBtTransportPolicy.usesExternalModule(NativeAaHandshakeManager.transportRoute(requireContext()))) {
             return false
         }
@@ -3404,7 +3404,6 @@ class HomeFragment : Fragment() {
         private const val STATE_PENDING_WIDGET_PAGE = "home_pending_widget_page"
         private const val UNAVAILABLE_FAVORITE_ALPHA = 0.45f
         private var hasAutoStarted = false
-        private var hasCheckedNativeDriverSelection = false
         var forceSelfModeLaunch = false
         var requestDriverSelection = false
         private const val MINUTE_MS = 60_000L
@@ -3430,7 +3429,8 @@ class HomeFragment : Fragment() {
         private const val DOT_IDLE_ALPHA = 0x80
         fun resetAutoStart() {
             hasAutoStarted = false
-            hasCheckedNativeDriverSelection = false
+            AapService.driverPromptChecked = false
+            AapService.driverPromptNotComing = false
         }
     }
 }

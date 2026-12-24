@@ -105,6 +105,11 @@ class CarPlayWirelessManager(
 
     val isListening: Boolean get() = running.get()
 
+    @Volatile private var signerRevision = 0
+
+    /** A listener that signs with what was there before the last import or chip search. */
+    val signerStale: Boolean get() = running.get() && signerRevision != CarPlaySigners.revision.get()
+
     @Volatile var hasRealBluetoothMac: Boolean = true
         private set
 
@@ -122,6 +127,8 @@ class CarPlayWirelessManager(
     private var airPlayPort: Int = 7000
     private var sessionActive = false
     @Volatile private var promptHeld: Boolean = false
+    // Apart from promptHeld, so that releasing it cannot lift a prompt's or a driver switch's hold.
+    @Volatile private var startHeld: Boolean = false
     @Volatile private var holdUntilMs: Long = 0L
     @Volatile private var targetPhoneMac: String? = null
     @Volatile private var targetPhoneUntilMs: Long = 0L
@@ -131,9 +138,12 @@ class CarPlayWirelessManager(
     @Volatile var stoppedByUser: Boolean = false
         private set
 
+    /** Lets the service drop a start it still owes. */
+    var onUserStop: () -> Unit = {}
+
     private fun isDeferred(): Boolean =
         com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.DriverPlatformPolicy.shouldDeferCarPlay(
-            promptHeld = promptHeld,
+            promptHeld = promptHeld || startHeld,
             nowMs = clock(),
             holdUntilMs = holdUntilMs,
         )
@@ -143,7 +153,21 @@ class CarPlayWirelessManager(
         promptHeld = held
         if (held) {
             AppLog.i("CarPlayWireless: background probe held (driver selection prompt visible)")
+        } else {
+            startHeld = false
         }
+    }
+
+    /** A start's hold for a driver prompt that is still to come. */
+    fun holdForStartPrompt() {
+        startHeld = true
+        AppLog.i("CarPlayWireless: background probe held until the driver prompt check")
+    }
+
+    fun releaseStartPromptHold() {
+        if (!startHeld) return
+        startHeld = false
+        AppLog.i("CarPlayWireless: no driver prompt came; background probe released")
     }
 
     /** Defers background CarPlay probing/AirPlay for [durationMs] (e.g. after AA pick or Cancel). */
@@ -163,6 +187,7 @@ class CarPlayWirelessManager(
     @SuppressLint("MissingPermission")
     fun connectToPhone(mac: String): Boolean {
         promptHeld = false
+        startHeld = false
         holdUntilMs = 0L
         targetPhoneMac = mac
         targetPhoneUntilMs = clock() + com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.CHOSEN_EXCLUSIVE_MS
@@ -207,6 +232,7 @@ class CarPlayWirelessManager(
             if (!isLive && !aaSessionLive()) nudgeReconnect()
             return true
         }
+        signerRevision = CarPlaySigners.revision.get()
         val signer = CarPlaySigners.create(appContext, base64)
         if (signer == null) {
             AppLog.i("CarPlayWireless: not started (no MFi signer is set up)")
@@ -341,6 +367,7 @@ class CarPlayWirelessManager(
             // so the iPhone does not auto-reconnect 2 seconds later and can rejoin normal Wi-Fi.
             // Tapping "Start Wireless CarPlay" on the Home screen calls start() again cleanly.
             stoppedByUser = true
+            onUserStop()
             close()
         }
     }

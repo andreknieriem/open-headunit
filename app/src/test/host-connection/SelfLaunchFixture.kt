@@ -240,6 +240,7 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     private fun onDisconnected(state: CommManager.ConnectionState.Disconnected) {
         if (!manager.isActive) ordinaryDisconnects++
     }
+    private fun askOwedCarPlayWireless(state: CommManager.ConnectionState.Disconnected) {}
     private fun emitSessionState(state: Int, reason: Int = 0) {}
     private fun quiesceWirelessForWiredSession() {}
     private fun quiesceCarPlayForAaConnect() {}

@@ -149,4 +149,20 @@ class CarPlayIdentityFileTest {
         MfiChipFile.write(chipContext, Location(5, 0x10))
         assertTrue(CarPlayNativeWiring.enabled(chipContext))
     }
+
+    @Test
+    fun `a saved identity and a new chip location move the signer revision`() {
+        var last = CarPlaySigners.revision.get()
+        fun moved(): Boolean = CarPlaySigners.revision.get().let { now -> (now != last).also { last = now } }
+
+        assertTrue(CarPlayIdentityFile.save(context, ok(F.EC_PKCS7, F.EC_KEY)))
+        assertTrue(moved())
+        MfiChipFile.write(context, Location(5, 0x10))
+        assertTrue(moved())
+        // A probe that finds the same chip again must not restart the listener.
+        MfiChipFile.write(context, Location(5, 0x10))
+        assertFalse(moved())
+        MfiChipFile.write(context, null)
+        assertFalse(moved())
+    }
 }

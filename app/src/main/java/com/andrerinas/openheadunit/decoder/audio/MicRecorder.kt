@@ -96,6 +96,7 @@ class MicRecorder(
     private var ownedCommunicationMode = false
     private var scoReceiver: BroadcastReceiver? = null
     private var routingChangedListener: Any? = null
+    private var modeLog: MicModeLog? = null
 
     companion object {
         // One hardware lifecycle FIFO also spans transport replacement: old cleanup precedes reopen.
@@ -188,6 +189,9 @@ class MicRecorder(
         cleanup("AEC") { oldAec?.release() }
         cleanup("NS") { oldNs?.release() }
         cleanup("AGC") { oldAgc?.release() }
+        // Before cleanupSco() clears the device, so the close line reads what the capture had.
+        modeLog?.close()
+        modeLog = null
         // Receiver ownership can precede a failed startBluetoothSco/setCommunicationDevice call.
         cleanupSco()
         val claim = claimedForeground
@@ -408,6 +412,9 @@ class MicRecorder(
             }
             if (bluetoothDevice != null) {
                 bluetoothScoStarted = true
+                modeLog?.close()
+                val log = runCatching { MicModeWatch.open(audioManager) }.getOrNull()
+                modeLog = log
                 val success = runCatching { audioManager.setCommunicationDevice(bluetoothDevice) }
                     .onFailure { AppLog.e("MicRecorder: setCommunicationDevice failed", it) }
                     .getOrDefault(false)
@@ -420,7 +427,10 @@ class MicRecorder(
                         it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
                     }
                 }.getOrNull()
-                return startRecording(MediaRecorder.AudioSource.VOICE_COMMUNICATION, preferredInput = inputTarget)
+                val result = startRecording(MediaRecorder.AudioSource.VOICE_COMMUNICATION, preferredInput = inputTarget)
+                // Not every caller stops after a failed start, so a failure closes the log here.
+                if (result == 0) log?.started() else log?.close()
+                return result
             } else {
                 AppLog.w("MicRecorder: No Bluetooth SCO/BLE headset found in available communication devices; falling back to default mic.")
                 return startRecording(MediaRecorder.AudioSource.DEFAULT, preferredInput = null)

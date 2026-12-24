@@ -915,7 +915,6 @@
     <string name="carplay_native_signer_file">Podpis: importovaný soubor</string>
     <string name="carplay_native_signer_link">Podpis: LIVI Link</string>
     <string name="carplay_native_signer_none">Podpis: žádný</string>
-    <string name="carplay_native_chip_candidate">Nalezena cesta MFi (%1$s), čip neznámý</string>
     <string name="carplay_native_chip_none">Žádná cesta MFi (%1$s)</string>
     <string name="carplay_native_import">Importovat certifikát a klíč</string>
     <string name="carplay_native_import_hint">Vyberte jeden soubor PEM s vlastním certifikátem a klíčem, nebo vyberte soubor certifikátu a soubor klíče společně.</string>

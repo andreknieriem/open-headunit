@@ -889,7 +889,6 @@
     <string name="carplay_native_signer_file">İmzalayıcı: içe aktarılan dosya</string>
     <string name="carplay_native_signer_link">İmzalayıcı: LIVI Link</string>
     <string name="carplay_native_signer_none">İmzalayıcı: yok</string>
-    <string name="carplay_native_chip_candidate">MFi yolu bulundu (%1$s), çip bilinmiyor</string>
     <string name="carplay_native_chip_none">MFi yolu yok (%1$s)</string>
     <string name="carplay_native_import">Sertifikayı ve anahtarı içe aktar</string>
     <string name="carplay_native_import_hint">Kendi sertifikanızı ve anahtarınızı içeren tek bir PEM dosyası seçin ya da sertifika dosyasını ve anahtar dosyasını birlikte seçin.</string>

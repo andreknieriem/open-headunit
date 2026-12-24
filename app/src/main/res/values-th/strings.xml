@@ -1632,7 +1632,6 @@
     <string name="carplay_native_signer_file">ผู้ลงนาม: ไฟล์ที่นำเข้า</string>
     <string name="carplay_native_signer_link">ผู้ลงนาม: LIVI Link</string>
     <string name="carplay_native_signer_none">ผู้ลงนาม: ไม่มี</string>
-    <string name="carplay_native_chip_candidate">พบเส้นทาง MFi (%1$s) ไม่ทราบชนิดชิป</string>
     <string name="carplay_native_chip_none">ไม่พบเส้นทาง MFi (%1$s)</string>
     <string name="carplay_native_import">นำเข้าใบรับรองและคีย์</string>
     <string name="carplay_native_import_hint">เลือกไฟล์ PEM หนึ่งไฟล์ที่มีใบรับรองและคีย์ของคุณเอง หรือเลือกไฟล์ใบรับรองและไฟล์คีย์พร้อมกัน</string>

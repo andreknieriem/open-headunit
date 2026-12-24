@@ -944,7 +944,6 @@
     <string name="carplay_native_signer_file">Підпис: імпортований файл</string>
     <string name="carplay_native_signer_link">Підпис: LIVI Link</string>
     <string name="carplay_native_signer_none">Підпис: немає</string>
-    <string name="carplay_native_chip_candidate">Знайдено шлях MFi (%1$s), чип невідомий</string>
     <string name="carplay_native_chip_none">Немає шляху MFi (%1$s)</string>
     <string name="carplay_native_import">Імпортувати сертифікат і ключ</string>
     <string name="carplay_native_import_hint">Виберіть один файл PEM зі своїм сертифікатом і ключем або виберіть разом файл сертифіката і файл ключа.</string>

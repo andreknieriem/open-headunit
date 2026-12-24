@@ -4156,10 +4156,8 @@ class SettingsFragment : Fragment() {
             CarPlaySignerPolicy.Choice.FILE -> getString(R.string.carplay_native_signer_file)
             CarPlaySignerPolicy.Choice.NONE -> getString(R.string.carplay_native_signer_none)
         }
-        val chip = when (verdict) {
-            is MfiChipLocationPolicy.Verdict.Candidate -> getString(R.string.carplay_native_chip_candidate, verdict.path)
-            is MfiChipLocationPolicy.Verdict.None -> getString(R.string.carplay_native_chip_none, verdict.reason)
-        }
+        // A found chip needs no text of its own: the signer line names it.
+        val chip = MfiChipLocationPolicy.reason(verdict)?.let { getString(R.string.carplay_native_chip_none, it) }
         val wireless = com.andrerinas.openheadunit.aap.AapService.instance?.carPlayWirelessManagerIfMade
         val wirelessStatus = when {
             wireless == null -> null

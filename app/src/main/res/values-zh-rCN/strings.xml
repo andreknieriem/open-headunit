@@ -915,7 +915,6 @@
     <string name="carplay_native_signer_file">签名方:已导入的文件</string>
     <string name="carplay_native_signer_link">签名方:LIVI Link</string>
     <string name="carplay_native_signer_none">签名方:无</string>
-    <string name="carplay_native_chip_candidate">找到 MFi 路径(%1$s),芯片未知</string>
     <string name="carplay_native_chip_none">无 MFi 路径(%1$s)</string>
     <string name="carplay_native_import">导入证书和密钥</string>
     <string name="carplay_native_import_hint">请选择一个包含您自己的证书和密钥的 PEM 文件,或同时选择证书文件和密钥文件。</string>

@@ -915,7 +915,6 @@
     <string name="carplay_native_signer_file">الموقّع: ملف مستورد</string>
     <string name="carplay_native_signer_link">الموقّع: LIVI Link</string>
     <string name="carplay_native_signer_none">الموقّع: لا يوجد</string>
-    <string name="carplay_native_chip_candidate">تم العثور على مسار MFi (%1$s)، الشريحة غير معروفة</string>
     <string name="carplay_native_chip_none">لا يوجد مسار MFi (%1$s)</string>
     <string name="carplay_native_import">استيراد الشهادة والمفتاح</string>
     <string name="carplay_native_import_hint">اختر ملف PEM واحدًا يحتوي على شهادتك ومفتاحك، أو اختر ملف الشهادة وملف المفتاح معًا.</string>

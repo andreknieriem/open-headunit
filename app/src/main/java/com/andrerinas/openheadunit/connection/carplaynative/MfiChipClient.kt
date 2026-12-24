@@ -16,14 +16,19 @@ class MfiChipClient(
     private val transport: I2cTransport,
     private val nanoClock: () -> Long,
     private val sleepNanos: (Long) -> Unit,
+    private val addresses: IntArray = ADDRESS_CANDIDATES,
 ) {
-    private var address = -1
+    /** The address that answered [probe], or -1. */
+    var address = -1
+        private set
 
     /** A sleeping chip refuses the first access and wakes from it, so the probe goes round a few times. */
     fun probe(): Boolean {
         val deadline = nanoClock() + PROBE_TIMEOUT
-        while (nanoClock() < deadline) {
-            for (candidate in ADDRESS_CANDIDATES) {
+        var rounds = 0
+        // One failed read can outlast the window, and the chip needs a second try to wake.
+        while (rounds++ < PROBE_ROUNDS || nanoClock() < deadline) {
+            for (candidate in addresses) {
                 if (transport.read(candidate, 1) != null) {
                     address = candidate
                     AppLog.i("CarPlayNative: MFi chip answers at 0x${candidate.toString(16)}")
@@ -39,6 +44,7 @@ class MfiChipClient(
 
     fun readCertificate(): ByteArray {
         val size = readLength(REG_CERT_LENGTH)
+        if (size !in CERT_MIN..CERT_MAX) throw SignerException("the MFi chip gives no plausible certificate length ($size)")
         return readRegister(REG_CERT_DATA, size)
     }
 
@@ -59,7 +65,9 @@ class MfiChipClient(
             }
             sleepNanos(AUTH_POLL)
         }
-        return readRegister(REG_SIGNATURE_DATA, readLength(REG_SIGNATURE_LENGTH))
+        val length = readLength(REG_SIGNATURE_LENGTH)
+        if (length !in 1..SIGNATURE_MAX) throw SignerException("the MFi chip gives no plausible signature length ($length)")
+        return readRegister(REG_SIGNATURE_DATA, length)
     }
 
     private fun readLength(register: Int): Int {
@@ -68,11 +76,11 @@ class MfiChipClient(
     }
 
     private fun readRegister(register: Int, count: Int): ByteArray {
-        retry("register select 0x${register.toString(16)}") { transport.write(address(), byteArrayOf(register.toByte())) }
+        retry("register select 0x${register.toString(16)}") { transport.write(answered(), byteArrayOf(register.toByte())) }
         if (count == 0) return ByteArray(0)
         var data: ByteArray? = null
         retry("read at 0x${register.toString(16)}") {
-            data = transport.read(address(), count)?.takeIf { it.size == count }
+            data = transport.read(answered(), count)?.takeIf { it.size == count }
             data != null
         }
         return data!!
@@ -80,10 +88,10 @@ class MfiChipClient(
 
     private fun writeRegister(register: Int, data: ByteArray) {
         val frame = byteArrayOf(register.toByte()) + data
-        retry("write at 0x${register.toString(16)}") { transport.write(address(), frame) }
+        retry("write at 0x${register.toString(16)}") { transport.write(answered(), frame) }
     }
 
-    private fun address(): Int {
+    private fun answered(): Int {
         if (address < 0) throw SignerException("no MFi chip answered")
         return address
     }
@@ -101,6 +109,11 @@ class MfiChipClient(
     companion object {
         val ADDRESS_CANDIDATES = intArrayOf(0x10, 0x11)
 
+        /** The plausible length of a certificate, checked before the data is read. */
+        const val CERT_MIN = 2
+        const val CERT_MAX = 4096
+        const val SIGNATURE_MAX = 512
+
         const val REG_PROTOCOL_MAJOR = 0x02
         const val REG_ERROR_CODE = 0x05
         const val REG_AUTH_CONTROL_STATUS = 0x10
@@ -117,6 +130,7 @@ class MfiChipClient(
         const val BUSY_RETRY = 500_000L
         const val IO_TIMEOUT = 2_000_000_000L
         const val PROBE_TIMEOUT = 200_000_000L
+        const val PROBE_ROUNDS = 2
         const val AUTH_POLL = 10_000_000L
         const val AUTH_START_WAIT = 10_000_000L
         const val AUTH_TIMEOUT = 3_000_000_000L
@@ -143,7 +157,6 @@ class ChipSigner(private val client: MfiChipClient) : CarPlaySigner {
     override fun certificate(): ByteArray {
         cached?.let { return it.copyOf() }
         val cert = client.readCertificate()
-        if (cert.isEmpty()) throw SignerException("the MFi chip holds no certificate")
         cached = cert
         return cert.copyOf()
     }

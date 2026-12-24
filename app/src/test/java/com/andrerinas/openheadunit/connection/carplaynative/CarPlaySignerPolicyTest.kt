@@ -20,12 +20,10 @@ class CarPlaySignerPolicyTest {
     }
 
     @Test
-    fun `an openable candidate with a valid file gives the file signer`() {
-        val candidate = MfiChipLocationPolicy.choose(listOf(
-            MfiChipLocationPolicy.Observation("/dev/i2c-1", true, false, MfiChipLocationPolicy.Open.OK),
-        ))
-        assertEquals(true, candidate is MfiChipLocationPolicy.Verdict.Candidate)
-        // An openable path confirms no chip, so the caller passes false.
+    fun `a probe without a chip and a valid file gives the file signer`() {
+        val verdict = MfiChipLocationPolicy.choose(listOf(MfiChipLocationPolicy.Verdict.NoChip))
+        assertEquals(false, verdict is MfiChipLocationPolicy.Verdict.Found)
+        // A bus that opens confirms no chip, so the caller passes false.
         assertEquals(Choice.FILE, choose(chip = false, link = false, file = true))
     }
 

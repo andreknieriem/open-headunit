@@ -915,7 +915,6 @@
     <string name="carplay_native_signer_file">簽署者:已匯入的檔案</string>
     <string name="carplay_native_signer_link">簽署者:LIVI Link</string>
     <string name="carplay_native_signer_none">簽署者:無</string>
-    <string name="carplay_native_chip_candidate">找到 MFi 路徑(%1$s),晶片不明</string>
     <string name="carplay_native_chip_none">無 MFi 路徑(%1$s)</string>
     <string name="carplay_native_import">匯入憑證和金鑰</string>
     <string name="carplay_native_import_hint">請選擇一個包含您自己憑證和金鑰的 PEM 檔案,或同時選擇憑證檔案和金鑰檔案。</string>

@@ -955,7 +955,6 @@
     <string name="carplay_native_signer_file">Aláíró: importált fájl</string>
     <string name="carplay_native_signer_link">Aláíró: LIVI Link</string>
     <string name="carplay_native_signer_none">Aláíró: nincs</string>
-    <string name="carplay_native_chip_candidate">MFi-útvonal található (%1$s), a chip ismeretlen</string>
     <string name="carplay_native_chip_none">Nincs MFi-útvonal (%1$s)</string>
     <string name="carplay_native_import">Tanúsítvány és kulcs importálása</string>
     <string name="carplay_native_import_hint">Válasszon egy PEM-fájlt a saját tanúsítványával és kulcsával, vagy válassza ki együtt a tanúsítványfájlt és a kulcsfájlt.</string>

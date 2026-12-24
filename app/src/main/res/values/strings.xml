@@ -1807,7 +1807,6 @@
     <string name="carplay_native_signer_file">Signer: imported file</string>
     <string name="carplay_native_signer_link">Signer: LIVI Link</string>
     <string name="carplay_native_signer_none">Signer: none</string>
-    <string name="carplay_native_chip_candidate">MFi path found (%1$s), chip unknown</string>
     <string name="carplay_native_chip_none">No MFi path (%1$s)</string>
     <string name="carplay_native_wireless_listening">Wireless: listening</string>
     <string name="carplay_native_wireless_connected">Wireless: connected</string>

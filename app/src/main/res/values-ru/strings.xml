@@ -945,7 +945,6 @@ Open Headunit предоставляется «как есть» без каки
     <string name="carplay_native_signer_file">Подпись: импортированный файл</string>
     <string name="carplay_native_signer_link">Подпись: LIVI Link</string>
     <string name="carplay_native_signer_none">Подпись: нет</string>
-    <string name="carplay_native_chip_candidate">Найден путь MFi (%1$s), чип неизвестен</string>
     <string name="carplay_native_chip_none">Нет пути MFi (%1$s)</string>
     <string name="carplay_native_import">Импортировать сертификат и ключ</string>
     <string name="carplay_native_import_hint">Выберите один файл PEM со своим сертификатом и ключом или выберите вместе файл сертификата и файл ключа.</string>

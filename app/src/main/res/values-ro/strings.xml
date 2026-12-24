@@ -916,7 +916,6 @@
     <string name="carplay_native_signer_file">Semnatar: fișier importat</string>
     <string name="carplay_native_signer_link">Semnatar: LIVI Link</string>
     <string name="carplay_native_signer_none">Semnatar: niciunul</string>
-    <string name="carplay_native_chip_candidate">Cale MFi găsită (%1$s), cip necunoscut</string>
     <string name="carplay_native_chip_none">Fără cale MFi (%1$s)</string>
     <string name="carplay_native_import">Importați certificatul și cheia</string>
     <string name="carplay_native_import_hint">Alegeți un fișier PEM cu propriul certificat și propria cheie sau alegeți împreună fișierul certificatului și fișierul cheii.</string>

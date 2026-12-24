@@ -924,7 +924,6 @@
     <string name="carplay_native_signer_file">署名者: インポートしたファイル</string>
     <string name="carplay_native_signer_link">署名者: LIVI Link</string>
     <string name="carplay_native_signer_none">署名者: なし</string>
-    <string name="carplay_native_chip_candidate">MFiパスが見つかりました(%1$s)。チップは不明です</string>
     <string name="carplay_native_chip_none">MFiパスなし(%1$s)</string>
     <string name="carplay_native_import">証明書と鍵をインポート</string>
     <string name="carplay_native_import_hint">ご自身の証明書と鍵を含むPEMファイルを1つ選択するか、証明書ファイルと鍵ファイルを一緒に選択してください。</string>

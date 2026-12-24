@@ -916,7 +916,6 @@
     <string name="carplay_native_signer_file">Firmante: archivo importado</string>
     <string name="carplay_native_signer_link">Firmante: LIVI Link</string>
     <string name="carplay_native_signer_none">Firmante: ninguno</string>
-    <string name="carplay_native_chip_candidate">Ruta MFi encontrada (%1$s), chip desconocido</string>
     <string name="carplay_native_chip_none">Sin ruta MFi (%1$s)</string>
     <string name="carplay_native_import">Importar certificado y clave</string>
     <string name="carplay_native_import_hint">Elige un archivo PEM con tu propio certificado y clave, o elige juntos el archivo del certificado y el de la clave.</string>

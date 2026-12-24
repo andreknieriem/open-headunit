@@ -943,7 +943,6 @@
     <string name="carplay_native_signer_file">ხელმომწერი: იმპორტირებული ფაილი</string>
     <string name="carplay_native_signer_link">ხელმომწერი: LIVI Link</string>
     <string name="carplay_native_signer_none">ხელმომწერი: არცერთი</string>
-    <string name="carplay_native_chip_candidate">ნაპოვნია MFi გზა (%1$s), ჩიპი უცნობია</string>
     <string name="carplay_native_chip_none">MFi გზა არ არის (%1$s)</string>
     <string name="carplay_native_import">სერტიფიკატისა და გასაღების იმპორტი</string>
     <string name="carplay_native_import_hint">აირჩიეთ ერთი PEM ფაილი თქვენი სერტიფიკატითა და გასაღებით, ან აირჩიეთ სერტიფიკატის ფაილი და გასაღების ფაილი ერთად.</string>

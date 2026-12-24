@@ -1630,7 +1630,6 @@
     <string name="carplay_native_signer_file">साइनर: इंपोर्ट की गई फ़ाइल</string>
     <string name="carplay_native_signer_link">साइनर: LIVI Link</string>
     <string name="carplay_native_signer_none">साइनर: कोई नहीं</string>
-    <string name="carplay_native_chip_candidate">MFi पाथ मिला (%1$s), चिप अज्ञात</string>
     <string name="carplay_native_chip_none">कोई MFi पाथ नहीं (%1$s)</string>
     <string name="carplay_native_import">सर्टिफ़िकेट और कुंजी इंपोर्ट करें</string>
     <string name="carplay_native_import_hint">अपने सर्टिफ़िकेट और कुंजी वाली एक PEM फ़ाइल चुनें, या सर्टिफ़िकेट फ़ाइल और कुंजी फ़ाइल को एक साथ चुनें।</string>

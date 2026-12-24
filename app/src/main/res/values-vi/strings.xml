@@ -889,7 +889,6 @@
     <string name="carplay_native_signer_file">Bên ký: tệp đã nhập</string>
     <string name="carplay_native_signer_link">Bên ký: LIVI Link</string>
     <string name="carplay_native_signer_none">Bên ký: không có</string>
-    <string name="carplay_native_chip_candidate">Tìm thấy đường dẫn MFi (%1$s), chưa rõ chip</string>
     <string name="carplay_native_chip_none">Không có đường dẫn MFi (%1$s)</string>
     <string name="carplay_native_import">Nhập chứng chỉ và khóa</string>
     <string name="carplay_native_import_hint">Chọn một tệp PEM chứa chứng chỉ và khóa của bạn, hoặc chọn cùng lúc tệp chứng chỉ và tệp khóa.</string>

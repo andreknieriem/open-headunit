@@ -1595,13 +1595,17 @@ class Settings(private val context: Context) {
         get() = prefs.getInt("aux-display-content", AuxDisplayProfilePolicy.KEYCODE_NAVIGATION)
         set(value) { prefs.edit().putInt("aux-display-content", value).apply() }
 
+    // Persisted synchronously (.commit()) so aggressive head-unit task killers cannot drop
+    // onboarding completion when the user tabs out or closes the app right after finishing/skipping.
     var hasAcceptedDisclaimer: Boolean
         get() = prefs.getBoolean("has-accepted-disclaimer", false)
-        set(value) { prefs.edit().putBoolean("has-accepted-disclaimer", value).apply() }
+        @SuppressLint("ApplySharedPref")
+        set(value) { prefs.edit().putBoolean("has-accepted-disclaimer", value).commit() }
 
     var hasCompletedSetupWizard: Boolean
         get() = prefs.getBoolean("has-completed-setup-wizard", false)
-        set(value) { prefs.edit().putBoolean("has-completed-setup-wizard", value).apply() }
+        @SuppressLint("ApplySharedPref")
+        set(value) { prefs.edit().putBoolean("has-completed-setup-wizard", value).commit() }
 
     // Version of the onboarding flow the user has already seen. When this is lower than
     // CURRENT_ONBOARDING_VERSION the wizard is shown again (so upgraders see new steps once).
@@ -1614,7 +1618,8 @@ class Settings(private val context: Context) {
             }
             return prefs.getInt("onboarding-version", 0)
         }
-        set(value) { prefs.edit().putInt("onboarding-version", value).apply() }
+        @SuppressLint("ApplySharedPref")
+        set(value) { prefs.edit().putInt("onboarding-version", value).commit() }
 
     // One-shot: the wizard changed the rendering backend, so on the next projection we ask the user
     // to confirm the picture is visible (a wrong renderer can leave a black screen while audio still

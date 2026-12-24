@@ -1,5 +1,6 @@
 # Changelog
 ### 4.2.3 (unreleased)
+- Setup Wizard: persist `has-accepted-disclaimer`, `has-completed-setup-wizard`, and `onboarding-version` synchronously via `.commit()` so head units with aggressive background task killers cannot drop onboarding completion when tabbing out or closing the app (refs #1514)
 - Apple CarPlay (Wireless): fix AirPlay UDP socket bind on Android 4.4 (`DatagramSocket(InetSocketAddress(...))`), advertise the real Wi-Fi Direct channel on API 29+ (instead of hardcoded channel 36), and close dropped iAP2 sockets / keep the active Bluetooth link when phone and head unit dial simultaneously (`LinkChooser`) (#1483), thanks to @o-jcardenass
 - USB: when Connection mode is set to Wi-Fi only, no longer connect a phone plugged in solely to charge (#1503), thanks to @o-jcardenass
 - Native AA: in "Always" driver selection mode, strictly connect only the picked phone (gating ports 5299 and 5288 as well as Bluetooth, and fixing "Switch phone" for WPP sessions without a Bluetooth key) (#1467, fixes #1403), thanks to @o-jcardenass

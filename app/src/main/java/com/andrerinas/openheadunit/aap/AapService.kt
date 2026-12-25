@@ -4304,7 +4304,8 @@ class AapService : Service() {
                     AppLog.i("AapService: the status pill's X stopped the USB attempt. USB stays " +
                         "down until the USB button asks for it.")
                     usbLauncherManager.stopForUser()
-                    commManager.disconnect()
+                    // Cancelling an attempt is not an exit: keep the app open on kill-on-disconnect.
+                    commManager.disconnect(honorKillOnDisconnect = false)
                     ConnectionStageTracker.clear()
                     return START_STICKY
                 }

@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Modul întunecat se activează când luminozitatea ecranului este sub această valoare. Android raportează luminozitatea ca 0–255, dar intervalul real poate varia în funcție de dispozitiv. Poate fi nevoie să încerci mai multe valori pentru a găsi pragul potrivit pentru dispozitivul tău.</string>
     <string name="current_light_reading">Lumină actuală: %d Lux</string>
     <string name="enable_fine_lux_control">Control fin (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histerezis</string>
+    <string name="light_sensor_hysteresis_help">Marjă peste prag înainte de revenirea la modul de zi (previne pâlpâirea)</string>
+    <string name="light_sensor_hysteresis_hint">Marjă suplimentară de lumină necesară pentru revenirea la modul de zi. Valori mai mari reduc pâlpâirea pe vreme schimbătoare.</string>
+    <string name="light_sensor_delay_title">Întârziere la comutare</string>
+    <string name="light_sensor_delay_help">Cât timp lumina trebuie să rămână dincolo de prag înainte de comutare</string>
+    <string name="light_sensor_delay_hint">Timp de așteptare în secunde înainte de comutarea între modul de zi și cel de noapte.</string>
     <string name="car_signal_calibration_info_format">car_mode curent: %1$d. Mapare: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Zi, diferit de zero = Noapte</string>
     <string name="car_signal_mapping_inverted">0 = Noapte, diferit de zero = Zi</string>

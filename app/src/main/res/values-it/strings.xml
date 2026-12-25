@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">La modalità notte si attiva quando la luminosità dello schermo è inferiore a questo valore. Android riporta la luminosità tra 0 e 255, ma l\'intervallo effettivo può variare in base al dispositivo. Potrebbe essere necessario sperimentare per trovare la soglia giusta per il tuo dispositivo.</string>
     <string name="current_light_reading">Luce attuale: %d Lux</string>
     <string name="enable_fine_lux_control">Controllo di precisione (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Isteresi</string>
+    <string name="light_sensor_hysteresis_help">Margine sopra la soglia prima di tornare alla modalità giorno (evita sfarfallii)</string>
+    <string name="light_sensor_hysteresis_hint">Margine di luce aggiuntivo necessario per tornare alla modalità giorno. Valori più alti riducono gli sfarfallii con meteo variabile.</string>
+    <string name="light_sensor_delay_title">Ritardo di commutazione</string>
+    <string name="light_sensor_delay_help">Per quanto tempo la luce deve rimanere oltre la soglia prima di cambiare</string>
+    <string name="light_sensor_delay_hint">Tempo di attesa in secondi prima di passare tra modalità giorno e notte.</string>
     <string name="car_signal_calibration_info_format">car_mode attuale: %1$d. Mappatura: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Giorno, diverso da zero = Notte</string>
     <string name="car_signal_mapping_inverted">0 = Notte, diverso da zero = Giorno</string>

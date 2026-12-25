@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">O modo escuro é ativado quando o brilho da tela está abaixo deste valor. O Android reporta o brilho como 0–255, mas o intervalo real pode variar de acordo com o dispositivo. Pode ser necessário experimentar para encontrar o limite adequado para o seu dispositivo.</string>
     <string name="current_light_reading">Luz atual: %d Lux</string>
     <string name="enable_fine_lux_control">Controle fino (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histerese</string>
+    <string name="light_sensor_hysteresis_help">Margem acima do limite antes de voltar ao modo diurno (evita oscilações)</string>
+    <string name="light_sensor_hysteresis_hint">Margem extra de luz necessária para voltar ao modo diurno. Valores maiores reduzem oscilações em tempo instável.</string>
+    <string name="light_sensor_delay_title">Atraso de alternância</string>
+    <string name="light_sensor_delay_help">Por quanto tempo a luz deve permanecer além do limite antes de alternar</string>
+    <string name="light_sensor_delay_hint">Tempo de espera em segundos antes de alternar entre o modo diurno e noturno.</string>
     <string name="car_signal_calibration_info_format">car_mode atual: %1$d. Mapeamento: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Dia, diferente de zero = Noite</string>
     <string name="car_signal_mapping_inverted">0 = Noite, diferente de zero = Dia</string>

@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">画面の明るさがこの値よりも低い場合、ダークモードが有効になります。Android上では明るさが0~255の範囲で表されますが、実際の範囲はデバイスによって異なる場合があります。そのため、お使いのデバイスに最適な値を見つける必要があります。</string>
     <string name="current_light_reading">現在の明るさ: %d ルクス</string>
     <string name="enable_fine_lux_control">微調整 (0–100 ルクス)</string>
+    <string name="light_sensor_hysteresis_title">ヒステリシス</string>
+    <string name="light_sensor_hysteresis_help">昼モードに戻る前のしきい値上乗せ幅（ちらつき防止）</string>
+    <string name="light_sensor_hysteresis_hint">昼モードへ戻るために必要な追加の明るさ幅。値を大きくすると天候変化時のちらつきを抑えます。</string>
+    <string name="light_sensor_delay_title">切り替え遅延</string>
+    <string name="light_sensor_delay_help">切り替える前に明るさがしきい値を超えた状態を維持する時間</string>
+    <string name="light_sensor_delay_hint">昼モードと夜モードを切り替えるまでの待機時間（秒）。</string>
     <string name="car_signal_calibration_info_format">現在のcar_mode: %1$d。マッピング: %2$s。</string>
     <string name="car_signal_mapping_default">0 = 昼、0以外 = 夜</string>
     <string name="car_signal_mapping_inverted">0 = 夜、0以外 = 昼</string>

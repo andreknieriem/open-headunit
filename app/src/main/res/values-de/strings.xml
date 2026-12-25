@@ -107,6 +107,12 @@
     <string name="threshold_brightness_hint">Der Dunkelmodus wird aktiviert, wenn die Bildschirmhelligkeit unter diesem Wert liegt. Android meldet die Helligkeit als 0–255, der tatsächliche Bereich kann aber je nach Gerät abweichen. Eventuell musst du etwas ausprobieren, um den passenden Schwellenwert für dein Gerät zu finden.</string>
     <string name="current_light_reading">Aktuelles Licht: %d Lux</string>
     <string name="enable_fine_lux_control">Feinsteuerung (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Hysterese</string>
+    <string name="light_sensor_hysteresis_help">Puffer über dem Schwellenwert vor dem Zurückschalten auf Tagmodus (verhindert Flackern)</string>
+    <string name="light_sensor_hysteresis_hint">Zusätzlicher Helligkeitspuffer für die Rückkehr in den Tagmodus. Höhere Werte verhindern Flackern bei wechselhaftem Wetter.</string>
+    <string name="light_sensor_delay_title">Umschaltverzögerung</string>
+    <string name="light_sensor_delay_help">Wie lange der Wert über/unter dem Schwellenwert bleiben muss</string>
+    <string name="light_sensor_delay_hint">Wartezeit in Sekunden, bevor zwischen Tag- und Nachtmodus gewechselt wird.</string>
     <string name="car_signal_calibration_info_format">Aktueller car_mode: %1$d. Zuordnung: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Tag, ungleich 0 = Nacht</string>
     <string name="car_signal_mapping_inverted">0 = Nacht, ungleich 0 = Tag</string>

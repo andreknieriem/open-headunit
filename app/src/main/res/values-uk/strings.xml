@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Темний режим вмикається, коли яскравість екрана нижча за це значення. Android повідомляє яскравість у діапазоні 0–255, але фактичний діапазон може залежати від пристрою. Щоб підібрати потрібний поріг, можливо, доведеться поекспериментувати.</string>
     <string name="current_light_reading">Поточне освітлення: %d лк</string>
     <string name="enable_fine_lux_control">Точне керування (0–100 лк)</string>
+    <string name="light_sensor_hysteresis_title">Гістерезис</string>
+    <string name="light_sensor_hysteresis_help">Запас вище порога перед поверненням до денного режиму (запобігає мерехтінню)</string>
+    <string name="light_sensor_hysteresis_hint">Додатковий запас освітленості для повернення до денного режиму. Вищі значення зменшують мерехтіння за мінливої погоди.</string>
+    <string name="light_sensor_delay_title">Затримка перемикання</string>
+    <string name="light_sensor_delay_help">Як довго освітленість має залишатися за порогом перед перемиканням</string>
+    <string name="light_sensor_delay_hint">Час очікування в секундах перед перемиканням між денним і нічним режимом.</string>
     <string name="car_signal_calibration_info_format">Поточний car_mode: %1$d. Відповідність: %2$s.</string>
     <string name="car_signal_mapping_default">0 = День, ненульове = Ніч</string>
     <string name="car_signal_mapping_inverted">0 = Ніч, ненульове = День</string>

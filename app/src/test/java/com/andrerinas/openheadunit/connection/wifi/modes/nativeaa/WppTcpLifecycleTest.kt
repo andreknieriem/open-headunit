@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
 
 import android.content.Context
+import com.andrerinas.openheadunit.aap.protocol.proto.Wireless
 import com.andrerinas.openheadunit.connection.wifi.direct.GroupIdentityStability
 import kotlinx.coroutines.*
 import org.junit.Assert.*
@@ -77,7 +78,7 @@ class WppTcpLifecycleTest {
         `when`(callbacks.credentials()).thenReturn(NativeNetworkCredentials("DIRECT-AA", "12345678", "192.168.49.1", "02:11:22:33:44:55", GroupIdentityStability.RENAMED))
         `when`(callbacks.projectionSessionUp()).thenAnswer { projecting.get() }
         val owner = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        val server = WppTcpServer(mock(Context::class.java), owner, callbacks)
+        val server = WppTcpServer(mock(Context::class.java), owner, callbacks, elapsedRealtime = { 0L })
         WppTcpServer::class.java.getDeclaredField("running").apply {
             isAccessible = true
             setBoolean(server, true)
@@ -116,6 +117,55 @@ class WppTcpLifecycleTest {
             verify(tls).close()
         } finally {
             projecting.set(false)
+            server.stop()
+            phone.close()
+            input.close()
+            session.cancelAndJoin()
+            owner.cancel()
+        }
+    }
+
+    @Test fun `a phone that sends no pings hears from us before its ten second read limit`() = runBlocking {
+        val projecting = AtomicBoolean(true)
+        val clock = java.util.concurrent.atomic.AtomicLong(0)
+        val callbacks = mock(WppTcpServer.Callbacks::class.java)
+        `when`(callbacks.strategy()).thenReturn(NativeStrategy.WIFI_DIRECT)
+        `when`(callbacks.credentials()).thenReturn(NativeNetworkCredentials("DIRECT-AA", "12345678", "192.168.49.1", "02:11:22:33:44:55", GroupIdentityStability.RENAMED))
+        `when`(callbacks.projectionSessionUp()).thenAnswer { projecting.get() }
+        val owner = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val server = WppTcpServer(mock(Context::class.java), owner, callbacks, elapsedRealtime = { clock.get() })
+        WppTcpServer::class.java.getDeclaredField("running").apply {
+            isAccessible = true
+            setBoolean(server, true)
+        }
+        val input = PipedInputStream()
+        val phone = PipedOutputStream(input)
+        val output = ByteArrayOutputStream()
+        val raw = mock(Socket::class.java)
+        val tls = mock(SSLSocket::class.java)
+        val factory = mock(SSLSocketFactory::class.java)
+        `when`(raw.inetAddress).thenReturn(InetAddress.getLoopbackAddress())
+        `when`(raw.port).thenReturn(5299)
+        `when`(factory.createSocket(raw, raw.inetAddress.hostAddress, 5299, true)).thenReturn(tls)
+        `when`(tls.inputStream).thenReturn(input)
+        `when`(tls.outputStream).thenReturn(output)
+        doAnswer { input.close(); null }.`when`(tls).close()
+        val session = async(Dispatchers.IO) { runConnection(server, raw, factory) }
+        try {
+            delay(600)
+            assertTrue("nothing is due yet", output.size() == 0)
+            clock.set(9_000)
+            withTimeout(3000) { while (output.size() == 0) delay(10) }
+            val frame = output.toByteArray()
+            // Only a timestamped type 9: the phone restarts setup on a type 4 and may on a bad payload.
+            val sent = Wireless.WifiPingResponse.parseFrom(frame.copyOfRange(4, frame.size))
+            assertTrue(sent.hasTimestamp())
+            assertArrayEquals(WppFraming.encodeFrame(sent.toByteArray(), WppMessageType.PING_RESPONSE), frame)
+            delay(600)
+            assertTrue("one per interval, not one per tick", output.size() == frame.size)
+        } finally {
+            projecting.set(false)
+            withTimeoutOrNull(3000) { session.await() }
             server.stop()
             phone.close()
             input.close()

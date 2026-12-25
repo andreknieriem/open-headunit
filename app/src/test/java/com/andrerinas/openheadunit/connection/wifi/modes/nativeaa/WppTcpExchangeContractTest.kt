@@ -122,24 +122,59 @@ class WppTcpExchangeContractTest {
         assertEquals(Wireless.AccessPointType.STATIC, info.accessPointType)
     }
 
-    @Test fun `a unit that cannot name a channel rejects the dial instead of giving an endpoint`() = runBlocking {
-        // The measured failure: an Android 7 unit advertised an endpoint beside channels=[], the
-        // phone answered -8, and then dialled that endpoint in preference to Bluetooth for hours.
-        // With no channel to name there is no safe endpoint, and the documented route back to the
-        // working Bluetooth handshake is a rejection, not a version request without an endpoint.
+    @Test fun `a unit that cannot name a channel still serves a stored endpoint`() = runBlocking {
+        // The channel does not gate the endpoint: the phone stores it before it checks channels.
         val cannotName = WppSessionChannel.Unavailable("no group frequency and no station")
-        val gated = WppTcpServer(
+        val unnamed = WppTcpServer(
             mock(Context::class.java), scope, callbacks, { listener() }, { tlsFactory },
             { clock.get() + System.nanoTime() / 1_000_000 }, { cannotName },
         )
-        gated.start()
+        unnamed.start()
         try {
             val phone = dial()
-            phone.expect(WppMessageType.CONNECTION_REJECTION)
-            val refused = generateSequence { phone.frames.poll() }.map { WppFraming.decodeType(it) }.toList()
-            assertFalse("no version request may go out without a channel, sent $refused",
-                WppMessageType.VERSION_REQUEST in refused)
-        } finally { gated.stop() }
+            val version = phone.expect(WppMessageType.VERSION_REQUEST)
+            assertEquals(WppTcpServer.PORT, Wireless.WifiVersionRequest.parseFrom(version).wppInfo.port)
+            val rest = generateSequence { phone.frames.poll() }.map { WppFraming.decodeType(it) }.toList()
+            assertFalse("no rejection may follow, sent $rest", WppMessageType.CONNECTION_REJECTION in rest)
+        } finally { unnamed.stop() }
+    }
+
+    @Test fun `a -8 on one dial does not refuse the next dial`() = runBlocking {
+        server.start()
+        val first = dial()
+        first.expect(WppMessageType.VERSION_REQUEST)
+        first.send(WppMessageType.VERSION_RESPONSE, Wireless.WifiVersionResponse.newBuilder().setStatus(-8).build().toByteArray())
+        first.expect(WppMessageType.START_REQUEST)
+        // End this exchange the way an incomplete network does, so the peer may dial again.
+        published.set(stable.copy(psk = ""))
+        first.send(WppMessageType.INFO_REQUEST)
+        first.expectClosedWithout(WppMessageType.INFO_RESPONSE)
+        awaitNoReservations()
+        published.set(stable)
+
+        val version = dial().expect(WppMessageType.VERSION_REQUEST)
+        assertEquals("the next dial is still given the endpoint",
+            WppTcpServer.PORT, Wireless.WifiVersionRequest.parseFrom(version).wppInfo.port)
+    }
+
+    @Test fun `a dial before our credentials are read waits for them and is not rejected`() = runBlocking {
+        published.set(null)
+        server.start()
+        val phone = dial()
+        assertNull("nothing may go out yet", phone.frames.poll(700, TimeUnit.MILLISECONDS))
+        published.set(stable)
+        phone.expect(WppMessageType.VERSION_REQUEST)
+        Unit
+    }
+
+    @Test fun `a dial whose credentials never come is closed so the phone keeps the endpoint`() = runBlocking {
+        published.set(null)
+        server.start()
+        val phone = dial()
+        assertNull("nothing may go out yet", phone.frames.poll(700, TimeUnit.MILLISECONDS))
+        // Inside the phone's 10 s read limit.
+        clock.addAndGet(9_000)
+        phone.expectClosedWithout(WppMessageType.CONNECTION_REJECTION)
     }
 
     @Test fun `an incomplete network after Type 1 ends the whole exchange and frees the peer`() = runBlocking {

@@ -10,6 +10,7 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
 import android.os.Parcel
+import android.os.SystemClock
 import android.util.Log
 import android.view.KeyEvent
 import android.widget.Toast
@@ -167,7 +168,13 @@ class CarFYTReceiver : CarKeyReceiver {
 
                             // assistant
                             if (key == 576) {
-                                receiver.toggleVoiceAssistant(context)
+                                val carKeys = App.provide(context).carKeysManager
+                                when (FytKeyTranslationPolicy.voiceAction(carKeys.isCarPlaySession, carKeys.isLearning)) {
+                                    FytKeyTranslationPolicy.VoiceAction.SEARCH_CLICK -> receiver.handleClick(
+                                        context, KeyEvent.KEYCODE_SEARCH, downTime = SystemClock.uptimeMillis(),
+                                    )
+                                    FytKeyTranslationPolicy.VoiceAction.TOGGLE_ASSISTANT -> receiver.toggleVoiceAssistant(context)
+                                }
                                 return
                             }
 

@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.utils
 
 import com.andrerinas.openheadunit.utils.SystemOptimizer.DisplaySizePreset
+import com.andrerinas.openheadunit.utils.Settings.FullscreenMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,5 +59,23 @@ class CarPlayDpiPolicyTest {
         assertEquals(CarPlayDpiPolicy.MIN_DPI, CarPlayDpiPolicy.clampInput(50))
         assertEquals(175, CarPlayDpiPolicy.clampInput(175))
         assertEquals(CarPlayDpiPolicy.MAX_DPI, CarPlayDpiPolicy.clampInput(600))
+    }
+
+    @Test
+    fun `displaySize asks for the real size only in the immersive modes`() {
+        val real = 1920 to 720
+        val reported = 1920 to 640
+        assertEquals(real, CarPlayDpiPolicy.displaySize(FullscreenMode.IMMERSIVE, real, reported))
+        assertEquals(real, CarPlayDpiPolicy.displaySize(FullscreenMode.IMMERSIVE_WITH_NOTCH, real, reported))
+        assertEquals(reported, CarPlayDpiPolicy.displaySize(FullscreenMode.STATUS_ONLY, real, reported))
+        assertEquals(reported, CarPlayDpiPolicy.displaySize(FullscreenMode.NONE, real, reported))
+    }
+
+    @Test
+    fun `physicalMm turns pixels and dpi into rounded millimetres within 1 to 1000`() {
+        assertEquals(406, CarPlayDpiPolicy.physicalMm(1920, 120))
+        assertEquals(152, CarPlayDpiPolicy.physicalMm(720, 120))
+        assertEquals(1, CarPlayDpiPolicy.physicalMm(2, 480))
+        assertEquals(1000, CarPlayDpiPolicy.physicalMm(4000, 80))
     }
 }

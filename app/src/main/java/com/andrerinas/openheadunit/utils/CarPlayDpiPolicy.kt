@@ -81,6 +81,23 @@ object CarPlayDpiPolicy {
         return systemDensityDpi.coerceAtLeast(1)
     }
 
+    /**
+     * The size CarPlay is asked for. The immersive modes draw under the navigation bar, so they take the
+     * [real] panel size; the others stay inside the [reported] size, which leaves the bar out.
+     */
+    fun displaySize(
+        mode: Settings.FullscreenMode,
+        real: Pair<Int, Int>,
+        reported: Pair<Int, Int>,
+    ): Pair<Int, Int> = when (mode) {
+        Settings.FullscreenMode.IMMERSIVE, Settings.FullscreenMode.IMMERSIVE_WITH_NOTCH -> real
+        Settings.FullscreenMode.STATUS_ONLY, Settings.FullscreenMode.NONE -> reported
+    }
+
+    /** Physical size in mm that makes [px] pixels at [dpi] the density the user chose; the box accepts 1..1000. */
+    fun physicalMm(px: Int, dpi: Int): Int =
+        (px * 25.4 / dpi.coerceAtLeast(1)).roundToInt().coerceIn(1, 1000)
+
     /** Clamps user-typed input; 0 or negative means Automatic. */
     fun clampInput(dpi: Int): Int = if (dpi <= 0) 0 else dpi.coerceIn(MIN_DPI, MAX_DPI)
 

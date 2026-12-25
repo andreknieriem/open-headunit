@@ -27,6 +27,7 @@ import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapProjectionActivity
 import com.andrerinas.openheadunit.aap.AapService
+import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxPolicy
 import com.andrerinas.openheadunit.connection.usb.UsbAccessoryMode
 import com.andrerinas.openheadunit.connection.usb.UsbBlacklistPolicy
 import com.andrerinas.openheadunit.connection.usb.UsbPermissionAsks
@@ -228,6 +229,10 @@ class UsbListFragment : Fragment() {
                     ToastUtils.showToast(mContext, R.string.blacklisted, Toast.LENGTH_SHORT, force = true)
                     return
                 }
+                if (CarPlayBoxPolicy.isBox(UsbDeviceCompat.describe(device.wrappedDevice))) {
+                    tapBox(device)
+                    return
+                }
                 AapService.instance?.liftUsbCancel("a USB device was chosen from the list")
                 if (App.provide(mContext).commManager.isConnected) {
 
@@ -281,6 +286,24 @@ class UsbListFragment : Fragment() {
                         UsbPermissionAsks.askFromUi(mContext, device.wrappedDevice)
                     }
                 }
+            }
+        }
+
+        // A box speaks its own protocol: the Android Auto switch is never sent to it.
+        private fun tapBox(device: UsbDeviceCompat) {
+            val service = AapService.instance
+            when (CarPlayBoxPolicy.rowTap(
+                App.provide(mContext).settings.carPlayBoxEnabled,
+                service?.carPlayBoxManagerIfMade?.isLive == true,
+            )) {
+                CarPlayBoxPolicy.RowTap.RaiseScreen -> service?.raiseCarPlayBox()
+                CarPlayBoxPolicy.RowTap.SettingOff -> mContext.startActivity(Intent(mContext, SettingsActivity::class.java))
+                CarPlayBoxPolicy.RowTap.Start ->
+                    if (service != null) service.openCarPlayBoxByUser(device.wrappedDevice)
+                    else ContextCompat.startForegroundService(mContext, Intent(mContext, AapService::class.java).apply {
+                        action = AapService.ACTION_CHECK_USB
+                        putExtra(AapService.EXTRA_USER_REQUESTED, true)
+                    })
             }
         }
 

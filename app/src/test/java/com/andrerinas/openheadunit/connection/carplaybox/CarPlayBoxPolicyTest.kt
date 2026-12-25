@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.connection.carplaybox
 
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxPolicy.Attach
+import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxPolicy.HandOff
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceFixtures
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceIdentityPolicy
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceIdentityPolicy.Device
@@ -97,5 +98,80 @@ class CarPlayBoxPolicyTest {
         assertEquals("1314:1520", CarPlayBoxPolicy.label(0x1314, 0x1520))
         assertEquals("1314:1521", CarPlayBoxPolicy.label(0x1314, 0x1521))
         assertEquals("0abc:00ef", CarPlayBoxPolicy.label(0x0ABC, 0x00EF))
+    }
+
+    @Test
+    fun `a tap on a box row raises a live screen, starts a closed box, and never asks for the Android Auto switch`() {
+        assertEquals(CarPlayBoxPolicy.RowTap.RaiseScreen, CarPlayBoxPolicy.rowTap(enabled = true, boxSessionLive = true))
+        assertEquals(CarPlayBoxPolicy.RowTap.RaiseScreen, CarPlayBoxPolicy.rowTap(enabled = false, boxSessionLive = true))
+        assertEquals(CarPlayBoxPolicy.RowTap.Start, CarPlayBoxPolicy.rowTap(enabled = true, boxSessionLive = false))
+        assertEquals(CarPlayBoxPolicy.RowTap.SettingOff, CarPlayBoxPolicy.rowTap(enabled = false, boxSessionLive = false))
+    }
+
+    @Test
+    fun `a user tap opens the box after a user exit, an automatic attach does not`() {
+        assertEquals(Attach.UserExited, CarPlayBoxPolicy.attach(true, true, false, true, false, true))
+        assertEquals(Attach.Open, CarPlayBoxPolicy.attach(true, true, false, true, false, true, userRequested = true))
+        assertEquals(Attach.AlreadyLive, CarPlayBoxPolicy.attach(true, true, true, true, false, true, userRequested = true))
+        assertEquals(Attach.RefusedAaLive, CarPlayBoxPolicy.attach(true, true, false, true, true, true, userRequested = true))
+        assertEquals(Attach.Disabled, CarPlayBoxPolicy.attach(true, false, false, true, false, true, userRequested = true))
+    }
+
+    private fun handOff(
+        isBox: Boolean = true, unlocked: Boolean = true, enabled: Boolean = true,
+        connectOnPlugIn: Boolean = true, exitStopsEverything: Boolean = false,
+        blacklisted: Boolean = false, serviceRunning: Boolean = false, phoneLeft: Boolean = false,
+    ) = CarPlayBoxPolicy.handOff(
+        isBox, unlocked, enabled, connectOnPlugIn, exitStopsEverything, blacklisted, serviceRunning, phoneLeft,
+    )
+
+    @Test
+    fun `the attach screen hands a box to a stopped service only when every gate is open`() {
+        assertEquals(HandOff.Start, handOff())
+        assertEquals(HandOff.NotABox, handOff(isBox = false))
+        assertEquals(HandOff.Locked, handOff(unlocked = false))
+        assertEquals(HandOff.SettingOff, handOff(enabled = false))
+        assertEquals(HandOff.ConnectOnPlugInOff, handOff(connectOnPlugIn = false))
+        assertEquals(HandOff.ExitStopsEverything, handOff(exitStopsEverything = true))
+        assertEquals(HandOff.Blacklisted, handOff(blacklisted = true))
+        assertEquals(HandOff.ServiceRunning, handOff(serviceRunning = true))
+    }
+
+    @Test
+    fun `only the handed off box starts in the background and a user request never does`() {
+        val name = "/dev/bus/usb/001/005"
+        assertTrue(CarPlayBoxPolicy.startsInBackground(name, name, userRequested = false, userExitAgeMs = null))
+        assertFalse(CarPlayBoxPolicy.startsInBackground(name, "/dev/bus/usb/001/006", false, null))
+        assertFalse(CarPlayBoxPolicy.startsInBackground(null, name, userRequested = false, userExitAgeMs = null))
+        assertFalse(CarPlayBoxPolicy.startsInBackground(name, name, userRequested = true, userExitAgeMs = null))
+    }
+
+    @Test
+    fun `a re-attach soon after a Back with no phone starts in the background`() {
+        val name = "/dev/bus/usb/001/008"
+        fun quiet(age: Long?, userRequested: Boolean = false) =
+            CarPlayBoxPolicy.startsInBackground(null, name, userRequested, age)
+        assertTrue(quiet(0L))
+        assertTrue(quiet(18_000L))
+        assertTrue(quiet(CarPlayBoxPolicy.REATTACH_AFTER_EXIT_MS))
+        assertFalse(quiet(CarPlayBoxPolicy.REATTACH_AFTER_EXIT_MS + 1))
+        assertFalse(quiet(null))
+        assertFalse(quiet(18_000L, userRequested = true))
+    }
+
+    @Test
+    fun `no hand off after an Exit that left the phone in the box`() {
+        assertEquals(HandOff.PhoneLeftPlugged, handOff(phoneLeft = true))
+    }
+
+    @Test
+    fun `only a user stop with a phone connected leaves the phone plugged`() {
+        val connected = CarPlayBoxLinkSession.Phase.Linked(true)
+        assertTrue(CarPlayBoxPolicy.phoneLeftPlugged(userStop = true, phase = connected))
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(userStop = false, phase = connected))
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(true, CarPlayBoxLinkSession.Phase.Linked(false)))
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(true, CarPlayBoxLinkSession.Phase.Opening))
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(true, CarPlayBoxLinkSession.Phase.Ended("unplugged")))
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(true, null))
     }
 }

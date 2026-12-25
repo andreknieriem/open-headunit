@@ -93,6 +93,7 @@ import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.connection.carplaybox.AudioDecoderBoxSink
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxActivity
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxManager
+import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxPolicy
 import com.andrerinas.openheadunit.connection.carplaybox.MicRecorderBoxMic
 import com.andrerinas.openheadunit.connection.carplaybox.VideoDecoderBoxSink
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeActivity
@@ -237,20 +238,36 @@ class AapService : Service() {
             aaSessionLive = {
                 commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting
             },
-            displaySize = { resources.displayMetrics.widthPixels to resources.displayMetrics.heightPixels },
+            displaySize = { com.andrerinas.openheadunit.utils.CarPlayScreenSize.display(this@AapService, app.settings) },
             densityDpi = {
-                val m = resources.displayMetrics
+                // The size the box is asked for, as the native path sends it, so the DPI follows the picture.
+                val (w, h) = com.andrerinas.openheadunit.utils.CarPlayScreenSize.display(this@AapService, app.settings)
                 com.andrerinas.openheadunit.utils.CarPlayDpiPolicy.effectiveDpi(
                     storedCarPlayDpi = app.settings.carPlayDpi,
-                    displayWidth = m.widthPixels,
-                    displayHeight = m.heightPixels,
-                    systemDensityDpi = m.densityDpi,
+                    displayWidth = w,
+                    displayHeight = h,
+                    systemDensityDpi = resources.displayMetrics.densityDpi,
                     preset = com.andrerinas.openheadunit.utils.CarPlayScreenSize.preset(this@AapService, app.settings),
                 )
             },
         ).also {
             watchCarModeSource(it.state)
+            watchCarPlayBoxRaises(it)
             commManager.boxKeys = it
+        }
+    }
+
+    /** Raises the box screen when a phone needs one. A counter, so a quick gone and back pair is not lost. */
+    private fun watchCarPlayBoxRaises(box: CarPlayBoxManager) {
+        // Read before the launch: a phone that connects before the collector runs must still raise.
+        var raisedAt = box.screenRaises.value
+        serviceScope.launch(Dispatchers.Main) {
+            box.screenRaises.collect { raises ->
+                if (raises != raisedAt) {
+                    raisedAt = raises
+                    if (box.isLive) raiseCarPlayBox()
+                }
+            }
         }
     }
 
@@ -279,6 +296,14 @@ class AapService : Service() {
 
     /** The one CarPlay box session this service runs; stopped in [onDestroy]. */
     val carPlayBoxManager: CarPlayBoxManager get() = carPlayBoxLazy.value
+
+    /** The box manager if one was made, without making it: for a path that only asks whether a session is live. */
+    val carPlayBoxManagerIfMade: CarPlayBoxManager? get() = if (carPlayBoxLazy.isInitialized()) carPlayBoxLazy.value else null
+
+    /** Opens a box the user tapped in the USB list. The exit latch does not stop it. */
+    fun openCarPlayBoxByUser(device: android.hardware.usb.UsbDevice) {
+        usbLauncherManager.handleCarPlayBox(device, userRequested = true)
+    }
 
     private val carPlayNativeLazy = lazy {
         CarPlayNativeWiring.manager(
@@ -1403,6 +1428,7 @@ class AapService : Service() {
         super.onCreate()
         AppLog.i("AapService creating...")
         instance = this
+        UsbLauncherManager.boxPhoneLeftPlugged = false
         callControl = CallControl(
             this, serviceScope, App.provide(this).settings,
             isSessionLive = { commManager.isConnected },
@@ -1902,7 +1928,7 @@ class AapService : Service() {
         maybeStartSessionDummyVpn()
 
         // Activate session-scoped car key receivers (e.g. FYT)
-        carKeysManager.onSessionStarted(this)
+        carKeysManager.onSessionStarted(this, carPlay = false)
 
         // Reactivate the existing MediaSession (created in onCreate, kept alive across disconnects)
         val shouldActivate = shouldActivateMediaSession()
@@ -3917,6 +3943,9 @@ class AapService : Service() {
         deviceHackManager = null
         com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession.close(this)
         if (Build.VERSION.SDK_INT >= 26) WifiScanControl.end(this)
+        // Read before the stop, which ends the phase; destroyIsUserStop is reset further down.
+        UsbLauncherManager.boxPhoneLeftPlugged =
+            CarPlayBoxPolicy.phoneLeftPlugged(destroyIsUserStop, carPlayBoxManagerIfMade?.state?.value)
         if (carPlayBoxLazy.isInitialized()) {
             carPlayBoxLazy.value.stop("service ending")
             if (commManager.boxKeys === carPlayBoxLazy.value) commManager.boxKeys = null

@@ -1906,11 +1906,16 @@ class HomeFragment : Fragment() {
 
     private fun isCarPlayLive(): Boolean {
         val svc = AapService.instance ?: return false
-        return svc.carPlayNativeManagerIfMade?.isLive == true ||
+        return svc.carPlayBoxManagerIfMade?.isLive == true ||
+            svc.carPlayNativeManagerIfMade?.isLive == true ||
             svc.carPlayWirelessManagerIfMade?.isLive == true
     }
 
     private fun openCarPlayProjection() {
+        if (AapService.instance?.carPlayBoxManagerIfMade?.isLive == true) {
+            startActivity(com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxActivity.intent(requireContext()))
+            return
+        }
         startActivity(com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeActivity.intent(requireContext()))
     }
 

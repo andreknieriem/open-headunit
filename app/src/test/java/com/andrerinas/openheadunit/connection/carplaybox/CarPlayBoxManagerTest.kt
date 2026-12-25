@@ -159,9 +159,14 @@ class CarPlayBoxManagerTest {
     @Test
     fun `heartbeat first then the init frames then open`() {
         val box = begin()
-        assertEquals(listOf(0xAA, 0x99, 0x08, 0x08, 0x01), box.types().take(5))
+        assertEquals(listOf(0xAA, 0x99, 0x19, 0x08, 0x08, 0x01), box.types().take(6))
         assertEquals(listOf(7, 23), box.commands().take(2))
-        val open = ByteBuffer.wrap(box.written[4]).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(
+            """{"screenPhysicalW":108,"screenPhysicalH":64}""",
+            String(box.written[2], 16, box.written[2].size - 16, Charsets.UTF_8),
+        )
+        assertTrue(logs.any { it.contains("CarPlayBox: screen size 1024x600 at 240 dpi, sending 108x64 mm") })
+        val open = ByteBuffer.wrap(box.written[5]).order(ByteOrder.LITTLE_ENDIAN)
         assertEquals(1024, open.getInt(16))
         assertEquals(600, open.getInt(20))
     }
@@ -313,5 +318,143 @@ class CarPlayBoxManagerTest {
         assertTrue(logs.any { it.contains("CarPlayBox: surface ready 1024x600") })
         assertTrue(logs.any { it.contains("CarPlayBox: keyframe requested (surface ready)") })
         assertTrue(box.commands().contains(12))
+    }
+
+    private fun plugged() = CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_PLUGGED, le(8).array())
+    private fun unplugged() = CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_UNPLUGGED, ByteArray(0))
+
+    @Test
+    fun `a phone back on a live box raises the screen again and the old picture size is gone`() {
+        val box = begin()
+        box.push(plugged())
+        waitFor("phone") { manager.state.value == CarPlayBoxLinkSession.Phase.Linked(true) }
+        assertEquals(0, manager.screenRaises.value)
+        box.push(videoFrame(byteArrayOf(0, 0, 0, 1, 0x67, 1)))
+        waitFor("size") { manager.videoSize.value == 1280 to 720 }
+
+        box.push(unplugged())
+        waitFor("size cleared") { manager.videoSize.value == null }
+        assertEquals(0, manager.screenRaises.value)
+
+        box.push(plugged())
+        waitFor("raise") { manager.screenRaises.value == 1 }
+        box.push(le(20).putInt(1920).putInt(640).array().let {
+            CarPlayBoxFrameCodec.encode(0x06, it + byteArrayOf(0, 0, 0, 1, 0x67, 1))
+        })
+        waitFor("new size") { manager.videoSize.value == 1920 to 640 }
+        // The reader thread logs the size just after it publishes it.
+        waitFor("size log") { logs.any { it.contains("CarPlayBox: video 1920x640") } }
+    }
+
+    @Test
+    fun `a quick gone and back pair still moves the raise counter`() {
+        val box = begin()
+        box.push(plugged())
+        box.push(unplugged() + plugged())
+        waitFor("raise") { manager.screenRaises.value == 1 }
+    }
+
+    @Test
+    fun `no raise after a user exit`() {
+        val box = begin()
+        box.push(plugged())
+        box.push(unplugged())
+        manager.stop("user exit")
+        box.push(plugged())
+        Thread.sleep(100)
+        assertEquals(0, manager.screenRaises.value)
+    }
+
+    @Test
+    fun `a background start holds the microphone and raises the screen when the phone connects`() {
+        val box = FakeBox()
+        assertTrue(manager.start("1314:1520", box, raiseOnPhone = true))
+        waitFor("open") { box.types().size >= 5 }
+        box.push(boxCommand(7) + boxCommand(12))
+        waitFor("both read") { logs.any { it.contains("box command 12 (#1)") } }
+        assertFalse(mic.running)
+        assertEquals(0, manager.screenRaises.value)
+        box.push(plugged())
+        waitFor("raise") { manager.screenRaises.value == 1 }
+        waitFor("mic on") { mic.running }
+    }
+
+    @Test
+    fun `a normal start after a background one raises nothing at the first connect`() {
+        assertTrue(manager.start("1314:1520", FakeBox(), raiseOnPhone = true))
+        manager.stop("unplugged")
+        val box = begin()
+        box.push(plugged())
+        waitFor("phone") { manager.state.value == CarPlayBoxLinkSession.Phase.Linked(true) }
+        assertEquals(0, manager.screenRaises.value)
+    }
+
+    private fun quietReattach() = CarPlayBoxPolicy.startsInBackground(
+        null, "/dev/bus/usb/001/008", userRequested = false, userExitAgeMs = manager.userExitAgeMs(),
+    )
+
+    @Test
+    fun `a box back after a Back with no phone starts quietly and raises once at the phone`() {
+        begin()
+        manager.stop("user exit")
+        manager.onBoxDetached()
+        now += 18_000
+        assertEquals(18_000L, manager.userExitAgeMs())
+        val box = FakeBox()
+        assertTrue(manager.start("1314:1520", box, raiseOnPhone = quietReattach()))
+        waitFor("open") { box.types().size >= 5 }
+        box.push(boxCommand(12))
+        waitFor("read") { logs.any { it.contains("box command 12 (#1)") } }
+        assertEquals(0, manager.screenRaises.value)
+        box.push(plugged())
+        waitFor("raise") { manager.screenRaises.value == 1 }
+        box.push(plugged() + boxCommand(12))
+        waitFor("second read") { logs.any { it.contains("box command 12 (#2)") } }
+        assertEquals(1, manager.screenRaises.value)
+    }
+
+    @Test
+    fun `a Back with a phone connected leaves no quiet start`() {
+        val box = begin()
+        box.push(plugged())
+        waitFor("phone") { manager.state.value == CarPlayBoxLinkSession.Phase.Linked(true) }
+        manager.stop("user exit")
+        manager.onBoxDetached()
+        assertEquals(null, manager.userExitAgeMs())
+        assertFalse(quietReattach())
+    }
+
+    @Test
+    fun `a Back after the phone left the box marks the exit`() {
+        val box = begin()
+        box.push(plugged() + unplugged() + boxCommand(12))
+        waitFor("read") { logs.any { it.contains("box command 12 (#1)") } }
+        manager.stop("user exit")
+        assertTrue(quietReattach())
+    }
+
+    @Test
+    fun `only a successful start clears the exit mark`() {
+        begin()
+        manager.stop("unplugged")
+        assertEquals(null, manager.userExitAgeMs())
+        begin()
+        manager.stop("user exit")
+        aaLive = true
+        assertFalse(manager.start("1314:1520", FakeBox()))
+        assertEquals(0L, manager.userExitAgeMs())
+        aaLive = false
+        begin()
+        assertEquals(null, manager.userExitAgeMs())
+    }
+
+    @Test
+    fun `the phone is read as plugged before the stop and not after it`() {
+        val box = begin()
+        box.push(plugged())
+        waitFor("phone") { manager.state.value == CarPlayBoxLinkSession.Phase.Linked(true) }
+        assertTrue(CarPlayBoxPolicy.phoneLeftPlugged(true, manager.state.value))
+        manager.stop("service ending")
+        assertFalse(CarPlayBoxPolicy.phoneLeftPlugged(true, manager.state.value))
     }
 }

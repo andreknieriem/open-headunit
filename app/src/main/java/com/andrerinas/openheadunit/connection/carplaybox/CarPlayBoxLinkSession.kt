@@ -13,6 +13,7 @@ object CarPlayBoxLinkSession {
     const val NO_SCREEN_MS = 16000L
 
     const val BOX_CMD_REQUEST_HOST_UI = 3
+    const val BOX_CMD_LINK_UP = 4
     const val BOX_CMD_MIC_ON = 7
     const val BOX_CMD_MIC_OFF = 8
 
@@ -32,6 +33,16 @@ object CarPlayBoxLinkSession {
         val echoedAt: Long = NEVER,
         val surfaceReady: Boolean = false,
         val lastKeyframeAt: Long = NEVER,
+        /** The phone left once in this session, so its next connect needs a new screen. */
+        val phoneWasGone: Boolean = false,
+        /** A phone connected and its link is not up yet: a keyframe ask now ends the link. */
+        val awaitingLink: Boolean = false,
+        /** A background start: no screen yet and no mic, until the first phone connect. */
+        val raiseOnPhone: Boolean = false,
+        /** The box asked for the mic in the background; it starts with the phone. */
+        val micHeld: Boolean = false,
+        /** When a background session asked for its screen; the no-screen limit counts from here. */
+        val raisedAt: Long = NEVER,
     )
 
     sealed class Event {
@@ -58,6 +69,10 @@ object CarPlayBoxLinkSession {
         object MicOn : Action()
         object MicOff : Action()
         object RequestHostUi : Action()
+        /** Open the box screen: the phone came back after its unplug, or reached a background session. */
+        object RaiseScreen : Action()
+        /** Forget the old picture size, so the new screen waits for the new phone's first frame. */
+        object ClearPicture : Action()
         data class End(val reason: String) : Action()
         data class Log(val line: String) : Action()
     }
@@ -110,21 +125,39 @@ object CarPlayBoxLinkSession {
             }
             is Event.VersionSeen -> Result(state, listOf(Action.Log("box version ${event.version}")))
             Event.PhoneConnected -> Result(
-                state.copy(phase = Phase.Linked(true), echoedAt = if (state.echoedAt == NEVER) nowMs else state.echoedAt),
-                listOf(Action.Log("phone connected")),
+                state.copy(
+                    phase = Phase.Linked(true),
+                    echoedAt = if (state.echoedAt == NEVER) nowMs else state.echoedAt,
+                    phoneWasGone = false,
+                    awaitingLink = state.awaitingLink || (state.phase as? Phase.Linked)?.phoneConnected != true,
+                    raiseOnPhone = false,
+                    micHeld = false,
+                    raisedAt = if (state.raiseOnPhone) nowMs else state.raisedAt,
+                ),
+                listOfNotNull(
+                    Action.Log("phone connected"),
+                    Action.RaiseScreen.takeIf { state.phoneWasGone || state.raiseOnPhone },
+                    Action.MicOn.takeIf { state.micHeld },
+                ),
             )
             Event.PhoneGone -> {
                 val linked = state.phase as? Phase.Linked
                 if (linked == null || !linked.phoneConnected) Result(state, emptyList())
-                else Result(state.copy(phase = Phase.Linked(false)), listOf(Action.Log("phone gone")))
+                else Result(
+                    state.copy(phase = Phase.Linked(false), phoneWasGone = true, awaitingLink = false),
+                    listOf(Action.Log("phone gone"), Action.ClearPicture),
+                )
             }
-            Event.FrameSeen -> Result(state, emptyList())
+            Event.FrameSeen -> Result(state.copy(awaitingLink = false), emptyList())
             Event.SurfaceReady -> keyframe(state.copy(surfaceReady = true), nowMs)
             Event.DecoderAskedKeyframe -> keyframe(state, nowMs)
             is Event.BoxCommand -> when (event.n) {
+                BOX_CMD_LINK_UP -> Result(state.copy(awaitingLink = false), emptyList())
                 BOX_CMD_REQUEST_HOST_UI -> Result(state, listOf(Action.RequestHostUi))
-                BOX_CMD_MIC_ON -> Result(state, listOf(Action.MicOn))
-                BOX_CMD_MIC_OFF -> Result(state, listOf(Action.MicOff))
+                BOX_CMD_MIC_ON ->
+                    if (state.raiseOnPhone) Result(state.copy(micHeld = true), listOf(Action.Log("microphone held until a phone connects")))
+                    else Result(state, listOf(Action.MicOn))
+                BOX_CMD_MIC_OFF -> Result(state.copy(micHeld = false), listOf(Action.MicOff))
                 else -> Result(state, emptyList())
             }
             is Event.StreamEnded -> end(state, event.reason)
@@ -133,7 +166,10 @@ object CarPlayBoxLinkSession {
     }
 
     private fun tick(state: State, nowMs: Long): Result {
-        if (state.echoedAt != NEVER && !state.surfaceReady && nowMs - state.echoedAt >= NO_SCREEN_MS) {
+        // A background session has no screen to wait for until its phone connects.
+        if (!state.raiseOnPhone && state.echoedAt != NEVER && !state.surfaceReady &&
+            nowMs - maxOf(state.echoedAt, state.raisedAt) >= NO_SCREEN_MS
+        ) {
             return end(state, "no screen")
         }
         var next = state
@@ -150,6 +186,7 @@ object CarPlayBoxLinkSession {
     }
 
     private fun keyframe(state: State, nowMs: Long): Result {
+        if (state.awaitingLink) return Result(state, listOf(Action.Log("keyframe ask held until the phone link is up")))
         if (nowMs - state.lastKeyframeAt < KEYFRAME_MIN_MS) return Result(state, emptyList())
         return Result(state.copy(lastKeyframeAt = nowMs), listOf(Action.SendKeyframeRequest))
     }

@@ -51,6 +51,10 @@ interface CarKeyReceiver {
     val isSessionScoped: Boolean
         get() = false
 
+    /** Whether a CarPlay session may register this receiver. CarPlay has no volume command, so Ola says no. */
+    val servesCarPlay: Boolean
+        get() = true
+
     /** Whether the keymap screen may register this session-scoped receiver while no session runs. */
     val servesLearning: Boolean
         get() = true

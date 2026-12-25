@@ -27,4 +27,18 @@ class FytKeyTranslationPolicyTest {
     @Test fun anIgnoredRawValueStaysRaw() {
         assertEquals(547, FytKeyTranslationPolicy.sendCode(547, mapOf(547 to InputAction.Ignore)))
     }
+
+    @Test fun voiceKeyInCarPlayIsOneSearchClick() {
+        assertEquals(
+            FytKeyTranslationPolicy.VoiceAction.SEARCH_CLICK,
+            FytKeyTranslationPolicy.voiceAction(carPlaySession = true, learning = false),
+        )
+    }
+
+    @Test fun voiceKeyKeepsTheToggleInAndroidAutoAndWhileLearning() {
+        val toggle = FytKeyTranslationPolicy.VoiceAction.TOGGLE_ASSISTANT
+        assertEquals(toggle, FytKeyTranslationPolicy.voiceAction(carPlaySession = false, learning = false))
+        assertEquals(toggle, FytKeyTranslationPolicy.voiceAction(carPlaySession = true, learning = true))
+        assertEquals(toggle, FytKeyTranslationPolicy.voiceAction(carPlaySession = false, learning = true))
+    }
 }

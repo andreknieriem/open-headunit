@@ -20,4 +20,13 @@ object FytKeyTranslationPolicy {
         if (bindings[raw].let { it != null && it != InputAction.None }) return raw
         return table[raw] ?: raw
     }
+
+    enum class VoiceAction { TOGGLE_ASSISTANT, SEARCH_CLICK }
+
+    /**
+     * The voice key (raw 576). Android Auto has its own toggle, which does nothing outside it. A CarPlay
+     * session takes one KEYCODE_SEARCH click, which both CarPlay screens read as Siri. Learning keeps the toggle.
+     */
+    fun voiceAction(carPlaySession: Boolean, learning: Boolean): VoiceAction =
+        if (carPlaySession && !learning) VoiceAction.SEARCH_CLICK else VoiceAction.TOGGLE_ASSISTANT
 }

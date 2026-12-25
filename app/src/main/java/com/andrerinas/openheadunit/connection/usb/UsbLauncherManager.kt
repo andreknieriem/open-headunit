@@ -741,7 +741,7 @@ class UsbLauncherManager(val service: AapService) {
      * Opens, asks for or refuses a CarPlay box. False when [device] is not a box, or the setting
      * is off and the device falls through to the Android Auto rules.
      */
-    internal fun handleCarPlayBox(device: UsbDevice): Boolean {
+    internal fun handleCarPlayBox(device: UsbDevice, userRequested: Boolean = false): Boolean {
         if (!CarPlayBoxPolicy.isBox(UsbDeviceCompat.describe(device))) return false
         val settings = App.provide(service).settings
         val id = CarPlayBoxPolicy.label(device.vendorId, device.productId)
@@ -757,6 +757,7 @@ class UsbLauncherManager(val service: AapService) {
             aaSessionLive = commManager.isConnected ||
                 commManager.connectionState.value is CommManager.ConnectionState.Connecting,
             hasPermission = usbManager.hasPermission(device),
+            userRequested = userRequested,
         )
         when (verdict) {
             CarPlayBoxPolicy.Attach.NotABox, CarPlayBoxPolicy.Attach.Disabled -> return false
@@ -766,7 +767,14 @@ class UsbLauncherManager(val service: AapService) {
                 AppLog.i("CarPlayBox: refused, an Android Auto session is live")
             CarPlayBoxPolicy.Attach.AskPermission -> askUsbPermission(device, "CarPlayBox")
             CarPlayBoxPolicy.Attach.Open -> {
-                if (box.start(id, StandardUsbProjectionConnection(usbManager, device))) service.raiseCarPlayBox()
+                val background = CarPlayBoxPolicy.startsInBackground(
+                    backgroundBox, device.deviceName, userRequested, box.userExitAgeMs(),
+                )
+                if (box.start(id, StandardUsbProjectionConnection(usbManager, device), raiseOnPhone = background)) {
+                    backgroundBox = null
+                    if (background) AppLog.i("CarPlayBox: box $id waits for a phone with no screen")
+                    else service.raiseCarPlayBox()
+                }
             }
         }
         return true
@@ -1216,5 +1224,11 @@ class UsbLauncherManager(val service: AapService) {
         /** Delay before AapService tries to handle a normal-mode USB attach as a fallback
          *  when UsbAttachedActivity doesn't fire (common on Chinese MediaTek headunits). */
         const val ATTACH_FALLBACK_DELAY_MS = 2000L
+
+        /** The box the attach screen handed to a stopped service, until its session starts. */
+        @Volatile var backgroundBox: String? = null
+
+        /** The user stopped the service with a phone in the box; cleared when a service starts. */
+        @Volatile var boxPhoneLeftPlugged = false
     }
 }

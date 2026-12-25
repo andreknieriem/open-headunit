@@ -6,6 +6,8 @@ import java.util.Locale
 /** Which USB devices are a CarPlay box, and whether an attach may open one. */
 object CarPlayBoxPolicy {
 
+    /** A box with no app session resets itself and is back within 18 s; a later attach is a real plug-in. */
+    const val REATTACH_AFTER_EXIT_MS = 30_000L
     private const val CARLINKIT_VID = 0x1314
     private const val PID_1520 = 0x1520
     private const val PID_1521 = 0x1521
@@ -42,14 +44,63 @@ object CarPlayBoxPolicy {
         boxUserExited: Boolean,
         aaSessionLive: Boolean,
         hasPermission: Boolean,
+        userRequested: Boolean = false,
     ): Attach = when {
         !isBox -> Attach.NotABox
         !enabled -> Attach.Disabled
         boxSessionLive -> Attach.AlreadyLive
-        boxUserExited -> Attach.UserExited
+        boxUserExited && !userRequested -> Attach.UserExited
         aaSessionLive -> Attach.RefusedAaLive
         !hasPermission -> Attach.AskPermission
         else -> Attach.Open
+    }
+
+    enum class HandOff { NotABox, Locked, SettingOff, ConnectOnPlugInOff, ExitStopsEverything, Blacklisted, ServiceRunning, PhoneLeftPlugged, Start }
+
+    /**
+     * Whether the attach screen starts the stopped service for a box. A live service hears the attach
+     * itself. "Exit stops everything" refuses, or the box's own reset would undo the Exit.
+     */
+    fun handOff(
+        isBox: Boolean,
+        unlocked: Boolean,
+        enabled: Boolean,
+        connectOnPlugIn: Boolean,
+        exitStopsEverything: Boolean,
+        blacklisted: Boolean,
+        serviceRunning: Boolean,
+        phoneLeftPlugged: Boolean,
+    ): HandOff = when {
+        !isBox -> HandOff.NotABox
+        !unlocked -> HandOff.Locked
+        !enabled -> HandOff.SettingOff
+        !connectOnPlugIn -> HandOff.ConnectOnPlugInOff
+        exitStopsEverything -> HandOff.ExitStopsEverything
+        blacklisted -> HandOff.Blacklisted
+        serviceRunning -> HandOff.ServiceRunning
+        phoneLeftPlugged -> HandOff.PhoneLeftPlugged
+        else -> HandOff.Start
+    }
+
+    /** The box reports a phone that never left, so a hand-off after that Exit would reopen CarPlay. */
+    fun phoneLeftPlugged(userStop: Boolean, phase: CarPlayBoxLinkSession.Phase?): Boolean =
+        userStop && (phase as? CarPlayBoxLinkSession.Phase.Linked)?.phoneConnected == true
+
+    /**
+     * No screen for the plug the attach screen handed on, or for the box's own reset after a Back with
+     * no phone, which would reopen the screen after every Back.
+     */
+    fun startsInBackground(handedOff: String?, deviceName: String, userRequested: Boolean, userExitAgeMs: Long?): Boolean =
+        !userRequested &&
+            (handedOff == deviceName || (userExitAgeMs != null && userExitAgeMs <= REATTACH_AFTER_EXIT_MS))
+
+    enum class RowTap { RaiseScreen, Start, SettingOff }
+
+    /** What a tap on a box row in the USB list does. It never asks for the Android Auto switch. */
+    fun rowTap(enabled: Boolean, boxSessionLive: Boolean): RowTap = when {
+        boxSessionLive -> RowTap.RaiseScreen
+        !enabled -> RowTap.SettingOff
+        else -> RowTap.Start
     }
 
     /** The box id the CarPlayBox log lines carry, as `1314:1520`. */

@@ -322,6 +322,12 @@
     <string name="current_light_reading">मौजूदा रोशनी: %d Lux</string>
     <string name="current_brightness_reading">स्क्रीन की मौजूदा रोशनी: %d / 255</string>
     <string name="enable_fine_lux_control">सटीक नियंत्रण (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">हिस्टैरिसीस</string>
+    <string name="light_sensor_hysteresis_help">दिन के मोड पर लौटने से पहले सीमा के ऊपर बफ़र (झिलमिलाहट रोकता है)</string>
+    <string name="light_sensor_hysteresis_hint">दिन के मोड पर लौटने के लिए अतिरिक्त प्रकाश बफ़र। उच्च मान बदलते मौसम में झिलमिलाहट कम करते हैं।</string>
+    <string name="light_sensor_delay_title">स्विचिंग विलंब</string>
+    <string name="light_sensor_delay_help">स्विच करने से पहले रोशनी को सीमा के पार कितनी देर रहना चाहिए</string>
+    <string name="light_sensor_delay_hint">दिन और रात मोड के बीच स्विच करने से पहले सेकंड में प्रतीक्षा समय।</string>
     <string name="car_signal_calibration_info_format">वर्तमान car_mode: %1$d. मैपिंग: %2$s.</string>
     <string name="car_signal_mapping_default">0 = दिन, शून्य नहीं = रात</string>
     <string name="car_signal_mapping_inverted">0 = रात, शून्य नहीं = दिन</string>

@@ -109,6 +109,12 @@
     <string name="threshold_brightness_hint">화면 밝기가 이 값보다 낮으면 다크 모드가 적용됩니다. Android는 밝기를 0–255로 표시하지만, 실제 범위는 기기에 따라 다를 수 있습니다. 기기에 맞는 기준값을 찾으려면 여러 값을 시험해 봐야 할 수 있습니다.</string>
     <string name="current_light_reading">현재 조도: %d Lux</string>
     <string name="enable_fine_lux_control">조도 미세 조정(0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">히스테리시스</string>
+    <string name="light_sensor_hysteresis_help">주간 모드로 돌아가기 전 임계값 위 여유 폭(깜빡임 방지)</string>
+    <string name="light_sensor_hysteresis_hint">주간 모드로 복귀하는 데 필요한 추가 밝기 여유 폭입니다. 값이 클수록 흐린 날씨에서 깜빡임이 줄어듭니다.</string>
+    <string name="light_sensor_delay_title">전환 지연 시간</string>
+    <string name="light_sensor_delay_help">전환 전 밝기가 임계값을 넘어 유지되어야 하는 시간</string>
+    <string name="light_sensor_delay_hint">주간 모드와 야간 모드 전환 전 대기 시간(초)입니다.</string>
     <string name="car_signal_calibration_info_format">현재 car_mode: %1$d. 매핑: %2$s.</string>
     <string name="car_signal_mapping_default">0 = 주간, 0이 아님 = 야간</string>
     <string name="car_signal_mapping_inverted">0 = 야간, 0이 아님 = 주간</string>

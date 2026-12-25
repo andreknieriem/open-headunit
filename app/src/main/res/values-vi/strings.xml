@@ -106,6 +106,12 @@
     <string name="current_light_reading">Ánh sáng hiện tại: %d Lux</string>
     <string name="current_brightness_reading">Độ sáng hiện tại: %d / 255</string>
     <string name="enable_fine_lux_control">Điều chỉnh tinh (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Độ trễ ngưỡng (Hysteresis)</string>
+    <string name="light_sensor_hysteresis_help">Khoảng đệm trên ngưỡng trước khi quay lại chế độ ngày (tránh nhấp nháy)</string>
+    <string name="light_sensor_hysteresis_hint">Khoảng đệm ánh sáng bổ sung cần thiết để quay lại chế độ ngày. Giá trị cao hơn giúp giảm nhấp nháy khi thời tiết thay đổi.</string>
+    <string name="light_sensor_delay_title">Độ trễ chuyển đổi</string>
+    <string name="light_sensor_delay_help">Thời gian ánh sáng phải duy trì vượt ngưỡng trước khi chuyển</string>
+    <string name="light_sensor_delay_hint">Thời gian chờ tính bằng giây trước khi chuyển giữa chế độ ngày và đêm.</string>
     <string name="car_signal_calibration_info_format">car_mode hiện tại: %1$d. Ánh xạ: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Ban ngày, khác 0 = Ban đêm</string>
     <string name="car_signal_mapping_inverted">0 = Ban đêm, khác 0 = Ban ngày</string>

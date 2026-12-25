@@ -316,6 +316,12 @@
     <string name="current_light_reading">Lumière actuelle : %d lux</string>
     <string name="current_brightness_reading">Luminosité actuelle : %d / 255</string>
     <string name="enable_fine_lux_control">Réglage fin (0–100 lux)</string>
+    <string name="light_sensor_hysteresis_title">Hystérésis</string>
+    <string name="light_sensor_hysteresis_help">Marge au-dessus du seuil avant de repasser en mode jour (évite le scintillement)</string>
+    <string name="light_sensor_hysteresis_hint">Marge lumineuse supplémentaire requise pour revenir en mode jour. Des valeurs plus élevées réduisent le scintillement par temps changeant.</string>
+    <string name="light_sensor_delay_title">Délai de basculement</string>
+    <string name="light_sensor_delay_help">Durée pendant laquelle la luminosité doit rester au-delà du seuil avant de basculer</string>
+    <string name="light_sensor_delay_hint">Temps d\'attente en secondes avant de passer entre le mode jour et le mode nuit.</string>
     <string name="car_signal_calibration_info_format">car_mode actuel : %1$d. Correspondance : %2$s.</string>
     <string name="car_signal_mapping_default">0 = Jour, non nul = Nuit</string>
     <string name="car_signal_mapping_inverted">0 = Nuit, non nul = Jour</string>

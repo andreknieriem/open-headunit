@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Tmavý režim se aktivuje, když je jas obrazovky pod touto hodnotou. Android hlásí jas jako 0–255, ale skutečný rozsah se může lišit podle zařízení. Možná budete muset experimentovat, abyste našli správnou prahovou hodnotu pro vaše zařízení.</string>
     <string name="current_light_reading">Aktuální osvětlení: %d lx</string>
     <string name="enable_fine_lux_control">Jemné ovládání (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Hystereze</string>
+    <string name="light_sensor_hysteresis_help">Rezerva nad prahem před návratem do denního režimu (zabraňuje blikání)</string>
+    <string name="light_sensor_hysteresis_hint">Dodatečná světelná rezerva potřebná pro návrat do denního režimu. Vyšší hodnoty omezují blikání při proměnlivém počasí.</string>
+    <string name="light_sensor_delay_title">Zpoždění přepnutí</string>
+    <string name="light_sensor_delay_help">Jak dlouho musí světlo zůstat za prahem před přepnutím</string>
+    <string name="light_sensor_delay_hint">Čekací doba v sekundách před přepnutím mezi denním a nočním režimem.</string>
     <string name="car_signal_calibration_info_format">Aktuální car_mode: %1$d. Mapování: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Den, nenulová hodnota = Noc</string>
     <string name="car_signal_mapping_inverted">0 = Noc, nenulová hodnota = Den</string>

@@ -322,6 +322,12 @@
     <string name="current_light_reading">Cahaya saat ini: %d Lux</string>
     <string name="current_brightness_reading">Kecerahan saat ini: %d / 255</string>
     <string name="enable_fine_lux_control">Kontrol presisi (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histeresis</string>
+    <string name="light_sensor_hysteresis_help">Penyangga di atas ambang sebelum kembali ke mode siang (mencegah kedipan)</string>
+    <string name="light_sensor_hysteresis_hint">Penyangga cahaya tambahan untuk kembali ke mode siang. Nilai lebih tinggi mengurangi kedipan saat cuaca berubah.</string>
+    <string name="light_sensor_delay_title">Jeda Peralihan</string>
+    <string name="light_sensor_delay_help">Berapa lama cahaya harus bertahan melewati ambang sebelum beralih</string>
+    <string name="light_sensor_delay_hint">Waktu tunggu dalam detik sebelum beralih antara mode siang dan malam.</string>
     <string name="car_signal_calibration_info_format">car_mode saat ini: %1$d. Pemetaan: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Siang, non-zero = Malam</string>
     <string name="car_signal_mapping_inverted">0 = Malam, non-zero = Siang</string>

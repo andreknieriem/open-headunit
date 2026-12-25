@@ -106,6 +106,12 @@
     <string name="threshold_brightness_hint">Ekran parlaklığı bu değerin altında olduğunda koyu mod etkinleşir. Android parlaklığı 0–255 olarak bildirir ancak gerçek aralık cihaza göre değişebilir. Cihazınız için doğru eşiği denemeniz gerekebilir.</string>
     <string name="current_light_reading">Mevcut ışık: %d Lux</string>
     <string name="enable_fine_lux_control">Hassas kontrol (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histerezis</string>
+    <string name="light_sensor_hysteresis_help">Gündüz moduna dönmeden önce eşiğin üzerindeki tampon (titremeyi önler)</string>
+    <string name="light_sensor_hysteresis_hint">Gündüz moduna dönmek için gereken ek ışık tamponu. Daha yüksek değerler değişken havalarda titremeyi azaltır.</string>
+    <string name="light_sensor_delay_title">Geçiş Gecikmesi</string>
+    <string name="light_sensor_delay_help">Geçiş yapmadan önce ışığın eşik ötesinde ne kadar kalması gerektiği</string>
+    <string name="light_sensor_delay_hint">Gündüz ve gece modu arasında geçiş yapmadan önce saniye cinsinden bekleme süresi.</string>
     <string name="car_signal_calibration_info_format">Geçerli car_mode: %1$d. Eşleme: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Gündüz, sıfır dışı = Gece</string>
     <string name="car_signal_mapping_inverted">0 = Gece, sıfır dışı = Gündüz</string>

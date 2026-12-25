@@ -1,0 +1,189 @@
+Open Headunit — Third-Party Notices & Attribution
+==================================================
+
+Open Headunit is licensed under the GNU Affero General Public License v3.0
+(AGPL-3.0). See LICENSE for the full text.
+
+This file records attribution and license notices for upstream projects that
+originated this codebase or informed the in-tree native CarPlay receiver under
+`app/src/main/java/com/andrerinas/openheadunit/connection/carplaynative/`.
+
+No external CarPlay submodules, vendor directories, or imports from those
+repositories are included in this build. The earlier BS-93 `vendor/DiPlay`
+submodule and `diplay-bridge` module were removed in revert commit `ebbaaf7b`.
+Open Headunit does not bundle or distribute any Apple MFi certificates or
+private keys.
+
+
+1. Headunit (Original Project)
+------------------------------
+Copyright (c) 2011-2015 Michael A. Reid (mikereidis@gmail.com)
+Repository: https://github.com/mikereidis/headunit
+License: GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later)
+See COPYRIGHT_MICHAEL_REID_GPLv3AFFERO.txt for the original notice.
+
+
+2. LIVI
+-------
+Copyright (c) 2025-2026 Lasse Heitgres
+Repository: https://github.com/f-io/LIVI
+License: GNU General Public License v3.0 or later (GPL-3.0-or-later)
+
+Required attribution (GPL-3.0 section 7(b) term from LIVI's NOTICE):
+
+    Based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI)
+
+The same notice is retained in README.md and in the app's About credit string
+(`about_carplay_credit` in `app/src/main/res/values/strings.xml`).
+
+Native CarPlay files informed by or ported from LIVI (crates `iap2-mfi`,
+`iap2-link`, `iap2-csm`, `iap2-usbmux`, `livi-cp`, `livi-audio`,
+`livi-screen-stream`), under `connection/carplaynative/`:
+  - CarPlayIdentityImport.kt
+  - FileSigner.kt
+  - LinkSigner.kt
+  - MfiChipClient.kt
+  - airplay/AirPlayAudioRouting.kt
+  - airplay/AirPlayServer.kt
+  - airplay/AirPlayTouchReport.kt
+  - airplay/AudioPacket.kt
+  - airplay/AuthSetup.kt
+  - airplay/ControlCipher.kt
+  - airplay/HidDevices.kt
+  - airplay/InfoPlist.kt
+  - airplay/PhoneSilence.kt
+  - airplay/RtspRoutes.kt
+  - airplay/ScreenPacket.kt
+  - airplay/SetupNegotiation.kt
+  - airplay/StreamKeys.kt
+  - codec/BinaryPlist.kt
+  - codec/PlistValue.kt
+  - codec/Rtsp.kt
+  - codec/Tlv8.kt
+  - crypto/Srp6aServer.kt
+  - iap2/Iap2Control.kt
+  - iap2/Iap2Csm.kt
+  - iap2/Iap2Link.kt
+  - usb/AndroidIphoneUsb.kt
+  - usb/IphoneUsbLink.kt
+  - usb/IphoneUsbPolicy.kt
+  - usb/NcmUsbLink.kt
+  - usb/Ntb16Codec.kt
+  - usb/UsbmuxCodec.kt
+  - usb/UsbmuxTcp.kt
+
+
+3. xcertplay
+------------
+Maintainer: shilapi
+Repository: https://github.com/shilapi/xcertplay
+License: GNU General Public License v3.0 (GPL-3.0)
+
+Native CarPlay files informed by or ported from xcertplay, under
+`connection/carplaynative/`:
+  - CarPlayLocalIdentity.kt
+  - HostMacPolicy.kt
+  - airplay/AirPlayAudioRouting.kt
+  - airplay/AirPlayCommands.kt
+  - airplay/AirPlayIdentity.kt
+  - airplay/AirPlayServer.kt
+  - airplay/AirPlayStreams.kt
+  - airplay/AnnexB.kt
+  - airplay/AudioPacket.kt
+  - airplay/AuthSetup.kt
+  - airplay/ControlCipher.kt
+  - airplay/InfoPlist.kt
+  - airplay/NtpPacket.kt
+  - airplay/PairSetup.kt
+  - airplay/PairVerify.kt
+  - airplay/PairingStore.kt
+  - airplay/SetupNegotiation.kt
+  - airplay/StreamKeys.kt
+  - codec/BinaryPlist.kt
+  - codec/XmlPlist.kt
+  - crypto/CarPlayCrypto.kt
+  - crypto/Nonces.kt
+  - crypto/Srp6aServer.kt
+  - iap2/Iap2Control.kt
+  - iap2/Iap2Csm.kt
+  - iap2/Iap2Identification.kt
+  - iap2/Iap2Messages.kt
+  - iap2/Iap2Pump.kt
+  - lockdown/LockdownClient.kt
+  - lockdown/LockdownPlistChannel.kt
+  - lockdown/LockdownSession.kt
+  - lockdown/LockdownTlsEngineFactory.kt
+  - lockdown/PairRecord.kt
+  - lockdown/TlsDuplexChannel.kt
+  - usb/AndroidIphoneUsb.kt
+  - usb/DuplexByteStream.kt
+  - usb/EthernetIpv6.kt
+  - usb/IphoneConfiguration.kt
+  - usb/IphoneUsbLink.kt
+  - usb/NcmDescriptors.kt
+  - usb/UsbmuxHost.kt
+
+
+4. DiPlay
+---------
+Maintainer: shihabal3amri
+Repository: https://github.com/shihabal3amri/DiPlay
+License: GNU General Public License v3.0 (GPL-3.0); DiPlay itself credits
+xcertplay (GPL-3.0) as its base and DiAuto (AGPL-3.0) for its UI/website.
+
+Open Headunit does NOT vendor, link, or import DiPlay. Only protocol design
+details and ported helper logic in the in-tree Kotlin files below draw on
+DiPlay's documented behavior:
+  - CarPlayLocalIdentity.kt
+  - HostMacPolicy.kt
+  - airplay/AirPlayServer.kt
+  - airplay/AirPlayStreams.kt
+  - airplay/AirPlayTouchReport.kt
+  - airplay/NtpPacket.kt
+  - airplay/ScreenPacket.kt
+  - iap2/Iap2Control.kt
+  - iap2/Iap2Csm.kt
+  - iap2/Iap2Link.kt
+  - usb/EthernetIpv6.kt
+  - usb/NcmUsbLink.kt
+  - usb/Ntb16Codec.kt
+  - usb/NtbReassembler.kt
+  - usb/UsbmuxCodec.kt
+  - usb/UsbmuxHost.kt
+  - wireless/CarPlayWirelessLink.kt
+
+
+5. CarLink
+----------
+Maintainer: F-e-n-y-x
+Repository: https://github.com/F-e-n-y-x/CarLink
+License: GNU Affero General Public License v3.0 (AGPL-3.0)
+
+Native CarPlay files informed by or ported from CarLink, under
+`connection/carplaynative/`:
+  - usb/IphoneUsbPolicy.kt
+
+
+License-Compliance Note for Derived Protocol Code
+-------------------------------------------------
+This note is an engineering inventory, not formal legal advice.
+
+- Open Headunit is distributed under AGPL-3.0 (`LICENSE`).
+- LIVI (`GPL-3.0-or-later`), xcertplay (`GPL-3.0`), and DiPlay (`GPL-3.0`)
+  are licensed under GPL-3.0; CarLink is licensed under AGPL-3.0.
+- Under Section 13 of both GPL-3.0 and AGPL-3.0, GPL-3.0 code may be combined
+  with an AGPL-3.0 work (the combined work as a whole carries AGPL-3.0
+  obligations, while the GPL-3.0 portions remain licensed under GPL-3.0).
+- LIVI's GPL-3.0 section 7(b) additional term requires retaining the exact
+  attribution line shown above in documentation (`README.md`) and Appropriate
+  Legal Notices (`about_carplay_credit`). That notice must be preserved on
+  redistribution and in any fork or downstream build.
+- Because several `carplaynative/` files state "Ported from" or "Follows"
+  upstream files (listed above), those files should be reviewed under GPL-3.0 /
+  AGPL-3.0 copyleft obligations (corresponding source availability, preserved
+  notices, and modification records) prior to any public release or relicensing.
+- Apple MFi credentials: unlike experimental third-party builds referenced in
+  upstream READMEs, Open Headunit ships no Apple MFi certificates or private
+  keys. Users supply their own identity locally.
+- Formal legal sign-off on derived-code obligations remains pending review by
+  the project maintainers/counsel before release.

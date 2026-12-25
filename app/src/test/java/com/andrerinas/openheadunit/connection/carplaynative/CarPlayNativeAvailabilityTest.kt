@@ -19,7 +19,7 @@ class CarPlayNativeAvailabilityTest {
     }
 
     @Test fun everySignerChoiceButNoneCounts() {
-        for (choice in listOf(Choice.CHIP, Choice.LINK, Choice.FILE)) assertNull(CarPlayNativeAvailability.check(34, true, choice))
+        for (choice in listOf(Choice.CHIP, Choice.LINK, Choice.FILE, Choice.LOCAL)) assertNull(CarPlayNativeAvailability.check(34, true, choice))
     }
 
     @Test fun theFloorItselfIsAvailable() {

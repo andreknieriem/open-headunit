@@ -101,6 +101,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.activity.result.contract.ActivityResultContracts
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityFile
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityImport
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayLocalIdentity
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeAvailability
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySignerPolicy
@@ -1266,7 +1267,11 @@ class SettingsFragment : Fragment() {
             stableId = "carPlayWirelessLink",
             nameResId = R.string.carplay_wireless_link,
             helpResId = R.string.carplay_wireless_link_help,
-            options = listOf(getString(R.string.carplay_wireless_link_wifi_direct), getString(R.string.carplay_wireless_link_named)),
+            options = listOf(
+                getString(R.string.carplay_wireless_link_wifi_direct),
+                getString(R.string.carplay_wireless_link_named),
+                getString(R.string.carplay_wireless_link_existing_wifi),
+            ),
             selectedIndex = (pendingCarPlayWirelessLink ?: CarPlayWirelessLink.DEFAULT).id,
             onOptionSelected = { index ->
                 pendingCarPlayWirelessLink = CarPlayWirelessLink.byIdOrDefault(index)
@@ -1274,7 +1279,9 @@ class SettingsFragment : Fragment() {
                 updateSettingsList()
             }
         ))
-        if (pendingCarPlayWirelessLink == CarPlayWirelessLink.NAMED_NETWORK) {
+        if (pendingCarPlayWirelessLink == CarPlayWirelessLink.NAMED_NETWORK ||
+            pendingCarPlayWirelessLink == CarPlayWirelessLink.EXISTING_WIFI
+        ) {
             val networkSsid = pendingCarPlayNetworkSsid.orEmpty()
             items.add(SettingItem.SettingEntry(
                 stableId = "carPlayNetworkSsid",
@@ -4101,8 +4108,13 @@ class SettingsFragment : Fragment() {
             mfiVerdict = verdict
             carPlayIdentityValid = valid
             carPlayNativeChecked = true
-            // No code confirms a chip or reaches a Link yet, so only the file can make a signer.
-            val signer = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = valid)
+            // No code confirms a chip or reaches a Link yet; falls back to the local offline-MFi P-256 identity when allowed.
+            val signer = CarPlaySignerPolicy.choose(
+                chipConfirmed = false,
+                linkReachable = false,
+                identityFileValid = valid,
+                localIdentityAvailable = CarPlayLocalIdentity.available(appContext, Build.VERSION.SDK_INT),
+            )
             AppLog.i("CarPlayNative: signer ${signer.label}")
             updateSettingsList()
         }
@@ -4122,7 +4134,12 @@ class SettingsFragment : Fragment() {
     private fun carPlayNativeUnavailable(): CarPlayNativeAvailability.Unavailable? = CarPlayNativeAvailability.check(
         sdk = Build.VERSION.SDK_INT,
         tunAvailable = true,
-        signerChoice = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = carPlayIdentityValid),
+        signerChoice = CarPlaySignerPolicy.choose(
+            chipConfirmed = false,
+            linkReachable = false,
+            identityFileValid = carPlayIdentityValid,
+            localIdentityAvailable = CarPlayLocalIdentity.available(requireContext(), Build.VERSION.SDK_INT),
+        ),
     )
 
     private fun carPlayNativeUnavailableRes(reason: CarPlayNativeAvailability.Unavailable): Int = when (reason) {
@@ -4144,11 +4161,17 @@ class SettingsFragment : Fragment() {
             checkCarPlayNative()
         }
         val verdict = mfiVerdict ?: return getString(R.string.carplay_native_checking)
-        val choice = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = carPlayIdentityValid)
+        val choice = CarPlaySignerPolicy.choose(
+            chipConfirmed = false,
+            linkReachable = false,
+            identityFileValid = carPlayIdentityValid,
+            localIdentityAvailable = CarPlayLocalIdentity.available(requireContext(), Build.VERSION.SDK_INT),
+        )
         val signer = when (choice) {
             CarPlaySignerPolicy.Choice.CHIP -> getString(R.string.carplay_native_signer_chip)
             CarPlaySignerPolicy.Choice.LINK -> getString(R.string.carplay_native_signer_link)
             CarPlaySignerPolicy.Choice.FILE -> getString(R.string.carplay_native_signer_file)
+            CarPlaySignerPolicy.Choice.LOCAL -> getString(R.string.carplay_native_signer_local)
             CarPlaySignerPolicy.Choice.NONE -> getString(R.string.carplay_native_signer_none)
         }
         val chip = when (verdict) {

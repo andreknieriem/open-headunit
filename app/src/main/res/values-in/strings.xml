@@ -2139,4 +2139,13 @@
     <string name="home_action_connect_carplay_usb">Periksa koneksi USB</string>
     <string name="carplay_connecting">Menghubungkan ke Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Keluar dari Apple CarPlay?</string>
+    <string name="mic_preferred_device">Perangkat Mikrofon</string>
+    <string name="mic_preferred_device_help">Pilih input mikrofon tertentu (seperti headset Bluetooth, mikrofon USB, atau mikrofon bawaan). Jika perangkat yang dipilih tidak terhubung, Open Headunit otomatis kembali ke mikrofon default sistem.</string>
+    <string name="mic_device_auto">Otomatis (Default Sistem)</string>
+    <string name="mic_device_not_connected">%1$s (tidak terhubung — pakai default)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Headset Kabel</string>
+    <string name="mic_device_type_builtin">Bawaan</string>
 </resources>

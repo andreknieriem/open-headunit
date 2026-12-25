@@ -2123,4 +2123,13 @@
     <string name="home_action_connect_carplay_usb">Перевірити USB-підключення</string>
     <string name="carplay_connecting">Підключення до Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Вийти з Apple CarPlay?</string>
+    <string name="mic_preferred_device">Пристрій мікрофона</string>
+    <string name="mic_preferred_device_help">Виберіть конкретний мікрофонний вхід (наприклад, Bluetooth-гарнітуру, USB-мікрофон або вбудований мікрофон). Якщо вибраний пристрій не підключено, Open Headunit автоматично перемкнеться на системний мікрофон за замовчуванням.</string>
+    <string name="mic_device_auto">Автоматично (за замовчуванням)</string>
+    <string name="mic_device_not_connected">%1$s (не підключено — використовується типовий)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Дротова гарнітура</string>
+    <string name="mic_device_type_builtin">Вбудований</string>
 </resources>

@@ -2090,4 +2090,13 @@
     <string name="home_action_connect_carplay_usb">檢查 USB 連線</string>
     <string name="carplay_connecting">正在連接 Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">結束 Apple CarPlay？</string>
+    <string name="mic_preferred_device">麥克風裝置</string>
+    <string name="mic_preferred_device_help">選擇指定的麥克風輸入裝置（例如藍牙耳機、USB 麥克風或內建麥克風）。若所選裝置未連線，Open Headunit 會自動退回使用系統預設麥克風。</string>
+    <string name="mic_device_auto">自動（系統預設）</string>
+    <string name="mic_device_not_connected">%1$s（未連線 — 使用預設）</string>
+    <string name="mic_device_type_bt_sco">藍牙</string>
+    <string name="mic_device_type_bt_le">低功耗藍牙</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">有線耳機</string>
+    <string name="mic_device_type_builtin">內建</string>
 </resources>

@@ -1868,6 +1868,14 @@ class Settings(private val context: Context) {
         get() = prefs.getInt("mic-input-source", 0) // Default: DEFAULT
         set(value) { prefs.edit().putInt("mic-input-source", value).apply() }
 
+    /**
+     * Preferred microphone input device key (`<type>|<address>|<productName>`) on API 23+,
+     * or empty string for Automatic (System Default). Falls back automatically when offline.
+     */
+    var micPreferredDevice: String
+        get() = prefs.getString("mic-preferred-device", "") ?: ""
+        set(value) { prefs.edit().putString("mic-preferred-device", value).apply() }
+
     // Keep the existing default when this key is absent. Explicit low-latency choices
     // still use the adaptive sink, and saved values are never migrated implicitly.
     var audioLatencyMultiplier: Int

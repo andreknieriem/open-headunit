@@ -2088,4 +2088,13 @@
     <string name="home_action_connect_carplay_usb">USB-kapcsolat ellenőrzése</string>
     <string name="carplay_connecting">Csatlakozás az Apple CarPlay-hez…</string>
     <string name="exit_dialog_title_carplay">Kilépés az Apple CarPlay-ből?</string>
+    <string name="mic_preferred_device">Mikrofon eszköz</string>
+    <string name="mic_preferred_device_help">Válasszon egy adott mikrofonbemenetet (pl. Bluetooth headset, USB mikrofon vagy beépített mikrofon). Ha a kiválasztott eszköz nincs csatlakoztatva, az Open Headunit automatikusan a rendszer alapértelmezett mikrofonjára vált.</string>
+    <string name="mic_device_auto">Automatikus (rendszer alapértelmezett)</string>
+    <string name="mic_device_not_connected">%1$s (nincs csatlakoztatva — alapértelmezett)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Vezetékes headset</string>
+    <string name="mic_device_type_builtin">Beépített</string>
 </resources>

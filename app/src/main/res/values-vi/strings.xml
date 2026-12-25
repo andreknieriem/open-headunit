@@ -2094,4 +2094,13 @@
     <string name="home_action_connect_carplay_usb">Kiểm tra kết nối USB</string>
     <string name="carplay_connecting">Đang kết nối Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Thoát Apple CarPlay?</string>
+    <string name="mic_preferred_device">Thiết bị micrô</string>
+    <string name="mic_preferred_device_help">Chọn một đầu vào micrô cụ thể (như tai nghe Bluetooth, mic USB hoặc mic tích hợp). Nếu thiết bị đã chọn chưa kết nối, Open Headunit sẽ tự động chuyển về micrô mặc định của hệ thống.</string>
+    <string name="mic_device_auto">Tự động (Mặc định hệ thống)</string>
+    <string name="mic_device_not_connected">%1$s (chưa kết nối — đang dùng mặc định)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Tai nghe có dây</string>
+    <string name="mic_device_type_builtin">Tích hợp</string>
 </resources>

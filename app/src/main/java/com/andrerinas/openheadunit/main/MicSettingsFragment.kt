@@ -21,10 +21,16 @@ import com.andrerinas.openheadunit.utils.ToastUtils
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import android.content.Context
 import android.content.Intent
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
+import android.os.Build
+import androidx.annotation.RequiresApi
+import com.andrerinas.openheadunit.decoder.audio.MicInputDevicePolicy
 
 class MicSettingsFragment : Fragment() {
     private lateinit var settings: Settings
@@ -36,6 +42,7 @@ class MicSettingsFragment : Fragment() {
     // Pending states
     private var pendingUseHeadUnitMicrophone: Boolean? = null
     private var pendingMicSampleRate: Int? = null
+    private var pendingMicPreferredDevice: String? = null
     private var pendingMicInputSource: Int? = null
     private var pendingMicEchoCanceler: Boolean? = null
     private var pendingMicNoiseSuppressor: Boolean? = null
@@ -57,6 +64,7 @@ class MicSettingsFragment : Fragment() {
         // Initialize pending state
         pendingUseHeadUnitMicrophone = settings.useHeadUnitMicrophone
         pendingMicSampleRate = settings.micSampleRate
+        pendingMicPreferredDevice = settings.micPreferredDevice
         pendingMicInputSource = settings.micInputSource
         pendingMicEchoCanceler = settings.micEchoCanceler
         pendingMicNoiseSuppressor = settings.micNoiseSuppressor
@@ -119,6 +127,7 @@ class MicSettingsFragment : Fragment() {
     private fun saveSettings() {
         pendingUseHeadUnitMicrophone?.let { if (it != settings.useHeadUnitMicrophone) settings.useHeadUnitMicrophone = it }
         pendingMicSampleRate?.let { if (it != settings.micSampleRate) settings.micSampleRate = it }
+        pendingMicPreferredDevice?.let { if (it != settings.micPreferredDevice) settings.micPreferredDevice = it }
         pendingMicInputSource?.let { if (it != settings.micInputSource) settings.micInputSource = it }
         pendingMicEchoCanceler?.let { if (it != settings.micEchoCanceler) settings.micEchoCanceler = it }
         pendingMicNoiseSuppressor?.let { if (it != settings.micNoiseSuppressor) settings.micNoiseSuppressor = it }
@@ -143,6 +152,7 @@ class MicSettingsFragment : Fragment() {
     private fun checkChanges() {
         val anyChange = pendingUseHeadUnitMicrophone != settings.useHeadUnitMicrophone ||
                 pendingMicSampleRate != settings.micSampleRate ||
+                pendingMicPreferredDevice != settings.micPreferredDevice ||
                 pendingMicInputSource != settings.micInputSource ||
                 pendingMicEchoCanceler != settings.micEchoCanceler ||
                 pendingMicNoiseSuppressor != settings.micNoiseSuppressor ||
@@ -204,6 +214,18 @@ class MicSettingsFragment : Fragment() {
                 updateSettingsList()
             }
         ))
+
+        // Dynamic Microphone Device Picker (API 23+)
+        if (Build.VERSION.SDK_INT >= MicInputDevicePolicy.DEVICE_PICKER_API_FLOOR) {
+            val currentKey = pendingMicPreferredDevice ?: ""
+            items.add(SettingItem.SettingEntry(
+                stableId = "micPreferredDevice",
+                nameResId = R.string.mic_preferred_device,
+                helpResId = R.string.mic_preferred_device_help,
+                value = formatPreferredDeviceSummary(currentKey),
+                onClick = { _ -> showMicDevicePicker(currentKey) }
+            ))
+        }
 
         // Mic Input Source
         val inputSourceTitles = resources.getStringArray(R.array.mic_input_sources)
@@ -273,5 +295,95 @@ class MicSettingsFragment : Fragment() {
             }
         ))
 
+    }
+
+    @RequiresApi(Build.VERSION_CODES.M)
+    private fun queryInputDevices(): List<MicInputDevicePolicy.Device> {
+        val audioManager = requireContext().getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return emptyList()
+        val raw = runCatching { audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS).toList() }
+            .getOrDefault(emptyList())
+        return MicInputDevicePolicy.pickerDevices(raw.map { info ->
+            val addr = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                runCatching { info.address }.getOrDefault("")
+            } else ""
+            MicInputDevicePolicy.Device(
+                id = info.id,
+                type = info.type,
+                productName = info.productName?.toString().orEmpty(),
+                address = addr,
+            )
+        })
+    }
+
+    @RequiresApi(Build.VERSION_CODES.M)
+    private fun formatPreferredDeviceSummary(storedKey: String): String {
+        if (storedKey.isEmpty()) return getString(R.string.mic_device_auto)
+        val devices = queryInputDevices()
+        return when (val res = MicInputDevicePolicy.resolve(storedKey, devices)) {
+            MicInputDevicePolicy.Resolution.SystemDefault -> getString(R.string.mic_device_auto)
+            is MicInputDevicePolicy.Resolution.Selected -> formatDeviceLabel(res.device.productName, res.device.type)
+            is MicInputDevicePolicy.Resolution.FallbackToDefault -> {
+                val base = formatDeviceLabel(res.missing.productName, res.missing.type)
+                getString(R.string.mic_device_not_connected, base)
+            }
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.M)
+    private fun showMicDevicePicker(currentKey: String) {
+        val devices = queryInputDevices()
+        val keys = mutableListOf("")
+        val labels = mutableListOf(getString(R.string.mic_device_auto))
+        var checkedIndex = 0
+
+        for (device in devices) {
+            keys.add(device.storageKey)
+            labels.add(formatDeviceLabel(device.productName, device.type))
+        }
+
+        when (val res = MicInputDevicePolicy.resolve(currentKey, devices)) {
+            MicInputDevicePolicy.Resolution.SystemDefault -> checkedIndex = 0
+            is MicInputDevicePolicy.Resolution.Selected -> {
+                val idx = keys.indexOf(res.device.storageKey)
+                if (idx >= 0) checkedIndex = idx
+            }
+            is MicInputDevicePolicy.Resolution.FallbackToDefault -> {
+                val base = formatDeviceLabel(res.missing.productName, res.missing.type)
+                keys.add(currentKey)
+                labels.add(getString(R.string.mic_device_not_connected, base))
+                checkedIndex = keys.lastIndex
+            }
+        }
+
+        MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+            .setTitle(R.string.mic_preferred_device)
+            .setSingleChoiceItems(labels.toTypedArray(), checkedIndex) { dialog, which ->
+                pendingMicPreferredDevice = keys.getOrElse(which) { "" }
+                checkChanges()
+                dialog.dismiss()
+                updateSettingsList()
+            }
+            .show()
+    }
+
+    private fun formatDeviceLabel(productName: String, type: Int): String {
+        val typeLabel = when (type) {
+            MicInputDevicePolicy.TYPE_BLUETOOTH_SCO -> getString(R.string.mic_device_type_bt_sco)
+            MicInputDevicePolicy.TYPE_BLE_HEADSET -> getString(R.string.mic_device_type_bt_le)
+            MicInputDevicePolicy.TYPE_USB_HEADSET,
+            MicInputDevicePolicy.TYPE_USB_DEVICE,
+            MicInputDevicePolicy.TYPE_USB_ACCESSORY -> getString(R.string.mic_device_type_usb)
+            MicInputDevicePolicy.TYPE_WIRED_HEADSET -> getString(R.string.mic_device_type_wired)
+            MicInputDevicePolicy.TYPE_BUILTIN_MIC -> getString(R.string.mic_device_type_builtin)
+            else -> ""
+        }
+        val cleanName = productName.trim()
+        return when {
+            cleanName.isNotEmpty() && typeLabel.isNotEmpty() && !cleanName.equals(typeLabel, ignoreCase = true) ->
+                "$cleanName ($typeLabel)"
+            cleanName.isNotEmpty() -> cleanName
+            typeLabel.isNotEmpty() -> typeLabel
+            else -> getString(R.string.mic_device_auto)
+        }
     }
 }

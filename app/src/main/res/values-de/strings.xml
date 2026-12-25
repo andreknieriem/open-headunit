@@ -2095,4 +2095,13 @@
     <string name="device_specific_tengshi_sound">Fehlenden Android-Auto-Ton beheben</string>
     <string name="device_specific_tengshi_sound_summary">Schaltet den Ton des Geräts vom Radio auf Android Auto um.</string>
     <string name="device_specific_tengshi_sound_help">Aktiviere die Option, wenn Android Auto sich verbindet, aber kein Ton zu hören ist oder das Radio weiterläuft. Bei jedem Öffnen von Android Auto schaltet Open Headunit den Ton des Geräts auf Android um. Lass sie aus, wenn du über das eigene Bluetooth des Fahrzeugs hörst.</string>
+    <string name="mic_preferred_device">Mikrofon-Gerät</string>
+    <string name="mic_preferred_device_help">Wähle ein bestimmtes Mikrofon-Eingabegerät (z. B. Bluetooth-Headset, USB-Mikrofon oder internes Mikrofon). Ist das gewählte Gerät nicht verbunden, fällt Open Headunit automatisch auf das Standardmikrofon zurück.</string>
+    <string name="mic_device_auto">Automatisch (Systemstandard)</string>
+    <string name="mic_device_not_connected">%1$s (nicht verbunden — Standard aktiv)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Kabel-Headset</string>
+    <string name="mic_device_type_builtin">Intern</string>
 </resources>

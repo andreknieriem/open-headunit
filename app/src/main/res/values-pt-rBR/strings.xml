@@ -1406,6 +1406,7 @@
     <string name="connection_issue_banner_headunit_server_deaf">O servidor Headunit do Android Auto no celular parou de responder. No celular, pare-o e inicie-o de novo nas configurações do desenvolvedor do Android Auto.</string>
     <string name="connection_issue_banner_aa_projection_role">O Android Auto neste dispositivo não tem a função de projeção veicular que o Android 13 ou superior exige, então ele para quando o modo autônomo se conecta. O modo autônomo só funciona onde o Android Auto é um app do sistema com essa função.</string>
     <string name="connection_issue_banner_hands_free_held">Outro dispositivo está usando a conexão de mãos livres desta unidade, da qual o Android Auto precisa. Desconecte esse dispositivo e a unidade tentará de novo.</string>
+    <string name="connection_issue_banner_usb_bluetooth">Há um adaptador Bluetooth USB conectado, mas esta unidade não tem um rádio Bluetooth que o Android Auto possa usar para a conexão sem fio. Use um cabo ou uma unidade com Bluetooth próprio.</string>
     <string name="connection_issue_banner_dismiss">Dispensar</string>
     <string name="auto_connect_pill_cancel">Parar a conexão</string>
     <string name="connection_issue_remedy_hotspot_query">Nome e senha do ponto de acesso</string>

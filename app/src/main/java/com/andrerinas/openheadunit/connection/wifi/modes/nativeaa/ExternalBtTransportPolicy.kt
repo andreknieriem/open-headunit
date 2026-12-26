@@ -99,7 +99,8 @@ object ExternalBtTransportPolicy {
         // already measured ZBT route, but do not probe another daemon just to prefer it over a
         // service we can use. HCT still verifies each fresh AA carrier before sending credentials.
         hctServiceAvailable -> Route.HCT
-        // Only a socket that accepted a connect counts; a file that exists proves nothing.
+        // ZJ requires an accepted connect; Suding verifies its live control PTY plus writable
+        // socket without dialing goc_rfcom (see SudingPolicy). A file alone proves nothing.
         discovery.decision.available && zjSocketConnects == true -> Route.ZJ_SOCKET
         discovery.decision.available && sudingSocketConnects == true -> Route.SUDING
         !discovery.decision.available -> Route.NORMAL

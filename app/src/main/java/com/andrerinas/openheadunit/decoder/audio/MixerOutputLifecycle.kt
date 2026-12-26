@@ -3,7 +3,11 @@ package com.andrerinas.openheadunit.decoder.audio
 /** Output-thread state: warm only after a playback request, and drain before parking. */
 internal class MixerOutputLifecycle(private val keepOutputActive: Boolean) {
     enum class Action { WAIT, START, WRITE, PAUSE }
-    enum class Reclaim { SKIP, PLAY, PLAY_THEN_PAUSE }
+    enum class Reclaim(val log: String) {
+        PLAY("play"), PLAY_THEN_PAUSE("play-then-pause"),
+        SKIP_TERMINAL("skip reason=terminal"), SKIP_NO_OUTPUT("skip reason=no-output"),
+        SKIP_NOT_AUDIOTRACK("skip reason=not-audiotrack")
+    }
     private var started = false
     private var idleSinceMs = -1L
 
@@ -11,8 +15,10 @@ internal class MixerOutputLifecycle(private val keepOutputActive: Boolean) {
     fun outputProgress(nowMs: Long) { idleSinceMs = nowMs }
 
     /** Read-only: the reclaim step must not move the lifecycle. */
-    fun mediaKeyReclaim(audioTrackOpen: Boolean, terminal: Boolean): Reclaim = when {
-        !audioTrackOpen || terminal -> Reclaim.SKIP
+    fun mediaKeyReclaim(outputOpen: Boolean, audioTrack: Boolean, terminal: Boolean): Reclaim = when {
+        terminal -> Reclaim.SKIP_TERMINAL
+        !outputOpen -> Reclaim.SKIP_NO_OUTPUT
+        !audioTrack -> Reclaim.SKIP_NOT_AUDIOTRACK
         started -> Reclaim.PLAY
         else -> Reclaim.PLAY_THEN_PAUSE
     }
@@ -34,5 +40,11 @@ internal class MixerOutputLifecycle(private val keepOutputActive: Boolean) {
             }
         } else idleSinceMs = -1L
         return Action.WRITE
+    }
+
+    companion object {
+        /** True when a mixer asked to reclaim has no open output and may open an AudioTrack. */
+        fun openForReclaim(asked: Boolean, outputOpen: Boolean, terminal: Boolean, aaudio: Boolean): Boolean =
+            asked && !outputOpen && !terminal && !aaudio
     }
 }

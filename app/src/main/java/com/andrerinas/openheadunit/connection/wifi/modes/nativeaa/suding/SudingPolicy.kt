@@ -27,6 +27,12 @@ object SudingPolicy {
     /** Ceiling of the gap after refused connects. */
     const val CONNECT_BACKOFF_CAP_MS = 30_000L
 
+    /**
+     * Consecutive failed connects on `/dev/socket/goc_rfcom` before the carrier invalidates the
+     * cached positive probe answer so another route can be chosen.
+     */
+    const val CARRIER_REFUSALS_BEFORE_INVALIDATE = 3
+
     enum class Action { ATTACH, WAIT, STOP }
 
     fun connects(outcome: ZjSocketPolicy.Outcome): Boolean = ZjSocketPolicy.connects(outcome)
@@ -59,13 +65,26 @@ object SudingPolicy {
         return last
     }
 
-    /** A positive answer holds for the process; a negative one until it is [NEGATIVE_MAX_AGE_MS] old. */
-    fun cachedAnswer(prior: ZjSocketPolicy.Verdict?, nowMs: Long): Boolean? =
-        ZjSocketPolicy.cachedAnswer(prior, nowMs)
+    /**
+     * A positive answer holds for the process; a negative one until it is [NEGATIVE_MAX_AGE_MS]
+     * old. A carrier-level permission denial holds as false for the process so re-probing
+     * `/dev/rf_serial` cannot re-latch a socket that SELinux refuses.
+     */
+    fun cachedAnswer(
+        prior: ZjSocketPolicy.Verdict?,
+        nowMs: Long,
+        carrierDenied: Boolean = false,
+    ): Boolean? = if (carrierDenied) false else ZjSocketPolicy.cachedAnswer(prior, nowMs)
 
-    /** Whether a fresh arming keeps [prior]; only a positive survives it. */
-    fun keptAtArming(prior: ZjSocketPolicy.Verdict?): Boolean =
-        ZjSocketPolicy.keptAtArming(prior)
+    /** Whether a fresh arming keeps [prior]; a positive verdict or carrier denial survives it. */
+    fun keptAtArming(
+        prior: ZjSocketPolicy.Verdict?,
+        carrierDenied: Boolean = false,
+    ): Boolean = carrierDenied || ZjSocketPolicy.keptAtArming(prior)
+
+    /** Whether repeated carrier connect failures should invalidate the cached positive probe. */
+    fun invalidatesProbeOnFailures(consecutiveFailures: Int): Boolean =
+        consecutiveFailures >= CARRIER_REFUSALS_BEFORE_INVALIDATE
 
     /**
      * The carrier's next step.

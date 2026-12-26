@@ -156,4 +156,45 @@ class SudingPolicyTest {
         assertTrue(SudingPolicy.cancellationEndsCarrier(stopped = true, carrierActive = true))
         assertTrue(SudingPolicy.cancellationEndsCarrier(stopped = false, carrierActive = false))
     }
+
+    @Test
+    fun `carrier connect failures invalidate cached probe once threshold is reached`() {
+        assertFalse(SudingPolicy.invalidatesProbeOnFailures(0))
+        assertFalse(SudingPolicy.invalidatesProbeOnFailures(1))
+        assertFalse(
+            SudingPolicy.invalidatesProbeOnFailures(
+                SudingPolicy.CARRIER_REFUSALS_BEFORE_INVALIDATE - 1
+            )
+        )
+        assertTrue(
+            SudingPolicy.invalidatesProbeOnFailures(SudingPolicy.CARRIER_REFUSALS_BEFORE_INVALIDATE)
+        )
+        assertTrue(
+            SudingPolicy.invalidatesProbeOnFailures(
+                SudingPolicy.CARRIER_REFUSALS_BEFORE_INVALIDATE + 1
+            )
+        )
+    }
+
+    @Test
+    fun `carrier denial holds cached answer false across armings while transient refusal expires`() {
+        val refused = ZjSocketPolicy.Verdict(connects = false, atMs = 1_000L)
+        assertEquals(false, SudingPolicy.cachedAnswer(refused, nowMs = 2_000L))
+        assertEquals(
+            null,
+            SudingPolicy.cachedAnswer(refused, nowMs = 1_000L + SudingPolicy.NEGATIVE_MAX_AGE_MS),
+        )
+        assertFalse(SudingPolicy.keptAtArming(refused))
+
+        val positive = ZjSocketPolicy.Verdict(connects = true, atMs = 1_000L)
+        assertEquals(
+            false,
+            SudingPolicy.cachedAnswer(
+                positive,
+                nowMs = 1_000L + SudingPolicy.NEGATIVE_MAX_AGE_MS,
+                carrierDenied = true,
+            ),
+        )
+        assertTrue(SudingPolicy.keptAtArming(refused, carrierDenied = true))
+    }
 }

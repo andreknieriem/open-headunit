@@ -22,12 +22,12 @@ object SudingProbe {
 
     @Volatile private var verdict: ZjSocketPolicy.Verdict? = null
     @Volatile private var connectedPath: String? = null
+    @Volatile private var carrierDenied: Boolean = false
 
     private fun exists(path: String): Boolean = try { File(path).exists() } catch (e: Exception) { false }
 
     private fun canAccessSocket(path: String): Boolean = try {
-        val file = File(path)
-        file.canRead() && file.canWrite()
+        File(path).canWrite()
     } catch (_: Exception) {
         false
     }
@@ -39,7 +39,7 @@ object SudingProbe {
         ) {
             return false
         }
-        return SudingPolicy.cachedAnswer(verdict, SystemClock.elapsedRealtime())
+        return SudingPolicy.cachedAnswer(verdict, SystemClock.elapsedRealtime(), carrierDenied)
     }
 
     /** The socket the carrier dials: the one that probed reachable, else the first present, else the first. */
@@ -47,8 +47,14 @@ object SudingProbe {
         ?: ExternalBtPolicy.SUDING_SOCKET_PATHS.firstOrNull { exists(it) }
         ?: ExternalBtPolicy.SUDING_SOCKET_PATHS.first()
 
-    /** Verifies `/dev/rf_serial` + socket accessibility without dialing `/dev/socket/goc_rfcom`. */
+    /** Verifies `/dev/rf_serial` + socket writability without dialing `/dev/socket/goc_rfcom`. */
     fun measure(): ZjSocketPolicy.Probe {
+        if (carrierDenied) {
+            val result = ZjSocketPolicy.Probe(path(), ZjSocketPolicy.Outcome.DENIED)
+            verdict = ZjSocketPolicy.Verdict(false, SystemClock.elapsedRealtime())
+            connectedPath = null
+            return result
+        }
         var detail: String? = null
         val result = SudingPolicy.probe(
             controlNodeExists = exists(ExternalBtPolicy.SUDING_CONTROL_NODE),
@@ -65,7 +71,7 @@ object SudingProbe {
             },
             canAccessSocket = { path ->
                 val accessible = canAccessSocket(path)
-                if (!accessible) detail = "socket not readable/writable"
+                if (!accessible) detail = "socket not writable"
                 accessible
             }
         )
@@ -77,12 +83,29 @@ object SudingProbe {
         return result
     }
 
-    /** A fresh arming keeps a positive answer and asks a negative one again. */
+    /**
+     * Invalidates a cached positive probe verdict after repeated failed connects in the carrier so
+     * subsequent bring-ups can fall back to another route.
+     */
+    fun noteCarrierConnectFailed(outcome: ZjSocketPolicy.Outcome) {
+        if (outcome == ZjSocketPolicy.Outcome.DENIED) carrierDenied = true
+        verdict = ZjSocketPolicy.Verdict(false, SystemClock.elapsedRealtime())
+        connectedPath = null
+        AppLog.w(
+            "NativeAA: [Suding] invalidated cached probe after repeated carrier connect " +
+                "failures ($outcome)"
+        )
+    }
+
+    /**
+     * A fresh arming keeps a positive answer (or carrier denial) and asks a transient failure
+     * again.
+     */
     fun beginArming() {
-        if (!SudingPolicy.keptAtArming(verdict)) forgetNegative()
+        if (!SudingPolicy.keptAtArming(verdict, carrierDenied)) forgetNegative()
     }
 
     fun forgetNegative() {
-        if (verdict?.connects == false) verdict = null
+        if (!carrierDenied && verdict?.connects == false) verdict = null
     }
 }

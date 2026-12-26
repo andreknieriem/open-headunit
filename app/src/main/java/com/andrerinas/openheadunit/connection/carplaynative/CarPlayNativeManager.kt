@@ -266,12 +266,15 @@ class CarPlayNativeManager(
         device = null
         videoSizeFlow.value = null
         phaseFlow.value = Phase.Idle
+        CarPlayStatusTracker.setLive(false)
     }
 
     /** [from] is the attempt the event belongs to; an event of an older attempt is dropped. Null means the current one. */
     private fun feed(event: Event, from: Long? = null) {
         val actions: List<Action>
         val current: Long
+        val nextPhase: Phase
+        val devLabel: String?
         synchronized(reducerLock) {
             if (from != null && from != attempt) return
             current = attempt
@@ -280,10 +283,17 @@ class CarPlayNativeManager(
             state = result.state
             actions = result.actions
             live = result.state.begun
+            nextPhase = result.state.phase
+            devLabel = device?.label?.takeIf { it.isNotBlank() } ?: "iPhone"
             // Set with the end itself, so no attach can reset the state before the session has closed.
-            if (!wasEnded && result.state.phase is Phase.Ended) closing = true
-            if (result.state.phase !is Phase.Ended) phaseFlow.value = result.state.phase
-            if (result.state.phase != Phase.Idle && result.state.phase !is Phase.Ended) ensureTickerLocked()
+            if (!wasEnded && nextPhase is Phase.Ended) closing = true
+            if (nextPhase !is Phase.Ended) phaseFlow.value = nextPhase
+            if (nextPhase != Phase.Idle && nextPhase !is Phase.Ended) ensureTickerLocked()
+        }
+        when (nextPhase) {
+            Phase.AirPlay, Phase.Streaming -> CarPlayStatusTracker.setLive(true, devLabel)
+            Phase.Idle, is Phase.Ended -> CarPlayStatusTracker.setLive(false)
+            else -> CarPlayStatusTracker.beginConnecting(devLabel)
         }
         for (action in actions) run(action, current)
     }

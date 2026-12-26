@@ -19,6 +19,7 @@ import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeManager
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeProduct
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeSession.Phase
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySigner
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayStatusTracker
 import com.andrerinas.openheadunit.connection.carplaynative.SignerException
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.AirPlayServer
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.AirPlayStorage
@@ -149,6 +150,7 @@ class CarPlayWirelessManager(
         if (until > holdUntilMs) holdUntilMs = until
         activeIap2Runner?.stop()
         activeIap2Runner = null
+        if (!isLive) CarPlayStatusTracker.clearConnecting()
         AppLog.i("CarPlayWireless: background probe deferred for ${durationMs}ms")
     }
 
@@ -162,23 +164,37 @@ class CarPlayWirelessManager(
         holdUntilMs = 0L
         targetPhoneMac = mac
         targetPhoneUntilMs = clock() + com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.CHOSEN_EXCLUSIVE_MS
+        val adapter = BluetoothAdapter.getDefaultAdapter()
+        val initialName = runCatching {
+            adapter?.bondedDevices.orEmpty().firstOrNull { it.address.equals(mac, ignoreCase = true) }?.name
+        }.getOrNull() ?: "iPhone"
+        CarPlayStatusTracker.beginConnecting(initialName)
         if (!running.get()) {
-            if (!start()) return false
+            if (!start()) {
+                CarPlayStatusTracker.clearConnecting()
+                return false
+            }
         } else {
             if (activeConfig.link == CarPlayWirelessLink.WIFI_DIRECT) ensureWifiDirectApReady()
             nudgeReconnect()
         }
-        val adapter = BluetoothAdapter.getDefaultAdapter() ?: return true
+        if (adapter == null) return true
         val bt = bluetooth ?: return true
         Thread({
             val dev = runCatching {
                 adapter.bondedDevices.orEmpty().firstOrNull { it.address.equals(mac, ignoreCase = true) }
             }.getOrNull()
             if (dev != null && running.get() && !isLive && !aaSessionLive() && !isDeferred()) {
+                val devName = runCatching { dev.name }.getOrNull() ?: "iPhone"
+                CarPlayStatusTracker.beginConnecting(devName)
                 AppLog.i("CarPlayWireless: explicit BT iAP2 dial to ${dev.name ?: dev.address}")
                 if (bt.connectTo(dev)) {
                     recordKnownPhone(appContext, dev.address)
+                } else if (activeIap2Runner == null && !isLive) {
+                    CarPlayStatusTracker.clearConnecting()
                 }
+            } else if (!isLive && activeIap2Runner == null) {
+                CarPlayStatusTracker.clearConnecting()
             }
         }, "carplay-bt-explicit").apply { isDaemon = true; start() }
         return true
@@ -273,6 +289,7 @@ class CarPlayWirelessManager(
             } else {
                 AppLog.w("CarPlayWireless: no Bluetooth adapter available; mDNS/AirPlay only")
             }
+            CarPlayStatusTracker.setListening(true)
             true
         } catch (e: Exception) {
             AppLog.e("CarPlayWireless: start failed (${e.javaClass.simpleName}: ${e.message})", e)
@@ -316,6 +333,7 @@ class CarPlayWirelessManager(
             endsFlow.value = endsFlow.value + 1
             mdns?.resetDiscovery()
         }
+        CarPlayStatusTracker.setLive(false)
         if (reason == CarPlayNativeManager.USER_EXIT) {
             // Fully disconnect on user exit: close AirPlay, Bluetooth iAP2, mDNS, and the P2P AP
             // so the iPhone does not auto-reconnect 2 seconds later and can rejoin normal Wi-Fi.
@@ -329,6 +347,7 @@ class CarPlayWirelessManager(
         generation.incrementAndGet()
         running.set(false)
         stopSession("wireless manager stopped")
+        CarPlayStatusTracker.clear()
         activeIap2Runner?.stop()
         activeIap2Runner = null
         runCatching { bluetooth?.close() }
@@ -369,6 +388,7 @@ class CarPlayWirelessManager(
             return
         }
         recordKnownPhone(appContext, device.address)
+        CarPlayStatusTracker.beginConnecting(runCatching { device.name }.getOrNull() ?: "iPhone")
         val config = activeConfig
         // Native AA can rebuild the shared group on another band: read it again so the channel is current.
         if (config.link == CarPlayWirelessLink.WIFI_DIRECT) refreshExistingP2pGroup()
@@ -414,6 +434,10 @@ class CarPlayWirelessManager(
                 audio.open()
                 isLive = true
                 phaseFlow.value = Phase.AirPlay
+                CarPlayStatusTracker.setLive(
+                    true,
+                    CarPlayStatusTracker.state.value.deviceName ?: "iPhone",
+                )
             }
             return true
         }

@@ -6,6 +6,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.View
+import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import com.andrerinas.openheadunit.main.ExitActionPolicy
@@ -54,6 +56,15 @@ class CarPlayNativeActivity : CarPlayScreenActivity() {
             }
             finish()
         }
+        findViewById<View>(R.id.edge_back_button)?.setOnClickListener {
+            AppLog.i("CarPlayNativeActivity: edge back button tapped")
+            if (usingWireless) {
+                wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
+            } else {
+                wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
+            }
+            finish()
+        }
         val wired = wiredManager
         val wireless = wirelessManager
         usingWireless = wired?.isLive != true && wireless?.isLive == true
@@ -71,7 +82,15 @@ class CarPlayNativeActivity : CarPlayScreenActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                showExitDialog()
+                // CarPlay Back → stop the session and return to home.
+                // Unlike Android Auto (which shows an exit dialog with multiple options),
+                // CarPlay gets a single action: disconnect and go back.
+                if (usingWireless) {
+                    wirelessManager?.stopSession(CarPlayNativeManager.USER_EXIT)
+                } else {
+                    wiredManager?.stop(CarPlayNativeManager.USER_EXIT)
+                }
+                finish()
             }
         })
         setTouchListener { onTouch(it) }

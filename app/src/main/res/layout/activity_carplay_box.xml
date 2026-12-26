@@ -5,6 +5,8 @@
     android:layout_height="match_parent"
     android:background="@android:color/black">
 
+    <include layout="@layout/edge_back_button" />
+
     <com.andrerinas.openheadunit.view.ProjectionView
         android:id="@+id/carplay_box_view"
         android:layout_width="match_parent"

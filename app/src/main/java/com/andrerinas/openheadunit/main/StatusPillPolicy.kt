@@ -23,7 +23,7 @@ object StatusPillPolicy {
     }
 
     /** Why a step the tracker holds is kept off screen. The order is the log's precedence. */
-    enum class Withheld { SESSION_LIVE, PHONE_LEFT, HOME_TELLS_IT, OVERLAY }
+    enum class Withheld { SESSION_LIVE, OTHER_PROTOCOL, PHONE_LEFT, HOME_TELLS_IT, OVERLAY }
 
     /**
      * Steps where the stack listens and nothing is on its way. Attaching any USB device reports
@@ -44,6 +44,7 @@ object StatusPillPolicy {
      * @param overlayOwnsScreen the full-screen auto-connect overlay took the screen from the pill.
      * @param phoneLeftQuiet the phone ended the session itself moments ago.
      * @param homeTellsIt the home's main button names the step already.
+     * @param otherProtocolBusy the other protocol is connecting or live.
      */
     fun withheld(
         stage: ConnectionStage?,
@@ -51,9 +52,11 @@ object StatusPillPolicy {
         overlayOwnsScreen: Boolean,
         phoneLeftQuiet: Boolean,
         homeTellsIt: Boolean,
+        otherProtocolBusy: Boolean = false,
     ): Withheld? = when {
         stage == null -> null
         sessionLive -> Withheld.SESSION_LIVE
+        otherProtocolBusy -> Withheld.OTHER_PROTOCOL
         phoneLeftQuiet -> Withheld.PHONE_LEFT
         homeTellsIt -> Withheld.HOME_TELLS_IT
         overlayOwnsScreen -> Withheld.OVERLAY

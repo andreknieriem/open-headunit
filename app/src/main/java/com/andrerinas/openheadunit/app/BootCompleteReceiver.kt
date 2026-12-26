@@ -3,6 +3,7 @@ package com.andrerinas.openheadunit.app
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.utils.AppLog
@@ -111,6 +112,11 @@ class BootCompleteReceiver : BroadcastReceiver() {
     companion object {
         const val EXTRA_BOOT_START = "com.andrerinas.openheadunit.EXTRA_BOOT_START"
         private val strikeTakenThisProcess = AtomicBoolean(false)
+
+        @VisibleForTesting
+        internal fun resetForTest() {
+            strikeTakenThisProcess.set(false)
+        }
 
         private val BOOT_ACTIONS = setOf(
             // Standard Android boot

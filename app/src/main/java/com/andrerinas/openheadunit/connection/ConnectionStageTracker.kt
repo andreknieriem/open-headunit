@@ -24,7 +24,29 @@ object ConnectionStageTracker {
 
     /** A step of the attempt already running. Ignored if it would rewind the display. */
     fun report(candidate: ConnectionStage) {
-        if (ConnectionStagePolicy.shouldApply(_stage.value, candidate)) _stage.value = candidate
+        val shown = shownFor(candidate)
+        if (ConnectionStagePolicy.shouldApply(_stage.value, shown)) _stage.value = shown
+    }
+
+    /**
+     * The arm will listen without waking the phone, so its network steps show as armed until a
+     * step at or above WAKING_PHONE arrives. Set both ways on every arm; [clear] lifts it.
+     */
+    @Volatile
+    var wakeHeld = false
+        private set
+
+    fun holdWake(held: Boolean) {
+        wakeHeld = held
+    }
+
+    private fun shownFor(candidate: ConnectionStage): ConnectionStage {
+        if (!wakeHeld) return candidate
+        if (ConnectionStagePolicy.liftsWakeHold(candidate)) {
+            wakeHeld = false
+            return candidate
+        }
+        return ConnectionStagePolicy.whileWakeHeld(candidate)
     }
 
     /** A genuine restart: the floor drops so [opening] shows even though it ranks lower. The
@@ -33,7 +55,7 @@ object ConnectionStageTracker {
         // A fresh arming is somebody asking for a connection, so the hold from the phone's own
         // exit is no longer about anything.
         phoneLeftAtMs = 0L
-        _stage.value = opening
+        _stage.value = shownFor(opening)
     }
 
     /** The unit could not bring its own network up and will not try again by itself. */
@@ -104,6 +126,7 @@ object ConnectionStageTracker {
     /** The stack is down. */
     fun clear() {
         phoneLeftAtMs = 0L
+        wakeHeld = false
         _stage.value = null
         _network.value = null
     }

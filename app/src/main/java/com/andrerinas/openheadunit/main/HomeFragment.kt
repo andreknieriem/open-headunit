@@ -45,6 +45,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.WakePlanPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ExternalBtTransportPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaHandshakeManager
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.AutomaticWakePolicy
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapProjectionActivity
@@ -422,8 +423,11 @@ class HomeFragment : Fragment() {
         return appSettings.autoConnectPriorityOrder.firstNotNullOfOrNull { methodId ->
             when (methodId) {
                 Settings.AUTO_CONNECT_LAST_SESSION ->
+                    // Last-session reconnect has no Self Mode branch; the Self Mode auto-start method owns that.
                     if (appSettings.autoConnectLastSession && !hasAttemptedAutoConnect) {
-                        HomeUiHelper.lastConnection(appSettings)?.takeUnless { it == HomePrimaryPolicy.Connection.USB && usbRefused }
+                        HomeUiHelper.lastConnection(appSettings)?.takeUnless {
+                            it == HomePrimaryPolicy.Connection.SELF || (it == HomePrimaryPolicy.Connection.USB && usbRefused)
+                        }
                     } else null
                 Settings.AUTO_CONNECT_SELF_MODE ->
                     if (appSettings.autoStartSelfMode && !hasAutoStarted) HomePrimaryPolicy.Connection.SELF else null
@@ -2770,6 +2774,10 @@ class HomeFragment : Fragment() {
             )
         ) {
             AppLog.i("HomeFragment: driver selection skipped, wireless is not a chosen connection mode")
+            return false
+        }
+        if (!AutomaticWakePolicy.asksDriverAtStartup(appSettings.nativeDriverSelectionMode, appSettings.lastConnectionType)) {
+            AppLog.i("HomeFragment: driver check skipped, the last session was ${appSettings.lastConnectionType}")
             return false
         }
         val adapter = BluetoothHelper.getBluetoothAdapter(requireContext())

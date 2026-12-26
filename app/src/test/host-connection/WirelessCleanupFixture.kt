@@ -118,7 +118,7 @@ class Service {
     var isDestroying=false; var userExitedAA=false; var userExitCooldownUntil=0L
     val USER_EXIT_COOLDOWN_MS=5000L
     val usbLauncherManager=UnitManager(); val nightModeManager: UnitManager?=UnitManager(); val carKeysManager=UnitManager()
-    var autoResumePlaybackJob: Job?=null; var mediaMetadataDecodeJob: Job?=null
+    var autoResumePlaybackJob: Job?=null; var carModeEnableJob: Job?=null; var mediaMetadataDecodeJob: Job?=null
     var lastAaMediaMetadata: Any?=null; var lastAaPlaybackPositionMs=0L; var lastAaPlaybackIsPlaying: Boolean?=null; var lastAaPlaybackPaused=false
     var cachedAaAlbumArtBitmap: Any?=null
     val reconnectPlayback=ReconnectPlayback(); val mediaNotification=MediaNotification()
@@ -268,6 +268,19 @@ fun main() {
         check(userExitedAA==!rearmed)
         serviceScope.cancel()
     }
+    // A pending deferred Car Mode enable job must be cancelled immediately when the session ends.
+    Service().apply {
+        val pendingCarMode = serviceScope.launch { CompletableDeferred<Unit>().await() }
+        main.drain()
+        check(pendingCarMode.isActive)
+        carModeEnableJob = pendingCarMode
+        val ended = commManager.connectionState.value as CommManager.ConnectionState.Disconnected
+        notifyEnd(ended); commManager.gate.complete(Unit); main.drain()
+        check(pendingCarMode.isCancelled && carModeEnableJob == null) {
+            "onDisconnected left carModeEnableJob running"
+        }
+        serviceScope.cancel()
+    }
     println("PASS actual disconnect callback: stale policy vs session resources, rearm across await, separate terminal and captured Stop waiter")
-    println("PASS actual disconnect callback: Connecting attempt older than Self arm, superseded resource release, Bluetooth stand-down ownership")
+    println("PASS actual disconnect callback: Connecting attempt older than Self arm, superseded resource release, Bluetooth stand-down ownership, carModeEnableJob cancel")
 }

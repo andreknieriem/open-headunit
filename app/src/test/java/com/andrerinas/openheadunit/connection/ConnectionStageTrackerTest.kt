@@ -130,7 +130,7 @@ class ConnectionStageTrackerTest {
             if (stage in ended) {
                 val home = com.andrerinas.openheadunit.main.HomePrimaryPolicy
                 val result = home.decide(com.andrerinas.openheadunit.main.HomePrimaryPolicy.Input(
-                    chosen = setOf(com.andrerinas.openheadunit.main.HomePrimaryPolicy.Connection.WIFI),
+                    chosen = setOf(com.andrerinas.openheadunit.main.HomePrimaryPolicy.Connection.ANDROID_AUTO),
                     lastConnection = null, usbPhoneDetected = false, sessionActive = false,
                     reconnectTarget = null, wifiScanning = false, stage = ConnectionStageTracker.stage.value))
                 assertEquals(com.andrerinas.openheadunit.main.HomePrimaryPolicy.Status.WAITING, result.status)

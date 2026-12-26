@@ -314,4 +314,70 @@ class PlaybackFocusPolicyTest {
         assertFalse(notifyLoss(isLoopbackSession = true))
         assertFalse(notifyLoss(heldFocus = false))
     }
+
+    // --- transient suspension and packet drop gating ---
+
+    @Test
+    fun `transient loss suspends only dynamic held focus not caused by our own protocol request`() {
+        assertTrue(
+            PlaybackFocusPolicy.shouldSuspendForTransientLoss(
+                staticAudioFocus = false,
+                holdingPlaybackFocus = true,
+                causedByOwnProtocolRequest = false,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldSuspendForTransientLoss(
+                staticAudioFocus = true,
+                holdingPlaybackFocus = true,
+                causedByOwnProtocolRequest = false,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldSuspendForTransientLoss(
+                staticAudioFocus = false,
+                holdingPlaybackFocus = false,
+                causedByOwnProtocolRequest = false,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldSuspendForTransientLoss(
+                staticAudioFocus = false,
+                holdingPlaybackFocus = true,
+                causedByOwnProtocolRequest = true,
+            )
+        )
+    }
+
+    @Test
+    fun `only dynamic media packets are dropped while transiently suspended`() {
+        assertTrue(
+            PlaybackFocusPolicy.shouldDropPacketWhileSuspended(
+                isMediaChannel = true,
+                staticAudioFocus = false,
+                transientlySuspended = true,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldDropPacketWhileSuspended(
+                isMediaChannel = false,
+                staticAudioFocus = false,
+                transientlySuspended = true,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldDropPacketWhileSuspended(
+                isMediaChannel = true,
+                staticAudioFocus = true,
+                transientlySuspended = true,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldDropPacketWhileSuspended(
+                isMediaChannel = true,
+                staticAudioFocus = false,
+                transientlySuspended = false,
+            )
+        )
+    }
 }

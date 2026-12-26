@@ -126,11 +126,49 @@ class PlaybackFocusLeaseTest {
         assertTrue(lease.isHeldForTransientResume(4_999L))
         assertFalse(lease.isHeldForTransientResume(5_000L))
 
-        // New media start clears the grace hold early and keeps rendering enabled.
-        assertTrue(lease.suspendTransient())
+        // New media start clears the grace hold early and keeps rendering enabled,
+        // while a non-media prompt does NOT clear the grace hold.
+        assertTrue(lease.suspendTransient(nowMs = 5_500L))
         assertTrue(lease.resumeTransient(nowMs = 6_000L, holdMs = 4_000L))
-        assertNull(lease.activity(4, owner, 6_500L, forceAcquire = false))
+        assertNull(lease.activity(5, owner, 6_200L, forceAcquire = false, isMediaChannel = false))
+        assertTrue(lease.isHeldForTransientResume(6_200L))
+        assertNull(lease.activity(4, owner, 6_500L, forceAcquire = false, isMediaChannel = true))
         assertFalse(lease.isHeldForTransientResume(6_500L))
         assertTrue(lease.canRender(6_500L))
+    }
+
+    @Test fun `suspended recovery probe ends suspension only when granted and tracks retry timeout`() {
+        val lease = lease()
+        assertTrue(lease.complete(lease.activity(4, 0)!!))
+        assertTrue(lease.suspendTransient(nowMs = 1_000L))
+
+        // Non-media channels still render during suspension; media is blocked.
+        assertFalse(lease.canRender(1_000L, isMediaChannel = true))
+        assertTrue(lease.canRender(1_000L, isMediaChannel = false))
+
+        // Retry probe timer fires only once TRANSIENT_SUSPEND_RETRY_MS elapses.
+        assertFalse(lease.shouldProbeSuspended(1_000L + PlaybackFocusPolicy.TRANSIENT_SUSPEND_RETRY_MS - 1))
+        assertTrue(lease.shouldProbeSuspended(1_000L + PlaybackFocusPolicy.TRANSIENT_SUSPEND_RETRY_MS))
+
+        // Denied recovery probe keeps suspension active and resets the retry timer.
+        val deniedProbe = lease.activity(
+            4, owner, 16_000L, forceAcquire = true, isMediaChannel = true, recoverSuspended = true
+        )
+        assertNotNull(deniedProbe)
+        assertFalse(lease.shouldProbeSuspended(16_000L))
+        assertTrue(lease.complete(deniedProbe!!, granted = false))
+        assertTrue(lease.isTransientlySuspended())
+        assertFalse(lease.canRender(16_001L, isMediaChannel = true))
+        assertFalse(lease.shouldProbeSuspended(16_000L + PlaybackFocusPolicy.TRANSIENT_SUSPEND_RETRY_MS - 1))
+        assertTrue(lease.shouldProbeSuspended(16_000L + PlaybackFocusPolicy.TRANSIENT_SUSPEND_RETRY_MS))
+
+        // Granted recovery probe clears suspension and re-enables media rendering.
+        val grantedProbe = lease.activity(
+            4, owner, 31_000L, forceAcquire = true, isMediaChannel = true, recoverSuspended = true
+        )
+        assertNotNull(grantedProbe)
+        assertTrue(lease.complete(grantedProbe!!, granted = true))
+        assertFalse(lease.isTransientlySuspended())
+        assertTrue(lease.canRender(31_001L, isMediaChannel = true))
     }
 }

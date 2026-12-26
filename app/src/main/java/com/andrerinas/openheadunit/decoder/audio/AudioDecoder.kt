@@ -27,6 +27,7 @@ class AudioDecoder {
         val registered: (Int, Any) -> Unit = { _, _ -> },
         val retired: (Int, Any) -> Unit = { _, _ -> },
         val canRender: () -> Boolean = { true },
+        val canRenderChannel: ((Int) -> Boolean)? = null,
         val onSessionClosed: () -> Unit = {}
     )
     class PlaybackSession internal constructor(internal val callbacks: PlaybackCallbacks) {
@@ -131,9 +132,19 @@ class AudioDecoder {
         tracks.forEach { it.pauseForIdle(retainPresentation = true) }
     }
 
-    /** Discard buffered PCM on all channels across a transient focus interruption (e.g. phone call). */
-    internal fun discardBufferedPcm(session: PlaybackSession = activeSession) {
-        val tracks = synchronized(this) { if (accepts(session)) audioTracks.values.toList() else emptyList() }
+    /**
+     * Discard buffered PCM on [channel] (or all channels when null) across a transient focus
+     * interruption (e.g. phone call).
+     */
+    internal fun discardBufferedPcm(
+        session: PlaybackSession = activeSession,
+        channel: Int? = null,
+    ) {
+        val tracks = synchronized(this) {
+            if (!accepts(session)) emptyList()
+            else if (channel != null) listOfNotNull(audioTracks[channel])
+            else audioTracks.values.toList()
+        }
         tracks.forEach { it.discardBuffered() }
     }
 
@@ -199,9 +210,13 @@ class AudioDecoder {
                 AppLog.i("AudioDecoder: Created shared AudioMixer on channel $channel")
             }
             // Independent instances preserve per-stream routing when static focus is off.
+            val isMediaChannel = channel == com.andrerinas.openheadunit.aap.protocol.Channel.ID_AUD
             sinkMixer = if (staticAudioFocus) checkNotNull(mixer) else {
                 AudioMixer(stream, attachHwDspEqualizer, audioLatencyMultiplier, preferAAudio,
-                    canRender = callbacks.canRender,
+                    canRender = {
+                        callbacks.canRender() ||
+                            (!isMediaChannel && callbacks.canRenderChannel?.invoke(channel) == true)
+                    },
                     onRecoveryActivity = { callbacks.activity(channel, owner) }, matchingMode = matchingMode,
                     carUsage = carUsage).also { it.start() }
             }

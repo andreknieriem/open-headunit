@@ -29,6 +29,27 @@ object NativeGroupKeepPolicy {
         }
     }
 
+    enum class StartAction { ADOPT, CREATE_DIRECTLY, REMOVE_AND_CREATE }
+
+    /**
+     * What a Native AA bring-up does once `requestGroupInfo` has answered.
+     *
+     * A surviving group that already matches is read as-is. When no group exists at all, calling
+     * `removeGroup()` only provokes a BUSY failure and an unnecessary 500 ms post-teardown wait
+     * before `createGroup()` is even asked; going straight to create removes both from cold start.
+     * Any non-matching surviving group is removed first so the supplicant tears it down cleanly.
+     */
+    fun startAction(
+        groupExists: Boolean,
+        sameIdentity: Boolean,
+        matchesSetting: Boolean,
+        purgeRequired: Boolean,
+    ): StartAction = when {
+        !groupExists -> StartAction.CREATE_DIRECTLY
+        sameIdentity && matchesSetting && !purgeRequired -> StartAction.ADOPT
+        else -> StartAction.REMOVE_AND_CREATE
+    }
+
     private fun channelMatches(fiveGhzChannel: Int, frequencyMhz: Int): Boolean =
         fiveGhzChannel == 0 || frequencyMhz == 5000 + 5 * fiveGhzChannel
 }

@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.wifi.direct
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -64,5 +65,71 @@ class NativeGroupKeepPolicyTest {
         assertFalse(NativeGroupKeepPolicy.matchesSetting(P2pBandPreference.AUTO, 149, 5180))
         assertFalse(NativeGroupKeepPolicy.matchesSetting(P2pBandPreference.FORCE_5GHZ, 36, 5240))
         assertTrue(NativeGroupKeepPolicy.matchesSetting(P2pBandPreference.FORCE_5GHZ, 36, 5180))
+    }
+
+    @Test
+    fun `cold start with no existing group creates directly without teardown`() {
+        assertEquals(
+            NativeGroupKeepPolicy.StartAction.CREATE_DIRECTLY,
+            NativeGroupKeepPolicy.startAction(
+                groupExists = false,
+                sameIdentity = false,
+                matchesSetting = true,
+                purgeRequired = false,
+            ),
+        )
+        assertEquals(
+            NativeGroupKeepPolicy.StartAction.CREATE_DIRECTLY,
+            NativeGroupKeepPolicy.startAction(
+                groupExists = false,
+                sameIdentity = false,
+                matchesSetting = false,
+                purgeRequired = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `matching surviving group is adopted without recreate`() {
+        assertEquals(
+            NativeGroupKeepPolicy.StartAction.ADOPT,
+            NativeGroupKeepPolicy.startAction(
+                groupExists = true,
+                sameIdentity = true,
+                matchesSetting = true,
+                purgeRequired = false,
+            ),
+        )
+    }
+
+    @Test
+    fun `non-matching or rotating surviving group is removed before recreate`() {
+        assertEquals(
+            NativeGroupKeepPolicy.StartAction.REMOVE_AND_CREATE,
+            NativeGroupKeepPolicy.startAction(
+                groupExists = true,
+                sameIdentity = false,
+                matchesSetting = true,
+                purgeRequired = false,
+            ),
+        )
+        assertEquals(
+            NativeGroupKeepPolicy.StartAction.REMOVE_AND_CREATE,
+            NativeGroupKeepPolicy.startAction(
+                groupExists = true,
+                sameIdentity = true,
+                matchesSetting = false,
+                purgeRequired = false,
+            ),
+        )
+        assertEquals(
+            NativeGroupKeepPolicy.StartAction.REMOVE_AND_CREATE,
+            NativeGroupKeepPolicy.startAction(
+                groupExists = true,
+                sameIdentity = true,
+                matchesSetting = true,
+                purgeRequired = true,
+            ),
+        )
     }
 }

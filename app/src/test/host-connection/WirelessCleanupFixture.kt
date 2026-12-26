@@ -268,6 +268,19 @@ fun main() {
         check(userExitedAA==!rearmed)
         serviceScope.cancel()
     }
+    // A pending deferred Car Mode enable job must be cancelled immediately when the session ends.
+    Service().apply {
+        val pendingCarMode = serviceScope.launch { CompletableDeferred<Unit>().await() }
+        main.drain()
+        check(pendingCarMode.isActive)
+        carModeEnableJob = pendingCarMode
+        val ended = commManager.connectionState.value as CommManager.ConnectionState.Disconnected
+        notifyEnd(ended); commManager.gate.complete(Unit); main.drain()
+        check(pendingCarMode.isCancelled && carModeEnableJob == null) {
+            "onDisconnected left carModeEnableJob running"
+        }
+        serviceScope.cancel()
+    }
     println("PASS actual disconnect callback: stale policy vs session resources, rearm across await, separate terminal and captured Stop waiter")
-    println("PASS actual disconnect callback: Connecting attempt older than Self arm, superseded resource release, Bluetooth stand-down ownership")
+    println("PASS actual disconnect callback: Connecting attempt older than Self arm, superseded resource release, Bluetooth stand-down ownership, carModeEnableJob cancel")
 }

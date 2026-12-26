@@ -32,6 +32,7 @@ error and must be updated together with its fixture. These tools complement JVM 
 The wireless cleanup suite extracts the complete service disconnect callback. It checks
 late notifications, rearm during teardown, session-resource release and Exit waiter ownership
 with a queued Main dispatcher; platform services are recording doubles.
+It also extracts the Save restart and moves its delays in virtual time.
 
 The HCT owner suite also checks selection before its IO runner starts, same-channel
 reuse, callback replacement and stale-client cleanup. The native carrier is a recording

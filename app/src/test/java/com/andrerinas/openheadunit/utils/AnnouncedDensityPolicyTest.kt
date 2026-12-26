@@ -512,4 +512,26 @@ class AnnouncedDensityPolicyTest {
         assertTrue("cases $cases", cases > 1000)
         assertTrue("unmatched $unmatched", unmatched.size <= 4)
     }
+
+    @Test
+    fun `a forced setting the system ignores previews the window orientation`() {
+        for (o in listOf(Settings.ScreenOrientation.LANDSCAPE, Settings.ScreenOrientation.PORTRAIT_REVERSE)) {
+            assertTrue(o.name, AnnouncedDensityPolicy.previewPortrait(o, 36, 700, multiWindow = false, windowPortrait = true))
+            assertFalse(o.name, AnnouncedDensityPolicy.previewPortrait(o, 36, 700, multiWindow = false, windowPortrait = false))
+            assertTrue(o.name, AnnouncedDensityPolicy.previewPortrait(o, 35, 400, multiWindow = true, windowPortrait = true))
+            assertFalse(o.name, AnnouncedDensityPolicy.previewPortrait(o, 35, 400, multiWindow = true, windowPortrait = false))
+        }
+    }
+
+    @Test
+    fun `every other case previews as the setting says`() {
+        for (o in Settings.ScreenOrientation.values()) {
+            val expected = AnnouncedDensityPolicy.projectsPortrait(o)
+            assertEquals(o.name, expected, AnnouncedDensityPolicy.previewPortrait(o, 35, 700, multiWindow = false, windowPortrait = !expected))
+            assertEquals(o.name, expected, AnnouncedDensityPolicy.previewPortrait(o, 36, 599, multiWindow = false, windowPortrait = !expected))
+        }
+        for (o in listOf(Settings.ScreenOrientation.AUTO, Settings.ScreenOrientation.SYSTEM)) {
+            assertFalse(o.name, AnnouncedDensityPolicy.previewPortrait(o, 36, 700, multiWindow = false, windowPortrait = true))
+        }
+    }
 }

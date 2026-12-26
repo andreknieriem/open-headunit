@@ -11,6 +11,7 @@ import com.andrerinas.openheadunit.connection.ConnectionStage
 import com.andrerinas.openheadunit.connection.ConnectionStageTracker
 import com.andrerinas.openheadunit.connection.HeldServerSocket
 import com.andrerinas.openheadunit.connection.SameEndpointConnectPolicy
+import com.andrerinas.openheadunit.connection.SettingsRestartRecovery
 import com.andrerinas.openheadunit.connection.UnresponsivePeerPolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.P2pTeardownTracker
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiDirectManager
@@ -203,6 +204,7 @@ class WifiLauncherSharedServices(val service: AapService) {
         // reason is the one thing a submitted log cannot be read for.
         if (commManager.isBusy) {
             AppLog.i("AapService: Discovery not started — a connection is live or being set up")
+            replayAfterServerRedial(commManager.serverRedialRemainingMs, oneShot)
             return
         }
         if (wirelessServer == null && !oneShot)
@@ -293,6 +295,8 @@ class WifiLauncherSharedServices(val service: AapService) {
                             delay(delayMs)
                             if (wirelessServer == null) {
                                 AppLog.i("AapService: Discovery loop ends — the wireless server is gone")
+                            } else if (service.wifiLauncherManager.active?.hasLocalDiscovery() != true) {
+                                AppLog.i("WifiLauncherSharedServices: Discovery loop ends, the mode no longer runs discovery")
                             } else if (commManager.isBusy) {
                                 AppLog.i("AapService: Discovery loop ends — a connection is live or being set up")
                             } else {
@@ -308,6 +312,19 @@ class WifiLauncherSharedServices(val service: AapService) {
         // disconnect, and the scan button - were asking for a single sweep and getting the
         // self-rescheduling loop instead.
         localDiscovery?.startScan(oneShot)
+    }
+
+    /** The server wait ends with no event: a call it refused comes back after the dial, unless stopped. */
+    private fun replayAfterServerRedial(waitMs: Long, oneShot: Boolean) {
+        val server = wirelessServer
+        if (waitMs <= 0L || server == null) return
+        service.serviceScope.launch {
+            delay(waitMs + SettingsRestartRecovery.REDIAL_HEAD_START_MS)
+            // Native keeps the Auto server, so the server alone does not say the mode still sweeps.
+            if (wirelessServer === server && service.wifiLauncherManager.active?.hasLocalDiscovery() == true) {
+                startLocalDiscovery(oneShot)
+            }
+        }
     }
 
     private fun stopLocalDiscovery() {

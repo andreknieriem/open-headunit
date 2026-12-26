@@ -11,6 +11,11 @@ internal object SettingsRestartRecovery {
     // also bounds Nearby's peer preference and Save's fallback timer. Native releases its
     // wake hold earlier, after the old transport retires, so the first retry need not wait.
     const val WINDOW_MS = 30_000L
+    // A head unit server dialled while it still ends the old session answers nothing and then
+    // takes no connection; the phone took up to about 2 s to end it.
+    const val SERVER_REDIAL_WAIT_MS = 3_000L
+    // A refused sweep returns this long after the wait, so the dial claims the server first.
+    const val REDIAL_HEAD_START_MS = 500L
 
     /** The Save an ended attempt hands on: kept until SSL, never after a user exit. */
     fun <T : Any> ownerAtEnd(isUserExit: Boolean, reachedSsl: Boolean, explicit: T?, attempt: T?): T? =

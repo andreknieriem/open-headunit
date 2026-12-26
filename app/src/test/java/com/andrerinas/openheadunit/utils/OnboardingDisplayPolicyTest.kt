@@ -5,6 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.andrerinas.openheadunit.utils.OnboardingDisplayPolicy.OrientationChoice
+import com.andrerinas.openheadunit.utils.Settings.ScreenOrientation
 
 class OnboardingDisplayPolicyTest {
 
@@ -110,5 +112,51 @@ class OnboardingDisplayPolicyTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun `a fresh install preselects landscape or portrait from the configuration`() {
+        for (stored in ScreenOrientation.values()) {
+            assertEquals(OrientationChoice.LANDSCAPE, OnboardingDisplayPolicy.initialOrientation(false, stored, false))
+            assertEquals(OrientationChoice.PORTRAIT, OnboardingDisplayPolicy.initialOrientation(false, stored, true))
+        }
+    }
+
+    @Test
+    fun `an upgrader preselects the choice that matches the stored setting`() {
+        val expected = mapOf(
+            ScreenOrientation.SYSTEM to OrientationChoice.SYSTEM,
+            ScreenOrientation.AUTO to OrientationChoice.SYSTEM,
+            ScreenOrientation.LANDSCAPE to OrientationChoice.LANDSCAPE,
+            ScreenOrientation.LANDSCAPE_REVERSE to OrientationChoice.LANDSCAPE,
+            ScreenOrientation.PORTRAIT to OrientationChoice.PORTRAIT,
+            ScreenOrientation.PORTRAIT_REVERSE to OrientationChoice.PORTRAIT,
+        )
+        for ((stored, choice) in expected) {
+            assertEquals(stored.name, choice, OnboardingDisplayPolicy.initialOrientation(true, stored, false))
+            assertEquals(stored.name, choice, OnboardingDisplayPolicy.initialOrientation(true, stored, true))
+        }
+    }
+
+    @Test
+    fun `a fresh install writes the plain setting for the choice`() {
+        assertEquals(ScreenOrientation.SYSTEM, OnboardingDisplayPolicy.orientationToStore(OrientationChoice.SYSTEM, false, ScreenOrientation.LANDSCAPE))
+        assertEquals(ScreenOrientation.LANDSCAPE, OnboardingDisplayPolicy.orientationToStore(OrientationChoice.LANDSCAPE, false, ScreenOrientation.AUTO))
+        assertEquals(ScreenOrientation.PORTRAIT, OnboardingDisplayPolicy.orientationToStore(OrientationChoice.PORTRAIT, false, ScreenOrientation.PORTRAIT_REVERSE))
+    }
+
+    @Test
+    fun `an upgrader keeps a stored setting that already matches the choice`() {
+        for (stored in listOf(ScreenOrientation.SYSTEM, ScreenOrientation.AUTO, ScreenOrientation.LANDSCAPE_REVERSE, ScreenOrientation.PORTRAIT_REVERSE)) {
+            val choice = OnboardingDisplayPolicy.initialOrientation(true, stored, false)
+            assertEquals(stored, OnboardingDisplayPolicy.orientationToStore(choice, true, stored))
+        }
+    }
+
+    @Test
+    fun `an upgrader who changes the choice gets the plain setting`() {
+        assertEquals(ScreenOrientation.PORTRAIT, OnboardingDisplayPolicy.orientationToStore(OrientationChoice.PORTRAIT, true, ScreenOrientation.AUTO))
+        assertEquals(ScreenOrientation.SYSTEM, OnboardingDisplayPolicy.orientationToStore(OrientationChoice.SYSTEM, true, ScreenOrientation.LANDSCAPE_REVERSE))
+        assertEquals(ScreenOrientation.LANDSCAPE, OnboardingDisplayPolicy.orientationToStore(OrientationChoice.LANDSCAPE, true, ScreenOrientation.SYSTEM))
     }
 }

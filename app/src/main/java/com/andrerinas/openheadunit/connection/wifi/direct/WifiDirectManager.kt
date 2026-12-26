@@ -1180,15 +1180,17 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
             }
 
             groupInfoRetries = 0
-            // Cancel any pending 1 s null-group retry posted before the group became readable:
-            // once a real group arrives (e.g. via the CONNECTED broadcast), letting that stale
-            // timer fire would re-run onGroupInfoAvailable and emit duplicate credentials.
-            groupInfoEpoch++
             // A group arrived, so nothing of ours is left half-created for the framework to hold.
             acceptedCreateWithoutGroupSinceMs = 0L
             wedgeCancelSpentForStampMs = 0L
             stuckCreateCancels = 0
             val ssid = group.networkName
+            if (!ssid.isNullOrEmpty()) {
+                // Cancel any pending 1 s null-group retry posted before the group became readable:
+                // once a named group arrives (e.g. via the CONNECTED broadcast), letting that stale
+                // timer fire would re-run onGroupInfoAvailable and emit duplicate credentials.
+                groupInfoEpoch++
+            }
             val psk = group.passphrase ?: ""
             val isOwner = group.isGroupOwner
 

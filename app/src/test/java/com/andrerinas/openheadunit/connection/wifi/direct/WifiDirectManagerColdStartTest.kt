@@ -81,6 +81,21 @@ class WifiDirectManagerColdStartTest {
     }
 
     @Test
+    fun `an unnamed group arrival does not cancel a pending 1 s null-group retry`() {
+        val f = Fixture(existingGroup = null)
+        f.owner.onGroupInfoAvailable(null)
+        f.owner.onGroupInfoAvailable(Fixture.mockGroup(name = "", freq = 5765))
+        assertEquals(0, f.managerGroupInfoQueries)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        assertEquals(
+            "An empty-name group must leave the pending 1 s retry armed",
+            1,
+            f.managerGroupInfoQueries,
+        )
+        f.owner.stop()
+    }
+
+    @Test
     fun `a pending 1 s null-group retry still fires when no group arrives`() {
         val f = Fixture(existingGroup = null)
         f.owner.onGroupInfoAvailable(null)

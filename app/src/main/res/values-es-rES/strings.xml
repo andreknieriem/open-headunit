@@ -1155,6 +1155,9 @@
     <string name="dpi_row_auto_format">Automático: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, se envía como %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto necesita un lienzo de al menos 748x450 dp, así que %1$d DPI se envía como %2$d.</string>
+    <string name="dpi_clamped_note_portrait">En vertical, Google Maps en Android Auto ignora el tacto en un lienzo de menos de 730 dp de ancho, así que %1$d DPI se envía como %2$d.</string>
+    <string name="dpi_portrait_override_note">Se envía como %1$d DPI. En vertical por encima de %2$d DPI, Google Maps en Android Auto no recibe toques y desaparece la tarjeta multimedia bajo el mapa.</string>
+    <string name="dpi_layout_above_cap">Por encima del límite táctil</string>
     <string name="dpi_floor_override_note">%1$d DPI se envía tal como se eligió. Por encima de %2$d DPI el lienzo es menor que los 748x450 dp que necesita Android Auto, y puede mostrar un diseño reducido.</string>
     <string name="onb_conn_usb_label">USB (o adaptador)</string>
     <string name="onb_connection_self_detail">El modo autónomo ejecuta Android Auto en este dispositivo sin conectar un móvil.</string>

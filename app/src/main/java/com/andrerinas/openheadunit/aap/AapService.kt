@@ -216,7 +216,7 @@ class AapService : Service() {
         if (hctWppOwnerDelegate.isInitialized()) hctWppOwner.park(onlyCompleted)
     }
 
-    private val wifiLauncherManager = WifiLauncherManager(this)
+    internal val wifiLauncherManager = WifiLauncherManager(this)
 
     /**
      * Counts this unit's own WiFi scans into the log. Nothing acts on it; it exists so a reporter's
@@ -2580,6 +2580,10 @@ class AapService : Service() {
             // The ended session's peer, rather than that launch flag, selects the retry route.
             val wasSelfMode = state.wasLoopbackSession
             var selfLaunch = selfLauncherManager.currentLaunch()
+            val isCurrent = {
+                state.acceptsSettingsRestart(commManager.connectionState.value) && !isDestroying &&
+                    selfLauncherManager.currentLaunch() === selfLaunch
+            }
             SettingsRestartRecovery.run(
                 route = when {
                     wasSelfMode -> "Self"
@@ -2589,15 +2593,23 @@ class AapService : Service() {
                     else -> wifiLauncherManager.activeMode.toString()
                 },
                 remainingMs = state.settingsRestartUntilMs - SystemClock.elapsedRealtime(),
-                isCurrent = {
-                    state.acceptsSettingsRestart(commManager.connectionState.value) && !isDestroying &&
-                        selfLauncherManager.currentLaunch() === selfLaunch
-                },
+                isCurrent = isCurrent,
                 retry = {
                     when {
-                        state.restartEndpoint != null -> withContext(Dispatchers.IO) {
-                            val (ip, port) = state.restartEndpoint
-                            if (!isDestroying) commManager.connect(ip, port, expectedState = state)
+                        state.restartEndpoint != null -> {
+                            state.startServerRedialWait(SystemClock.elapsedRealtime())
+                            delay(SettingsRestartRecovery.SERVER_REDIAL_WAIT_MS)
+                            // An exit, a newer connect or a USB plug-in in the wait wins.
+                            if (isCurrent() && !ConnectionArbiter.refusesBackground(userRequested = false)) {
+                                AppLog.i("SettingsRestart: route=${if (wasSelfMode) "Self" else "Server"} dial=run " +
+                                    "waited=${SettingsRestartRecovery.SERVER_REDIAL_WAIT_MS}ms")
+                                withContext(Dispatchers.IO) {
+                                    val (ip, port) = state.restartEndpoint
+                                    if (!isDestroying) commManager.connect(ip, port, expectedState = state)
+                                }
+                            }
+                            // The wait is over, dialled or not: discovery may run again.
+                            state.releaseSettingsWake()
                         }
                         // Before AA 17.4 the phone dials our 5288 listener. There is no
                         // outgoing endpoint to reuse: send the Self Mode launch intent again.
@@ -3277,7 +3289,8 @@ class AapService : Service() {
         restartCarPlayNamedLinkOnJoin(isConnected)
         // A new default/internet network does not replace the active projection socket.
         // Leave discovery dormant while a connection is owned, including its handshake.
-        if (isDestroying || isSessionUp()) return
+        // isBusy also covers a restart that waits to dial its server; a sweep would wedge that server.
+        if (isDestroying || commManager.isBusy) return
         val now = SystemClock.elapsedRealtime()
         if (!WifiJoinKickPolicy.shouldKick(isConnected, now, lastNetworkAvailableKickMs, NETWORK_AVAILABLE_DEBOUNCE_MS)) {
             AppLog.d("NetworkMonitor: $source event ignored (connected=$isConnected, inside debounce)")
@@ -3291,7 +3304,7 @@ class AapService : Service() {
         serviceScope.launch {
             delay(500)
             // The projection may have connected during the debounce delay.
-            if (isDestroying || isSessionUp()) return@launch
+            if (isDestroying || commManager.isBusy) return@launch
 
             when (wifiLauncherManager.forceStartDiscoveryScan()) {
                 false -> {
@@ -4111,7 +4124,8 @@ class AapService : Service() {
             busy = commManager.isBusy,
             wirelessSession = commManager.isWirelessSession,
             lastNativeMac = settings.lastConnectedNativeMac,
-            handoffPeer = handoffPeer
+            handoffPeer = handoffPeer,
+            serverWait = commManager.serverRedialRemainingMs > 0L
         )
         val decision = ConnectByNameGate.decide(
             nativeMode = settings.wifiConnectionMode == WifiLauncherMode.NATIVE,
@@ -4349,6 +4363,8 @@ class AapService : Service() {
                         AppLog.i("AapService: manual Native-AA poke ignored: the wireless mode is not Native AA.")
                         ToastUtils.showToast(this, "Native AA mode not active.")
                     } else {
+                        // The phone the user picked wins over the saved server redial.
+                        if (intent?.getBooleanExtra(EXTRA_EXPLICIT_PICK, false) == true) commManager.cancelPendingSettingsRestart()
                         wifiLauncherManager.liftUserCancel("the user selected a Native AA phone")
                         if (wifiLauncherManager.activeMode != WifiLauncherMode.NATIVE) {
                             AppLog.i("AapService: Initializing Native AA mode before poke...")

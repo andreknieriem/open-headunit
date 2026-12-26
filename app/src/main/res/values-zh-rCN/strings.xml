@@ -1144,6 +1144,9 @@
     <string name="dpi_row_auto_format">自动：%1$d（%2$dx%3$d dp）</string>
     <string name="dpi_row_clamped_format">%1$d，作为 %2$d 发送（%3$dx%4$d dp）</string>
     <string name="dpi_clamped_note">Android Auto 需要至少 748x450 dp 的画布，因此 %1$d DPI 会作为 %2$d 发送。</string>
+    <string name="dpi_clamped_note_portrait">竖屏时，Android Auto 中的 Google Maps 会忽略宽度小于 730 dp 的画布上的触控，因此 %1$d DPI 会作为 %2$d 发送。</string>
+    <string name="dpi_portrait_override_note">将以 %1$d DPI 发送。竖屏下超过 %2$d DPI 时，Android Auto 上的 Google 地图不响应触摸，地图下方的媒体卡片也会消失。</string>
+    <string name="dpi_layout_above_cap">超出触摸上限</string>
     <string name="dpi_floor_override_note">%1$d DPI 会按所选值发送。超过 %2$d DPI 后，画布会小于 Android Auto 所需的 748x450 dp，可能会显示精简布局。</string>
     <string name="connection_kind_all">全部</string>
     <string name="onb_connection_all_detail">同时显示 USB 和 WiFi 设置。</string>

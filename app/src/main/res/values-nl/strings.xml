@@ -1144,6 +1144,9 @@
     <string name="dpi_row_auto_format">Automatisch: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, verzonden als %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto heeft een canvas van minstens 748x450 dp nodig, dus %1$d DPI wordt verzonden als %2$d.</string>
+    <string name="dpi_clamped_note_portrait">In staand formaat negeert Google Maps in Android Auto aanraking op een canvas smaller dan 730 dp, dus %1$d DPI wordt verzonden als %2$d.</string>
+    <string name="dpi_portrait_override_note">Verzonden als %1$d DPI. In portret boven %2$d DPI reageert Google Maps in Android Auto niet op aanraking en verdwijnt de mediakaart onder de kaart.</string>
+    <string name="dpi_layout_above_cap">Boven de aanraaklimiet</string>
     <string name="dpi_floor_override_note">%1$d DPI wordt verzonden zoals gekozen. Boven %2$d DPI is het canvas kleiner dan de 748x450 dp die Android Auto nodig heeft en kan een beperkte indeling verschijnen.</string>
     <string name="onb_conn_usb_label">USB (of adapter)</string>
     <string name="onb_connection_self_detail">De zelfstandige modus voert Android Auto uit op dit apparaat, zonder dat er een telefoon is verbonden.</string>

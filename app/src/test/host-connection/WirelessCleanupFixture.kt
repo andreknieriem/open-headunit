@@ -4,18 +4,40 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.coroutines.CoroutineContext
 
-class Queued : CoroutineDispatcher() {
+@OptIn(InternalCoroutinesApi::class)
+class Queued : CoroutineDispatcher(), Delay {
     val queue = ConcurrentLinkedQueue<Runnable>()
+    private class Timer(val at: Long, val resume: () -> Unit)
+    private val timers = mutableListOf<Timer>()
+    private var now = 0L
     override fun dispatch(context: CoroutineContext, block: Runnable) { queue.add(block) }
+    override fun scheduleResumeAfterDelay(timeMillis: Long, continuation: CancellableContinuation<Unit>) {
+        val timer = Timer(now + timeMillis) { continuation.resume(Unit) {} }
+        timers.add(timer)
+        continuation.invokeOnCancellation { timers.remove(timer) }
+    }
+    fun advanceBy(ms: Long) {
+        now += ms
+        val due = timers.filter { it.at <= now }.sortedBy { it.at }
+        timers.removeAll(due.toSet()); due.forEach { it.resume() }
+        drain()
+    }
     fun drain() { while (true) (queue.poll() ?: return).run() }
 }
 class CommManager {
     sealed class ConnectionState {
         class Disconnected(val isUserExit: Boolean = true, val isClean: Boolean = false,
             val isSettingsRestart: Boolean = false, val holdsRecovery: Boolean = false,
-            val hadPhysicalConnection: Boolean = true, val endedAttempt: Any? = null) : ConnectionState() {
+            val hadPhysicalConnection: Boolean = true, val endedAttempt: Any? = null,
+            val restartEndpoint: Pair<String, Int>? = null, val wasLoopbackSession: Boolean = false,
+            val settingsRestartUntilMs: Long = 0L) : ConnectionState() {
             val settingsRetryOwner: Disconnected? = null
-            fun acceptsSettingsRestart(other: Disconnected) = false
+            var cancelled = false
+            fun acceptsSettingsRestart(current: ConnectionState) = current === this && isSettingsRestart && !cancelled
+            var wakeReleased = false
+            fun releaseSettingsWake() { wakeReleased = true }
+            var redialWaitStarted = false
+            fun startServerRedialWait(nowMs: Long) { redialWaitStarted = true }
         }
         object Connecting : ConnectionState()
         object Connected : ConnectionState()
@@ -30,21 +52,30 @@ class CommManager {
     val isConnected get() = connectionState.value is ConnectionState.Connected
     var gate = CompletableDeferred<Unit>()
     suspend fun awaitDisconnectComplete() { gate.await() }
+    val connects = mutableListOf<String>()
+    suspend fun connect(ip: String, port: Int, expectedState: ConnectionState.Disconnected) { connects.add("$ip:$port") }
 }
 object SystemClock { fun elapsedRealtime() = 100L }
 object android { object os { val SystemClock = cleanup.SystemClock } }
-object AppLog { fun i(s: String) {}; fun w(s: String) {} }
+val logs = mutableListOf<String>()
+val did = mutableListOf<String>()
+object AppLog { fun i(s: String) { logs.add(s) }; fun w(s: String) {} }
 object ConnectionStageTracker { var ends=0; fun endAttempt() { ends++ }; fun notePhoneLeft(t: Long) {} }
 object GpsLocationService { fun intent(s: Service) = Unit }
 object DummyVpnPolicy { enum class Reason { SESSION_ENDED } }
-object ConnectionArbiter { fun sessionEnded(wirelessAlreadyRearmed: Boolean, userExit: Boolean) {} }
+object ConnectionArbiter {
+    var usbHasIt = false
+    fun sessionEnded(wirelessAlreadyRearmed: Boolean, userExit: Boolean) {}
+    fun refusesBackground(userRequested: Boolean) = usbHasIt
+    fun tryRearmWireless(): Boolean { did.add("fallback"); return false }
+}
 object SessionEndGroupPolicy {
     enum class Action { STOP, KEEP_AND_REARM, NONE }
     fun decide(activeModeIsNative: Boolean,isUserExit: Boolean,rearmedAfterWiredSession: Boolean) =
         if (activeModeIsNative && isUserExit && !rearmedAfterWiredSession) Action.STOP else Action.NONE
     fun wakesPhoneAfterSessionEnd(clean: Boolean, hand: Boolean) = !clean && !hand
 }
-enum class WifiLauncherMode { NATIVE }
+enum class WifiLauncherMode { NATIVE, AUTO }
 enum class WifiLauncherStopSequence { LAST, BEFORE_HOTSPOT_DISABLE }
 enum class HotspotExitAction { NONE, DISABLE, WARN_LEFT_UP, RELEASE_LOCAL }
 object UserExitHotspotPolicy { fun onUserExit(a: Any,b: Any,c: Any,d: Any,e: Any,f: Boolean) = HotspotExitAction.NONE }
@@ -62,21 +93,31 @@ class Settings {
     val wifiConnectionMode=WifiLauncherMode.NATIVE; val helperConnectionStrategy=0; val nativeApStrategy=0
     val autoEnableHotspot=false; val useSystemHotspot=false; var hotspotTeardownProvenUnsafe=false
     var lastConnectionType=""
-    companion object { const val CONNECTION_TYPE_USB="usb" }
+    fun showsWifi() = true
+    companion object { const val CONNECTION_TYPE_USB="usb"; const val CONNECTION_TYPE_NEARBY="nearby" }
 }
-class WifiLauncherNative {
+open class WifiLauncher {
+    open fun hasWifiDirect() = true
+}
+class NearbyManager { fun restartForSettings(untilMs: Long) { did.add("nearby") } }
+class WifiLauncherHelper : WifiLauncher() {
+    val nearbyManager: NearbyManager? = NearbyManager()
+    fun refreshAfterSettingsRestart() { did.add("helper") }
+}
+class WifiLauncherNative : WifiLauncher() {
     val handshakeManager: WifiLauncherNative? = null
     val strategy="Direct"
-    fun hasWifiDirect() = true
+    fun refreshAfterWake() {}
     fun noteSessionEnded(b: Boolean) {}
     fun onSessionSecured() {}
-    fun rearmAfterSessionEnd(wakePhone: Boolean) {}
+    fun rearmAfterSessionEnd(wakePhone: Boolean) { did.add("native") }
     fun noteUserExit() {}
 }
 class WifiManager(val service: Service) {
     private val cleanupGeneration=WirelessCleanupGeneration()
-    var active: WifiLauncherNative? = WifiLauncherNative()
-    val activeMode=WifiLauncherMode.NATIVE
+    var active: WifiLauncher? = WifiLauncherNative()
+    var activeMode=WifiLauncherMode.NATIVE
+    val isActive get() = active != null
     var cancelledByUser=false
     var stops=0
     val sharedServices=this
@@ -87,13 +128,25 @@ class WifiManager(val service: Service) {
     fun stop(seq: WifiLauncherStopSequence?=null) { stops++; active=null }
     fun restartDiscovery() {}
 }
-class UnitManager { fun stop() {}; fun onSessionEnded() {}; fun setSwitchingToProjection(b: Boolean) {} }
+class UnitManager {
+    fun stop() {}; fun onSessionEnded() {}; fun setSwitchingToProjection(b: Boolean) {}
+    fun restartForSettings(state: CommManager.ConnectionState.Disconnected) { did.add("usb") }
+    fun awaitSettingsAttempt(state: CommManager.ConnectionState.Disconnected) {}
+    fun hasSettingsAttempt(state: CommManager.ConnectionState.Disconnected) = false
+    fun checkAlreadyConnected(force: Boolean) {}
+}
 class MediaSession { var isActive=true }
 class ReconnectPlayback { var records=0; fun onDisconnected(b: Boolean?, now: Long, deliberate: Boolean) { records++ } }
 class MediaNotification { fun cancel() {} }
 object App { fun provide(s: Service)=s }
 class VideoDecoder { var stops=0; fun stop(reason: String) { stops++ } }
-class SelfManager { var isActive=false }
+class SelfManager {
+    var isActive=false
+    var launch: Any = Any()
+    fun currentLaunch() = launch
+    fun start(settingsRestart: CommManager.ConnectionState.Disconnected) { did.add("selfStart") }
+    fun stopIfCurrent(launch: Any) {}
+}
 class Service {
     var hctParks=0
     private fun parkRetainedHct(onlyCompleted: Boolean) { hctParks++ }
@@ -134,7 +187,8 @@ class Service {
     fun updateMediaSessionState(active: Boolean) {}
     fun applyKeyLearnState() {}
     fun scheduleReconnectIfNeeded(state: CommManager.ConnectionState.Disconnected) { reconnects++ }
-    suspend fun restartForAudioSettings(state: CommManager.ConnectionState.Disconnected) {}
+    var wirelessPausedForSettings=false
+    fun initWifiModeWithOptionalWait() {}
     fun rearmWirelessAfterWiredSession(quiesced: Boolean, standDownPending: Boolean=false)=false
     fun notifyEnd(state: CommManager.ConnectionState.Disconnected) { onDisconnected(state) }
     // CALLBACK
@@ -268,6 +322,63 @@ fun main() {
         check(userExitedAA==!rearmed)
         serviceScope.cancel()
     }
+    // A Save dials a saved server only after the phone had time to end the old session.
+    fun saved(loopback: Boolean = false, endpoint: Pair<String, Int>? = "host" to 5277) =
+        CommManager.ConnectionState.Disconnected(isUserExit=false, isSettingsRestart=true, restartEndpoint=endpoint,
+            wasLoopbackSession=loopback, settingsRestartUntilMs=30_100L)
+    fun Service.end(ended: CommManager.ConnectionState.Disconnected) {
+        did.clear(); logs.clear(); ConnectionArbiter.usbHasIt=false
+        commManager.connectionState.value=ended
+        notifyEnd(ended); commManager.gate.complete(Unit); main.drain()
+    }
+    for (loopback in listOf(false, true)) Service().apply {
+        val route=if (loopback) "Self" else "Server"
+        val state=saved(loopback)
+        end(state)
+        check(state.redialWaitStarted) { "$route did not restart the hold with its wait" }
+        main.advanceBy(2_999L)
+        check(!state.wakeReleased) { "$route let discovery in during the wait" }
+        check(commManager.connects.isEmpty()) { "$route dialled before the wait ended" }
+        main.advanceBy(1L)
+        check(commManager.connects==listOf("host:5277")) { "$route ${commManager.connects}" }
+        check(state.wakeReleased) { "$route keeps discovery off after its dial" }
+        check("SettingsRestart: route=$route dial=run waited=3000ms" in logs) { "$logs" }
+        main.advanceBy(30_000L)
+        check(commManager.connects.size==1) { "$route dialled twice" }
+        serviceScope.cancel()
+    }
+    for (change in listOf("exit", "newer", "usb", "destroy", "self")) Service().apply {
+        val state=saved()
+        end(state)
+        main.advanceBy(1_000L)
+        when (change) {
+            "exit" -> state.cancelled=true
+            "newer" -> commManager.connectionState.value=CommManager.ConnectionState.Connecting
+            "usb" -> ConnectionArbiter.usbHasIt=true
+            "destroy" -> isDestroying=true
+            "self" -> selfLauncherManager.launch=Any()
+        }
+        main.advanceBy(2_000L)
+        check(commManager.connects.isEmpty()) { "$change did not stop the dial" }
+        if (change=="usb") check(state.wakeReleased) { "a USB hold keeps discovery off" }
+        main.advanceBy(30_000L)
+        // A USB hold leaves the Save current, so its fallback must still ask.
+        check(commManager.connects.isEmpty() && did==(if (change=="usb") listOf("fallback") else emptyList())) { "$change $did" }
+        serviceScope.cancel()
+    }
+    // Every other route starts at once.
+    for (route in listOf("usb", "nearby", "native", "selfStart", "helper")) Service().apply {
+        when (route) {
+            "usb" -> settings.lastConnectionType=Settings.CONNECTION_TYPE_USB
+            "nearby" -> { settings.lastConnectionType=Settings.CONNECTION_TYPE_NEARBY; wifiLauncherManager.active=WifiLauncherHelper() }
+            "helper" -> { wifiLauncherManager.activeMode=WifiLauncherMode.AUTO; wifiLauncherManager.active=WifiLauncherHelper() }
+        }
+        end(saved(loopback=route=="selfStart", endpoint=null))
+        check(did==listOf(route) && commManager.connects.isEmpty()) { "$route did not start at once: $did" }
+        serviceScope.cancel()
+    }
+    ConnectionArbiter.usbHasIt=false
+    println("PASS actual Save restart: a saved server is dialled once after the wait, a change in the wait stops it, other routes do not wait")
     println("PASS actual disconnect callback: stale policy vs session resources, rearm across await, separate terminal and captured Stop waiter")
     println("PASS actual disconnect callback: Connecting attempt older than Self arm, superseded resource release, Bluetooth stand-down ownership")
 }

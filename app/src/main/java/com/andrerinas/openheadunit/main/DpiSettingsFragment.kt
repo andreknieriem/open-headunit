@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.main
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
@@ -19,6 +20,7 @@ import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.main.settings.SettingHelpDialog
 import com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy
 import com.andrerinas.openheadunit.utils.CarPlayScreenSize
+import com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.Note
 import com.andrerinas.openheadunit.utils.DisplayLayoutPolicy
 import com.andrerinas.openheadunit.utils.OnboardingDisplayPolicy
 import com.andrerinas.openheadunit.utils.Settings
@@ -56,6 +58,7 @@ class DpiSettingsFragment : Fragment() {
     private var initialOverride = false
     private var pendingOverride = false
     private var initialCarPlayDpi = 0
+    private var portrait = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return inflater.inflate(R.layout.fragment_dpi_settings, container, false)
@@ -98,7 +101,8 @@ class DpiSettingsFragment : Fragment() {
 
         initialValue = settings.dpiPixelDensity
         initialLayout = settings.dpiAutoLayout
-        initialOverride = settings.dpiFloorOverride
+        portrait = previewResolution().let { it.h > it.w }
+        initialOverride = settings.dpiOverride(portrait)
         pendingOverride = initialOverride
         initialCarPlayDpi = settings.carPlayDpi
         if (showAa) {
@@ -137,7 +141,8 @@ class DpiSettingsFragment : Fragment() {
         val stored = settings.dpiAutoLayoutPane?.takeIf { pane -> choices.any { it.pane == pane } }
         val storedDpi = settings.dpiPixelDensity
         val openDpi = if (storedDpi == 0 && stored == null) preview(0, false, null).announced else storedDpi
-        picker.configure(cw, ch, clamp, p.h > p.w, openDpi, stored, fresh = true)
+        val limit = if (portrait) AnnouncedDensityPolicy.portraitOverrideLimit(cw, ch) else null
+        picker.configure(cw, ch, clamp, portrait, openDpi, stored, fresh = true, overrideLimit = limit)
     }
 
     private fun configureCarPlayPicker() {
@@ -173,7 +178,7 @@ class DpiSettingsFragment : Fragment() {
             val w = writes()
             w.dpi?.let { settings.dpiPixelDensity = it; initialValue = it }
             w.layout?.let { settings.dpiAutoLayout = it; initialLayout = it }
-            if (pendingOverride != initialOverride) settings.dpiFloorOverride = pendingOverride
+            if (pendingOverride != initialOverride) settings.setDpiOverride(portrait, pendingOverride)
             initialOverride = pendingOverride
         }
         if (settings.showsCarPlay()) {
@@ -215,7 +220,12 @@ class DpiSettingsFragment : Fragment() {
             SystemOptimizer.recommendedResolution(m.widthPixels, m.heightPixels)
         } else chosen
         val (pw, ph) = AnnouncedDensityPolicy.orientPanel(
-            m.widthPixels, m.heightPixels, AnnouncedDensityPolicy.projectsPortrait(settings.screenOrientation)
+            m.widthPixels, m.heightPixels, AnnouncedDensityPolicy.previewPortrait(
+                settings.screenOrientation, android.os.Build.VERSION.SDK_INT,
+                resources.configuration.smallestScreenWidthDp,
+                com.andrerinas.openheadunit.utils.HeadUnitScreenConfig.isSplitOrFreeform(requireActivity()),
+                resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT,
+            )
         )
         val (w, h) = AnnouncedDensityPolicy.visibleSize(settings.videoFitMode, pw, ph, r.width, r.height)
         val par = AnnouncedDensityPolicy.pixelAspectE4(
@@ -232,34 +242,28 @@ class DpiSettingsFragment : Fragment() {
             settings.displaySizePreset, SystemOptimizer.DisplaySizePreset.SMALL_7_8
         )
         return AnnouncedDensityPolicy.decide(
-            value, preset, p.w, p.h, p.par, override, p.panelW, p.panelH, layout
+            value, preset, p.w, p.h, p.par, override && !portrait, p.panelW, p.panelH, layout, portraitOverride = override && portrait
         )
     }
 
-    /** Landscape only: says so while the picked value is lower on the wire than on the slider, or sent past the floor. */
+    /** Says so while the picked value is lower on the wire than on the slider, or sent past the floor or the touch cap. */
     private fun updateClampedNote() {
-        val pick = picker.pick
-        val picked = (pick as? DisplayLayoutPolicy.Pick.Manual)?.dpi
-        val portrait = previewResolution().let { it.h > it.w }
-        if (picked == null || portrait) {
-            clampedNote.visibility = View.GONE
-            overrideButton.visibility = View.GONE
-            return
+        val picked = (picker.pick as? DisplayLayoutPolicy.Pick.Manual)?.dpi
+        val d = preview(picked ?: 0)
+        val kind = AnnouncedDensityPolicy.noteFor(picked, d, portrait)
+        val overridden = kind == Note.OVERRIDDEN || kind == Note.PORTRAIT_OVERRIDDEN
+        val floor = if (overridden) preview(d.requested, false).announced else 0
+        clampedNote.text = when (kind) {
+            Note.NONE -> ""
+            Note.CLAMPED -> getString(R.string.dpi_clamped_note, d.requested, d.announced)
+            Note.PORTRAIT_CLAMPED -> getString(R.string.dpi_clamped_note_portrait, d.requested, d.announced)
+            Note.OVERRIDDEN -> getString(R.string.dpi_floor_override_note, d.requested, floor)
+            Note.PORTRAIT_OVERRIDDEN -> getString(R.string.dpi_portrait_override_note, d.announced, floor)
         }
-        val d = preview(picked)
-        val floor = preview(picked, false).announced
-        val note = when {
-            d.reason == AnnouncedDensityPolicy.Reason.FLOOR_OVERRIDE -> getString(R.string.dpi_floor_override_note, picked, floor)
-            d.announced != picked -> getString(R.string.dpi_clamped_note, picked, d.announced)
-            else -> null
-        }
-        clampedNote.text = note ?: ""
-        clampedNote.visibility = if (note != null) View.VISIBLE else View.GONE
-        overrideButton.setText(
-            if (d.reason == AnnouncedDensityPolicy.Reason.FLOOR_OVERRIDE) R.string.resolution_use_recommended
-            else R.string.resolution_use_anyway
-        )
-        overrideButton.visibility = if (note != null) View.VISIBLE else View.GONE
+        overrideButton.setText(if (overridden) R.string.resolution_use_recommended else R.string.resolution_use_anyway)
+        val shown = if (kind == Note.NONE) View.GONE else View.VISIBLE
+        clampedNote.visibility = shown
+        overrideButton.visibility = shown
     }
 
     private fun realMetrics(): DisplayMetrics {

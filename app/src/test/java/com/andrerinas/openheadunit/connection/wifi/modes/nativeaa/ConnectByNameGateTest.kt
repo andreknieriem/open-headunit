@@ -59,29 +59,34 @@ class ConnectByNameGateTest {
         assertEquals(Decision.RefuseLiveSession, decide(live = true, projecting = null))
     }
     @Test fun `a phone in its handshake or join counts as live, named by its link`() {
-        assertEquals(ConnectByNameGate.Live(true, "BB:00"), ConnectByNameGate.live(false, false, false, "AA:00", "BB:00"))
+        assertEquals(ConnectByNameGate.Live(true, "BB:00"), ConnectByNameGate.live(false, false, false, "AA:00", "BB:00", serverWait = false))
     }
 
     @Test fun `a connecting socket counts as live with no phone known`() {
-        assertEquals(ConnectByNameGate.Live(true, null), ConnectByNameGate.live(false, true, false, "AA:00", null))
+        assertEquals(ConnectByNameGate.Live(true, null), ConnectByNameGate.live(false, true, false, "AA:00", null, serverWait = false))
+    }
+
+    @Test fun `the wait before a settings restart dials its server is not a live session`() {
+        assertEquals(ConnectByNameGate.Live(false, null),
+            ConnectByNameGate.live(false, true, false, "AA:00", null, serverWait = true))
     }
 
     @Test fun `a connected wireless session is named by the last handshake`() {
-        assertEquals(ConnectByNameGate.Live(true, "AA:00"), ConnectByNameGate.live(true, true, true, "AA:00", "BB:00"))
+        assertEquals(ConnectByNameGate.Live(true, "AA:00"), ConnectByNameGate.live(true, true, true, "AA:00", "BB:00", serverWait = false))
     }
 
     @Test fun `a connected wired session names no phone`() {
-        assertEquals(ConnectByNameGate.Live(true, null), ConnectByNameGate.live(true, true, false, "AA:00", null))
+        assertEquals(ConnectByNameGate.Live(true, null), ConnectByNameGate.live(true, true, false, "AA:00", null, serverWait = false))
     }
 
     @Test fun `nothing up and no handshake is not live`() {
-        assertEquals(ConnectByNameGate.Live(false, null), ConnectByNameGate.live(false, false, false, "AA:00", null))
+        assertEquals(ConnectByNameGate.Live(false, null), ConnectByNameGate.live(false, false, false, "AA:00", null, serverWait = false))
     }
 
     @Test fun `the phone in its own handshake is already connected, another is refused`() {
-        val same = ConnectByNameGate.live(false, false, false, null, "aa:00")
+        val same = ConnectByNameGate.live(false, false, false, null, "aa:00", serverWait = false)
         assertEquals(Decision.AlreadyConnected, decide(live = same.live, projecting = same.mac))
-        val other = ConnectByNameGate.live(false, false, false, null, "BB:00")
+        val other = ConnectByNameGate.live(false, false, false, null, "BB:00", serverWait = false)
         assertEquals(Decision.RefuseLiveSession, decide(live = other.live, projecting = other.mac))
     }
 }

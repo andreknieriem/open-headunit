@@ -52,4 +52,19 @@ class OnboardingRestoreLayoutTest {
         }
         assertTrue(footer.measuredHeight < 240)
     }
+
+    @Test fun `the orientation group offers three stacked single-select buttons`() {
+        val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.AppTheme)
+        val root = LayoutInflater.from(context).inflate(R.layout.activity_onboarding, null)
+        val group = root.findViewById<com.google.android.material.button.MaterialButtonToggleGroup>(R.id.onb_orient_group)
+        assertEquals(LinearLayout.VERTICAL, group.orientation)
+        assertEquals(
+            listOf(R.id.onb_orient_land, R.id.onb_orient_port, R.id.onb_orient_system),
+            (0 until group.childCount).map { group.getChildAt(it).id }
+        )
+        assertEquals(context.getString(R.string.orientation_system_default), root.findViewById<MaterialButton>(R.id.onb_orient_system).text.toString())
+        group.check(R.id.onb_orient_land)
+        group.check(R.id.onb_orient_system)
+        assertEquals(listOf(R.id.onb_orient_system), group.checkedButtonIds)
+    }
 }

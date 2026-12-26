@@ -26,7 +26,9 @@ import com.andrerinas.openheadunit.input.TouchCoordinateMapper
 import com.andrerinas.openheadunit.view.ProjectionView
 import com.andrerinas.openheadunit.view.ProjectionViewScaler
 import org.junit.After
+import android.os.Build
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -171,6 +173,57 @@ class SystemUIInsetsTest {
         assertGeometry(3, 5, 7, 11, width = 970, height = 328)
     }
 
+    // Android 16 ignores forced landscape on a sw600dp screen: the window stays portrait, so the
+    // stream is announced portrait and the hash is taken on the same shape.
+    @Test
+    @Config(sdk = [36], qualifiers = "w700dp-h1000dp-port-mdpi")
+    fun `forced landscape on a large Android 16 portrait window announces portrait`() {
+        val settings = Settings(controller.get()).apply { screenOrientation = Settings.ScreenOrientation.LANDSCAPE }
+        val activity = controller.get()
+        HeadUnitScreenConfig.announceGeometry(this, activity, activity.resources.displayMetrics, settings)
+        assertEquals(ScreenOrientationPolicy.Normalisation.PORTRAIT, HeadUnitScreenConfig.announcedShape())
+        val portrait = android.content.res.Configuration.ORIENTATION_PORTRAIT
+        assertEquals(
+            HeadUnitScreenConfig.computeSettingsHash(settings),
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 700, multiWindow = false),
+        )
+        assertNotEquals(
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 700, multiWindow = false),
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 599, multiWindow = false),
+        )
+        assertNotEquals(
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 400, multiWindow = true),
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 400, multiWindow = false),
+        )
+    }
+
+    // The pane bounds read landscape, the area drawn in it is portrait: both the window
+    // measurement and the announce must take the drawn shape.
+    @Test
+    @Config(sdk = [36], qualifiers = "w630dp-h624dp-land-mdpi")
+    fun `a split pane drawn portrait is measured and announced portrait`() {
+        val activity = controller.get()
+        shadowOf(activity).setInMultiWindowMode(true)
+        val settings = prepareProjection(width = 534, height = 576)
+        assertEquals(534, HeadUnitScreenConfig.getUsableWidth())
+        assertEquals(576, HeadUnitScreenConfig.getUsableHeight())
+        HeadUnitScreenConfig.announceGeometry(this, activity.applicationContext, activity.resources.displayMetrics, settings)
+        assertEquals(ScreenOrientationPolicy.Normalisation.PORTRAIT, HeadUnitScreenConfig.announcedShape())
+        // Release the window, so the next test does not inherit this canvas.
+        SystemUI.apply(activity.window, root, Settings.FullscreenMode.IMMERSIVE, notesCanvas = false)
+    }
+
+    // Insets that would empty the pane are ignored by the canvas rule; the shape read must ignore them too.
+    @Test
+    fun `a split pane whose insets fill its width is still measured`() {
+        val activity = controller.get()
+        shadowOf(activity).setInMultiWindowMode(true)
+        prepareProjection(width = 534, height = 576, sideInset = 300)
+        assertEquals(534, HeadUnitScreenConfig.getUsableWidth())
+        assertEquals(576, HeadUnitScreenConfig.getUsableHeight())
+        SystemUI.apply(activity.window, root, Settings.FullscreenMode.IMMERSIVE, notesCanvas = false)
+    }
+
     @Test
     fun `immersive still overlays bars and cutout but avoids the keyboard`() {
         apply(Settings.FullscreenMode.IMMERSIVE)
@@ -205,10 +258,12 @@ class SystemUIInsetsTest {
         height: Int = 600,
         resolution: Settings.Resolution = Settings.Resolution._1280x720,
         fitMode: Settings.VideoFitMode = Settings.VideoFitMode.FILL,
+        orientation: Settings.ScreenOrientation = Settings.ScreenOrientation.LANDSCAPE,
+        sideInset: Int = 0,
     ): Settings {
         val activity = controller.get()
         val settings = Settings(activity).apply {
-            screenOrientation = Settings.ScreenOrientation.LANDSCAPE
+            screenOrientation = orientation
             fullscreenMode = Settings.FullscreenMode.IMMERSIVE
             viewMode = Settings.ViewMode.SURFACE
             videoFitMode = fitMode
@@ -218,9 +273,9 @@ class SystemUIInsetsTest {
             narrowBandProfileCap = false
             videoProfileStarvationCapStored = false
             enableRotary = true
-            insetLeft = 0
+            insetLeft = sideInset
             insetTop = 0
-            insetRight = 0
+            insetRight = sideInset
             insetBottom = 0
         }
         val app = mock<App>()
@@ -896,6 +951,74 @@ class SystemUIInsetsTest {
         }
     }
 
+    // Split screen: the service context reads the landscape display, the activity a portrait window.
+    // A new transport must keep the window's shape, or the redraw check ends the session in a loop.
+    private fun assertSplitScreenKeepsSession(
+        orientation: Settings.ScreenOrientation,
+        serviceSmallestDp: Int,
+        expectPortrait: Boolean,
+        inMultiWindow: Boolean = true,
+    ) {
+        val activity = controller.get()
+        org.robolectric.Shadows.shadowOf(activity).setInMultiWindowMode(inMultiWindow)
+        val settings = prepareProjection(600, 1000, orientation = orientation)
+        val windowConfig = activity.resources.configuration
+        val serviceConfig = android.content.res.Configuration(windowConfig).apply {
+            this.orientation = android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            screenWidthDp = 1000
+            screenHeightDp = serviceSmallestDp
+            smallestScreenWidthDp = serviceSmallestDp
+        }
+        val service = RuntimeEnvironment.getApplication().createConfigurationContext(serviceConfig)
+        assertEquals(android.content.res.Configuration.ORIENTATION_LANDSCAPE, service.resources.configuration.orientation)
+        assertEquals(android.content.res.Configuration.ORIENTATION_PORTRAIT, windowConfig.orientation)
+
+        HeadUnitScreenConfig.announceGeometry(Any(), service, activity.resources.displayMetrics, settings)
+
+        val window = ScreenOrientationPolicy.Normalisation.PORTRAIT
+        assertEquals(
+            if (expectPortrait) window else ScreenOrientationPolicy.Normalisation.LANDSCAPE,
+            HeadUnitScreenConfig.announcedShape(),
+        )
+        val setting = ScreenOrientationPolicy.effective(
+            settings.screenOrientation, Build.VERSION.SDK_INT, windowConfig.smallestScreenWidthDp,
+            HeadUnitScreenConfig.isSplitOrFreeform(activity),
+        )
+        assertFalse(
+            ScreenOrientationPolicy.redrawsSession(setting, HeadUnitScreenConfig.announcedShape(), window, true, null),
+        )
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w600dp-h1000dp-port-mdpi")
+    fun `split screen window under SYSTEM keeps its session after a new transport`() {
+        assertSplitScreenKeepsSession(Settings.ScreenOrientation.SYSTEM, 700, expectPortrait = true)
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w700dp-h1000dp-port-mdpi")
+    fun `split screen large window under forced landscape keeps its session on Android 16`() {
+        assertSplitScreenKeepsSession(Settings.ScreenOrientation.LANDSCAPE, 700, expectPortrait = true)
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w500dp-h1000dp-port-mdpi")
+    fun `split screen small window under forced landscape keeps its session on Android 16`() {
+        assertSplitScreenKeepsSession(Settings.ScreenOrientation.LANDSCAPE, 700, expectPortrait = true)
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w500dp-h1000dp-port-mdpi")
+    fun `split screen narrow window under forced landscape announces portrait on Android 15`() {
+        assertSplitScreenKeepsSession(Settings.ScreenOrientation.LANDSCAPE, 700, expectPortrait = true)
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w500dp-h1000dp-port-mdpi")
+    fun `a full screen window under forced landscape on Android 15 stays landscape`() {
+        assertSplitScreenKeepsSession(Settings.ScreenOrientation.LANDSCAPE, 700, expectPortrait = false, inMultiWindow = false)
+    }
+
     @Test
     fun `COVER enlarged surface at 720p on 1920x640 usable is ignored and keeps 0x293 margins`() {
         prepareProjection(1920, 640, Settings.Resolution._1280x720, Settings.VideoFitMode.COVER)
@@ -911,5 +1034,24 @@ class SystemUIInsetsTest {
         assertEquals(640, HeadUnitScreenConfig.getUsableHeight())
         assertEquals(0, HeadUnitScreenConfig.getWidthMargin())
         assertEquals(293, HeadUnitScreenConfig.getHeightMargin())
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h1000dp-port-mdpi")
+    fun `the portrait override reaches the wire and the landscape one does not`() {
+        for (o in listOf(Settings.ScreenOrientation.PORTRAIT, Settings.ScreenOrientation.SYSTEM, Settings.ScreenOrientation.AUTO)) {
+            val settings = prepareProjection(width = 600, height = 1000, orientation = o)
+            fun wire(): Int {
+                dispatch(insets(cutout = Insets.NONE))
+                completeFrame(600, 1000)
+                return primary(announce()).density
+            }
+            settings.dpiPixelDensity = 640
+            settings.dpiPortraitOverride = false
+            settings.dpiFloorOverride = true
+            assertEquals(o.name, 168, wire())
+            settings.dpiPortraitOverride = true
+            assertEquals(o.name, 301, wire())
+        }
     }
 }

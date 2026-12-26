@@ -163,4 +163,17 @@ class MixerOutputLifecycleTest {
             assertEquals(control.update(now, idle, false, audio, 40), asked.update(now, idle, false, audio, 40))
         }
     }
+
+    @Test fun `pauseNow immediately parks an active output and restarts cleanly on next audio`() {
+        for (keepActive in listOf(false, true)) {
+            val lifecycle = MixerOutputLifecycle(keepActive)
+            assertFalse(lifecycle.pauseNow())
+            assertEquals(START, lifecycle.update(0, false, false, true, 40))
+            assertEquals(WRITE, lifecycle.update(10, false, false, true, 40))
+            assertTrue(lifecycle.pauseNow())
+            assertFalse(lifecycle.pauseNow())
+            assertEquals(WAIT, lifecycle.update(20, true, false, true, 40))
+            assertEquals(START, lifecycle.update(5000, false, false, true, 40))
+        }
+    }
 }

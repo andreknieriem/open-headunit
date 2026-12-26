@@ -130,6 +130,40 @@ object PlaybackFocusPolicy {
     const val DRAIN_POLL_MS = 50L
     const val OPEN_INPUT_POLL_MS = 500L
 
+    /**
+     * Grace window after regaining playback focus from a transient interruption (for example, a
+     * phone call or ringtone). Android Auto on the phone takes ~2-3 seconds after hangup to send a
+     * new Media Start; holding system focus across that gap prevents the car's audio router (such
+     * as the native FM radio) from dropping to idle and bleeding through before media resumes. If
+     * nothing resumes within this window, focus is cleanly abandoned.
+     */
+    const val POST_TRANSIENT_GAIN_HOLD_MS = 4_000L
+
+    /**
+     * Time limit before re-probing playback focus while transiently suspended on a media stream
+     * that never stops. Guards units (e.g. API 22 head units in issue #1099) that deliver
+     * `AUDIOFOCUS_LOSS_TRANSIENT` without ever delivering `AUDIOFOCUS_GAIN`: if Android grants
+     * focus again, suspension ends; if a real call still holds exclusive focus, the denial keeps
+     * audio muted until the next retry or `AUDIOFOCUS_GAIN`.
+     */
+    const val TRANSIENT_SUSPEND_RETRY_MS = 15_000L
+
+    /** Whether a transient playback focus loss should suspend media output. */
+    fun shouldSuspendForTransientLoss(
+        staticAudioFocus: Boolean,
+        holdingPlaybackFocus: Boolean,
+        causedByOwnProtocolRequest: Boolean,
+    ): Boolean = !staticAudioFocus && holdingPlaybackFocus && !causedByOwnProtocolRequest
+
+    /**
+     * Only media packets are dropped while suspended; guidance and assistant prompts pass through.
+     */
+    fun shouldDropPacketWhileSuspended(
+        isMediaChannel: Boolean,
+        staticAudioFocus: Boolean,
+        transientlySuspended: Boolean,
+    ): Boolean = isMediaChannel && !staticAudioFocus && transientlySuspended
+
     /** A drain poll can release only an owner whose input closed or that lost its channel.
      * While every leased input is open, a slow poll is only a safety net. 0 means no poll. */
     internal fun drainPollDelayMs(leased: Map<Int, PlaybackFocusLease.Activity>,

@@ -465,6 +465,11 @@ class WifiLauncherNative : WifiLauncher {
         triggerWifiDirectRefresh(afterWake = true)
     }
 
+    /** Asks again for a group that failed only because the unit was locked. */
+    fun onUnitUnlocked() {
+        manager.sharedServices.wifiDirectManager?.onUnitUnlocked()
+    }
+
     /**
      * Triggers a refresh of the WiFi Direct "quiet host" state.
      * Called by NativeAaHandshakeManager if it's waiting for credentials that haven't arrived yet.

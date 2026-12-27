@@ -1659,6 +1659,20 @@ class AapService : Service() {
         }
     }
 
+    private fun quiesceCarPlayForAaConnect() {
+        com.andrerinas.openheadunit.connection.carplaynative.CarPlayStatusTracker.clearConnecting()
+        carPlayWirelessManagerIfMade?.let { cp ->
+            cp.setPromptHold(false)
+            cp.deferBackground(
+                com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.CHOSEN_EXCLUSIVE_MS
+            )
+        }
+    }
+
+    private fun clearConnectionStagePeerName() {
+        ConnectionStageTracker.clearPeerName()
+    }
+
     /**
      * Single observer for all [CommManager.ConnectionState] transitions.
      *
@@ -1699,13 +1713,7 @@ class AapService : Service() {
                     state is CommManager.ConnectionState.StartingTransport ||
                     state is CommManager.ConnectionState.HandshakeComplete ||
                     state is CommManager.ConnectionState.TransportStarted) {
-                    com.andrerinas.openheadunit.connection.carplaynative.CarPlayStatusTracker.clearConnecting()
-                    carPlayWirelessManagerIfMade?.let { cp ->
-                        cp.setPromptHold(false)
-                        cp.deferBackground(
-                            com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.CHOSEN_EXCLUSIVE_MS
-                        )
-                    }
+                    quiesceCarPlayForAaConnect()
                 }
                 if (state is CommManager.ConnectionState.Connected ||
                     state is CommManager.ConnectionState.StartingTransport ||
@@ -1775,7 +1783,7 @@ class AapService : Service() {
                         // count failures where they happen (CommManager.onUsbHandshakeEnded).
                     }
                     is CommManager.ConnectionState.Disconnected -> {
-                        ConnectionStageTracker.clearPeerName()
+                        clearConnectionStagePeerName()
                         CarLink.onSessionEnded()
                         // Before any wireless re-arm can poke the phone.
                         endHandsFreeHold("the session ended", disconnectReachedSsl = state.reachedSsl)

@@ -242,6 +242,8 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     }
     private fun emitSessionState(state: Int, reason: Int = 0) {}
     private fun quiesceWirelessForWiredSession() {}
+    private fun quiesceCarPlayForAaConnect() {}
+    private fun clearConnectionStagePeerName() {}
     // Records each call the production observer makes; the hold's own rules are unit-tested.
     class HoldStub { val calls = mutableListOf<String>(); fun begin(peer: String?) { calls.add("begin") }; fun end(reason: String, afterSsl: Boolean?) { calls.add("end:$afterSsl") } }
     val handsFreeHold = HoldStub()

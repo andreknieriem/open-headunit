@@ -179,6 +179,8 @@ private class ObserverFixture(
     private fun onDisconnected(state: ConnectionState.Disconnected) { resourcesHeld = false }
     private fun emitSessionState(state: Int, reason: Int = 0) {}
     private fun quiesceWirelessForWiredSession() {}
+    private fun quiesceCarPlayForAaConnect() {}
+    private fun clearConnectionStagePeerName() {}
     private fun cancelProjectionRaiseDeadline() {}
     private fun raiseProjectionOrRunScreenless() {}
     private fun sendBroadcast(intent: Intent) {}

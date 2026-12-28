@@ -33,6 +33,8 @@ class CarPlayBoxManager(
     private val densityDpi: () -> Int,
     private val clock: () -> Long = { SystemClock.elapsedRealtime() },
     private val tickMs: Long = 250L,
+    private val rightHandDrive: () -> Boolean = { false },
+    private val wallClockMs: () -> Long = { System.currentTimeMillis() },
 ) : CommManager.BoxKeyTarget {
 
     private val lifecycleLock = Any()
@@ -318,6 +320,16 @@ class CarPlayBoxManager(
             Action.SendOpen -> {
                 val (w, h) = CarPlayBoxMessages.openSize(displaySize().first, displaySize().second)
                 send(CarPlayBoxMessages.open(w, h, 30, 5, 49152, 2))
+            }
+            Action.SendConfig -> {
+                send(CarPlayBoxMessages.sendFileInt("/tmp/night_mode", 2))
+                send(CarPlayBoxMessages.sendFileInt("/tmp/hand_drive_mode", if (rightHandDrive()) 1 else 0))
+                send(CarPlayBoxMessages.sendFileInt("/tmp/charge_mode", 0))
+                send(CarPlayBoxMessages.command(CarPlayBoxMessages.CMD_MIC_CAR))
+                send(CarPlayBoxMessages.command(CarPlayBoxMessages.CMD_WIFI_5G))
+                send(CarPlayBoxMessages.command(CarPlayBoxMessages.CMD_AUDIO_OVER_USB))
+                send(CarPlayBoxMessages.boxSettingsTime(wallClockMs() / 1000))
+                AppLog.i("CarPlayBox: set-up sent")
             }
             Action.SendKeyframeRequest -> {
                 AppLog.i("CarPlayBox: keyframe requested ($keyframeReason)")

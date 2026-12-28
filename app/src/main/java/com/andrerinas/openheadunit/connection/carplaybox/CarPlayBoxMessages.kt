@@ -26,6 +26,7 @@ object CarPlayBoxMessages {
     const val CMD_KEYFRAME = 12
     /** Audio over USB. Command 22 stays unsent: with it AutoKit's reader drops every audio frame. */
     const val CMD_AUDIO_OVER_USB = 23
+    const val CMD_WIFI_5G = 25
 
     const val AUDIO_TYPE_MIC = 3
     const val DECODE_TYPE_MIC = 5
@@ -47,6 +48,13 @@ object CarPlayBoxMessages {
         CarPlayBoxFrameCodec.encode(
             TYPE_BOX_SETTINGS,
             """{"screenPhysicalW":$widthMm,"screenPhysicalH":$heightMm}""".toByteArray(Charsets.UTF_8),
+        )
+
+    /** BoxSettings with the clock and AutoKit's media delay, in the same JSON style. */
+    fun boxSettingsTime(unixSeconds: Long): ByteArray =
+        CarPlayBoxFrameCodec.encode(
+            TYPE_BOX_SETTINGS,
+            """{"syncTime":$unixSeconds,"mediaDelay":300}""".toByteArray(Charsets.UTF_8),
         )
 
     fun heartbeat(): ByteArray = CarPlayBoxFrameCodec.encode(TYPE_HEARTBEAT)

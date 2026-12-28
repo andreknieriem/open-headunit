@@ -65,6 +65,8 @@ object CarPlayBoxLinkSession {
         /** SendFile for the DPI, then Command 7, then Command 23. */
         object SendInit : Action()
         object SendOpen : Action()
+        /** The set-up AutoKit sends to a box that is open. Once per session. */
+        object SendConfig : Action()
         object SendKeyframeRequest : Action()
         object MicOn : Action()
         object MicOff : Action()
@@ -120,7 +122,7 @@ object CarPlayBoxLinkSession {
                 if (state.echoedAt != NEVER) Result(state, emptyList())
                 else Result(
                     state.copy(phase = Phase.Linked(false), echoedAt = nowMs),
-                    listOf(Action.Log("open echoed by the box")),
+                    listOf(Action.Log("open echoed by the box"), Action.SendConfig),
                 )
             }
             is Event.VersionSeen -> Result(state, listOf(Action.Log("box version ${event.version}")))
@@ -135,6 +137,8 @@ object CarPlayBoxLinkSession {
                     raisedAt = if (state.raiseOnPhone) nowMs else state.raisedAt,
                 ),
                 listOfNotNull(
+                    // A phone can beat the echo, which then sends nothing.
+                    Action.SendConfig.takeIf { state.echoedAt == NEVER },
                     Action.Log("phone connected"),
                     Action.RaiseScreen.takeIf { state.phoneWasGone || state.raiseOnPhone },
                     Action.MicOn.takeIf { state.micHeld },

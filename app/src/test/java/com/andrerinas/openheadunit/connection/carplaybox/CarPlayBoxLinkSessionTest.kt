@@ -222,6 +222,25 @@ class CarPlayBoxLinkSessionTest {
     }
 
     @Test
+    fun `the first open echo sends the set-up once`() {
+        val run = started()
+        assertEquals(1, run.step(Event.OpenEchoed, 10).count { it == Action.SendConfig })
+        assertTrue(run.step(Event.OpenEchoed, 20).isEmpty())
+        run.step(Event.PhoneConnected, 30)
+        assertEquals(1, run.actions.count { it == Action.SendConfig })
+    }
+
+    @Test
+    fun `a phone before the echo sends the set-up once and the late echo none`() {
+        val run = started()
+        assertEquals(Action.SendConfig, run.step(Event.PhoneConnected, 10).first())
+        assertTrue(run.step(Event.OpenEchoed, 20).none { it == Action.SendConfig })
+        run.step(Event.PhoneGone, 30)
+        run.step(Event.PhoneConnected, 40)
+        assertEquals(1, run.actions.count { it == Action.SendConfig })
+    }
+
+    @Test
     fun `nothing happens before started`() {
         val run = Run()
         assertTrue(run.step(Event.Tick, 5000).isEmpty())

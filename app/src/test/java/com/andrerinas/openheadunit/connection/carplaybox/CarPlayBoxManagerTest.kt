@@ -125,6 +125,7 @@ class CarPlayBoxManagerTest {
             scope, video, audio, mic,
             aaSessionLive = { aaLive }, displaySize = { 1025 to 601 }, densityDpi = { 240 },
             clock = { now }, tickMs = 3_600_000L,
+            rightHandDrive = { true }, wallClockMs = { 1_700_000_000_123L },
         )
     }
 
@@ -176,6 +177,24 @@ class CarPlayBoxManagerTest {
         val open = ByteBuffer.wrap(box.written[5]).order(ByteOrder.LITTLE_ENDIAN)
         assertEquals(1024, open.getInt(16))
         assertEquals(600, open.getInt(20))
+    }
+
+    @Test
+    fun `the open echo sends the set-up in AutoKit's order`() {
+        val box = begin()
+        waitFor("open frame") { box.written.size == 6 }
+        box.push(CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_OPEN, ByteArray(28)))
+        waitFor("set-up") { logs.any { it.contains("CarPlayBox: set-up sent") } }
+        val expected = listOf(
+            CarPlayBoxMessages.sendFileInt("/tmp/night_mode", 2),
+            CarPlayBoxMessages.sendFileInt("/tmp/hand_drive_mode", 1),
+            CarPlayBoxMessages.sendFileInt("/tmp/charge_mode", 0),
+            boxCommand(7),
+            boxCommand(25),
+            boxCommand(23),
+            CarPlayBoxFrameCodec.encode(0x19, """{"syncTime":1700000000,"mediaDelay":300}""".toByteArray()),
+        )
+        assertEquals(expected.map { it.toList() }, box.written.drop(6).map { it.toList() })
     }
 
     @Test

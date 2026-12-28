@@ -15,12 +15,16 @@ object ConnectionStageTracker {
 
     private val _stage = MutableStateFlow<ConnectionStage?>(null)
     private val _network = MutableStateFlow<ConnectionNetworkDetail?>(null)
+    private val _peerName = MutableStateFlow<String?>(null)
 
     /** Null means the stack is down and the pill is hidden. */
     val stage = _stage.asStateFlow()
 
     /** The group the pill's third line describes; null while there is none. */
     val network = _network.asStateFlow()
+
+    /** Peer phone name for the active or connecting AA session, when known. */
+    val peerName = _peerName.asStateFlow()
 
     /** A step of the attempt already running. Ignored if it would rewind the display. */
     fun report(candidate: ConnectionStage) {
@@ -88,6 +92,14 @@ object ConnectionStageTracker {
         _network.value = detail
     }
 
+    fun reportPeerName(name: String?) {
+        _peerName.value = name?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    fun clearPeerName() {
+        _peerName.value = null
+    }
+
     /**
      * The phone ended the session itself, so the pill holds off for a moment: the listeners reopen
      * immediately behind a bye-bye and the stage they report reads as a reconnect nobody asked for.
@@ -106,5 +118,6 @@ object ConnectionStageTracker {
         phoneLeftAtMs = 0L
         _stage.value = null
         _network.value = null
+        _peerName.value = null
     }
 }

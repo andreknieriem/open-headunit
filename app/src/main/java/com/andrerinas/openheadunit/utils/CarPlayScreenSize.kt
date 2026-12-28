@@ -20,6 +20,7 @@ object CarPlayScreenSize {
         val reported = context.resources.displayMetrics
         return CarPlayDpiPolicy.displaySize(
             settings.fullscreenMode, real.widthPixels to real.heightPixels, reported.widthPixels to reported.heightPixels,
+            settings.screenOrientation,
         )
     }
 

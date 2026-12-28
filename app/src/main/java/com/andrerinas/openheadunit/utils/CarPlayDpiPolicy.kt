@@ -89,9 +89,20 @@ object CarPlayDpiPolicy {
         mode: Settings.FullscreenMode,
         real: Pair<Int, Int>,
         reported: Pair<Int, Int>,
-    ): Pair<Int, Int> = when (mode) {
-        Settings.FullscreenMode.IMMERSIVE, Settings.FullscreenMode.IMMERSIVE_WITH_NOTCH -> real
-        Settings.FullscreenMode.STATUS_ONLY, Settings.FullscreenMode.NONE -> reported
+        orientation: Settings.ScreenOrientation = Settings.ScreenOrientation.SYSTEM,
+    ): Pair<Int, Int> {
+        val (w, h) = when (mode) {
+            Settings.FullscreenMode.IMMERSIVE, Settings.FullscreenMode.IMMERSIVE_WITH_NOTCH -> real
+            Settings.FullscreenMode.STATUS_ONLY, Settings.FullscreenMode.NONE -> reported
+        }
+        return when (orientation) {
+            Settings.ScreenOrientation.PORTRAIT,
+            Settings.ScreenOrientation.PORTRAIT_REVERSE -> minOf(w, h) to maxOf(w, h)
+            Settings.ScreenOrientation.LANDSCAPE,
+            Settings.ScreenOrientation.LANDSCAPE_REVERSE -> maxOf(w, h) to minOf(w, h)
+            Settings.ScreenOrientation.SYSTEM,
+            Settings.ScreenOrientation.AUTO -> w to h
+        }
     }
 
     /** Physical size in mm that makes [px] pixels at [dpi] the density the user chose; the box accepts 1..1000. */

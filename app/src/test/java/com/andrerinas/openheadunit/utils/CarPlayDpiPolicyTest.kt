@@ -72,6 +72,18 @@ class CarPlayDpiPolicyTest {
     }
 
     @Test
+    fun `displaySize orients dimensions for portrait and landscape settings`() {
+        val landscape = 1024 to 600
+        val portrait = 600 to 1024
+        assertEquals(portrait, CarPlayDpiPolicy.displaySize(FullscreenMode.IMMERSIVE, landscape, landscape, Settings.ScreenOrientation.PORTRAIT))
+        assertEquals(portrait, CarPlayDpiPolicy.displaySize(FullscreenMode.IMMERSIVE, landscape, landscape, Settings.ScreenOrientation.PORTRAIT_REVERSE))
+        assertEquals(landscape, CarPlayDpiPolicy.displaySize(FullscreenMode.IMMERSIVE, portrait, portrait, Settings.ScreenOrientation.LANDSCAPE))
+        assertEquals(landscape, CarPlayDpiPolicy.displaySize(FullscreenMode.IMMERSIVE, portrait, portrait, Settings.ScreenOrientation.LANDSCAPE_REVERSE))
+        assertEquals(landscape, CarPlayDpiPolicy.displaySize(FullscreenMode.IMMERSIVE, landscape, landscape, Settings.ScreenOrientation.SYSTEM))
+        assertEquals(portrait, CarPlayDpiPolicy.displaySize(FullscreenMode.IMMERSIVE, portrait, portrait, Settings.ScreenOrientation.AUTO))
+    }
+
+    @Test
     fun `physicalMm turns pixels and dpi into rounded millimetres within 1 to 1000`() {
         assertEquals(406, CarPlayDpiPolicy.physicalMm(1920, 120))
         assertEquals(152, CarPlayDpiPolicy.physicalMm(720, 120))

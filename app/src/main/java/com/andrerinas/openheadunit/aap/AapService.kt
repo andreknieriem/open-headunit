@@ -1668,6 +1668,20 @@ class AapService : Service() {
         }
     }
 
+    private fun quiesceCarPlayForAaConnect() {
+        com.andrerinas.openheadunit.connection.carplaynative.CarPlayStatusTracker.clearConnecting()
+        carPlayWirelessManagerIfMade?.let { cp ->
+            cp.setPromptHold(false)
+            cp.deferBackground(
+                com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.CHOSEN_EXCLUSIVE_MS
+            )
+        }
+    }
+
+    private fun clearConnectionStagePeerName() {
+        ConnectionStageTracker.clearPeerName()
+    }
+
     /**
      * Single observer for all [CommManager.ConnectionState] transitions.
      *
@@ -1703,6 +1717,13 @@ class AapService : Service() {
                 if (state === initialTerminal) return@collect
                 // Activity can advance the handshake before this conflated collector sees
                 // Connected. Every observed live phase must retire obsolete Save launch work.
+                if (state is CommManager.ConnectionState.Connecting ||
+                    state is CommManager.ConnectionState.Connected ||
+                    state is CommManager.ConnectionState.StartingTransport ||
+                    state is CommManager.ConnectionState.HandshakeComplete ||
+                    state is CommManager.ConnectionState.TransportStarted) {
+                    quiesceCarPlayForAaConnect()
+                }
                 if (state is CommManager.ConnectionState.Connected ||
                     state is CommManager.ConnectionState.StartingTransport ||
                     state is CommManager.ConnectionState.HandshakeComplete ||
@@ -1771,6 +1792,7 @@ class AapService : Service() {
                         // count failures where they happen (CommManager.onUsbHandshakeEnded).
                     }
                     is CommManager.ConnectionState.Disconnected -> {
+                        clearConnectionStagePeerName()
                         CarLink.onSessionEnded()
                         // Before any wireless re-arm can poke the phone.
                         endHandsFreeHold("the session ended", disconnectReachedSsl = state.reachedSsl)
@@ -4306,6 +4328,13 @@ class AapService : Service() {
                 userExitedAA = false
                 userExitCooldownUntil = 0L
                 Settings.clearBootLoopState(this)
+                com.andrerinas.openheadunit.connection.carplaynative.CarPlayStatusTracker.clearConnecting()
+                carPlayWirelessManagerIfMade?.let { cp ->
+                    cp.setPromptHold(false)
+                    cp.deferBackground(
+                        com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.CHOSEN_EXCLUSIVE_MS
+                    )
+                }
                 wifiLauncherManager.setActiveFromSettings(
                     force = true, noInfoToasts = false, userRequested = true
                 )
@@ -4361,6 +4390,13 @@ class AapService : Service() {
                     // [FIX] Reset exit flags so the subsequent connection is accepted
                     userExitedAA = false
                     userExitCooldownUntil = 0L
+                    com.andrerinas.openheadunit.connection.carplaynative.CarPlayStatusTracker.clearConnecting()
+                    carPlayWirelessManagerIfMade?.let { cp ->
+                        cp.setPromptHold(false)
+                        cp.deferBackground(
+                            com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.CHOSEN_EXCLUSIVE_MS
+                        )
+                    }
 
                     val settings = App.provide(this).settings
                     val activeLauncher = wifiLauncherManager.active
@@ -4681,12 +4717,24 @@ class AapService : Service() {
                 // Caller already invoked commManager.connect(socket); the connectionState
                 // observer in observeConnectionState() handles the rest — nothing to do here.
             }
-            ACTION_CHECK_USB             -> usbLauncherManager.checkOnRequest(
-                userRequested = intent?.getBooleanExtra(EXTRA_USER_REQUESTED, false) == true,
-                trigger = if (intent?.getStringExtra(EXTRA_USB_TRIGGER) == USB_TRIGGER_PLUG_IN)
-                    UsbPlugInPolicy.Trigger.PLUG_IN else UsbPlugInPolicy.Trigger.APP_START,
-                usbNamed = intent?.getBooleanExtra(EXTRA_USB_NAMED, false) == true,
-            )
+            ACTION_CHECK_USB             -> {
+                val userReq = intent?.getBooleanExtra(EXTRA_USER_REQUESTED, false) == true
+                if (userReq) {
+                    com.andrerinas.openheadunit.connection.carplaynative.CarPlayStatusTracker.clearConnecting()
+                    carPlayWirelessManagerIfMade?.let { cp ->
+                        cp.setPromptHold(false)
+                        cp.deferBackground(
+                            com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.CHOSEN_EXCLUSIVE_MS
+                        )
+                    }
+                }
+                usbLauncherManager.checkOnRequest(
+                    userRequested = userReq,
+                    trigger = if (intent?.getStringExtra(EXTRA_USB_TRIGGER) == USB_TRIGGER_PLUG_IN)
+                        UsbPlugInPolicy.Trigger.PLUG_IN else UsbPlugInPolicy.Trigger.APP_START,
+                    usbNamed = intent?.getBooleanExtra(EXTRA_USB_NAMED, false) == true,
+                )
+            }
             else                         -> {
                 if (intent?.action == null || intent.action == Intent.ACTION_MAIN) {
                     usbLauncherManager.checkAlreadyConnected()

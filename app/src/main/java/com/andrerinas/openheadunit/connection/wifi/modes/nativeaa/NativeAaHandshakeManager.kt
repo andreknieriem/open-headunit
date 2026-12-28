@@ -4170,6 +4170,7 @@ class NativeAaHandshakeManager(
             }
             val peerName = link.peerName
             val peerAddress = link.peerAddress
+            com.andrerinas.openheadunit.connection.ConnectionStageTracker.reportPeerName(peerName)
             AppLog.i("NativeAA: Handling handshake for $peerName ($peerAddress) on local radio [${link.radioLabel ?: "?"}]")
 
             if (commManager.isConnected ||

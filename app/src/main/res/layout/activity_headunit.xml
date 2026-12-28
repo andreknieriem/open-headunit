@@ -5,6 +5,8 @@
     android:layout_height="match_parent"
     android:background="@android:color/black">
 
+    <include layout="@layout/edge_back_button" />
+
     <FrameLayout
         android:id="@+id/loading_overlay"
         android:layout_width="match_parent"

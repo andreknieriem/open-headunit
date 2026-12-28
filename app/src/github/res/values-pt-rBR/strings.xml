@@ -4,4 +4,9 @@
     <string name="keep_dummy_vpn_description">Mantém a VPN offline deste app ativa enquanto um telefone está conectado. Indicado para unidades em 2,4 GHz ou com travadas periódicas de áudio e vídeo, pois o chip Wi-Fi da central deixa de procurar outras redes. Enquanto estiver ativada, os outros apps desta central ficam sem internet. Vale a partir da próxima conexão.</string>
     <string name="keep_dummy_vpn_summary">Mantém a VPN offline ativa enquanto um celular está conectado. Os outros apps ficam sem internet.</string>
     <string name="keep_dummy_vpn_denied">Permissão de VPN negada. A VPN offline não pôde ser iniciada automaticamente.</string>
+    <string name="navigation_share_apps">Compartilhar navegação com apps</string>
+    <string name="navigation_share_apps_summary">Os apps escolhidos recebem vias, distâncias e a previsão de chegada.</string>
+    <string name="navigation_share_apps_help">Envia as atualizações curva a curva da navegação do Android Auto aos apps que você escolher aqui, por exemplo uma barra de status ou um painel nesta unidade. Cada app escolhido recebe a via atual e a próxima, a distância e o tempo até a próxima manobra, a própria manobra, a distância e o tempo que faltam até o destino e a previsão de chegada. Ele não recebe sua posição nem seu destino. Só os apps que você escolher recebem isso, e nada é compartilhado enquanto nenhum app estiver escolhido.</string>
+    <string name="navigation_share_apps_off">Desativado</string>
+    <string name="navigation_share_apps_none_installed">Nenhum app para escolher.</string>
 </resources>

@@ -1,4 +1,14 @@
 # Changelog
+### 4.3.0-beta1
+- Apple CarPlay: add `CarPlayStatusTracker` & `StatusPillPolicy` coexistence (hiding the AA status pill while CarPlay is active/connecting), fix portrait orientation sizing, protocol-specific back handling, and add a floating edge exit button (#1521), thanks to @benzntech
+- Wi-Fi Direct: register `WifiDirectManager` with `RECEIVER_EXPORTED` for protected Android Wi-Fi/P2P system broadcasts so pre-Android 13 units (e.g. Android 9) do not drop them with `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (#1532), thanks to @AleBenUni
+- Wi-Fi Direct: retry P2P group creation after the device is unlocked (`ACTION_USER_PRESENT`) on Android 10+ units where `createGroup` fails behind a lock screen with "only while in use" location permission (#1528), thanks to @mark-alexander-hub
+- Audio: hold playback focus across transient interruptions (`AUDIOFOCUS_LOSS_TRANSIENT`, e.g. phone calls) with a 4 s post-gain grace window to prevent FM radio bleed on hangup, discard buffered/mid-call PCM cleanly, and recover when a device omits `AUDIOFOCUS_GAIN` (#1512), thanks to @savaha
+- Native AA (Suding): probe `/dev/rf_serial` and socket write permissions instead of dialing `/dev/socket/goc_rfcom` at startup, eliminating the permanent 100% CPU core spin in stock `sdsdk816` (#1511), thanks to @savaha
+- Auto-Start (Boot Loop Guard): deduplicate boot-loop strikes within the same live process across `LOCKED_BOOT_COMPLETED` and `BOOT_COMPLETED` so a single normal boot only counts once (#1509), thanks to @savaha
+- Wi-Fi Direct: skip the unnecessary `removeGroup()` + 500 ms wait on cold start when no P2P group exists (halving group bring-up time) and cancel stale 1 s null-group retries once a valid group arrives (#1508), thanks to @savaha
+- Native AA: keep WPP over TCP open across channel checks so Wi-Fi Direct stays up reliably (#1496, refs #1476), thanks to @o-jcardenass
+
 ### 4.2.3
 - Display (Portrait DPI): allow overriding DPI above the portrait touch cap via a dedicated "Use anyway" (`dpi-portrait-override`) setting with a clear note and "Use recommended" reset, and match the DPI screen preview to the device's held orientation when System/Auto orientation is active (#1504, refs #1451), thanks to @o-jcardenass
 - Display (Portrait / Split-Screen): stop the continuous disconnect/reconnect loop when projection runs in portrait or split-screen mode by fixing orientation redraw detection and inset handling (#1485, closes #1480), thanks to @o-jcardenass

@@ -3,10 +3,9 @@ package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
 /**
  * Channel capability list used only by the Bluetooth-to-Wi-Fi handoff.
  *
- * This is deliberately separate from [WppSessionChannelPolicy.channelsFor]: an unavailable
- * session channel must still withhold a WPP endpoint, but a 2.4-GHz-only unit can truthfully tell
- * the phone which channels its radio supports. The list is not a claim about the current group's
- * channel and must never feed endpoint advertisement.
+ * This is deliberately separate from [WppSessionChannelPolicy.channelsFor]: a 2.4-GHz-only unit
+ * can truthfully tell the phone which channels its radio supports when the session channel is
+ * unavailable. The list is not a claim about the current group's channel.
  */
 object WppBluetoothCapabilityPolicy {
     /** The TB-7304F's supported 2.4 GHz centre frequencies. */

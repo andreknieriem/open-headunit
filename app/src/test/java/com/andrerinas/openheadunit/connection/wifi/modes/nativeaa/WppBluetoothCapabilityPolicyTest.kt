@@ -45,4 +45,13 @@ class WppBluetoothCapabilityPolicyTest {
             )
         )
     }
+
+    @Test
+    fun `a 2 point 4 GHz only unit that reads no frequency names every channel it supports`() {
+        val channel = WppSessionChannelPolicy.resolve(0, 0, associated = false)
+        assertEquals(
+            WppBluetoothCapabilityPolicy.TWO_GHZ_ONLY_CHANNELS,
+            WppBluetoothCapabilityPolicy.channelsFor(channel, false)
+        )
+    }
 }

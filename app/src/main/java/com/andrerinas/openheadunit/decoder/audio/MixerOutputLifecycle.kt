@@ -10,6 +10,14 @@ internal class MixerOutputLifecycle(private val keepOutputActive: Boolean) {
     /** Replayed audio on a new device starts a fresh drain deadline, even in a silent cycle. */
     fun outputProgress(nowMs: Long) { idleSinceMs = nowMs }
 
+    /** Immediately parks an active output when buffered PCM is discarded across a transient interruption. */
+    fun pauseNow(): Boolean {
+        if (!started) return false
+        started = false
+        idleSinceMs = -1L
+        return true
+    }
+
     /** Read-only: the reclaim step must not move the lifecycle. */
     fun mediaKeyReclaim(audioTrackOpen: Boolean, terminal: Boolean): Reclaim = when {
         !audioTrackOpen || terminal -> Reclaim.SKIP

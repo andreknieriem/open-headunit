@@ -8,7 +8,7 @@ class AudioManager {
         const val AUDIO_SESSION_ID_GENERATE=0
         const val AUDIOFOCUS_GAIN=1; const val AUDIOFOCUS_GAIN_TRANSIENT=2
         const val AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK=3
-        const val AUDIOFOCUS_LOSS=-1
+        const val AUDIOFOCUS_LOSS=-1; const val AUDIOFOCUS_LOSS_TRANSIENT=-2
         const val AUDIOFOCUS_REQUEST_GRANTED=1; const val AUDIOFOCUS_REQUEST_FAILED=0
     }
     fun interface OnAudioFocusChangeListener { fun onAudioFocusChange(change: Int) }

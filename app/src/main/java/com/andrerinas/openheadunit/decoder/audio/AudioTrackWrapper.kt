@@ -681,6 +681,12 @@ class AudioTrackWrapper(
         mixer.finishChannel(mixerChannel)
     }
 
+    /** Drops queued encoded chunks and buffered PCM during a transient focus interruption. */
+    internal fun discardBuffered() {
+        drainQueuedAudio()
+        mixer.discardBuffered(mixerChannel)
+    }
+
     internal fun invalidatePresentation() {
         synchronized(codecOutputLock) {
             pcmSourceCursor.invalidate()

@@ -99,6 +99,7 @@ class AudioMixer(
     private val hasReceivedAudio = AtomicBoolean(false)
     private val feedSignal = Semaphore(0)
     private val mediaKeyReclaimRequested = AtomicBoolean(false)
+    private val discardEpoch = AtomicInteger(0)
     private var mixThread: Thread? = null
     private var bankRecoveryAnnounced = false // Output-owner thread only.
     @Volatile private var output: RecoveringPcmOutput? = null
@@ -230,6 +231,16 @@ class AudioMixer(
         synchronized(state) {
             if (state.timeStretch != null) state.timeStretch.finish() else state.buffer.finish()
         }
+        if (feedSignal.availablePermits() == 0) feedSignal.release()
+    }
+    /** Drops buffered PCM during a transient interruption (e.g. a phone call) so stale pre-call
+     * audio neither stalls the mixer nor overflows the bank when media resumes afterwards. */
+    internal fun discardBuffered(state: Channel) {
+        state.warmupUntilMs = 0
+        synchronized(state) {
+            state.buffer.reset()
+        }
+        discardEpoch.incrementAndGet()
         if (feedSignal.availablePermits() == 0) feedSignal.release()
     }
     fun isRunning(): Boolean = running.get()
@@ -542,7 +553,40 @@ class AudioMixer(
         var previousMixWorkMaxMs = 0L
         var writeMaxMs = 0L
         var renderWaits = 0L
+        var handledDiscardEpoch = discardEpoch.get()
+        fun pauseOutput(states: Array<Channel>, markConsumed: Boolean) {
+            device.pause()
+            renderDeadline.reset()
+            // The device is still healthy; pause/flush can reset only its frame clock.
+            states.forEach { state ->
+                state.lastOutputFrame = -1L
+                state.lastRealEndFrame = -1L
+                if (markConsumed) {
+                    state.writePending = false
+                    state.outputConsumed = true
+                }
+                synchronized(state) {
+                    state.playoutSources.clear()
+                    state.observedOutputFrame = -1L
+                    state.observedUnderruns = -1
+                    state.presentationController?.invalidateAudio(
+                        state.presentationChannel, state.presentationGeneration
+                    )
+                }
+            }
+        }
         while (running.get()) {
+            val currentDiscardEpoch = discardEpoch.get()
+            if (currentDiscardEpoch != handledDiscardEpoch) {
+                handledDiscardEpoch = currentDiscardEpoch
+                lastCycleMs = -1L
+                val states = channelSnapshot
+                states.forEach { it.writePending = false }
+                if (lifecycle.pauseNow()) {
+                    pauseOutput(states, markConsumed = true)
+                    continue
+                }
+            }
             val now = SystemClock.elapsedRealtime()
             if (lastCycleMs >= 0) loopGapMaxMs = maxOf(loopGapMaxMs, now - lastCycleMs)
             lastCycleMs = now
@@ -644,19 +688,7 @@ class AudioMixer(
                 }
                 MixerOutputLifecycle.Action.START -> device.start()
                 MixerOutputLifecycle.Action.PAUSE -> {
-                    device.pause()
-                    renderDeadline.reset()
-                    // The device is still healthy; pause/flush can reset only its frame clock.
-                    states.forEach { state ->
-                        state.lastOutputFrame = -1L
-                        state.lastRealEndFrame = -1L
-                        synchronized(state) {
-                            state.playoutSources.clear()
-                            state.observedOutputFrame = -1L
-                            state.observedUnderruns = -1
-                            state.presentationController?.invalidateAudio(state.presentationChannel, state.presentationGeneration)
-                        }
-                    }
+                    pauseOutput(states, markConsumed = false)
                     continue
                 }
                 MixerOutputLifecycle.Action.WRITE -> Unit
@@ -692,7 +724,9 @@ class AudioMixer(
             var replayAnnounced = false
             var writeRetryDelayMs = 1L
             mixWorkMaxMs = maxOf(mixWorkMaxMs, writeStartMs - now)
-            val result = AudioWriteLoop.writeFully(SHORTS_PER_CYCLE, { running.get() },
+            val result = AudioWriteLoop.writeFully(
+                SHORTS_PER_CYCLE,
+                { running.get() && discardEpoch.get() == handledDiscardEpoch },
                 write@{ offset, remaining ->
                     writeRetryDelayMs = 1L
                     val replay = device.hasPendingRecovery
@@ -735,6 +769,11 @@ class AudioMixer(
                     } else written
                 },
                 {}, { Thread.sleep(writeRetryDelayMs) })
+            if (discardEpoch.get() != handledDiscardEpoch) {
+                cycleChannels.forEach { it.writePending = false }
+                lastCycleMs = -1L
+                continue
+            }
             writeMaxMs = maxOf(writeMaxMs, SystemClock.elapsedRealtime() - writeStartMs)
             check(result >= 0) { "${device.name} write failed: $result" }
             val writeCompletedMs = SystemClock.elapsedRealtime()

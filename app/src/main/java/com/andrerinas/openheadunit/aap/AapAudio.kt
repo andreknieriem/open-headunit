@@ -124,6 +124,8 @@ internal class AapAudio(
     private var playbackFocusRequest: AudioFocusRequest? = null
     @Volatile
     private var legacyPlaybackFocusListener: AudioManager.OnAudioFocusChangeListener? = null
+    private val protocolTransientSelfLossPending = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val droppedSuspendedPackets = java.util.concurrent.atomic.AtomicInteger(0)
 
     // Dynamic-mode playback focus: some phones never send an AudioFocusRequestNotification(GAIN)
     // when media starts (the always-grant handshake makes them assume the head unit always holds
@@ -156,6 +158,12 @@ internal class AapAudio(
     }
 
     private fun rescheduleDrainPoll() {
+        val nowMs = SystemClock.elapsedRealtime()
+        if (playbackLease.isTransientlySuspended()) return
+        if (playbackLease.isHeldForTransientResume(nowMs)) {
+            scheduleOpenInputPoll()
+            return
+        }
         when (PlaybackFocusPolicy.drainPollDelayMs(playbackLease.snapshot(), audioDecoder::mayDrain)) {
             PlaybackFocusPolicy.DRAIN_POLL_MS -> scheduleDrainPoll()
             PlaybackFocusPolicy.OPEN_INPUT_POLL_MS -> scheduleOpenInputPoll()
@@ -168,6 +176,7 @@ internal class AapAudio(
     }
 
     private fun releaseDrainedPlaybackFocus(nowMs: Long) {
+        if (playbackLease.isHeldForTransientResume(nowMs)) return
         for ((channel, activity) in playbackLease.snapshot()) {
             if (audioDecoder.isQuiescent(channel, activity.owner, nowMs) && playbackLease.release(channel, activity)) {
                 holdingPlaybackFocus = false
@@ -188,6 +197,11 @@ internal class AapAudio(
             retired = { channel, owner -> playbackLease.retire(channel, owner)?.let(::postPlaybackRelease) },
             canRender = { staticAudioFocus || !enableAudioSink ||
                 playbackLease.canRender(SystemClock.elapsedRealtime()) },
+            canRenderChannel = { channel -> staticAudioFocus || !enableAudioSink ||
+                playbackLease.canRender(
+                    SystemClock.elapsedRealtime(),
+                    isMediaChannel = channel == Channel.ID_AUD
+                ) },
             onSessionClosed = {
                 revokePresentation()
                 playbackLease.close()
@@ -199,8 +213,62 @@ internal class AapAudio(
     private val playbackFocusListener = object : AudioManager.OnAudioFocusChangeListener {
         override fun onAudioFocusChange(change: Int) {
             AppLog.i("AapAudio: playback audio focus changed: $change (audioMode=${currentAudioMode()})")
-            if (change == AudioManager.AUDIOFOCUS_LOSS) {
-                postExternalAudioFocusLoss(change, fromProtocolListener = false)
+            when (change) {
+                AudioManager.AUDIOFOCUS_LOSS -> {
+                    postExternalAudioFocusLoss(change, fromProtocolListener = false)
+                }
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                    val causedByOwnProtocol =
+                        protocolTransientSelfLossPending.compareAndSet(true, false)
+                    if (PlaybackFocusPolicy.shouldSuspendForTransientLoss(
+                            staticAudioFocus = staticAudioFocus,
+                            holdingPlaybackFocus = holdingPlaybackFocus,
+                            causedByOwnProtocolRequest = causedByOwnProtocol,
+                        )
+                    ) {
+                        val nowMs = SystemClock.elapsedRealtime()
+                        // Suspend rendering immediately so AudioMixer stops writing into an
+                        // output blocked by HFP/ringtone before a single 500 ms write stall.
+                        playbackLease.suspendTransient(nowMs)
+                        mainHandler.post {
+                            if (!playbackLease.isOpen() || !holdingPlaybackFocus || staticAudioFocus) {
+                                return@post
+                            }
+                            playbackLease.suspendTransient(nowMs)
+                            audioDecoder.discardBufferedPcm(decoderSession, Channel.ID_AUD)
+                            AppLog.i(
+                                "AapAudio: playback focus suspended transiently " +
+                                    "(holding stack slot during interruption)"
+                            )
+                        }
+                    } else if (causedByOwnProtocol) {
+                        AppLog.i(
+                            "AapAudio: ignoring self-caused playback transient focus loss " +
+                                "(protocol GAIN_TRANSIENT)"
+                        )
+                    }
+                }
+                AudioManager.AUDIOFOCUS_GAIN -> {
+                    mainHandler.post {
+                        if (!playbackLease.isOpen() || !holdingPlaybackFocus || staticAudioFocus) {
+                            return@post
+                        }
+                        if (playbackLease.isTransientlySuspended()) {
+                            audioDecoder.discardBufferedPcm(decoderSession, Channel.ID_AUD)
+                            val dropped = droppedSuspendedPackets.getAndSet(0)
+                            playbackLease.resumeTransient(
+                                SystemClock.elapsedRealtime(),
+                                PlaybackFocusPolicy.POST_TRANSIENT_GAIN_HOLD_MS
+                            )
+                            scheduleOpenInputPoll()
+                            val holdMs = PlaybackFocusPolicy.POST_TRANSIENT_GAIN_HOLD_MS
+                            AppLog.i(
+                                "AapAudio: playback focus regained after transient interruption " +
+                                    "(holding ${holdMs}ms for resume, dropped $dropped packets)"
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -236,6 +304,9 @@ internal class AapAudio(
             focusAcquiredAtMs = 0L
             playbackFocusRequest = null
             legacyPlaybackFocusListener = null
+            protocolTransientSelfLossPending.set(false)
+            droppedSuspendedPackets.set(0)
+            playbackLease.clearTransientState()
             val source = if (fromProtocolListener) "protocol" else "playback"
             AppLog.i("AapAudio: permanent system focus loss ($source) - notifying phone")
             onSystemAudioFocusLost()
@@ -332,6 +403,11 @@ internal class AapAudio(
         else protocolFocusCallback = callback
         val focusStream = carFocus?.legacyStream ?: stream
         val isProtocolPermanentGain = !isRelease && focusRequest == AudioManager.AUDIOFOCUS_GAIN
+        val isProtocolTransientGain = !isRelease &&
+            focusRequest == AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+        val maySelfSuspendPlayback =
+            isProtocolTransientGain && holdingPlaybackFocus && !staticAudioFocus
+        if (maySelfSuspendPlayback) protocolTransientSelfLossPending.set(true)
 
         var result = AudioManager.AUDIOFOCUS_REQUEST_FAILED
 
@@ -388,18 +464,26 @@ internal class AapAudio(
             focusAcquiredAtMs = 0L
             playbackFocusRequest = null
             legacyPlaybackFocusListener = null
+            protocolTransientSelfLossPending.set(false)
+            droppedSuspendedPackets.set(0)
+            playbackLease.clearTransientState()
         }
         if (isRelease) {
             holdingProtocolFocus = false
             protocolFocusCallback = null
+            protocolTransientSelfLossPending.set(false)
         } else {
             holdingProtocolFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            if (maySelfSuspendPlayback && !holdingProtocolFocus) {
+                protocolTransientSelfLossPending.set(false)
+            }
         }
         return result
     }
 
     private fun retainPlaybackFocusBeforeProtocolRelease() {
         releaseDrainedPlaybackFocus(SystemClock.elapsedRealtime())
+        if (playbackLease.isTransientlySuspended()) return
         if (playbackLease.snapshot().isEmpty() || !PlaybackFocusPolicy.shouldAcquire(
                 playbackFocusMode, staticAudioFocus, enableAudioSink, true, selfDefeatingLatched, isLoopbackSession())) return
         // A protocol permanent GAIN removes the separate playback client from Android's stack.
@@ -428,7 +512,10 @@ internal class AapAudio(
      * With car usages the request carries the usage of [channel], the first channel to play, and a
      * prompt or chime asks to duck rather than pause. Otherwise [channel] is not used.
      */
-    private fun requestPlaybackFocus(channel: Int): Boolean {
+    private fun requestPlaybackFocus(
+        channel: Int,
+        preserveExistingOnFailure: Boolean = false,
+    ): Boolean {
         val carUsage = if (carAudioUsages) AudioRoutingPolicy.carOutput(channel) else null
         val gain = if (carUsage != null) AudioRoutingPolicy.carPlaybackFocusGain(channel)
                 else AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
@@ -443,19 +530,29 @@ internal class AapAudio(
                     .setWillPauseWhenDucked(false)
                     .setOnAudioFocusChangeListener(playbackFocusListener)
                     .build()
+            val previousRequest = playbackFocusRequest
             playbackFocusRequest = request
 
             val result = audioManager.requestAudioFocus(request)
-            AppLog.i("AapAudio: Playback transient focus request result: ${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "GRANTED" else "FAILED ($result)"}")
-            return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            val granted = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            if (!granted && preserveExistingOnFailure && previousRequest != null) {
+                playbackFocusRequest = previousRequest
+            }
+            AppLog.i("AapAudio: Playback transient focus request result: ${if (granted) "GRANTED" else "FAILED ($result)"}")
+            return granted
         } else {
             @Suppress("DEPRECATION")
+            val previousListener = legacyPlaybackFocusListener
             legacyPlaybackFocusListener = playbackFocusListener
             @Suppress("DEPRECATION")
             val result = audioManager.requestAudioFocus(playbackFocusListener,
                     carUsage?.legacyStream ?: AudioManager.STREAM_MUSIC, gain)
-            AppLog.i("AapAudio: Playback transient focus request result (legacy): ${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "GRANTED" else "FAILED"}")
-            return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            val granted = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            if (!granted && preserveExistingOnFailure && previousListener != null) {
+                legacyPlaybackFocusListener = previousListener
+            }
+            AppLog.i("AapAudio: Playback transient focus request result (legacy): ${if (granted) "GRANTED" else "FAILED"}")
+            return granted
         }
     }
 
@@ -505,6 +602,8 @@ internal class AapAudio(
         selfDefeatingStops = 0
         selfDefeatingLatched = settings.playbackFocusSelfDefeating
         protocolFocusCallback = null
+        protocolTransientSelfLossPending.set(false)
+        droppedSuspendedPackets.set(0)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             audioFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
             audioFocusRequest = null
@@ -634,38 +733,72 @@ internal class AapAudio(
         }
     }
 
-    private fun onAudioPlaybackStarted(channel: Int, owner: Any, forceAcquire: Boolean = false) {
+    private fun onAudioPlaybackStarted(
+        channel: Int,
+        owner: Any,
+        forceAcquire: Boolean = false,
+        recoverSuspended: Boolean = false,
+    ) {
         if (staticAudioFocus || !enableAudioSink || !Channel.isAudio(channel)) return
         // Keep ownership bookkeeping separate from AudioService Binder work. This entry point
         // can run on the receive path; requesting focus inline would stall incoming audio while
         // Android or a vendor service is slow. The posted request rechecks its lease so an old
         // channel cannot acquire focus after teardown or release a replacement's playback.
         val request = playbackLease.activity(
-            channel, owner, SystemClock.elapsedRealtime(), forceAcquire
+            channel,
+            owner,
+            SystemClock.elapsedRealtime(),
+            forceAcquire = forceAcquire,
+            isMediaChannel = channel == Channel.ID_AUD,
+            recoverSuspended = recoverSuspended,
         )
         // An open input cannot drain; until a Stop, the slow poll is only a safety net.
         if (audioDecoder.mayDrain(channel, owner)) scheduleDrainPoll() else scheduleOpenInputPoll()
         if (request == null) return
         mainHandler.post {
             if (!playbackLease.accepts(request)) return@post
+            val suspendedRecovery = playbackLease.isTransientlySuspended()
             val acquire = PlaybackFocusPolicy.shouldAcquire(playbackFocusMode, staticAudioFocus,
                 enableAudioSink, true, selfDefeatingLatched, isLoopbackSession())
             var granted = false
             if (acquire) {
                 // A new lease can invalidate a queued sleep release while the system focus
-                // resource is still held. Reuse it instead of overwriting/leaking its identity.
-                if (holdingPlaybackFocus) granted = true
+                // resource is still held. Reuse it instead of overwriting/leaking its identity,
+                // unless probing whether Android grants focus after a transient suspension.
+                if (holdingPlaybackFocus && !suspendedRecovery) granted = true
                 else {
+                    val previousAcquiredAt = focusAcquiredAtMs
                     focusAcquiredAtMs = SystemClock.elapsedRealtime()
-                    try { granted = requestPlaybackFocus(channel) }
-                    catch (e: Exception) { AppLog.e("AapAudio: playback focus request failed", e) }
+                    try {
+                        granted = requestPlaybackFocus(
+                            channel, preserveExistingOnFailure = suspendedRecovery
+                        )
+                    } catch (e: Exception) {
+                        AppLog.e("AapAudio: playback focus request failed", e)
+                    }
+                    if (suspendedRecovery && !granted) focusAcquiredAtMs = previousAcquiredAt
                 }
             } else {
+                playbackLease.clearTransientState()
                 releasePlaybackFocus()
                 AppLog.i("AapAudio: playback without system focus (${declineReason()})")
             }
-            if (playbackLease.complete(request)) holdingPlaybackFocus = granted
-            else {
+            if (playbackLease.complete(request, granted = granted || !acquire)) {
+                if (suspendedRecovery) {
+                    if (granted) {
+                        holdingPlaybackFocus = true
+                        audioDecoder.discardBufferedPcm(decoderSession, Channel.ID_AUD)
+                        val dropped = droppedSuspendedPackets.getAndSet(0)
+                        AppLog.i(
+                            "AapAudio: playback focus recovered from transient suspension " +
+                                "(dropped $dropped packets)"
+                        )
+                        rescheduleDrainPoll()
+                    }
+                } else {
+                    holdingPlaybackFocus = granted
+                }
+            } else {
                 // Teardown, quiet drain or timeout invalidated an in-flight Binder request.
                 holdingPlaybackFocus = false
                 releasePlaybackFocus()
@@ -681,7 +814,9 @@ internal class AapAudio(
      */
     private fun onAudioPlaybackStopped(channel: Int) {
         if (staticAudioFocus || !enableAudioSink || !Channel.isAudio(channel)) return
-        if (holdingPlaybackFocus) noteStopWhileHoldingFocus(channel)
+        if (holdingPlaybackFocus && !playbackLease.isTransientlySuspended()) {
+            noteStopWhileHoldingFocus(channel)
+        }
         scheduleDrainPoll()
     }
 
@@ -775,18 +910,49 @@ internal class AapAudio(
         finishPcmTiming(channel, "Start")
         if (Channel.isAudio(channel)) hasSourceTime[channel] = false
         if (!enableAudioSink || !Channel.isAudio(channel)) return
+        val recoverSuspended = channel == Channel.ID_AUD && playbackLease.isTransientlySuspended()
         // An explicit Media Start after external focus loss must re-acquire system focus even if
         // another channel has not finished draining yet, unless protocol focus already holds it.
+        // While transiently suspended, a media Start probes focus again so units that never
+        // deliver AUDIOFOCUS_GAIN can recover once Android grants focus.
         audioDecoder.preparePlayback(channel, decoderSession)?.let {
             onAudioPlaybackStarted(
                 channel,
                 it,
-                forceAcquire = !holdingPlaybackFocus && !holdingProtocolFocus
+                forceAcquire = recoverSuspended || (!holdingPlaybackFocus && !holdingProtocolFocus),
+                recoverSuspended = recoverSuspended,
             )
         }
     }
 
     private fun decode(channel: Int, start: Int, buf: ByteArray, len: Int) {
+        if (PlaybackFocusPolicy.shouldDropPacketWhileSuspended(
+                isMediaChannel = channel == Channel.ID_AUD,
+                staticAudioFocus = staticAudioFocus,
+                transientlySuspended = playbackLease.isTransientlySuspended(),
+            )
+        ) {
+            val dropped = droppedSuspendedPackets.incrementAndGet()
+            if (dropped == 1) {
+                AppLog.i(
+                    "AapAudio: dropping ${Channel.name(channel)} packets while playback " +
+                        "focus is transiently suspended"
+                )
+            }
+            val nowMs = SystemClock.elapsedRealtime()
+            if (playbackLease.shouldProbeSuspended(nowMs)) {
+                val owner = audioDecoder.getTrack(channel, decoderSession)
+                    ?.takeIf { it.canAcceptAudioInput() }?.playbackOwner
+                    ?: playbackLease.ownerFor(channel)
+                if (owner != null) {
+                    onAudioPlaybackStarted(
+                        channel, owner, forceAcquire = true, recoverSuspended = true
+                    )
+                }
+            }
+            return
+        }
+
         var length = len
         if (length > AUDIO_BUFS_SIZE) {
             AppLog.e("Error audio len: %d  aud_buf_BUFS_SIZE: %d", length, AUDIO_BUFS_SIZE)

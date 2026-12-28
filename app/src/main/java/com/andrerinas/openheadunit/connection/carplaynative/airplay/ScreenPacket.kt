@@ -18,8 +18,8 @@ class ScreenPacketReader(private val key: ByteArray) {
         /** [record] is the avcC or hvcC record, without its fourcc. */
         class Config(val codec: ScreenCodec, val record: ByteArray) : Event()
 
-        /** The plain frame: NAL units behind their length prefixes. */
-        class Frame(val payload: ByteArray) : Event()
+        /** The plain frame: NAL units behind their length prefixes, and the sender's time for it in microseconds, or null. */
+        class Frame(val payload: ByteArray, val sourceTimeUs: Long? = null) : Event()
 
         /** A frame failed its tag and was dropped. [first] is true once per reader, for one log line. */
         class AuthFailed(val first: Boolean) : Event()
@@ -72,7 +72,7 @@ class ScreenPacketReader(private val key: ByteArray) {
                     failureLogged = true
                 } else {
                     counter++
-                    events += Event.Frame(plain)
+                    events += Event.Frame(plain, ntpMicros(readU64Le(buffer, at + TIMESTAMP_OFFSET)))
                 }
             }
         }
@@ -87,6 +87,7 @@ class ScreenPacketReader(private val key: ByteArray) {
         const val MAX_BODY = 8 * 1024 * 1024
         private const val INITIAL_BUFFER = 64 * 1024
         private const val OPCODE_OFFSET = 4
+        private const val TIMESTAMP_OFFSET = 8
         private const val OP_VIDEO_FRAME = 0
         private const val OP_VIDEO_CONFIG = 1
 
@@ -111,5 +112,16 @@ class ScreenPacketReader(private val key: ByteArray) {
         private fun readU32Le(b: ByteArray, at: Int): Int =
             (b[at].toInt() and 0xff) or ((b[at + 1].toInt() and 0xff) shl 8) or
                 ((b[at + 2].toInt() and 0xff) shl 16) or ((b[at + 3].toInt() and 0xff) shl 24)
+
+        private fun readU64Le(b: ByteArray, at: Int): Long =
+            (readU32Le(b, at).toLong() and 0xffffffffL) or (readU32Le(b, at + 4).toLong() shl 32)
+
+        /** An NTP time (seconds in the high word, a binary fraction in the low word) in microseconds; null for zero. */
+        internal fun ntpMicros(ntp: Long): Long? {
+            if (ntp == 0L) return null
+            val seconds = ntp ushr 32
+            val fraction = ntp and 0xffffffffL
+            return seconds * 1_000_000L + ((fraction * 1_000_000L) ushr 32)
+        }
     }
 }

@@ -13,7 +13,7 @@ internal class RecordingVideoSink : BoxVideoSink {
     var hook: ((String) -> Unit)? = null
     var stopped = 0
 
-    override fun decode(buf: ByteArray, off: Int, len: Int) { decoded.add(buf.copyOfRange(off, off + len)) }
+    override fun decode(buf: ByteArray, off: Int, len: Int, sourceTimeUs: Long?) { decoded.add(buf.copyOfRange(off, off + len)) }
     override fun hookKeyframeRequests(request: (String) -> Unit) { hook = request }
     override fun unhookKeyframeRequests() { hook = null }
     override fun stop(reason: String) { stopped++ }

@@ -1147,7 +1147,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                 // Only to judge a wedge afresh after WiFi comes back; see noteWifiEnabled().
                 addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
             }
-            ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
             isReceiverRegistered = true
             AppLog.d("WifiDirectManager: BroadcastReceiver registered.")
         } catch (e: Exception) {

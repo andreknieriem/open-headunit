@@ -3,6 +3,7 @@ package com.andrerinas.openheadunit.app
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.utils.AppLog
@@ -10,6 +11,7 @@ import com.andrerinas.openheadunit.utils.Settings
 import android.os.UserManager
 import android.os.Build
 import com.andrerinas.openheadunit.main.FloatingButtonManager
+import java.util.concurrent.atomic.AtomicBoolean
 
 class BootCompleteReceiver : BroadcastReceiver() {
 
@@ -48,15 +50,29 @@ class BootCompleteReceiver : BroadcastReceiver() {
             // boot is one closer to pausing wireless bring-up. Counted here rather than in the
             // service because only this side knows the start came from a boot — EXTRA_BOOT_START
             // does not reach AapService until onStartCommand, after onCreate has already run.
+            // Deduplicate within the same live process so LOCKED_BOOT_COMPLETED + BOOT_COMPLETED
+            // in one normal boot only count as a single boot-started run.
             val previousStrikes = Settings.getBootLoopStrikes(context)
-            val strikes = BootLoopPolicy.nextStrikes(previousStrikes)
-            Settings.setBootLoopStrikes(context, strikes)
-            AppLog.i("Boot auto-start: starting AapService with BOOT_START (trigger=$action, boot-start #$strikes since the last healthy run)")
+            val tookStrike = BootLoopPolicy.shouldTakeStrike(strikeTakenThisProcess.get()) &&
+                strikeTakenThisProcess.compareAndSet(false, true)
+            val strikes = if (tookStrike) {
+                BootLoopPolicy.nextStrikes(previousStrikes).also {
+                    Settings.setBootLoopStrikes(context, it)
+                }
+            } else {
+                previousStrikes
+            }
+            AppLog.i("Boot auto-start: starting AapService with BOOT_START (trigger=$action, " +
+                "boot-start #$strikes since the last healthy run" +
+                "${if (!tookStrike) ", strike already counted this boot" else ""})")
             val serviceIntent = Intent(context, AapService::class.java).apply {
                 putExtra(EXTRA_BOOT_START, true)
             }
             // A refused start never runs the service that clears the strike, so give it back.
-            if (!startService(context, serviceIntent, action)) Settings.setBootLoopStrikes(context, previousStrikes)
+            if (!startService(context, serviceIntent, action) && tookStrike) {
+                Settings.setBootLoopStrikes(context, previousStrikes)
+                strikeTakenThisProcess.set(false)
+            }
         } else if (screenOnEnabled) {
             // "Start on screen on" needs the service alive to register its dynamic
             // SCREEN_ON receiver. On Quick Boot devices this is a real reboot, so
@@ -95,6 +111,12 @@ class BootCompleteReceiver : BroadcastReceiver() {
 
     companion object {
         const val EXTRA_BOOT_START = "com.andrerinas.openheadunit.EXTRA_BOOT_START"
+        private val strikeTakenThisProcess = AtomicBoolean(false)
+
+        @VisibleForTesting
+        internal fun resetForTest() {
+            strikeTakenThisProcess.set(false)
+        }
 
         private val BOOT_ACTIONS = setOf(
             // Standard Android boot

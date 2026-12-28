@@ -35,6 +35,15 @@ object BootLoopPolicy {
     /** The strike count after another boot-started run begins. */
     fun nextStrikes(current: Int): Int = if (current < 0) 1 else current + 1
 
+    /**
+     * Android delivers both `LOCKED_BOOT_COMPLETED` and `BOOT_COMPLETED` during a single boot,
+     * typically 10-15 s apart (before [HEALTHY_RUN_MS] elapses). Counting both in the same live
+     * process would double-strike every normal boot and trip the guard after a single short trip.
+     * A real crash/soft-reboot starts a fresh process, so its first boot broadcast still takes a
+     * strike.
+     */
+    fun shouldTakeStrike(alreadyTakenThisProcess: Boolean): Boolean = !alreadyTakenThisProcess
+
     /** Whether to skip wireless bring-up on this run. */
     fun shouldPauseWireless(strikes: Int): Boolean = strikes >= STRIKES_BEFORE_PAUSE
 

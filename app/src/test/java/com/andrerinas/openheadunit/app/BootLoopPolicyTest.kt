@@ -85,4 +85,10 @@ class BootLoopPolicyTest {
         assertEquals(1, BootLoopPolicy.nextStrikes(-4))
         assertEquals(1, BootLoopPolicy.nextStrikes(0))
     }
+
+    @Test
+    fun `second boot broadcast in the same process does not take another strike`() {
+        assertTrue(BootLoopPolicy.shouldTakeStrike(alreadyTakenThisProcess = false))
+        assertFalse(BootLoopPolicy.shouldTakeStrike(alreadyTakenThisProcess = true))
+    }
 }

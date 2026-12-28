@@ -12,26 +12,90 @@ import org.junit.Test
 class SudingPolicyTest {
 
     @Test
-    fun `probe requires control node before connecting to socket`() {
-        var dialed = false
+    fun `probe requires control node before checking socket or opening control PTY`() {
+        var probedControl = false
+        var checkedSocket = false
         val result = SudingPolicy.probe(
             controlNodeExists = false,
             socketPaths = listOf("/dev/socket/goc_rfcom"),
             exists = { true },
-            connect = { dialed = true; Outcome.CONNECTS }
+            probeControlNode = { probedControl = true; Outcome.CONNECTS },
+            canAccessSocket = { checkedSocket = true; true }
         )
-        assertFalse(dialed)
+        assertFalse(probedControl)
+        assertFalse(checkedSocket)
         assertEquals(ZjSocketPolicy.Probe(null, Outcome.MISSING), result)
     }
 
     @Test
-    fun `probe connects when control node and socket both exist`() {
+    fun `probe succeeds via control PTY when socket exists and is accessible`() {
+        var controlProbes = 0
         val result = SudingPolicy.probe(
             controlNodeExists = true,
             socketPaths = listOf("/dev/socket/goc_rfcom"),
             exists = { it == "/dev/socket/goc_rfcom" },
-            connect = { Outcome.CONNECTS }
+            probeControlNode = { controlProbes++; Outcome.CONNECTS },
+            canAccessSocket = { it == "/dev/socket/goc_rfcom" }
         )
+        assertEquals(1, controlProbes)
+        assertEquals(ZjSocketPolicy.Probe("/dev/socket/goc_rfcom", Outcome.CONNECTS), result)
+        assertTrue(SudingPolicy.connects(result.outcome))
+    }
+
+    @Test
+    fun `probe skips control PTY open when no socket file exists`() {
+        var probedControl = false
+        val result = SudingPolicy.probe(
+            controlNodeExists = true,
+            socketPaths = listOf("/dev/socket/goc_rfcom"),
+            exists = { false },
+            probeControlNode = { probedControl = true; Outcome.CONNECTS }
+        )
+        assertFalse(probedControl)
+        assertEquals(ZjSocketPolicy.Probe(null, Outcome.MISSING), result)
+    }
+
+    @Test
+    fun `probe reports denied when socket file is not accessible without opening control PTY`() {
+        var probedControl = false
+        val result = SudingPolicy.probe(
+            controlNodeExists = true,
+            socketPaths = listOf("/dev/socket/goc_rfcom"),
+            exists = { true },
+            probeControlNode = { probedControl = true; Outcome.CONNECTS },
+            canAccessSocket = { false }
+        )
+        assertFalse(probedControl)
+        assertEquals(ZjSocketPolicy.Probe("/dev/socket/goc_rfcom", Outcome.DENIED), result)
+        assertFalse(SudingPolicy.connects(result.outcome))
+    }
+
+    @Test
+    fun `probe propagates control PTY failure and only opens control PTY once across paths`() {
+        var controlProbes = 0
+        val result = SudingPolicy.probe(
+            controlNodeExists = true,
+            socketPaths = listOf("/dev/socket/goc_rfcom", "/dev/socket/goc_rfcom_alt"),
+            exists = { true },
+            probeControlNode = { controlProbes++; Outcome.REFUSED },
+            canAccessSocket = { true }
+        )
+        assertEquals(1, controlProbes)
+        assertEquals(ZjSocketPolicy.Probe("/dev/socket/goc_rfcom_alt", Outcome.REFUSED), result)
+        assertFalse(SudingPolicy.connects(result.outcome))
+    }
+
+    @Test
+    fun `probe falls back to next accessible socket path when first is denied`() {
+        var controlProbes = 0
+        val result = SudingPolicy.probe(
+            controlNodeExists = true,
+            socketPaths = listOf("/dev/socket/denied", "/dev/socket/goc_rfcom"),
+            exists = { true },
+            probeControlNode = { controlProbes++; Outcome.CONNECTS },
+            canAccessSocket = { it == "/dev/socket/goc_rfcom" }
+        )
+        assertEquals(1, controlProbes)
         assertEquals(ZjSocketPolicy.Probe("/dev/socket/goc_rfcom", Outcome.CONNECTS), result)
         assertTrue(SudingPolicy.connects(result.outcome))
     }
@@ -91,5 +155,46 @@ class SudingPolicyTest {
         assertFalse(SudingPolicy.cancellationEndsCarrier(stopped = false, carrierActive = true))
         assertTrue(SudingPolicy.cancellationEndsCarrier(stopped = true, carrierActive = true))
         assertTrue(SudingPolicy.cancellationEndsCarrier(stopped = false, carrierActive = false))
+    }
+
+    @Test
+    fun `carrier connect failures invalidate cached probe once threshold is reached`() {
+        assertFalse(SudingPolicy.invalidatesProbeOnFailures(0))
+        assertFalse(SudingPolicy.invalidatesProbeOnFailures(1))
+        assertFalse(
+            SudingPolicy.invalidatesProbeOnFailures(
+                SudingPolicy.CARRIER_REFUSALS_BEFORE_INVALIDATE - 1
+            )
+        )
+        assertTrue(
+            SudingPolicy.invalidatesProbeOnFailures(SudingPolicy.CARRIER_REFUSALS_BEFORE_INVALIDATE)
+        )
+        assertTrue(
+            SudingPolicy.invalidatesProbeOnFailures(
+                SudingPolicy.CARRIER_REFUSALS_BEFORE_INVALIDATE + 1
+            )
+        )
+    }
+
+    @Test
+    fun `carrier denial holds cached answer false across armings while transient refusal expires`() {
+        val refused = ZjSocketPolicy.Verdict(connects = false, atMs = 1_000L)
+        assertEquals(false, SudingPolicy.cachedAnswer(refused, nowMs = 2_000L))
+        assertEquals(
+            null,
+            SudingPolicy.cachedAnswer(refused, nowMs = 1_000L + SudingPolicy.NEGATIVE_MAX_AGE_MS),
+        )
+        assertFalse(SudingPolicy.keptAtArming(refused))
+
+        val positive = ZjSocketPolicy.Verdict(connects = true, atMs = 1_000L)
+        assertEquals(
+            false,
+            SudingPolicy.cachedAnswer(
+                positive,
+                nowMs = 1_000L + SudingPolicy.NEGATIVE_MAX_AGE_MS,
+                carrierDenied = true,
+            ),
+        )
+        assertTrue(SudingPolicy.keptAtArming(refused, carrierDenied = true))
     }
 }

@@ -6,6 +6,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ExternalModule
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HandshakeLink
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.hct.HctLocalSocket
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zjsocket.ZjSocketConnector
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zjsocket.ZjSocketPolicy
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.ExternalBtPolicy
 import kotlinx.coroutines.CancellationException
@@ -47,7 +48,10 @@ class SudingAaCarrier(
     private val onPhoneEvidence: () -> Unit,
     private val onLocalAddress: (String) -> Unit,
     private val servedRefusals: () -> Int,
-    private val stockSpeedPlayEnabled: () -> Boolean = { false }
+    private val stockSpeedPlayEnabled: () -> Boolean = { false },
+    private val onConnectFailuresExhausted: (ZjSocketPolicy.Outcome) -> Unit = {
+        SudingProbe.noteCarrierConnectFailed(it)
+    },
 ) : ExternalModuleCarrier {
 
     companion object {
@@ -75,6 +79,7 @@ class SudingAaCarrier(
 
     private var attempts = 0
     private var refusedConnects = 0
+    private var probeInvalidated = false
 
     /** `sdsdk816` advertises the AA RFCOMM UUID on its own; `requestWake` only re-queries `AT#QI`. */
     override val sendsWake: Boolean get() = false
@@ -300,6 +305,10 @@ class SudingAaCarrier(
             val socket = attempt.socket
             if (socket == null) {
                 refusedConnects++
+                if (SudingPolicy.invalidatesProbeOnFailures(refusedConnects) && !probeInvalidated) {
+                    probeInvalidated = true
+                    onConnectFailuresExhausted(attempt.outcome)
+                }
                 val gap = SudingPolicy.retryDelayMs(afterServed = false, count = refusedConnects)
                 val line = "NativeAA: [Suding] connect to $socketPath failed " +
                     "(${attempt.outcome}: ${attempt.detail}); next try in ${gap}ms"
@@ -308,6 +317,7 @@ class SudingAaCarrier(
                 continue
             }
             refusedConnects = 0
+            probeInvalidated = false
             attempts++
             activeSocket = socket
             val peerAddr = phoneAddress

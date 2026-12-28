@@ -232,7 +232,11 @@ class CarPlayBoxManager(
             CarPlayBoxMessages.TYPE_VIDEO -> handleVideo(frame.payload)
             CarPlayBoxMessages.TYPE_AUDIO -> handleAudio(frame.payload)
             CarPlayBoxMessages.TYPE_OPEN -> feed(Event.OpenEchoed)
-            CarPlayBoxMessages.TYPE_PLUGGED -> feed(Event.PhoneConnected)
+            CarPlayBoxMessages.TYPE_PLUGGED -> {
+                AppLog.i("CarPlayBox: box plug ${hex(frame.payload)}")
+                feed(Event.PhoneConnected)
+            }
+            CarPlayBoxMessages.TYPE_PHASE -> AppLog.i("CarPlayBox: box phase ${hex(frame.payload)}")
             CarPlayBoxMessages.TYPE_UNPLUGGED -> feed(Event.PhoneGone)
             CarPlayBoxMessages.TYPE_SOFTWARE_VERSION ->
                 feed(Event.VersionSeen(CarPlayBoxMessages.parseSoftwareVersion(frame.payload)))
@@ -252,6 +256,9 @@ class CarPlayBoxManager(
             }
         }
     }
+
+    /** The phone type and phase words as sent; the box gives no other reason for a phone it drops. */
+    private fun hex(payload: ByteArray): String = payload.take(8).joinToString("") { "%02x".format(it) }
 
     private fun handleVideo(payload: ByteArray) {
         val header = CarPlayBoxMessages.parseVideo(payload) ?: return

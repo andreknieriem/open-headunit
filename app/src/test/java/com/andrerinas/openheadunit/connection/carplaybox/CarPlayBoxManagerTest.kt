@@ -296,6 +296,15 @@ class CarPlayBoxManagerTest {
     }
 
     @Test
+    fun `the phone type and the phase the box reports are logged`() {
+        val box = begin()
+        box.push(CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_PLUGGED, le(8).putInt(3).putInt(1).array()))
+        box.push(CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_PHASE, le(4).putInt(7).array()))
+        waitFor("the plug line") { logs.any { "CarPlayBox: box plug 0300000001000000" in it } }
+        waitFor("the phase line") { logs.any { "CarPlayBox: box phase 07000000" in it } }
+    }
+
+    @Test
     fun `start returns false and writes nothing when the arbiter refuses`() {
         aaLive = true
         val box = FakeBox()

@@ -1,5 +1,5 @@
 # Changelog
-### 4.2.3 (unreleased)
+### 4.2.3
 - Audio (Microphone): add a dynamic **Microphone Device** selector in Settings → Audio → Microphone Settings (API 23+, across all 26 locales) with automatic fallback to the system default microphone when the preferred device is disconnected, plus cleaner Android 12+ (`setCommunicationDevice`) Bluetooth routing without forcing global `MODE_IN_COMMUNICATION` (#1501, refs #1492), thanks to @OryOryZ
 - Apple CarPlay (Wireless): prevent `carplay-audio` crash (`IllegalArgumentException: Incomplete PCM frame`) when Siri or notification alerts stream AAC-ELD audio by recognizing AAC-ELD format bits in `AirPlayAudioRouting` and guarding LPCM frame alignment in `AirPlayStreams` (fixes #1522), thanks to @WHMarcos
 - Dark Mode (Light Sensor): add EMA smoothing, configurable proportional hysteresis (`0–100%`, default `20%` with `10 Lux` floor), and configurable switching delay (`0–30 s`, default `5 s`) for both Projection Night Mode and App Theme to eliminate flickering in overcast/changing weather, across all 26 locales (#1519, closes #1517), thanks to @AmosZamba

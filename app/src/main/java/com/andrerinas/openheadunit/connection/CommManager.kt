@@ -211,6 +211,18 @@ class CommManager(
 
             fun holdsSettingsWake(nowMs: Long): Boolean =
                 isSettingsRestart && !settingsRestartCancelled && !settingsWakeReleased && nowMs < settingsRestartUntilMs
+
+            // A restart may never reach its dial, so the discovery hold also ends by time.
+            @Volatile private var serverRedialUntilMs = settingsRestartUntilMs -
+                SettingsRestartRecovery.WINDOW_MS + SettingsRestartRecovery.SERVER_REDIAL_WAIT_MS
+
+            /** The dial wait starts after teardown, so the hold moves with it. */
+            internal fun startServerRedialWait(nowMs: Long) {
+                serverRedialUntilMs = nowMs + SettingsRestartRecovery.SERVER_REDIAL_WAIT_MS
+            }
+
+            fun serverRedialRemainingMs(nowMs: Long): Long =
+                if (restartEndpoint != null && holdsSettingsWake(nowMs)) (serverRedialUntilMs - nowMs).coerceAtLeast(0L) else 0L
         }
 
         /** Physical connection handshake in progress (USB open or TCP connect). */
@@ -441,7 +453,12 @@ class CommManager(
      * `accept()`. Ask this before opening a probe, not [isConnected].
      */
     val isBusy: Boolean
-        get() = isConnected || connectionState.value is ConnectionState.Connecting
+        get() = isConnected || connectionState.value is ConnectionState.Connecting || serverRedialRemainingMs > 0L
+
+    /** A settings restart waits to dial its server: a probe now meets the ending session and wedges it. */
+    val serverRedialRemainingMs: Long
+        get() = (connectionState.value as? ConnectionState.Disconnected)
+            ?.serverRedialRemainingMs(SystemClock.elapsedRealtime()) ?: 0L
 
     /**
      * `true` when the running session rides a socket rather than USB.

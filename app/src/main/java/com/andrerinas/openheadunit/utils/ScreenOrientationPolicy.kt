@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.utils
 
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 
 /**
  * Which way up a reading is meant to be. Four call sites each grew their own copy of this swap and
@@ -18,6 +19,33 @@ object ScreenOrientationPolicy {
         /** Neither is known, so the reading is left as it came. */
         AS_READ,
     }
+
+    /** Android 16 stops honouring a forced orientation on a screen this wide (smallest width, dp). */
+    const val LARGE_SCREEN_MIN_SW_DP = 600
+    const val FORCED_ORIENTATION_IGNORED_SDK = 36
+
+    const val MULTI_WINDOW_SDK = 24
+
+    /** Whether the window is a split screen or free form pane: multi-window from Android 7, never picture-in-picture. */
+    fun splitOrFreeform(sdkInt: Int, inMultiWindowMode: Boolean, inPictureInPicture: Boolean): Boolean =
+        sdkInt >= MULTI_WINDOW_SDK && inMultiWindowMode && !inPictureInPicture
+
+    /**
+     * The setting the window will really follow. Android ignores a forced orientation in a split or free form
+     * pane, and Android 16+ on a large screen, so those sessions are negotiated as SYSTEM, not stretched.
+     */
+    fun effective(
+        setting: Settings.ScreenOrientation, sdkInt: Int, smallestWidthDp: Int, multiWindow: Boolean,
+    ): Settings.ScreenOrientation =
+        when (setting) {
+            Settings.ScreenOrientation.LANDSCAPE,
+            Settings.ScreenOrientation.LANDSCAPE_REVERSE,
+            Settings.ScreenOrientation.PORTRAIT,
+            Settings.ScreenOrientation.PORTRAIT_REVERSE ->
+                if (multiWindow || (sdkInt >= FORCED_ORIENTATION_IGNORED_SDK && smallestWidthDp >= LARGE_SCREEN_MIN_SW_DP))
+                    Settings.ScreenOrientation.SYSTEM else setting
+            else -> setting
+        }
 
     /** AUTO and SYSTEM take the orientation the configuration is actually in. */
     fun normalisation(
@@ -74,6 +102,14 @@ object ScreenOrientationPolicy {
         keyguardLocked: Boolean?,
     ): Boolean = startedActivity && !pictureInPicture && screenInteractive != false && keyguardLocked != true
 
+    /** In a pane, the drawn area's shape: Android reads the pane bounds, which can be the other shape. */
+    fun windowOrientation(configOrientation: Int, multiWindow: Boolean, drawnW: Int, drawnH: Int): Int =
+        when (if (multiWindow) shapeOf(drawnW, drawnH) else null) {
+            Normalisation.LANDSCAPE -> Configuration.ORIENTATION_LANDSCAPE
+            Normalisation.PORTRAIT -> Configuration.ORIENTATION_PORTRAIT
+            else -> configOrientation
+        }
+
     /** The shape a stored canvas was drawn in, or null when it is missing or square. */
     fun shapeOf(width: Int, height: Int): Normalisation? = when {
         width <= 0 || height <= 0 -> null
@@ -101,22 +137,18 @@ object ScreenOrientationPolicy {
     const val SHAPE_SETTLE_MS = 1_000L
 
     /**
-     * Whether a session should end and reconnect so Android Auto draws it in the window's new shape.
-     *
-     * A session cannot change its resolution, so this is the only way the stream follows a window
-     * that turned: under SYSTEM when the system turns, and under any setting when the setting itself
-     * is changed mid-session. AUTO holds the window in the session's shape, so it never differs there.
-     * Only for a window that is ours: the keyguard reads portrait whatever the mount. Only to the
-     * other shape: reverse landscape is still landscape. And once per window shape, so a session that
-     * comes back in the old shape is not redrawn on every landing.
+     * Whether to reconnect so the stream takes the window's new shape. Only for our own window,
+     * once per shape, and never to a shape [setting] refuses: that redraw loops.
      */
     fun redrawsSession(
+        setting: Settings.ScreenOrientation,
         negotiated: Normalisation?,
         window: Normalisation?,
         readingIsOurs: Boolean,
         alreadyRedrawnFor: Normalisation?,
     ): Boolean = readingIsOurs &&
-        negotiated != null && window != null && window != negotiated && window != alreadyRedrawnFor
+        negotiated != null && window != null && window != negotiated && window != alreadyRedrawnFor &&
+        normalisation(setting, window == Normalisation.LANDSCAPE, window == Normalisation.PORTRAIT) == window
 
     private fun fixedShape(landscape: Boolean): Int =
         if (landscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT

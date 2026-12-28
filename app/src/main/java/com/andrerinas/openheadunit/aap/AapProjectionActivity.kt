@@ -2504,6 +2504,11 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         startActivity(startMain)
     }
 
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: android.content.res.Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        scheduleShapeCheck()
+    }
+
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         App.isPiPActive = isInPictureInPictureMode
@@ -3394,19 +3399,23 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     /** Ends a session whose window settled in the other shape, so it lands again drawn in that one. */
     private fun redrawIfTurned() {
         val negotiated = HeadUnitScreenConfig.announcedShape()
-        val window = when (resources.configuration.orientation) {
+        val multiWindow = HeadUnitScreenConfig.isSplitOrFreeform(this)
+        val window = when (SystemUI.windowOrientation(findViewById(R.id.container), multiWindow)) {
             android.content.res.Configuration.ORIENTATION_LANDSCAPE -> ScreenOrientationPolicy.Normalisation.LANDSCAPE
             android.content.res.Configuration.ORIENTATION_PORTRAIT -> ScreenOrientationPolicy.Normalisation.PORTRAIT
             else -> null
         }
         val connected = commManager.isConnected
         val ours = HeadUnitScreenConfig.readingDescribesProjection(this)
-        if (!connected || !ScreenOrientationPolicy.redrawsSession(negotiated, window, ours, shapeRedrawnFor)) {
+        val setting = ScreenOrientationPolicy.effective(
+            settings.screenOrientation, Build.VERSION.SDK_INT, resources.configuration.smallestScreenWidthDp, multiWindow
+        )
+        if (!connected || !ScreenOrientationPolicy.redrawsSession(setting, negotiated, window, ours, shapeRedrawnFor)) {
             // Only when the two disagree: the same shape is the common case and has nothing to say.
             if (window != null && window != negotiated) {
                 AppLog.i(
                     "[AapProjectionActivity] The window is $window and the stream ${negotiated ?: "unknown"}, " +
-                        "not redrawing: connected=$connected, our window=$ours, already redrawn for ${shapeRedrawnFor ?: "nothing"}."
+                        "not redrawing: setting=${settings.screenOrientation} (effective $setting), multiWindow=$multiWindow, connected=$connected, our window=$ours, already redrawn for ${shapeRedrawnFor ?: "nothing"}."
                 )
             }
             return

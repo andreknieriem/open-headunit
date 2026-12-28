@@ -110,7 +110,9 @@ class OnboardingActivity : BaseActivity() {
     private var launcherRequestPending = false
 
     private var selectedSize = SystemOptimizer.DisplaySizePreset.STANDARD_9_10
+    private var configPortrait = false
     private var selectedPortrait = false
+    private var orientChoice = OnboardingDisplayPolicy.OrientationChoice.LANDSCAPE
     private var dpiPicker: com.andrerinas.openheadunit.view.DpiLayoutPickerView? = null
     private var carPlayDpiPicker: com.andrerinas.openheadunit.view.CarPlayDpiPickerView? = null
 
@@ -184,7 +186,10 @@ class OnboardingActivity : BaseActivity() {
 
         applyCompactChrome()
 
-        selectedPortrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        // No configChanges: a rotation recreates the activity, so this read stays current.
+        configPortrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        orientChoice = OnboardingDisplayPolicy.initialOrientation(isUpgrader(), settings.screenOrientation, configPortrait)
+        selectedPortrait = orientChoice.isPortrait(configPortrait)
         selectedSize = OnboardingDisplayPolicy.initialPreset(settings.displaySizePreset, estimateSizePreset())
 
         buildStepperDots()
@@ -494,10 +499,19 @@ class OnboardingActivity : BaseActivity() {
             followSizeWithPicker()
         }
         val orientGroup = findViewById<MaterialButtonToggleGroup>(R.id.onb_orient_group)
-        orientGroup.check(if (selectedPortrait) R.id.onb_orient_port else R.id.onb_orient_land)
+        orientGroup.check(when (orientChoice) {
+            OnboardingDisplayPolicy.OrientationChoice.PORTRAIT -> R.id.onb_orient_port
+            OnboardingDisplayPolicy.OrientationChoice.SYSTEM -> R.id.onb_orient_system
+            else -> R.id.onb_orient_land
+        })
         orientGroup.addOnButtonCheckedListener { _, id, checked ->
             if (!checked) return@addOnButtonCheckedListener
-            selectedPortrait = id == R.id.onb_orient_port
+            orientChoice = when (id) {
+                R.id.onb_orient_port -> OnboardingDisplayPolicy.OrientationChoice.PORTRAIT
+                R.id.onb_orient_system -> OnboardingDisplayPolicy.OrientationChoice.SYSTEM
+                else -> OnboardingDisplayPolicy.OrientationChoice.LANDSCAPE
+            }
+            selectedPortrait = orientChoice.isPortrait(configPortrait)
             followSizeWithPicker()
         }
 
@@ -1529,7 +1543,8 @@ class OnboardingActivity : BaseActivity() {
                 ?: SystemOptimizer.recommendedResolution(panel.widthPixels, panel.heightPixels).id
             settings.videoCodec = preflight?.codec?.settingsValue ?: result.recommendedVideoCodec
             settings.viewMode = preflight?.viewMode ?: result.recommendedViewMode
-            settings.screenOrientation = result.suggestedOrientation
+            settings.screenOrientation =
+                OnboardingDisplayPolicy.orientationToStore(orientChoice, isUpgrader(), settings.screenOrientation)
             // If we changed the renderer, confirm the picture on the first projection.
             if (settings.viewMode != previousViewMode) settings.pendingRendererConfirm = true
         }

@@ -495,21 +495,26 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    android:orientation="vertical"
                     app:singleSelection="true">
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/onb_orient_land"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/setup_orientation_landscape" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/onb_orient_port"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/setup_orientation_portrait" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/onb_orient_system"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/orientation_system_default" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
                 <TextView
                     android:layout_width="match_parent"

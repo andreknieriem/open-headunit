@@ -30,11 +30,13 @@ object ConnectByNameGate {
         busy: Boolean,
         wirelessSession: Boolean,
         lastNativeMac: String?,
-        handoffPeer: String?
+        handoffPeer: String?,
+        serverWait: Boolean
     ): Live = when {
         connected -> Live(true, if (wirelessSession) lastNativeMac else null)
         handoffPeer != null -> Live(true, handoffPeer)
-        else -> Live(busy, null)
+        // A server wait holds discovery off, but no session is up: a named wake may run.
+        else -> Live(busy && !serverWait, null)
     }
 
     fun decide(

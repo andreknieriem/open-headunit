@@ -47,4 +47,29 @@ class SettingsRestartFailureTest {
         SettingsRestartRecovery.run(0, { saved.acceptsSettingsRestart(flow.value) },
             { fail("cancelled retry") }, { fail("cancelled fallback") })
     }
+
+    @Test fun `discovery stays off the server while a restart waits to dial it`(): Unit = mockStatic(android.os.SystemClock::class.java).use { clock ->
+        fun saved(endpoint: Pair<String, Int>?, untilMs: Long) = CommManager.ConnectionState.Disconnected(
+            reason = CommManager.DisconnectReason.SETTINGS_RESTART, restartEndpoint = endpoint, settingsRestartUntilMs = untilMs)
+        fun busy(state: CommManager.ConnectionState) = manager(MutableStateFlow(state)).isBusy
+        val server = "10.0.2.2" to 5277
+        assertTrue(busy(saved(server, Long.MAX_VALUE)))
+        assertFalse("window over", busy(saved(server, 0L)))
+        assertFalse("no server to dial", busy(saved(null, Long.MAX_VALUE)))
+        assertFalse("cancelled", busy(saved(server, Long.MAX_VALUE).also { it.cancelSettingsRestart() }))
+        assertFalse("ordinary end", busy(CommManager.ConnectionState.Disconnected()))
+
+        // Nothing releases this hold: a stale cleanup or a stopped service never runs the retry.
+        fun at(ms: Long) = clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(ms)
+        val unreleased = saved(server, 100L + SettingsRestartRecovery.WINDOW_MS)
+        at(3_099L)
+        assertTrue(busy(unreleased))
+        at(3_100L)
+        assertFalse("wait over, never released", busy(unreleased))
+        unreleased.startServerRedialWait(5_000L) // teardown ran long: the dial is at 8 s
+        at(7_999L)
+        assertTrue(busy(unreleased))
+        at(8_000L)
+        assertFalse(busy(unreleased))
+    }
 }

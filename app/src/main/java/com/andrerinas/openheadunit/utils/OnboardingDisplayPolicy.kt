@@ -47,4 +47,33 @@ object OnboardingDisplayPolicy {
     /** The size the user picked last time, or the estimate when there is none. */
     fun initialPreset(stored: String?, estimated: DisplaySizePreset): DisplaySizePreset =
         DisplaySizePreset.values().firstOrNull { it.name == stored } ?: estimated
+
+    enum class OrientationChoice {
+        LANDSCAPE, PORTRAIT, SYSTEM;
+
+        /** System Default follows the present configuration for the pickers and the video test. */
+        fun isPortrait(configPortrait: Boolean) = if (this == SYSTEM) configPortrait else this == PORTRAIT
+    }
+
+    /** A fresh install follows the present configuration; an upgrader sees what is stored. */
+    fun initialOrientation(upgrader: Boolean, stored: Settings.ScreenOrientation, portraitNow: Boolean): OrientationChoice {
+        if (!upgrader) return if (portraitNow) OrientationChoice.PORTRAIT else OrientationChoice.LANDSCAPE
+        return choiceOf(stored)
+    }
+
+    /** An upgrader whose stored value already fits the choice keeps it (AUTO, reverse survive). */
+    fun orientationToStore(choice: OrientationChoice, upgrader: Boolean, stored: Settings.ScreenOrientation): Settings.ScreenOrientation {
+        if (upgrader && choiceOf(stored) == choice) return stored
+        return when (choice) {
+            OrientationChoice.SYSTEM -> Settings.ScreenOrientation.SYSTEM
+            OrientationChoice.LANDSCAPE -> Settings.ScreenOrientation.LANDSCAPE
+            OrientationChoice.PORTRAIT -> Settings.ScreenOrientation.PORTRAIT
+        }
+    }
+
+    private fun choiceOf(stored: Settings.ScreenOrientation) = when (stored) {
+        Settings.ScreenOrientation.SYSTEM, Settings.ScreenOrientation.AUTO -> OrientationChoice.SYSTEM
+        Settings.ScreenOrientation.LANDSCAPE, Settings.ScreenOrientation.LANDSCAPE_REVERSE -> OrientationChoice.LANDSCAPE
+        Settings.ScreenOrientation.PORTRAIT, Settings.ScreenOrientation.PORTRAIT_REVERSE -> OrientationChoice.PORTRAIT
+    }
 }

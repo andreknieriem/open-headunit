@@ -119,6 +119,8 @@ object HeadUnitScreenConfig {
     private data class WindowGeometry(
         val canvas: ProjectionCanvasPolicy.Measurement,
         val left: Int, val top: Int, val right: Int, val bottom: Int,
+        /** The drawn area in the view's own axes, before any turn. */
+        val drawn: ProjectionCanvasPolicy.Rect,
     )
 
     private data class GeometrySettings(
@@ -237,15 +239,24 @@ object HeadUnitScreenConfig {
 
     private fun initGeometry(context: Context, displayMetrics: DisplayMetrics, settings: Settings) {
         val screenOrientation = settings.screenOrientation
-        val configOrientation = context.resources.configuration.orientation
-        val isConfigLandscape = configOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-        val isConfigPortrait = configOrientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
+        val configuration = context.resources.configuration
+        val configOrientation = configuration.orientation
+        val multiWindow = isSplitOrFreeform(context)
+        val effectiveOrientation = ScreenOrientationPolicy.effective(
+            screenOrientation, Build.VERSION.SDK_INT, configuration.smallestScreenWidthDp, multiWindow
+        )
+        val drawn = windowGeometry?.takeIf { windowOwner != null }?.drawn
+        val windowOrientation = ScreenOrientationPolicy.windowOrientation(
+            configOrientation, multiWindow, drawn?.width ?: 0, drawn?.height ?: 0
+        )
+        val isConfigLandscape = windowOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val isConfigPortrait = windowOrientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
         // A session can start behind the keyguard, which reads portrait, while the projection will
         // come up landscape; then the shape it was last drawn in is the better guess.
         val configIsOurWindow = readingDescribesProjection(context)
         val remembered = ScreenOrientationPolicy.shapeOf(settings.cachedSurfaceWidth, settings.cachedSurfaceHeight)
         val requestedNormalisation = ScreenOrientationPolicy.normalisation(
-            screenOrientation, isConfigLandscape, isConfigPortrait, configIsOurWindow, remembered
+            effectiveOrientation, isConfigLandscape, isConfigPortrait, configIsOurWindow, remembered
         )
         val currentHash = computeSettingsHash(settings, requestedNormalisation)
         val measured = windowGeometry
@@ -306,7 +317,7 @@ object HeadUnitScreenConfig {
             usableH = (if (immersive) realH else size.y) - top - bottom
         }
 
-        AppLog.i("[UI_DEBUG] HeadUnitScreenConfig: Raw size: ${realW}x${realH}, usable: ${usableW}x${usableH}, orientation setting: $screenOrientation, configOrientation: $configOrientation, ourWindow: $configIsOurWindow, remembered: $remembered, normalisation: $normalisation")
+        AppLog.i("[UI_DEBUG] HeadUnitScreenConfig: Raw size: ${realW}x${realH}, usable: ${usableW}x${usableH}, orientation setting: $screenOrientation (effective $effectiveOrientation), multiWindow: $multiWindow, configOrientation: $configOrientation, drawn: ${drawn?.width ?: 0}x${drawn?.height ?: 0}, ourWindow: $configIsOurWindow, remembered: $remembered, normalisation: $normalisation")
         val real = ScreenOrientationPolicy.normalise(realW, realH, normalisation)
         val usable = ScreenOrientationPolicy.normalise(usableW.coerceAtLeast(1), usableH.coerceAtLeast(1), normalisation)
         AppLog.i("[UI_DEBUG] HeadUnitScreenConfig: Final normalized size: ${real.width}x${real.height}, usable: ${usable.width}x${usable.height}")
@@ -398,6 +409,17 @@ object HeadUnitScreenConfig {
         geometry
     }
 
+    // Only an activity has a window mode; the service reads false and takes the activity's measured canvas.
+    internal fun isSplitOrFreeform(context: Context): Boolean {
+        var c: Context? = context
+        while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
+        val activity = c as? android.app.Activity ?: return false
+        if (Build.VERSION.SDK_INT < ScreenOrientationPolicy.MULTI_WINDOW_SDK) return false
+        return ScreenOrientationPolicy.splitOrFreeform(
+            Build.VERSION.SDK_INT, activity.isInMultiWindowMode, activity.isInPictureInPictureMode,
+        )
+    }
+
     /**
      * Whether what [context] reads right now is the projection as it will be shown. The orientation
      * a session is negotiated in, the window measured for it and the canvas remembered for the next
@@ -465,18 +487,14 @@ object HeadUnitScreenConfig {
     internal fun publishWindowGeometry(
         owner: Any, context: Context, metrics: DisplayMetrics, settings: Settings,
         contentW: Int, contentH: Int, left: Int, top: Int, right: Int, bottom: Int,
-        configOrientation: Int, settingsHash: Int,
+        configOrientation: Int, smallestWidthDp: Int, multiWindow: Boolean, settingsHash: Int,
     ) = updateGeometry {
         // Only a window that is the projection on screen: behind the keyguard this one is laid out
         // in the keyguard's portrait for a moment, and its hash would then outvote the shape init
         // settled on (before init has run at all, in a fresh process).
         if (windowOwner !== owner || contentW <= 0 || contentH <= 0 ||
             !windowDescribesProjection(context)) return@updateGeometry
-        val orientation = ScreenOrientationPolicy.normalisation(
-            settings.screenOrientation,
-            configOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE,
-            configOrientation == android.content.res.Configuration.ORIENTATION_PORTRAIT,
-        )
+        val orientation = windowNormalisation(settings, configOrientation, smallestWidthDp, multiWindow)
         if (settingsHash != computeSettingsHash(settings, orientation)) return@updateGeometry
         // Subtract in the measured axes, then normalise the complete drawable rectangle.
         val rawCanvas = ProjectionCanvasPolicy.canvas(contentW, contentH, left + right, top + bottom)
@@ -488,6 +506,7 @@ object HeadUnitScreenConfig {
             measurement,
             if (swapped) top else left, if (swapped) left else top,
             if (swapped) bottom else right, if (swapped) right else bottom,
+            drawn = rawCanvas,
         )
         windowMeasurementPending = false
         val previousWidth = realScreenWidthPx
@@ -896,12 +915,17 @@ object HeadUnitScreenConfig {
     @Synchronized
     fun computeSettingsHash(settings: Settings): Int = computeSettingsHash(settings, normalisation)
 
-    internal fun computeSettingsHash(settings: Settings, configOrientation: Int): Int = computeSettingsHash(
-        settings, ScreenOrientationPolicy.normalisation(
-            settings.screenOrientation,
-            configOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE,
-            configOrientation == android.content.res.Configuration.ORIENTATION_PORTRAIT,
-        ),
+    internal fun computeSettingsHash(
+        settings: Settings, configOrientation: Int, smallestWidthDp: Int, multiWindow: Boolean,
+    ): Int = computeSettingsHash(settings, windowNormalisation(settings, configOrientation, smallestWidthDp, multiWindow))
+
+    // The one place a window reading becomes a shape, so the hash and the measurement agree.
+    private fun windowNormalisation(
+        settings: Settings, configOrientation: Int, smallestWidthDp: Int, multiWindow: Boolean,
+    ): ScreenOrientationPolicy.Normalisation = ScreenOrientationPolicy.normalisation(
+        ScreenOrientationPolicy.effective(settings.screenOrientation, Build.VERSION.SDK_INT, smallestWidthDp, multiWindow),
+        configOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE,
+        configOrientation == android.content.res.Configuration.ORIENTATION_PORTRAIT,
     )
 
     private fun computeSettingsHash(

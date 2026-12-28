@@ -1038,6 +1038,7 @@ class AapService : Service() {
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     AppLog.i("WakeDetect: USER_PRESENT")
+                    retryNativeGroupAfterUnlock()
                 }
                 Intent.ACTION_POWER_CONNECTED -> {
                     AppLog.i("WakeDetect: POWER_CONNECTED")
@@ -1143,6 +1144,14 @@ class AapService : Service() {
         lastWakeRearmTimestamp = now
         AppLog.i("WakeDetect: re-reading the Native AA hotspot after a wake ($trigger)")
         launcher.refreshAfterWake()
+    }
+
+    /** A WiFi Direct group can be refused behind the lock screen, and only the unlock changes that. */
+    private fun retryNativeGroupAfterUnlock() {
+        val launcher = wifiLauncherManager.active as? WifiLauncherNative ?: return
+        if (launcher.strategy == NativeStrategy.HOTSPOT || !wifiLauncherManager.activeIsStarted) return
+        if (commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting) return
+        launcher.onUnitUnlocked()
     }
 
     /**

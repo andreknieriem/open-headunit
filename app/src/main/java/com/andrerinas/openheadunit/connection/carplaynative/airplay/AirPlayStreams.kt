@@ -176,6 +176,7 @@ internal class AudioReceiver(
 ) {
     private val opener = AudioPacketOpener(key)
     private var foreignLogged = false
+    private var unalignedPcmLogged = false
 
     /** The data port and the control port. */
     fun listen(): Pair<Int, Int> {
@@ -209,7 +210,14 @@ internal class AudioReceiver(
                     } else {
                         opened.payload
                     }
-                    sink.write(channel, bytes, 0, bytes.size)
+                    try {
+                        sink.write(channel, bytes, 0, bytes.size)
+                    } catch (e: IllegalArgumentException) {
+                        if (!unalignedPcmLogged) {
+                            unalignedPcmLogged = true
+                            AppLog.w("CarPlayNative: dropped malformed audio packet (${bytes.size}B, codec=${format.codec}): ${e.message}")
+                        }
+                    }
                 }
                 is AudioPacketOpener.Result.AuthFailed -> if (opened.first) AppLog.w("CarPlayNative: an audio packet failed its tag; dropped")
                 AudioPacketOpener.Result.TooShort -> Unit

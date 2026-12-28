@@ -13,7 +13,7 @@ object AirPlayAudioRouting {
     const val STREAM_TYPE_ALT_AUDIO = 101
     const val STREAM_TYPE_MAIN_HIGH_AUDIO = 102
 
-    enum class Codec { LPCM, AAC_LC, OPUS }
+    enum class Codec { LPCM, AAC_LC, AAC_ELD, OPUS }
 
     class Format(val codec: Codec, val sampleRate: Int, val channels: Int) {
         /** The sink format for LPCM and AAC-LC streams, null for codecs we do not decode. */
@@ -21,12 +21,13 @@ object AirPlayAudioRouting {
             get() = when (codec) {
                 Codec.LPCM -> CarPlayBoxAudioFormat.Format(sampleRate, channels, isAac = false)
                 Codec.AAC_LC -> CarPlayBoxAudioFormat.Format(sampleRate, channels, isAac = true)
-                Codec.OPUS -> null
+                Codec.AAC_ELD, Codec.OPUS -> null
             }
     }
 
     private const val AAC_LC_44K_STEREO = 0x40_0000L
     private const val AAC_LC_48K_STEREO = 0x80_0000L
+    private const val AAC_ELD_MASK = 0x0F00_0000L or 0x1_0000_0000L
     private const val OPUS_MASK = 0x1000_0000L or 0x2000_0000L or 0x4000_0000L
 
     private val PCM = mapOf(
@@ -48,6 +49,7 @@ object AirPlayAudioRouting {
     /** A format word that names no known bit falls back to 44.1 kHz stereo PCM, as both references do. */
     fun formatFor(bits: Long): Format = when {
         bits and OPUS_MASK != 0L -> Format(Codec.OPUS, 48_000, 1)
+        bits and AAC_ELD_MASK != 0L -> Format(Codec.AAC_ELD, 48_000, 1)
         bits and (AAC_LC_44K_STEREO or AAC_LC_48K_STEREO) != 0L ->
             Format(Codec.AAC_LC, if (bits and AAC_LC_48K_STEREO != 0L) 48_000 else 44_100, 2)
         else -> PCM[bits]?.let { Format(Codec.LPCM, it.first, it.second) } ?: Format(Codec.LPCM, 44_100, 2)

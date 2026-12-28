@@ -91,6 +91,11 @@ class AirPlayAudioRoutingTest {
             assertEquals(Codec.OPUS, opus.codec)
             assertNull(opus.sinkFormat)
         }
+        for (bits in listOf(0x0100_0000L, 0x0200_0000L, 0x0400_0000L, 0x0800_0000L, 0x1_0000_0000L)) {
+            val eld = AirPlayAudioRouting.formatFor(bits)
+            assertEquals("bits 0x${bits.toString(16)}", Codec.AAC_ELD, eld.codec)
+            assertNull("bits 0x${bits.toString(16)}", eld.sinkFormat)
+        }
         val unknown = AirPlayAudioRouting.formatFor(0x1)
         assertEquals(Triple(Codec.LPCM, 44_100, 2), Triple(unknown.codec, unknown.sampleRate, unknown.channels))
     }

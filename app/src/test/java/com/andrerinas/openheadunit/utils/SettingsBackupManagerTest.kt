@@ -105,6 +105,7 @@ class SettingsBackupManagerTest {
             "raise-projection-during-call" to false,
             "car-signal-invert" to true,
             "dpi-floor-override" to true,
+            "dpi-portrait-override" to true,
             "dpi-auto-layout" to "ONE_APP",
             "hide-battery-level" to true,
             "use-aaudio-output" to true,
@@ -145,6 +146,17 @@ class SettingsBackupManagerTest {
         val json = SettingsBackupManager.exportToJson(mapOf("connection-modes" to setOf("wifi")), "test", 1)
         SettingsBackupManager.importFromJson(context, json, applyTheme = false)
         assertFalse(Settings.isUsbSelected(context))
+    }
+
+    @Test fun `each orientation writes and reads only its own DPI override`() {
+        for (portrait in listOf(true, false)) {
+            prefs.edit().clear().commit()
+            val settings = Settings(context)
+            settings.setDpiOverride(portrait, true)
+            assertEquals(setOf(if (portrait) "dpi-portrait-override" else "dpi-floor-override"), prefs.all.keys.filter { it.endsWith("-override") }.toSet())
+            assertTrue(settings.dpiOverride(portrait))
+            assertFalse(settings.dpiOverride(!portrait))
+        }
     }
 
     @Test fun `an older backup's key mappings and gestures replace the newer ones`() {
@@ -289,6 +301,7 @@ class SettingsBackupManagerTest {
         assertTrue(SettingsBackupManager.importFromJson(context, json, applyTheme = false).changedKeys.isEmpty())
         assertFalse(SettingsBackupManager.requiresProjectionRestart(setOf("show-home-clock")))
         assertTrue(SettingsBackupManager.requiresProjectionRestart(setOf("dpi-auto-layout")))
+        assertTrue(SettingsBackupManager.requiresProjectionRestart(setOf("dpi-portrait-override")))
         assertEquals(1, JSONObject(json).getJSONObject("settings").length())
     }
 }

@@ -23,6 +23,7 @@ import androidx.core.widget.TextViewCompat
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.main.settings.SettingsDrawables
 import com.andrerinas.openheadunit.main.settings.SettingsPalette
+import com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy
 import com.andrerinas.openheadunit.utils.DisplayLayoutPolicy
 import com.andrerinas.openheadunit.utils.DisplayLayoutPolicy.Choice
 import com.andrerinas.openheadunit.utils.DisplayLayoutPolicy.Pane
@@ -65,6 +66,7 @@ class DpiLayoutPickerView @JvmOverloads constructor(
     private var ch = 0
     private var clamp = 0
     private var portrait = false
+    private var top = DisplayLayoutPolicy.SLIDER_MAX
     private var choices: List<Choice> = emptyList()
     private var pane: Pane? = null
     private var auto = true
@@ -140,10 +142,13 @@ class DpiLayoutPickerView @JvmOverloads constructor(
     fun commitPendingInput() = commitInput()
 
     /**
-     * Shows the layouts the screen can reach. [storedDpi] 0 opens on Auto inside [openPane];
-     * a number opens on that density. [fresh] forgets any earlier interaction.
+     * [storedDpi] 0 opens on Auto inside [openPane], a number opens on that density. [fresh] forgets
+     * earlier input. [overrideLimit] lets a portrait slider pass the touch cap.
      */
-    fun configure(cw: Int, ch: Int, clamp: Int, portrait: Boolean, storedDpi: Int, openPane: Pane?, fresh: Boolean) {
+    fun configure(
+        cw: Int, ch: Int, clamp: Int, portrait: Boolean, storedDpi: Int, openPane: Pane?, fresh: Boolean,
+        overrideLimit: Int? = null
+    ) {
         this.cw = cw
         this.ch = ch
         this.clamp = clamp
@@ -157,7 +162,8 @@ class DpiLayoutPickerView @JvmOverloads constructor(
         // A density no size button names is visible only on the slider, so open it.
         val onStep = choiceOf(pane)?.let { manualDpi in DisplayLayoutPolicy.sizeSteps(it) } ?: false
         if (!auto && !onStep) advancedOpen = true
-        val max = DisplayLayoutPolicy.sliderMax(portrait, clamp).coerceAtLeast(DisplayLayoutPolicy.SLIDER_MIN + 1)
+        top = DisplayLayoutPolicy.sliderMax(portrait, clamp, overrideLimit)
+        val max = top.coerceAtLeast(DisplayLayoutPolicy.SLIDER_MIN + 1)
         isBinding = true
         // A Slider throws when its value is above valueTo, so drop it to valueFrom first.
         slider.value = slider.valueFrom
@@ -226,7 +232,7 @@ class DpiLayoutPickerView @JvmOverloads constructor(
     private fun setManual(dpi: Int) {
         userInteracted = true
         auto = false
-        manualDpi = dpi.coerceIn(DisplayLayoutPolicy.SLIDER_MIN, DisplayLayoutPolicy.sliderMax(portrait, clamp))
+        manualDpi = dpi.coerceIn(DisplayLayoutPolicy.SLIDER_MIN, top)
         DisplayLayoutPolicy.layoutOf(cw, ch, manualDpi).pane?.takeIf { choiceOf(it) != null }?.let { pane = it }
         render()
         onPickChanged?.invoke()
@@ -283,14 +289,17 @@ class DpiLayoutPickerView @JvmOverloads constructor(
         isBinding = true
         val d = effectiveDpi()
         val c = choiceOf(pane)
-        for (card in cardViews) renderCard(card, card.tag == pane)
-        sketch.setLayout(DisplayLayoutPolicy.layoutOf(cw, ch, d), DisplayLayoutPolicy.dp(cw, d), DisplayLayoutPolicy.dp(ch, d))
+        val checked = DisplayLayoutPolicy.checkedPane(pane, portrait, clamp, d)
+        for (card in cardViews) renderCard(card, checked != null && card.tag == checked)
+        val drawn = AnnouncedDensityPolicy.sketchDensity(cw, ch, portrait, d)
+        sketch.setLayout(DisplayLayoutPolicy.layoutOf(cw, ch, drawn), DisplayLayoutPolicy.dp(cw, drawn), DisplayLayoutPolicy.dp(ch, drawn))
         renderSizeButtons(c)
         val max = slider.valueTo.toInt()
         slider.value = d.coerceIn(DisplayLayoutPolicy.SLIDER_MIN, max).toFloat()
         if (input.text?.toString() != d.toString()) input.setText(d.toString())
-        val name = DisplayLayoutPolicy.nameFor(cw, ch, d, clamp)
-        expected.text = describe(context, name)?.let { context.getString(R.string.dpi_expected_format, it) }
+        val name = if (DisplayLayoutPolicy.aboveCap(portrait, clamp, d)) context.getString(R.string.dpi_layout_above_cap)
+        else describe(context, DisplayLayoutPolicy.nameFor(cw, ch, d, clamp))
+        expected.text = name?.let { context.getString(R.string.dpi_expected_format, it) }
             ?: context.getString(R.string.dpi_value_format, d)
         edgeNote.visibility = if (c != null && DisplayLayoutPolicy.sizeSteps(c).size > 1) VISIBLE else GONE
         renderAdvanced()

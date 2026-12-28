@@ -235,6 +235,10 @@
     <string name="dpi_row_auto_format">Auto: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, sent as %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto needs a canvas of at least 748x450 dp, so %1$d DPI is sent as %2$d.</string>
+    <string name="dpi_clamped_note_portrait">In portrait, Google Maps on Android Auto ignores touch on a canvas narrower than 730 dp, so %1$d DPI is sent as %2$d.</string>
+    <string name="dpi_portrait_override_note">Sent as %1$d DPI. In portrait above %2$d DPI, Google Maps on Android Auto takes no touch and the media card under the map is gone.</string>
+    <!-- Fills dpi_expected_format; not a layout name. -->
+    <string name="dpi_layout_above_cap">Above the touch limit</string>
     <string name="dpi_floor_override_note">%1$d DPI is sent as you picked it. Above %2$d DPI the canvas is smaller than the 748x450 dp Android Auto needs, and it can show a reduced layout.</string>
     <string name="dpi_value_format">%1$d DPI</string>
     <string name="dpi_input_hint">DPI</string>

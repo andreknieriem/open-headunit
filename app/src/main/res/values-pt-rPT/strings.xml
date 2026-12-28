@@ -323,6 +323,12 @@
     <string name="current_light_reading">Luz atual: %d Lux</string>
     <string name="current_brightness_reading">Brilho atual: %d / 255</string>
     <string name="enable_fine_lux_control">Controlo preciso (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histerese</string>
+    <string name="light_sensor_hysteresis_help">Margem acima do limiar antes de voltar ao modo diurno (evita cintilação)</string>
+    <string name="light_sensor_hysteresis_hint">Margem extra de luz necessária para regressar ao modo diurno. Valores mais elevados reduzem a cintilação com tempo variável.</string>
+    <string name="light_sensor_delay_title">Atraso de comutação</string>
+    <string name="light_sensor_delay_help">Durante quanto tempo a luz deve manter-se além do limiar antes de mudar</string>
+    <string name="light_sensor_delay_hint">Tempo de espera em segundos antes de alternar entre o modo diurno e noturno.</string>
     <string name="car_signal_calibration_info_format">car_mode atual: %1$d. Mapeamento: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Dia, diferente de zero = Noite</string>
     <string name="car_signal_mapping_inverted">0 = Noite, diferente de zero = Dia</string>

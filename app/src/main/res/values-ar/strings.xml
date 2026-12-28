@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">يتم تفعيل الوضع الداكن عندما يكون سطوع الشاشة أقل من هذه القيمة. يُبلغ أندرويد عن السطوع بنطاق 0–255، لكن النطاق الفعلي قد يختلف حسب الجهاز. قد تحتاج إلى التجربة للعثور على الحد المناسب لجهازك.</string>
     <string name="current_light_reading">الضوء الحالي: %d لوكس</string>
     <string name="enable_fine_lux_control">تحكم دقيق (0–100 لوكس)</string>
+    <string name="light_sensor_hysteresis_title">التباطؤ (Hysteresis)</string>
+    <string name="light_sensor_hysteresis_help">هامش فوق الحد قبل العودة إلى الوضع النهاري (يمنع الوميض)</string>
+    <string name="light_sensor_hysteresis_hint">هامش إضاءة إضافي مطلوب للعودة إلى الوضع النهاري. القيم الأعلى تقلل الوميض في الطقس المتقلب.</string>
+    <string name="light_sensor_delay_title">تأخير التبديل</string>
+    <string name="light_sensor_delay_help">المدة التي يجب أن تبقى فيها الإضاءة بعد الحد قبل التبديل</string>
+    <string name="light_sensor_delay_hint">وقت الانتظار بالثواني قبل التبديل بين الوضع النهاري والليلي.</string>
     <string name="car_signal_calibration_info_format">قيمة car_mode الحالية: %1$d. التعيين: %2$s.</string>
     <string name="car_signal_mapping_default">0 = نهار، قيمة غير صفرية = ليل</string>
     <string name="car_signal_mapping_inverted">0 = ليل، قيمة غير صفرية = نهار</string>

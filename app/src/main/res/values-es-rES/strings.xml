@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">El modo oscuro se activa cuando el brillo de la pantalla es inferior a este valor. Android indica el brillo de 0 a 255, pero el rango real puede variar según el dispositivo. Puede que tengas que probar varios valores para encontrar el umbral adecuado para tu dispositivo.</string>
     <string name="current_light_reading">Luz actual: %d Lux</string>
     <string name="enable_fine_lux_control">Control fino (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histéresis</string>
+    <string name="light_sensor_hysteresis_help">Margen sobre el umbral antes de volver al modo día (evita parpadeos)</string>
+    <string name="light_sensor_hysteresis_hint">Margen de luz adicional necesario para volver al modo día. Valores más altos reducen los parpadeos con tiempo cambiante.</string>
+    <string name="light_sensor_delay_title">Retraso de cambio</string>
+    <string name="light_sensor_delay_help">Tiempo que la luz debe mantenerse más allá del umbral antes de cambiar</string>
+    <string name="light_sensor_delay_hint">Tiempo de espera en segundos antes de cambiar entre modo día y noche.</string>
     <string name="car_signal_calibration_info_format">car_mode actual: %1$d. Asignación: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Día, distinto de cero = Noche</string>
     <string name="car_signal_mapping_inverted">0 = Noche, distinto de cero = Día</string>

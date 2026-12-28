@@ -106,6 +106,12 @@
     <string name="current_light_reading">მიმდინარე განათება: %d Lux</string>
     <string name="current_brightness_reading">მიმდინარე სიკაშკაშე: %d / 255</string>
     <string name="enable_fine_lux_control">ზუსტი კონტროლი (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">ჰისტერეზისი</string>
+    <string name="light_sensor_hysteresis_help">ბუფერი ზღვარს ზემოთ დღის რეჟიმში დაბრუნებამდე (აციმციმების თავიდან ასაცილებლად)</string>
+    <string name="light_sensor_hysteresis_hint">დამატებითი სინათლის ბუფერი დღის რეჟიმში დასაბრუნებლად. მაღალი მნიშვნელობები ამცირებს ციმციმს ცვალებად ამინდში.</string>
+    <string name="light_sensor_delay_title">გადართვის დაყოვნება</string>
+    <string name="light_sensor_delay_help">რამდენ ხანს უნდა დარჩეს სინათლე ზღვარს მიღმა გადართვამდე</string>
+    <string name="light_sensor_delay_hint">ლოდინის დრო წამებში დღისა და ღამის რეჟიმებს შორის გადართვამდე.</string>
     <string name="car_signal_calibration_info_format">მიმდინარე car_mode: %1$d. მაპინგი: %2$s.</string>
     <string name="car_signal_mapping_default">0 = დღე, არანულოვანი = ღამე</string>
     <string name="car_signal_mapping_inverted">0 = ღამე, არანულოვანი = დღე</string>

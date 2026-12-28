@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">A sötét mód akkor kapcsol be, ha a képernyő fényereje az érték alá csökken. Az Android a fényerőt 0–255 közötti értékként adja meg, de a tényleges tartomány eszközönként eltérhet. Lehet, hogy kísérletezned kell, mire megtalálod az eszközödhöz illő küszöbértéket.</string>
     <string name="current_light_reading">Aktuális fény: %d lux</string>
     <string name="enable_fine_lux_control">Finom szabályozás (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Hiszterézis</string>
+    <string name="light_sensor_hysteresis_help">Tartalék a küszöb felett a nappali módba való visszaváltás előtt (megelőzi a villogást)</string>
+    <string name="light_sensor_hysteresis_hint">Extra fénytartalék a nappali módba való visszatéréshez. A nagyobb értékek csökkentik a villogást változékony időben.</string>
+    <string name="light_sensor_delay_title">Váltási késleltetés</string>
+    <string name="light_sensor_delay_help">Mennyi ideig kell a fénynek a küszöbön túl maradnia a váltás előtt</string>
+    <string name="light_sensor_delay_hint">Várakozási idő másodpercben a nappali és éjszakai mód közötti váltás előtt.</string>
     <string name="car_signal_calibration_info_format">Jelenlegi car_mode: %1$d. Leképezés: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Nappal, nem nulla = Éjszaka</string>
     <string name="car_signal_mapping_inverted">0 = Éjszaka, nem nulla = Nappal</string>

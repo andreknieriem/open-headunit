@@ -68,6 +68,10 @@ class DarkModeFragment : Fragment(), SensorEventListener {
     private var pendingManualStart: Int? = null
     private var pendingManualEnd: Int? = null
 
+    // Shared light-sensor stability settings (apply to both App Theme and Projection Night Mode)
+    private var pendingLightSensorHysteresis: Int? = null
+    private var pendingLightSensorDelaySec: Int? = null
+
 
     // Pending AA monochrome settings
     private var pendingAaMonochromeEnabled: Boolean? = null
@@ -148,6 +152,8 @@ class DarkModeFragment : Fragment(), SensorEventListener {
         pendingThresholdBrightness = settings.nightModeThresholdBrightness
         pendingManualStart = settings.nightModeManualStart
         pendingManualEnd = settings.nightModeManualEnd
+        pendingLightSensorHysteresis = settings.lightSensorHysteresisPercent
+        pendingLightSensorDelaySec = settings.lightSensorSwitchDelaySec
 
         pendingAaMonochromeEnabled = settings.aaMonochromeEnabled
         pendingAaDesaturationLevel = settings.aaDesaturationLevel
@@ -238,6 +244,8 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                 pendingAppThemeThresholdBrightness != settings.appThemeThresholdBrightness ||
                 pendingAppThemeManualStart != settings.appThemeManualStart ||
                 pendingAppThemeManualEnd != settings.appThemeManualEnd ||
+                pendingLightSensorHysteresis != settings.lightSensorHysteresisPercent ||
+                pendingLightSensorDelaySec != settings.lightSensorSwitchDelaySec ||
                 // Shared sunrise source / outside-places default affect the dynamic app theme too.
                 pendingUseFixedSunriseLocation != settings.useFixedSunriseLocation ||
                 pendingLocationOutsideNight != settings.locationOutsideNight
@@ -252,6 +260,8 @@ class DarkModeFragment : Fragment(), SensorEventListener {
         pendingThresholdBrightness?.let { if (it != settings.nightModeThresholdBrightness) settings.nightModeThresholdBrightness = it }
         pendingManualStart?.let { if (it != settings.nightModeManualStart) settings.nightModeManualStart = it }
         pendingManualEnd?.let { if (it != settings.nightModeManualEnd) settings.nightModeManualEnd = it }
+        pendingLightSensorHysteresis?.let { if (it != settings.lightSensorHysteresisPercent) settings.lightSensorHysteresisPercent = it }
+        pendingLightSensorDelaySec?.let { if (it != settings.lightSensorSwitchDelaySec) settings.lightSensorSwitchDelaySec = it }
 
         // Save app theme settings
         pendingAppThemeThresholdLux?.let { if (it != settings.appThemeThresholdLux) settings.appThemeThresholdLux = it }
@@ -321,6 +331,8 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                 pendingThresholdBrightness != settings.nightModeThresholdBrightness ||
                 pendingManualStart != settings.nightModeManualStart ||
                 pendingManualEnd != settings.nightModeManualEnd ||
+                pendingLightSensorHysteresis != settings.lightSensorHysteresisPercent ||
+                pendingLightSensorDelaySec != settings.lightSensorSwitchDelaySec ||
                 pendingAaMonochromeEnabled != settings.aaMonochromeEnabled ||
                 pendingAaDesaturationLevel != settings.aaDesaturationLevel ||
                 pendingViewMode != settings.viewMode
@@ -1107,6 +1119,13 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                 }
             ))
 
+            if (isSensor) {
+                addLightSensorStabilityEntries(
+                    items = items,
+                    idPrefix = "appThemeLight",
+                    thresholdLux = pendingAppThemeThresholdLux ?: 100,
+                )
+            }
         }
 
         // App theme sub-options: time pickers for Manual Time
@@ -1237,6 +1256,13 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                 }
             ))
 
+            if (isSensor) {
+                addLightSensorStabilityEntries(
+                    items = items,
+                    idPrefix = "nightModeLight",
+                    thresholdLux = pendingThresholdLux ?: 100,
+                )
+            }
         }
 
         // Night mode sub-options: time pickers for Manual Time
@@ -1560,6 +1586,73 @@ class DarkModeFragment : Fragment(), SensorEventListener {
                 dialog.cancel()
             }
             .show()
+    }
+
+    private fun addLightSensorStabilityEntries(
+        items: MutableList<SettingItem>,
+        idPrefix: String,
+        thresholdLux: Int,
+    ) {
+        val hystPercent = pendingLightSensorHysteresis
+            ?: com.andrerinas.openheadunit.utils.LightSensorNightPolicy.DEFAULT_HYSTERESIS_PERCENT
+        val marginLux = com.andrerinas.openheadunit.utils.LightSensorNightPolicy
+            .hysteresisMarginLux(thresholdLux, hystPercent).toInt()
+        val hystDisplay = if (hystPercent == 0) {
+            "0%"
+        } else {
+            "$hystPercent% (+$marginLux Lux)"
+        }
+        items.add(SettingItem.SettingEntry(
+            stableId = "${idPrefix}Hysteresis",
+            nameResId = R.string.light_sensor_hysteresis_title,
+            helpResId = R.string.light_sensor_hysteresis_help,
+            value = hystDisplay,
+            onClick = { _ ->
+                showSliderDialog(
+                    title = getString(R.string.light_sensor_hysteresis_title),
+                    message = getString(R.string.light_sensor_hysteresis_hint),
+                    initialPercentage = hystPercent,
+                    minLabel = "0%",
+                    maxLabel = "100%",
+                    formatValue = { v ->
+                        val m = com.andrerinas.openheadunit.utils.LightSensorNightPolicy
+                            .hysteresisMarginLux(thresholdLux, v).toInt()
+                        if (v == 0) "0%" else "$v% (+$m Lux)"
+                    },
+                    sliderMax = com.andrerinas.openheadunit.utils.LightSensorNightPolicy.MAX_HYSTERESIS_PERCENT,
+                    onConfirm = { newVal ->
+                        pendingLightSensorHysteresis = newVal
+                        checkChanges()
+                        updateSettingsList()
+                    }
+                )
+            }
+        ))
+
+        val delaySec = pendingLightSensorDelaySec
+            ?: com.andrerinas.openheadunit.utils.LightSensorNightPolicy.DEFAULT_DELAY_SEC
+        items.add(SettingItem.SettingEntry(
+            stableId = "${idPrefix}Delay",
+            nameResId = R.string.light_sensor_delay_title,
+            helpResId = R.string.light_sensor_delay_help,
+            value = "$delaySec s",
+            onClick = { _ ->
+                showSliderDialog(
+                    title = getString(R.string.light_sensor_delay_title),
+                    message = getString(R.string.light_sensor_delay_hint),
+                    initialPercentage = delaySec,
+                    minLabel = "0 s",
+                    maxLabel = "${com.andrerinas.openheadunit.utils.LightSensorNightPolicy.MAX_DELAY_SEC} s",
+                    formatValue = { v -> "$v s" },
+                    sliderMax = com.andrerinas.openheadunit.utils.LightSensorNightPolicy.MAX_DELAY_SEC,
+                    onConfirm = { newVal ->
+                        pendingLightSensorDelaySec = newVal
+                        checkChanges()
+                        updateSettingsList()
+                    }
+                )
+            }
+        ))
     }
 
     private fun showLuxSliderDialog(

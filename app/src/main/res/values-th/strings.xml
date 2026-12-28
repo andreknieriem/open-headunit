@@ -322,6 +322,12 @@
     <string name="current_light_reading">แสงปัจจุบัน: %d Lux</string>
     <string name="current_brightness_reading">ความสว่างปัจจุบัน: %d / 255</string>
     <string name="enable_fine_lux_control">การควบคุมแบบละเอียด (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">ฮิสเทอรีซิส</string>
+    <string name="light_sensor_hysteresis_help">ช่วงเผื่อเหนือเกณฑ์ก่อนกลับสู่โหมดกลางวัน (ป้องกันการกะพริบ)</string>
+    <string name="light_sensor_hysteresis_hint">ช่วงเผื่อความสว่างเพิ่มเติมก่อนกลับสู่โหมดกลางวัน ค่าที่สูงขึ้นช่วยลดการกะพริบเมื่อสภาพอากาศแปรปรวน</string>
+    <string name="light_sensor_delay_title">ความหน่วงการสลับโหมด</string>
+    <string name="light_sensor_delay_help">ระยะเวลาที่แสงต้องอยู่เกินเกณฑ์ก่อนสลับโหมด</string>
+    <string name="light_sensor_delay_hint">เวลารอเป็นวินาทีก่อนสลับระหว่างโหมดกลางวันและกลางคืน</string>
     <string name="car_signal_calibration_info_format">ค่า car_mode ปัจจุบัน: %1$d การแมป: %2$s</string>
     <string name="car_signal_mapping_default">0 = กลางวัน, ไม่เป็นศูนย์ = กลางคืน</string>
     <string name="car_signal_mapping_inverted">0 = กลางคืน, ไม่เป็นศูนย์ = กลางวัน</string>

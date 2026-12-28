@@ -104,6 +104,12 @@
     <string name="threshold_brightness_hint">De donkere modus gaat aan zodra de schermhelderheid onder deze waarde komt. Android geeft helderheid door als 0-255, maar het echte bereik kan per apparaat verschillen. Mogelijk moet je wat proberen om de juiste drempel voor je apparaat te vinden.</string>
     <string name="current_light_reading">Huidig licht: %d Lux</string>
     <string name="enable_fine_lux_control">Fijnafstemming (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Hysterese</string>
+    <string name="light_sensor_hysteresis_help">Buffer boven de drempel voordat wordt teruggeschakeld naar dagmodus (voorkomt flikkeren)</string>
+    <string name="light_sensor_hysteresis_hint">Extra lichtbuffer die nodig is om terug te keren naar dagmodus. Hogere waarden verminderen flikkeren bij wisselend weer.</string>
+    <string name="light_sensor_delay_title">Schakelvertraging</string>
+    <string name="light_sensor_delay_help">Hoe lang het licht voorbij de drempel moet blijven voordat wordt geschakeld</string>
+    <string name="light_sensor_delay_hint">Wachttijd in seconden voordat wordt geschakeld tussen dag- en nachtmodus.</string>
     <string name="car_signal_calibration_info_format">Huidige car_mode: %1$d. Toewijzing: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Dag, niet nul = Nacht</string>
     <string name="car_signal_mapping_inverted">0 = Nacht, niet nul = Dag</string>

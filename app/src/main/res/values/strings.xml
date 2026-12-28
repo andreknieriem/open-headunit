@@ -352,6 +352,12 @@
     <string name="current_light_reading">Current light: %d Lux</string>
     <string name="current_brightness_reading">Current brightness: %d / 255</string>
     <string name="enable_fine_lux_control">Fine control (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Hysteresis</string>
+    <string name="light_sensor_hysteresis_help">Buffer above the threshold before switching back to day mode (prevents flickering)</string>
+    <string name="light_sensor_hysteresis_hint">Extra light buffer required to return to day mode. Higher values reduce flickering in changing weather.</string>
+    <string name="light_sensor_delay_title">Switching Delay</string>
+    <string name="light_sensor_delay_help">How long light must stay past the threshold before switching</string>
+    <string name="light_sensor_delay_hint">Wait time in seconds before switching between day and night mode.</string>
     <string name="car_signal_calibration_info_format">Current car_mode: %1$d. Mapping: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Day, non-zero = Night</string>
     <string name="car_signal_mapping_inverted">0 = Night, non-zero = Day</string>

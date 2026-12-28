@@ -404,6 +404,42 @@ class Settings(private val context: Context) {
             prefs.edit().putInt("night-mode-threshold-lux", value).apply()
         }
 
+    var lightSensorHysteresisPercent: Int
+        get() = prefs.getInt(
+            "light-sensor-hysteresis-percent",
+            LightSensorNightPolicy.DEFAULT_HYSTERESIS_PERCENT
+        ).coerceIn(
+            LightSensorNightPolicy.MIN_HYSTERESIS_PERCENT,
+            LightSensorNightPolicy.MAX_HYSTERESIS_PERCENT
+        )
+        set(value) {
+            prefs.edit().putInt(
+                "light-sensor-hysteresis-percent",
+                value.coerceIn(
+                    LightSensorNightPolicy.MIN_HYSTERESIS_PERCENT,
+                    LightSensorNightPolicy.MAX_HYSTERESIS_PERCENT
+                )
+            ).apply()
+        }
+
+    var lightSensorSwitchDelaySec: Int
+        get() = prefs.getInt(
+            "light-sensor-switch-delay-sec",
+            LightSensorNightPolicy.DEFAULT_DELAY_SEC
+        ).coerceIn(
+            LightSensorNightPolicy.MIN_DELAY_SEC,
+            LightSensorNightPolicy.MAX_DELAY_SEC
+        )
+        set(value) {
+            prefs.edit().putInt(
+                "light-sensor-switch-delay-sec",
+                value.coerceIn(
+                    LightSensorNightPolicy.MIN_DELAY_SEC,
+                    LightSensorNightPolicy.MAX_DELAY_SEC
+                )
+            ).apply()
+        }
+
     var nightModeThresholdBrightness: Int
         get() = prefs.getInt("night-mode-threshold-brightness", 100)
         set(value) {

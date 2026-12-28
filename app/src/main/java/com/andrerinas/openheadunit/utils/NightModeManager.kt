@@ -257,15 +257,20 @@ class NightModeManager(
             }
             Settings.NightMode.LIGHT_SENSOR -> {
                 if (currentLux >= 0) {
-                    // Hysteresis Logic
-                    val hyst = 10.0f // 5 Lux buffer
                     val currentIsNight = lastEmittedValue ?: false
-                    
-                    isNight = if (currentIsNight) {
-                        currentLux < (threshold + hyst)
-                    } else {
-                        currentLux < threshold
-                    }
+                    isNight = LightSensorNightPolicy.resolveNight(
+                        smoothedLux = currentLux,
+                        currentlyNight = currentIsNight,
+                        thresholdLux = threshold,
+                        hysteresisPercent = settings.lightSensorHysteresisPercent,
+                    )
+                    AppLog.d(
+                        "NightModeManager: LIGHT_SENSOR smoothedLux=%.1f threshold=%d hyst=%d%% isNight=%s",
+                        currentLux,
+                        threshold,
+                        settings.lightSensorHysteresisPercent,
+                        isNight,
+                    )
                 }
             }
             Settings.NightMode.SCREEN_BRIGHTNESS -> {
@@ -324,14 +329,20 @@ class NightModeManager(
         }
 
         // Apply
-        if (debounce) {
+        val debounceDelayMs = if (settings.nightMode == Settings.NightMode.LIGHT_SENSOR) {
+            LightSensorNightPolicy.delayMs(settings.lightSensorSwitchDelaySec)
+        } else {
+            2000L
+        }
+        if (debounce && debounceDelayMs > 0L) {
             if (pendingValue != isNight) {
                 pendingValue = isNight
                 handler.removeCallbacks(debounceRunnable)
-                handler.postDelayed(debounceRunnable, 2000)
+                handler.postDelayed(debounceRunnable, debounceDelayMs)
             }
         } else {
             // Immediate update
+            pendingValue = isNight
             handler.removeCallbacks(debounceRunnable) // Cancel any pending debounce
             if (lastEmittedValue != isNight) {
                 lastEmittedValue = isNight
@@ -343,12 +354,13 @@ class NightModeManager(
     override fun onSensorChanged(event: SensorEvent) {
         if (event.sensor.type == Sensor.TYPE_LIGHT) {
             val newLux = event.values[0]
-            
-            // Only update if value changed significantly or it's the first reading
-            if (kotlin.math.abs(newLux - currentLux) >= 1.0f || isFirstSensorReading) {
-                currentLux = newLux
+            val smoothed = LightSensorNightPolicy.smoothLux(currentLux, newLux)
+
+            // Only update if smoothed value moved meaningfully or it's the first reading
+            if (kotlin.math.abs(smoothed - currentLux) >= 1.0f || isFirstSensorReading) {
+                currentLux = smoothed
                 nightModeCalculator.currentLux = currentLux
-                
+
                 if (isFirstSensorReading) {
                     isFirstSensorReading = false
                     update(debounce = false)

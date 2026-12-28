@@ -154,6 +154,8 @@ object SettingsBackupManager {
         Settings.KEY_SYNC_MEDIA_SESSION_AA_METADATA to ValueType.BOOLEAN,
         "night-mode" to ValueType.INT,
         "night-mode-threshold-lux" to ValueType.INT,
+        "light-sensor-hysteresis-percent" to ValueType.INT,
+        "light-sensor-switch-delay-sec" to ValueType.INT,
         "night-mode-threshold-brightness" to ValueType.INT,
         "key-codes" to ValueType.STRING_SET,
         Settings.KEY_BINDINGS to ValueType.STRING_SET,

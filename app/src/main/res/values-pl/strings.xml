@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Tryb ciemny aktywuje się, gdy jasność ekranu jest poniżej tej wartości. Android raportuje jasność jako 0–255, ale rzeczywisty zakres może się różnić w zależności od urządzenia. Może być konieczne eksperymentowanie, aby znaleźć właściwy próg dla Twojego urządzenia.</string>
     <string name="current_light_reading">Aktualne światło: %d Lux</string>
     <string name="enable_fine_lux_control">Precyzyjna kontrola (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histereza</string>
+    <string name="light_sensor_hysteresis_help">Bufor powyżej progu przed powrotem do trybu dziennego (zapobiega migotaniu)</string>
+    <string name="light_sensor_hysteresis_hint">Dodatkowy zapas światła wymagany do powrotu do trybu dziennego. Wyższe wartości ograniczają migotanie przy zmiennej pogodzie.</string>
+    <string name="light_sensor_delay_title">Opóźnienie przełączania</string>
+    <string name="light_sensor_delay_help">Jak długo natężenie światła musi pozostać poza progiem przed zmianą</string>
+    <string name="light_sensor_delay_hint">Czas oczekiwania w sekundach przed przełączeniem między trybem dziennym a nocnym.</string>
     <string name="car_signal_calibration_info_format">Bieżąca wartość car_mode: %1$d. Mapowanie: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Dzień, wartość różna od zera = Noc</string>
     <string name="car_signal_mapping_inverted">0 = Noc, wartość różna od zera = Dzień</string>

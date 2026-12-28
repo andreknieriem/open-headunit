@@ -104,6 +104,12 @@
     <string name="threshold_brightness_hint">當螢幕亮度低於此值時啟用深色模式。Android 以 0–255 回報亮度，但實際範圍可能因裝置而異。你可能需要多試幾次，才能找到適合你裝置的門檻值。</string>
     <string name="current_light_reading">目前光線：%d Lux</string>
     <string name="enable_fine_lux_control">精細控制 (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">遲滯範圍</string>
+    <string name="light_sensor_hysteresis_help">切換回日間模式前高於閾值的緩衝（防止頻繁閃爍）</string>
+    <string name="light_sensor_hysteresis_hint">返回日間模式所需的額外亮度緩衝。數值越高，陰天或光線變化時越不易閃爍。</string>
+    <string name="light_sensor_delay_title">切換延遲</string>
+    <string name="light_sensor_delay_help">光線超過閾值後需要保持多久才切換</string>
+    <string name="light_sensor_delay_hint">在日間模式與夜間模式之間切換前的等待時間（秒）。</string>
     <string name="car_signal_calibration_info_format">目前 car_mode：%1$d。對應：%2$s。</string>
     <string name="car_signal_mapping_default">0 = 白天，非 0 = 夜間</string>
     <string name="car_signal_mapping_inverted">0 = 夜間，非 0 = 白天</string>

@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Тёмный режим активируется, когда яркость экрана ниже этого значения. Android сообщает яркость как 0–255, но фактический диапазон может отличаться в зависимости от устройства. Возможно, вам придётся поэкспериментировать, чтобы найти подходящий порог для вашего устройства.</string>
     <string name="current_light_reading">Освещённость: %d лк</string>
     <string name="enable_fine_lux_control">Точная настройка (0–100 лк)</string>
+    <string name="light_sensor_hysteresis_title">Гистерезис</string>
+    <string name="light_sensor_hysteresis_help">Запас выше порога перед возвратом в дневной режим (предотвращает мерцание)</string>
+    <string name="light_sensor_hysteresis_hint">Дополнительный запас освещённости для возврата в дневной режим. Более высокие значения уменьшают мерцание при переменной погоде.</string>
+    <string name="light_sensor_delay_title">Задержка переключения</string>
+    <string name="light_sensor_delay_help">Как долго освещённость должна оставаться за порогом перед переключением</string>
+    <string name="light_sensor_delay_hint">Время ожидания в секундах перед переключением между дневным и ночным режимом.</string>
     <string name="car_signal_calibration_info_format">Текущее значение car_mode: %1$d. Сопоставление: %2$s.</string>
     <string name="car_signal_mapping_default">0 = День, ненулевое = Ночь</string>
     <string name="car_signal_mapping_inverted">0 = Ночь, ненулевое = День</string>

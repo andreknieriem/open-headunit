@@ -208,14 +208,20 @@ class AppThemeManager(
             }
             Settings.AppTheme.LIGHT_SENSOR -> {
                 if (currentLux >= 0) {
-                    val hyst = 10.0f
                     val currentIsNight = lastEmittedNight ?: false
-                    isNight = if (currentIsNight) {
-                        currentLux < (threshold + hyst)
-                    } else {
-                        currentLux < threshold
-                    }
-                    AppLog.d("AppThemeManager: LIGHT_SENSOR lux=$currentLux threshold=$threshold isNight=$isNight")
+                    isNight = LightSensorNightPolicy.resolveNight(
+                        smoothedLux = currentLux,
+                        currentlyNight = currentIsNight,
+                        thresholdLux = threshold,
+                        hysteresisPercent = settings.lightSensorHysteresisPercent,
+                    )
+                    AppLog.d(
+                        "AppThemeManager: LIGHT_SENSOR smoothedLux=%.1f threshold=%d hyst=%d%% isNight=%s",
+                        currentLux,
+                        threshold,
+                        settings.lightSensorHysteresisPercent,
+                        isNight,
+                    )
                 }
             }
             Settings.AppTheme.SCREEN_BRIGHTNESS -> {
@@ -275,13 +281,19 @@ class AppThemeManager(
             else -> return
         }
 
-        if (debounce) {
+        val debounceDelayMs = if (settings.appTheme == Settings.AppTheme.LIGHT_SENSOR) {
+            LightSensorNightPolicy.delayMs(settings.lightSensorSwitchDelaySec)
+        } else {
+            2000L
+        }
+        if (debounce && debounceDelayMs > 0L) {
             if (pendingValue != isNight) {
                 pendingValue = isNight
                 handler.removeCallbacks(debounceRunnable)
-                handler.postDelayed(debounceRunnable, 2000)
+                handler.postDelayed(debounceRunnable, debounceDelayMs)
             }
         } else {
+            pendingValue = isNight
             handler.removeCallbacks(debounceRunnable)
             if (lastEmittedNight != isNight) {
                 lastEmittedNight = isNight
@@ -300,8 +312,9 @@ class AppThemeManager(
     override fun onSensorChanged(event: SensorEvent) {
         if (event.sensor.type == Sensor.TYPE_LIGHT) {
             val newLux = event.values[0]
-            if (kotlin.math.abs(newLux - currentLux) >= 1.0f || isFirstSensorReading) {
-                currentLux = newLux
+            val smoothed = LightSensorNightPolicy.smoothLux(currentLux, newLux)
+            if (kotlin.math.abs(smoothed - currentLux) >= 1.0f || isFirstSensorReading) {
+                currentLux = smoothed
                 nightModeCalculator.currentLux = currentLux
                 if (isFirstSensorReading) {
                     isFirstSensorReading = false

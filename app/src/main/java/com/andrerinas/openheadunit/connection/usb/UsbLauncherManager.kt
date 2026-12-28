@@ -765,7 +765,7 @@ class UsbLauncherManager(val service: AapService) {
                 AppLog.i("CarPlayBox: box $id not opened ($verdict)")
             CarPlayBoxPolicy.Attach.RefusedAaLive ->
                 AppLog.i("CarPlayBox: refused, an Android Auto session is live")
-            CarPlayBoxPolicy.Attach.AskPermission -> askUsbPermission(device, "CarPlayBox")
+            CarPlayBoxPolicy.Attach.AskPermission -> askUsbPermission(device, "CarPlayBox", userRequested)
             CarPlayBoxPolicy.Attach.Open -> {
                 val background = CarPlayBoxPolicy.startsInBackground(
                     backgroundBox, device.deviceName, userRequested, box.userExitAgeMs(),
@@ -807,12 +807,13 @@ class UsbLauncherManager(val service: AapService) {
         service.carPlayNativeManagerIfMade?.onDetach(AndroidIphoneDevice(device))
     }
 
-    /** One ask for the box and the native session, deduplicated by [UsbPermissionAsks]. [who] prefixes the log. */
-    internal fun askUsbPermission(device: UsbDevice, who: String) {
+    /** One ask for the box and the native session, deduplicated by [UsbPermissionAsks]. A tap asks again after a denial. [who] prefixes the log. */
+    internal fun askUsbPermission(device: UsbDevice, who: String, userRequested: Boolean = false) {
         val usbManager = UsbDeviceCompat.usbManager(service) ?: return
         val present = usbManager.deviceList.values.map { it.deviceName }
         val token = UsbPermissionAsks.newToken()
-        if (!UsbPermissionAsks.tryMark(device.deviceName, present, token)) {
+        val source = if (userRequested) UsbPermissionAskPolicy.Source.USER else UsbPermissionAskPolicy.Source.AUTOMATIC
+        if (!UsbPermissionAsks.claim(device.deviceName, present, source, token)) {
             AppLog.i("$who: permission for ${device.deviceName} already asked")
             return
         }

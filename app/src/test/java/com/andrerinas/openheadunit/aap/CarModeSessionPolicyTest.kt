@@ -95,6 +95,62 @@ class CarModeSessionPolicyTest {
         assertEquals(Action.DISABLE, CarModeSessionPolicy.atDestroy())
     }
 
+    @Test fun `aaSync defers enable on TransportStarted and cancels immediately on disconnect or reconnect`() {
+        assertEquals(
+            CarModeSessionPolicy.AaSyncAction.DEFER_ENABLE,
+            CarModeSessionPolicy.aaSync(
+                transportStarted = true,
+                disconnected = false,
+                connecting = false,
+                currentlyEnabled = false,
+            ),
+        )
+        assertEquals(
+            CarModeSessionPolicy.AaSyncAction.KEEP,
+            CarModeSessionPolicy.aaSync(
+                transportStarted = true,
+                disconnected = false,
+                connecting = false,
+                currentlyEnabled = true,
+            ),
+        )
+        assertEquals(
+            CarModeSessionPolicy.AaSyncAction.CANCEL_AND_END,
+            CarModeSessionPolicy.aaSync(
+                transportStarted = false,
+                disconnected = true,
+                connecting = false,
+                currentlyEnabled = true,
+            ),
+        )
+        assertEquals(
+            CarModeSessionPolicy.AaSyncAction.CANCEL,
+            CarModeSessionPolicy.aaSync(
+                transportStarted = false,
+                disconnected = false,
+                connecting = true,
+                currentlyEnabled = false,
+            ),
+        )
+        // HandshakeComplete / idle neither enables early nor cancels an existing state.
+        assertEquals(
+            CarModeSessionPolicy.AaSyncAction.KEEP,
+            CarModeSessionPolicy.aaSync(
+                transportStarted = false,
+                disconnected = false,
+                connecting = false,
+                currentlyEnabled = false,
+            ),
+        )
+    }
+
+    @Test fun `carPlaySyncEnded stays false while AA is active or CarPlay is live`() {
+        assertTrue(CarModeSessionPolicy.carPlaySyncEnded(aaActive = false, carPlayLive = false))
+        assertFalse(CarModeSessionPolicy.carPlaySyncEnded(aaActive = true, carPlayLive = false))
+        assertFalse(CarModeSessionPolicy.carPlaySyncEnded(aaActive = false, carPlayLive = true))
+        assertFalse(CarModeSessionPolicy.carPlaySyncEnded(aaActive = true, carPlayLive = true))
+    }
+
     @Test fun `carplay secured phases`() {
         assertTrue(CarModeSessionPolicy.carPlaySecured(N.AirPlay, null, null))
         assertTrue(CarModeSessionPolicy.carPlaySecured(N.Streaming, null, null))

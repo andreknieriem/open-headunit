@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.view
 
 import com.andrerinas.openheadunit.aap.InboundRateMonitor
+import com.andrerinas.openheadunit.utils.Settings
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -102,11 +103,13 @@ class RefusalCount {
     }
 }
 
-/** What a built overlay shows: the lines, their order and the side. A stored config that differs needs a reload. */
+/** What a built overlay shows: the lines, their order and the place. A stored config that differs needs a reload. */
 data class OverlayConfig(
     val fields: Set<PerformanceOverlayField>,
-    val onRight: Boolean,
-    val order: List<PerformanceOverlayField> = PerformanceOverlayPolicy.DEFAULT_ORDER
+    val position: Settings.OverlayPosition,
+    val order: List<PerformanceOverlayField> = PerformanceOverlayPolicy.DEFAULT_ORDER,
+    val xPercent: Int = 0,
+    val yPercent: Int = 0
 )
 
 /**
@@ -261,14 +264,34 @@ object PerformanceOverlayPolicy {
 
     fun describe(
         fields: Set<PerformanceOverlayField>,
-        onRight: Boolean = false,
-        order: List<PerformanceOverlayField> = DEFAULT_ORDER
+        position: Settings.OverlayPosition = Settings.OverlayPosition.LEFT,
+        order: List<PerformanceOverlayField> = DEFAULT_ORDER,
+        xPercent: Int = 0,
+        yPercent: Int = 0
     ): String {
         val names = order.filter { it in fields }.joinToString(",") { it.name }
         val sources = PerformanceOverlaySource.values().filter { it in sampling(fields) }
             .joinToString(",") { it.name.lowercase(Locale.US) }
         return "fields=${names.ifEmpty { "none" }} sources=${sources.ifEmpty { "none" }} " +
-            "side=${if (onRight) "right" else "left"}"
+            "side=${position.name.lowercase(Locale.US)}" +
+            if (position == Settings.OverlayPosition.CUSTOM) " x=$xPercent% y=$yPercent%" else ""
+    }
+
+    /** The offset of a custom place: a share of the room left beside the box, never below 0. */
+    fun placePx(percent: Int, containerPx: Int, viewPx: Int): Int =
+        (percent.coerceIn(0, 100) * (containerPx - viewPx).coerceAtLeast(0) / 100.0).roundToInt()
+
+    /** The inverse of [placePx], for a drag. */
+    fun percentFromPx(px: Float, containerPx: Int, viewPx: Int): Int {
+        val room = containerPx - viewPx
+        return if (room <= 0) 0 else (px * 100f / room).roundToInt().coerceIn(0, 100)
+    }
+
+    /** X when Custom is picked: until one was chosen, it stays on the side the box was on. */
+    fun customStartX(from: Settings.OverlayPosition, current: Int, chosen: Boolean): Int = when {
+        chosen || from == Settings.OverlayPosition.CUSTOM -> current
+        from == Settings.OverlayPosition.RIGHT -> 100
+        else -> 0
     }
 
     /**

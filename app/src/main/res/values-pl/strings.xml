@@ -677,7 +677,11 @@
     <string name="performance_overlay_no_lines">Brak wierszy</string>
     <string name="show_performance_overlay">Pokaż nakładkę wydajności</string>
     <string name="overlay_position">Pozycja nakładki wydajności</string>
-    <string name="overlay_position_help">Umieszcza pole z pomiarami w lewym lub prawym górnym rogu obrazu. Przesuń je, jeśli pasek na ekranie tej stacji zasłania ten róg.</string>
+    <string name="overlay_position_help">Umieszcza pole z pomiarami na obrazie: w lewym górnym rogu, w prawym górnym rogu lub w miejscu wybranym opcją Własna. Przesuń je, jeśli zasłania je pasek na ekranie tej stacji. Pole możesz przeciągać w podglądzie.</string>
+    <string name="overlay_position_custom">Własna</string>
+    <string name="overlay_position_custom_value">Własna (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Pozycja pozioma</string>
+    <string name="overlay_position_y">Pozycja pionowa</string>
     <string name="overlay_permission_required">Automatyczne uruchamianie wymaga uprawnienia „Wyświetlanie nad innymi aplikacjami”</string>
     <string name="usb_access_needed">Open Headunit nie ma dostępu do tego urządzenia USB. Naciśnij USB, aby na to zezwolić. Jeśli dla urządzenia otwiera się inna aplikacja, wyczyść jej domyślne ustawienie USB w ustawieniach Androida.</string>
     <string name="usb_permission_denied">Odmówiono uprawnienia USB. Zezwól na dostęp USB, aby łączyć automatycznie.</string>

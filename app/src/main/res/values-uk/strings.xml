@@ -705,7 +705,11 @@
     <string name="performance_overlay_no_lines">Немає рядків</string>
     <string name="show_performance_overlay">Показувати панель продуктивності</string>
     <string name="overlay_position">Положення панелі продуктивності</string>
-    <string name="overlay_position_help">Розміщує блок показників у лівому або правому верхньому куті зображення. Перемістіть його, якщо панель на екрані пристрою закриває цей кут.</string>
+    <string name="overlay_position_help">Розміщує блок показників на зображенні: ліворуч угорі, праворуч угорі або у вибраному місці (варіант «Власне»). Перемістіть його, якщо його закриває панель на екрані пристрою. Блок можна перетягнути в попередньому перегляді.</string>
+    <string name="overlay_position_custom">Власне</string>
+    <string name="overlay_position_custom_value">Власне (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Горизонтальне положення</string>
+    <string name="overlay_position_y">Вертикальне положення</string>
     <string name="show_performance_overlay_description">Показує FPS, завантаження процесора, температуру та вік кадру поверх проєкції.</string>
     <string name="show_performance_overlay_help">Показує невеликий блок з поточними показниками поверх зображення Android Auto, наприклад частоту кадрів, навантаження процесора й температуру. Використовуйте його, щоб з’ясувати, чому зображення гальмує. Показники вибирають у рядках нижче. Блок показується лише на цьому пристрої, не на телефоні.</string>
     <string name="overlay_permission_required">Для автозапуску потрібен дозвіл «Показувати поверх інших додатків»</string>

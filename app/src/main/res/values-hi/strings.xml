@@ -1222,7 +1222,11 @@
     <string name="performance_overlay_no_lines">कोई पंक्ति नहीं</string>
     <string name="show_performance_overlay">परफ़ॉर्मेंस ओवरले दिखाएं</string>
     <string name="overlay_position">परफ़ॉर्मेंस ओवरले की जगह</string>
-    <string name="overlay_position_help">रीडिंग का बॉक्स तस्वीर के ऊपर बाएँ या ऊपर दाएँ कोने में रखता है। अगर इस यूनिट की स्क्रीन पर कोई बार उस कोने को ढकता है, तो इसे हटाएँ।</string>
+    <string name="overlay_position_help">रीडिंग का बॉक्स तस्वीर पर रखता है: ऊपर बाएँ, ऊपर दाएँ या \"कस्टम\" से चुनी गई जगह पर। अगर इस यूनिट की स्क्रीन पर कोई बार इसे ढकता है, तो इसे हटाएँ। आप झलक में बॉक्स को खींच सकते हैं।</string>
+    <string name="overlay_position_custom">कस्टम</string>
+    <string name="overlay_position_custom_value">कस्टम (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">क्षैतिज स्थिति</string>
+    <string name="overlay_position_y">लंबवत स्थिति</string>
     <string name="five_ghz_channel">5 GHz चैनल</string>
     <string name="five_ghz_channel_auto">स्वचालित</string>
     <string name="five_ghz_channel_option">चैनल %1$d (%2$d MHz)</string>

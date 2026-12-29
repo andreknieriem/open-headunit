@@ -1224,7 +1224,11 @@
     <string name="performance_overlay_no_lines">Tanpa baris</string>
     <string name="show_performance_overlay">Tampilkan Overlay Performa</string>
     <string name="overlay_position">Posisi overlay performa</string>
-    <string name="overlay_position_help">Menaruh kotak pembacaan di pojok kiri atas atau kanan atas gambar. Pindahkan jika ada bilah di layar unit ini yang menutupi pojok itu.</string>
+    <string name="overlay_position_help">Menaruh kotak pembacaan di atas gambar: kiri atas, kanan atas, atau tempat yang Anda pilih dengan Kustom. Pindahkan jika tertutup bilah di layar unit ini. Anda dapat menyeret kotak di pratinjau.</string>
+    <string name="overlay_position_custom">Kustom</string>
+    <string name="overlay_position_custom_value">Kustom (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Posisi horizontal</string>
+    <string name="overlay_position_y">Posisi vertikal</string>
     <string name="five_ghz_channel">Saluran 5 GHz</string>
     <string name="five_ghz_channel_auto">Otomatis</string>
     <string name="five_ghz_channel_option">Saluran %1$d (%2$d MHz)</string>

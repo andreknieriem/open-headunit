@@ -42,7 +42,7 @@ class PerformanceOverlay(
     private var released = false
     private var fields = emptySet<PerformanceOverlayField>()
     private var sources = emptySet<PerformanceOverlaySource>()
-    private var config = OverlayConfig(emptySet(), false)
+    private var config = OverlayConfig(emptySet(), Settings.OverlayPosition.LEFT)
     private var order = PerformanceOverlayPolicy.DEFAULT_ORDER
     private var previousTotals: InboundRateMonitor.Totals? = null
     private var previousTotalsAtMs = 0L
@@ -71,64 +71,48 @@ class PerformanceOverlay(
 
     fun attachTo(container: FrameLayout) {
         if (textView != null) return
-        fields = settings.overlayFields
-        val onRight = settings.overlayPosition == Settings.OverlayPosition.RIGHT
-        order = settings.overlayOrder
-        config = OverlayConfig(fields, onRight, order)
+        config = storedConfig()
+        fields = config.fields
+        order = config.order
         sources = PerformanceOverlayPolicy.sampling(fields)
         sampler.appContext = container.context.applicationContext
-        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields, onRight, order)}")
-        val view = TextView(container.context).apply {
-            setTextColor(Color.YELLOW)
-            textSize = 12f
-            setTypeface(null, Typeface.BOLD)
-            applyStyle(this)
-            // Lift it above everything. Only from API 21, which is why bringToFront exists below.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                elevation = 100f
-                translationZ = 100f
-            }
-            if (settings.hudMirroring) {
-                scaleX = -1.0f
-            }
-        }
+        logConfig()
+        val view = newView(container.context, settings.hudMirroring)
+        applyStyle(view, fields, order)
         textView = view
-        container.addView(view, layoutParamsFor(onRight))
-    }
-
-    private fun applyStyle(view: TextView) {
-        view.setBackgroundColor(Color.parseColor("#80000000"))
-        view.setPadding(10, 5, 10, 5)
-        view.text = PerformanceOverlayPolicy.format(fields, null, null, null, null, null, null, order = order)
-        // An empty text view still draws its padding and background, so strip both.
-        if (PerformanceOverlayPolicy.isEmpty(fields)) {
-            view.setBackgroundColor(Color.TRANSPARENT)
-            view.setPadding(0, 0, 0, 0)
+        container.addView(view, layoutParamsFor(config.position))
+        // The text width changes each second and the container can resize, so place on each layout.
+        container.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            place(view, config.position, config.xPercent, config.yPercent)
         }
     }
 
-    private fun layoutParamsFor(onRight: Boolean) = FrameLayout.LayoutParams(
-        FrameLayout.LayoutParams.WRAP_CONTENT,
-        FrameLayout.LayoutParams.WRAP_CONTENT
-    ).apply {
-        gravity = Gravity.TOP or if (onRight) Gravity.END else Gravity.START
-        if (onRight) setMargins(0, 20, 20, 0) else setMargins(20, 20, 0, 0)
+    private fun storedConfig() = OverlayConfig(
+        settings.overlayFields, settings.overlayPosition, settings.overlayOrder,
+        settings.overlayXPercent, settings.overlayYPercent
+    )
+
+    private fun logConfig() {
+        AppLog.i(
+            "PerformanceOverlay: " + PerformanceOverlayPolicy.describe(
+                config.fields, config.position, config.order, config.xPercent, config.yPercent
+            )
+        )
     }
 
-    /** Applies the stored lines and side to a built overlay; does nothing when they match. */
+    /** Applies the stored lines and place to a built overlay; does nothing when they match. */
     fun reload() {
         val view = textView ?: return
-        val stored = OverlayConfig(
-            settings.overlayFields, settings.overlayPosition == Settings.OverlayPosition.RIGHT, settings.overlayOrder
-        )
+        val stored = storedConfig()
         if (!PerformanceOverlayPolicy.needsReload(config, stored)) return
         config = stored
         fields = stored.fields
         order = stored.order
         sources = PerformanceOverlayPolicy.sampling(fields)
-        AppLog.i("PerformanceOverlay: ${PerformanceOverlayPolicy.describe(fields, stored.onRight, order)}")
-        applyStyle(view)
-        view.layoutParams = layoutParamsFor(stored.onRight)
+        logConfig()
+        applyStyle(view, fields, order)
+        // Requests a layout, which places a custom box.
+        view.layoutParams = layoutParamsFor(stored.position)
         if (PerformanceOverlayPolicy.tickWanted(fields, view.visibility == View.VISIBLE)) start() else stop()
     }
 
@@ -234,6 +218,64 @@ class PerformanceOverlay(
             metrics.loadAverage, metrics.temperatureC, frameAgeMs, metrics.device, link, order,
             metrics.batteryTemperatureC
         )
+    }
+
+    /** The view and its placement, shared with the preview on the position screen. */
+    companion object {
+        fun newView(context: Context, mirrored: Boolean): TextView = TextView(context).apply {
+            setTextColor(Color.YELLOW)
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            // Lift it above everything. Only from API 21, which is why bringToFront exists.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                elevation = 100f
+                translationZ = 100f
+            }
+            if (mirrored) {
+                scaleX = -1.0f
+            }
+        }
+
+        fun applyStyle(view: TextView, fields: Set<PerformanceOverlayField>, order: List<PerformanceOverlayField>) {
+            view.setBackgroundColor(Color.parseColor("#80000000"))
+            view.setPadding(10, 5, 10, 5)
+            view.text = PerformanceOverlayPolicy.format(fields, null, null, null, null, null, null, order = order)
+            // An empty text view still draws its padding and background, so strip both.
+            if (PerformanceOverlayPolicy.isEmpty(fields)) {
+                view.setBackgroundColor(Color.TRANSPARENT)
+                view.setPadding(0, 0, 0, 0)
+            }
+        }
+
+        fun layoutParamsFor(position: Settings.OverlayPosition) = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            when (position) {
+                Settings.OverlayPosition.LEFT -> {
+                    gravity = Gravity.TOP or Gravity.START
+                    setMargins(20, 20, 0, 0)
+                }
+                Settings.OverlayPosition.RIGHT -> {
+                    gravity = Gravity.TOP or Gravity.END
+                    setMargins(0, 20, 20, 0)
+                }
+                // Absolute left: place() measures X from that edge in every language.
+                Settings.OverlayPosition.CUSTOM -> gravity = Gravity.TOP or Gravity.LEFT
+            }
+        }
+
+        /** Call after a layout. Translation asks for no new layout, so this cannot loop. */
+        fun place(view: View, position: Settings.OverlayPosition, xPercent: Int, yPercent: Int) {
+            val parent = view.parent as? View ?: return
+            val custom = position == Settings.OverlayPosition.CUSTOM
+            view.translationX = if (!custom) 0f else PerformanceOverlayPolicy.placePx(
+                xPercent, parent.width - parent.paddingLeft - parent.paddingRight, view.width
+            ).toFloat()
+            view.translationY = if (!custom) 0f else PerformanceOverlayPolicy.placePx(
+                yPercent, parent.height - parent.paddingTop - parent.paddingBottom, view.height
+            ).toFloat()
+        }
     }
 
     private class PerformanceSampler {

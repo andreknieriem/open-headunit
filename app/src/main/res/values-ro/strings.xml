@@ -677,7 +677,11 @@
     <string name="performance_overlay_no_lines">Fără linii</string>
     <string name="show_performance_overlay">Afișează suprapunerea de performanță</string>
     <string name="overlay_position">Poziția suprapunerii de performanță</string>
-    <string name="overlay_position_help">Pune caseta cu valori în colțul din stânga sus sau din dreapta sus al imaginii. Mut-o dacă o bară de pe ecranul unității acoperă acel colț.</string>
+    <string name="overlay_position_help">Pune caseta cu valori peste imagine: în stânga sus, în dreapta sus sau într-un loc ales cu opțiunea Personalizată. Mut-o dacă o bară de pe ecranul unității o acoperă. Poți trage caseta în previzualizare.</string>
+    <string name="overlay_position_custom">Personalizată</string>
+    <string name="overlay_position_custom_value">Personalizată (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Poziție orizontală</string>
+    <string name="overlay_position_y">Poziție verticală</string>
     <string name="overlay_permission_required">Pornirea automată necesită permisiunea „Afișare peste alte aplicații”</string>
     <string name="usb_access_needed">Open Headunit nu are acces la acest dispozitiv USB. Apasă USB pentru a permite accesul. Dacă se deschide altă aplicație pentru el, șterge setarea implicită USB a acelei aplicații din setările Android.</string>
     <string name="usb_permission_denied">Permisiunea USB a fost refuzată. Permite accesul USB pentru a te conecta automat.</string>

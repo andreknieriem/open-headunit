@@ -1016,7 +1016,11 @@
     <string name="performance_overlay_no_lines">Aucune ligne</string>
     <string name="show_performance_overlay">Afficher la superposition des performances</string>
     <string name="overlay_position">Position de la superposition des performances</string>
-    <string name="overlay_position_help">Place le cadre des mesures dans le coin supérieur gauche ou supérieur droit de l\'image. Déplacez-le si une barre de l\'écran de cet appareil couvre ce coin.</string>
+    <string name="overlay_position_help">Place le cadre des mesures sur l’image : en haut à gauche, en haut à droite ou à l’endroit de votre choix avec l’option Personnalisée. Déplacez-le si une barre de l’écran de cet appareil le couvre. Vous pouvez faire glisser le cadre dans l’aperçu.</string>
+    <string name="overlay_position_custom">Personnalisée</string>
+    <string name="overlay_position_custom_value">Personnalisée (X %1$d %%, Y %2$d %%)</string>
+    <string name="overlay_position_x">Position horizontale</string>
+    <string name="overlay_position_y">Position verticale</string>
     <!-- Debug-only: deliberately corrupts the projected video stream so the reassembler's
          failure paths can be exercised on a unit that is working correctly. Not translated on
          purpose - it is a developer tool and the terms are protocol terms. -->

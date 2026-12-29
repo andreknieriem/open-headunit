@@ -679,7 +679,11 @@
     <string name="performance_overlay_no_lines">Žádné řádky</string>
     <string name="show_performance_overlay">Zobrazit výkonnostní překryv</string>
     <string name="overlay_position">Umístění výkonnostního překryvu</string>
-    <string name="overlay_position_help">Umístí rámeček s hodnotami do levého nebo pravého horního rohu obrazu. Přesuňte jej, pokud tento roh zakrývá lišta na obrazovce této jednotky.</string>
+    <string name="overlay_position_help">Umístí rámeček s hodnotami na obraz: vlevo nahoře, vpravo nahoře nebo na místo, které zvolíte možností Vlastní. Přesuňte jej, pokud ho zakrývá lišta na obrazovce této jednotky. Rámeček můžete přetáhnout v náhledu.</string>
+    <string name="overlay_position_custom">Vlastní</string>
+    <string name="overlay_position_custom_value">Vlastní (X %1$d %%, Y %2$d %%)</string>
+    <string name="overlay_position_x">Vodorovná pozice</string>
+    <string name="overlay_position_y">Svislá pozice</string>
     <string name="show_performance_overlay_description">Zobrazí snímkovou frekvenci, zatížení procesoru, teplotu a stáří snímku přes projekci.</string>
     <string name="show_performance_overlay_help">Zobrazí nad obrazem Android Auto malý rámeček s živými hodnotami, například snímkovou frekvencí, zatížením procesoru a teplotou. Použijte jej k nalezení příčiny, proč je obraz pomalý. Hodnoty vyberte v řádcích níže. Rámeček se zobrazí jen na této jednotce, ne v telefonu.</string>
     <string name="overlay_permission_required">Automatické spuštění vyžaduje oprávnění „Zobrazení přes ostatní aplikace“</string>

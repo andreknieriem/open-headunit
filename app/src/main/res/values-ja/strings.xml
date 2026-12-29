@@ -680,7 +680,11 @@
     <string name="performance_overlay_no_lines">行なし</string>
     <string name="show_performance_overlay">パフォーマンス表示を有効にする</string>
     <string name="overlay_position">パフォーマンス表示の位置</string>
-    <string name="overlay_position_help">計測値のボックスを、映像の左上または右上の隅に表示します。この機器の画面上のバーがその隅に重なる場合は、位置を変えてください。</string>
+    <string name="overlay_position_help">計測値のボックスを映像の上に表示します。位置は左上、右上、または「カスタム」で指定する場所です。この機器の画面上のバーに隠れる場合は、位置を変えてください。プレビュー内でボックスをドラッグできます。</string>
+    <string name="overlay_position_custom">カスタム</string>
+    <string name="overlay_position_custom_value">カスタム (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">水平位置</string>
+    <string name="overlay_position_y">垂直位置</string>
     <string name="show_performance_overlay_description">FPS、CPU 負荷、温度、フレーム経過時間を投影画面に重ねて表示します。</string>
     <string name="show_performance_overlay_help">フレームレート、プロセッサ負荷、温度などのリアルタイムの計測値を、Android Auto の映像の上に小さなボックスで表示します。映像が遅い原因を調べるときに使います。計測項目は下の行で選びます。ボックスはこの機器にだけ表示され、スマートフォンには表示されません。</string>
 

@@ -739,7 +739,11 @@
     <string name="performance_overlay_no_lines">Keine Zeilen</string>
     <string name="show_performance_overlay">Leistungsanzeige einblenden</string>
     <string name="overlay_position">Position der Leistungsanzeige</string>
-    <string name="overlay_position_help">Setzt das Messwertfeld in die obere linke oder obere rechte Ecke des Bildes. Verschiebe es, wenn eine Leiste auf dem Bildschirm dieses Geräts die Ecke verdeckt.</string>
+    <string name="overlay_position_help">Setzt das Messwertfeld auf das Bild: oben links, oben rechts oder an eine Stelle, die du mit „Benutzerdefiniert“ wählst. Verschiebe es, wenn eine Leiste auf dem Bildschirm dieses Geräts es verdeckt. Du kannst das Feld in der Vorschau ziehen.</string>
+    <string name="overlay_position_custom">Benutzerdefiniert</string>
+    <string name="overlay_position_custom_value">Benutzerdefiniert (X %1$d %%, Y %2$d %%)</string>
+    <string name="overlay_position_x">Horizontale Position</string>
+    <string name="overlay_position_y">Vertikale Position</string>
     <string name="show_performance_overlay_description">Zeigt Bildrate, CPU-Last, Temperatur und Bildalter über der Projektion an.</string>
     <string name="show_performance_overlay_help">Zeigt ein kleines Feld mit Live-Messwerten über dem Android-Auto-Bild, zum Beispiel Bildrate, Prozessorlast und Temperatur. Nutze es, um zu finden, warum das Bild langsam ist. Wähle die Messwerte in den Zeilen darunter. Das Feld erscheint nur auf diesem Gerät, nicht auf dem Smartphone.</string>
 

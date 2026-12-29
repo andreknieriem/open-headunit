@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.view
 
+import android.content.Context
+import android.content.SharedPreferences
 import com.andrerinas.openheadunit.aap.InboundRateMonitor
 import com.andrerinas.openheadunit.aap.protocol.Channel
 import org.junit.Assert.assertEquals
@@ -7,8 +9,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.andrerinas.openheadunit.main.settings.SliderScale
+import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.SettingsBackupManager
 import org.junit.Test
+import org.mockito.ArgumentMatchers.anyInt
+import org.mockito.ArgumentMatchers.anyString
+import org.mockito.Mockito.`when`
+import org.mockito.Mockito.mock
 
 class PerformanceOverlayPolicyTest {
 
@@ -701,17 +709,24 @@ class PerformanceOverlayPolicyTest {
     @Test
     fun `describe names the side`() {
         assertEquals("fields=FPS sources=none side=right",
-            PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS), true))
+            PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS), Settings.OverlayPosition.RIGHT))
+        assertEquals("fields=FPS sources=none side=custom x=10% y=90%",
+            PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS), Settings.OverlayPosition.CUSTOM,
+                xPercent = 10, yPercent = 90))
     }
 
     @Test
     fun `a reload is needed only when the stored config differs`() {
         val fps = setOf(PerformanceOverlayField.FPS)
-        val cached = OverlayConfig(fps, false)
-        assertFalse(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps, false)))
-        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps + PerformanceOverlayField.CPU, false)))
-        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(emptySet(), false)))
-        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps, true)))
+        val left = Settings.OverlayPosition.LEFT
+        val cached = OverlayConfig(fps, left)
+        assertFalse(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps, left)))
+        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps + PerformanceOverlayField.CPU, left)))
+        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(emptySet(), left)))
+        assertTrue(PerformanceOverlayPolicy.needsReload(cached, OverlayConfig(fps, Settings.OverlayPosition.RIGHT)))
+        val custom = OverlayConfig(fps, Settings.OverlayPosition.CUSTOM, xPercent = 10, yPercent = 20)
+        assertTrue(PerformanceOverlayPolicy.needsReload(custom, custom.copy(xPercent = 11)))
+        assertTrue(PerformanceOverlayPolicy.needsReload(custom, custom.copy(yPercent = 21)))
     }
 
     @Test
@@ -781,6 +796,93 @@ class PerformanceOverlayPolicyTest {
     fun `describe follows the order`() {
         val order = PerformanceOverlayPolicy.normalizeOrder("CPU,FPS")
         assertEquals("fields=CPU,FPS sources=cpu side=left",
-            PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS, PerformanceOverlayField.CPU), false, order))
+            PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS, PerformanceOverlayField.CPU), order = order))
+    }
+
+    @Test
+    fun `a percent spans the room the box can move in`() {
+        assertEquals(0, PerformanceOverlayPolicy.placePx(0, 800, 200))
+        assertEquals(300, PerformanceOverlayPolicy.placePx(50, 800, 200))
+        assertEquals(600, PerformanceOverlayPolicy.placePx(100, 800, 200))
+        assertEquals(0, PerformanceOverlayPolicy.placePx(-5, 800, 200))
+        assertEquals(600, PerformanceOverlayPolicy.placePx(120, 800, 200))
+        // A box wider than the container stays at the edge, never past it.
+        assertEquals(0, PerformanceOverlayPolicy.placePx(100, 100, 200))
+    }
+
+    @Test
+    fun `a dragged pixel reads back as a percent`() {
+        assertEquals(50, PerformanceOverlayPolicy.percentFromPx(300f, 800, 200))
+        assertEquals(0, PerformanceOverlayPolicy.percentFromPx(-40f, 800, 200))
+        assertEquals(100, PerformanceOverlayPolicy.percentFromPx(900f, 800, 200))
+        assertEquals(0, PerformanceOverlayPolicy.percentFromPx(50f, 100, 200))
+        for (percent in 0..100) {
+            val px = PerformanceOverlayPolicy.placePx(percent, 1920, 180)
+            assertEquals(percent, PerformanceOverlayPolicy.percentFromPx(px.toFloat(), 1920, 180))
+        }
+    }
+
+    @Test
+    fun `the first custom X keeps the old side`() {
+        val left = Settings.OverlayPosition.LEFT
+        val right = Settings.OverlayPosition.RIGHT
+        assertEquals(100, PerformanceOverlayPolicy.customStartX(right, 0, chosen = false))
+        assertEquals(0, PerformanceOverlayPolicy.customStartX(left, 100, chosen = false))
+        assertEquals(37, PerformanceOverlayPolicy.customStartX(right, 37, chosen = true))
+        assertEquals(37, PerformanceOverlayPolicy.customStartX(Settings.OverlayPosition.CUSTOM, 37, chosen = false))
+    }
+
+    @Test
+    fun `the slider reaches every whole percent`() {
+        for (percent in 0..100) {
+            assertEquals(percent.toFloat(), SliderScale.value(percent, 100, 0f, 100f), 0f)
+            assertEquals(percent, SliderScale.progress(percent.toFloat(), 100, 0f, 100f))
+        }
+    }
+
+    @Test
+    fun `the custom position round-trips and an unknown value reads left`() {
+        val stored = mutableMapOf<String, Int>()
+        val settings = Settings(prefsContext(stored))
+        assertEquals(Settings.OverlayPosition.LEFT, settings.overlayPosition)
+        settings.overlayPosition = Settings.OverlayPosition.CUSTOM
+        assertEquals(2, stored["overlay-position"])
+        assertEquals(Settings.OverlayPosition.CUSTOM, settings.overlayPosition)
+        stored["overlay-position"] = 9
+        assertEquals(Settings.OverlayPosition.LEFT, settings.overlayPosition)
+    }
+
+    @Test
+    fun `the overlay percents default to zero and are clamped`() {
+        val stored = mutableMapOf<String, Int>()
+        val settings = Settings(prefsContext(stored))
+        assertEquals(0, settings.overlayXPercent)
+        assertEquals(0, settings.overlayYPercent)
+        assertFalse(settings.hasOverlayXPercent)
+        settings.overlayXPercent = 150
+        settings.overlayYPercent = -3
+        assertEquals(100, stored["overlay-x-percent"])
+        assertEquals(0, stored["overlay-y-percent"])
+        assertTrue(settings.hasOverlayXPercent)
+        stored["overlay-y-percent"] = 400
+        assertEquals(100, settings.overlayYPercent)
+        for (key in listOf("overlay-x-percent", "overlay-y-percent")) {
+            assertEquals(SettingsBackupManager.ValueType.INT, SettingsBackupManager.backupKeys[key])
+        }
+    }
+
+    private fun prefsContext(stored: MutableMap<String, Int>): Context {
+        val context = mock(Context::class.java)
+        val prefs = mock(SharedPreferences::class.java)
+        val editor = mock(SharedPreferences.Editor::class.java)
+        `when`(context.getSharedPreferences(anyString(), anyInt())).thenReturn(prefs)
+        `when`(prefs.getInt(anyString(), anyInt())).thenAnswer { stored[it.getArgument<String>(0)] ?: it.getArgument<Int>(1) }
+        `when`(prefs.contains(anyString())).thenAnswer { it.getArgument<String>(0) in stored }
+        `when`(prefs.edit()).thenReturn(editor)
+        `when`(editor.putInt(anyString(), anyInt())).thenAnswer {
+            stored[it.getArgument<String>(0)] = it.getArgument<Int>(1)
+            editor
+        }
+        return context
     }
 }

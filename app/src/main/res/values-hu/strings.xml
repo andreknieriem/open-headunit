@@ -678,7 +678,11 @@
     <string name="performance_overlay_no_lines">Nincs sor</string>
     <string name="show_performance_overlay">Teljesítményjelző megjelenítése</string>
     <string name="overlay_position">Teljesítményjelző helye</string>
-    <string name="overlay_position_help">A mérőértékek dobozát a kép bal felső vagy jobb felső sarkába teszi. Helyezze át, ha az egység képernyőjén egy sáv takarja ezt a sarkot.</string>
+    <string name="overlay_position_help">A mérőértékek dobozát a képre teszi: bal felülre, jobb felülre, vagy az Egyéni lehetőséggel választott helyre. Helyezze át, ha az egység képernyőjén egy sáv takarja. A dobozt az előnézetben húzhatja.</string>
+    <string name="overlay_position_custom">Egyéni</string>
+    <string name="overlay_position_custom_value">Egyéni (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Vízszintes pozíció</string>
+    <string name="overlay_position_y">Függőleges pozíció</string>
     <string name="overlay_permission_required">Az automatikus indításhoz szükséges a „A több alkalmazás feletti megjelenítés” engedély</string>
     <string name="usb_access_needed">Az Open Headunit nem fér hozzá ehhez az USB-eszközhöz. Az engedélyezéshez nyomja meg az USB gombot. Ha az eszközhöz egy másik alkalmazás nyílik meg, törölje annak alapértelmezett USB-beállítását az Android beállításaiban.</string>
     <string name="usb_permission_denied">USB-engedély megtagadva. Kérjük, engedélyezze az USB-hozzáférést az automatikus csatlakozáshoz.</string>

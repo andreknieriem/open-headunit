@@ -695,7 +695,11 @@
     <string name="performance_overlay_no_lines">Không có dòng</string>
     <string name="show_performance_overlay">Hiển thị lớp phủ hiệu suất</string>
     <string name="overlay_position">Vị trí lớp phủ hiệu suất</string>
-    <string name="overlay_position_help">Đặt hộp số liệu ở góc trên bên trái hoặc trên bên phải của hình ảnh. Hãy di chuyển nếu một thanh trên màn hình thiết bị che góc đó.</string>
+    <string name="overlay_position_help">Đặt hộp số liệu trên hình ảnh: góc trên bên trái, góc trên bên phải hoặc vị trí bạn chọn bằng Tuỳ chỉnh. Hãy di chuyển nếu một thanh trên màn hình thiết bị che hộp. Bạn có thể kéo hộp trong bản xem trước.</string>
+    <string name="overlay_position_custom">Tuỳ chỉnh</string>
+    <string name="overlay_position_custom_value">Tuỳ chỉnh (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Vị trí ngang</string>
+    <string name="overlay_position_y">Vị trí dọc</string>
     <string name="show_performance_overlay_description">Hiển thị FPS, tải CPU, nhiệt độ và độ trễ khung hình trên hình chiếu.</string>
     <string name="show_performance_overlay_help">Hiện một hộp nhỏ chứa các số liệu trực tiếp trên hình ảnh Android Auto, ví dụ tốc độ khung hình, tải bộ xử lý và nhiệt độ. Dùng để tìm lý do hình ảnh chậm. Chọn các số liệu ở những hàng bên dưới. Hộp chỉ hiện trên thiết bị này, không hiện trên điện thoại.</string>
 

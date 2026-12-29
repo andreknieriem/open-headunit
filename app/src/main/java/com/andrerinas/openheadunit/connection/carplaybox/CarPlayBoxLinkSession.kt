@@ -12,10 +12,12 @@ object CarPlayBoxLinkSession {
     const val KEYFRAME_MIN_MS = 1000L
     const val NO_SCREEN_MS = 16000L
 
+    const val BOX_CMD_MIC_START = 1
+    const val BOX_CMD_MIC_STOP = 2
     const val BOX_CMD_REQUEST_HOST_UI = 3
     const val BOX_CMD_LINK_UP = 4
-    const val BOX_CMD_MIC_ON = 7
-    const val BOX_CMD_MIC_OFF = 8
+    const val BOX_CMD_USE_CAR_MIC = CarPlayBoxMessages.CMD_MIC_CAR
+    const val BOX_CMD_USE_BOX_MIC = 8
 
     private const val NEVER = Long.MIN_VALUE / 2
 
@@ -37,10 +39,10 @@ object CarPlayBoxLinkSession {
         val phoneWasGone: Boolean = false,
         /** A phone connected and its link is not up yet: a keyframe ask now ends the link. */
         val awaitingLink: Boolean = false,
-        /** A background start: no screen yet and no mic, until the first phone connect. */
+        /** A background start: no screen yet, until the first phone connect. */
         val raiseOnPhone: Boolean = false,
-        /** The box asked for the mic in the background; it starts with the phone. */
-        val micHeld: Boolean = false,
+        /** Which mic the box wants: a source choice, not a request to record. */
+        val carMic: Boolean = true,
         /** When a background session asked for its screen; the no-screen limit counts from here. */
         val raisedAt: Long = NEVER,
     )
@@ -133,7 +135,6 @@ object CarPlayBoxLinkSession {
                     phoneWasGone = false,
                     awaitingLink = state.awaitingLink || (state.phase as? Phase.Linked)?.phoneConnected != true,
                     raiseOnPhone = false,
-                    micHeld = false,
                     raisedAt = if (state.raiseOnPhone) nowMs else state.raisedAt,
                 ),
                 listOfNotNull(
@@ -141,7 +142,6 @@ object CarPlayBoxLinkSession {
                     Action.SendConfig.takeIf { state.echoedAt == NEVER },
                     Action.Log("phone connected"),
                     Action.RaiseScreen.takeIf { state.phoneWasGone || state.raiseOnPhone },
-                    Action.MicOn.takeIf { state.micHeld },
                 ),
             )
             Event.PhoneGone -> {
@@ -149,7 +149,8 @@ object CarPlayBoxLinkSession {
                 if (linked == null || !linked.phoneConnected) Result(state, emptyList())
                 else Result(
                     state.copy(phase = Phase.Linked(false), phoneWasGone = true, awaitingLink = false),
-                    listOf(Action.Log("phone gone"), Action.ClearPicture),
+                    // A phone that leaves during a call sends no stop.
+                    listOf(Action.Log("phone gone"), Action.ClearPicture, Action.MicOff),
                 )
             }
             Event.FrameSeen -> Result(state.copy(awaitingLink = false), emptyList())
@@ -158,10 +159,11 @@ object CarPlayBoxLinkSession {
             is Event.BoxCommand -> when (event.n) {
                 BOX_CMD_LINK_UP -> Result(state.copy(awaitingLink = false), emptyList())
                 BOX_CMD_REQUEST_HOST_UI -> Result(state, listOf(Action.RequestHostUi))
-                BOX_CMD_MIC_ON ->
-                    if (state.raiseOnPhone) Result(state.copy(micHeld = true), listOf(Action.Log("microphone held until a phone connects")))
-                    else Result(state, listOf(Action.MicOn))
-                BOX_CMD_MIC_OFF -> Result(state.copy(micHeld = false), listOf(Action.MicOff))
+                // The box quits if it gets mic audio it did not ask for before the phone's session.
+                BOX_CMD_MIC_START -> Result(state, listOfNotNull(Action.MicOn.takeIf { state.carMic }))
+                BOX_CMD_MIC_STOP -> Result(state, listOf(Action.MicOff))
+                BOX_CMD_USE_CAR_MIC -> Result(state.copy(carMic = true), emptyList())
+                BOX_CMD_USE_BOX_MIC -> Result(state.copy(carMic = false), listOf(Action.MicOff))
                 else -> Result(state, emptyList())
             }
             is Event.StreamEnded -> end(state, event.reason)

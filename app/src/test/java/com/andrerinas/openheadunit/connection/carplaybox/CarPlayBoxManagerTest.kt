@@ -89,8 +89,11 @@ class CarPlayBoxManagerTest {
             duringStart()
             running = true
             starts++
+            speak()
         }
         override fun stop() { running = false }
+        /** A block of sound, which only a running mic delivers. */
+        fun speak() { if (running) onData?.invoke(ByteArray(640) { 1 }, 640) }
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -221,27 +224,38 @@ class CarPlayBoxManagerTest {
         assertEquals(1, audio.configured.size)
     }
 
+    private fun FakeBox.micFrames() = written.filter {
+        ByteBuffer.wrap(it).order(ByteOrder.LITTLE_ENDIAN).getInt(8) == CarPlayBoxMessages.TYPE_AUDIO
+    }
+
     @Test
     fun `a session that ends while the microphone starts leaves no capture running`() {
         val box = begin()
         mic.duringStart = { manager.stop("user exit") }
-        box.push(boxCommand(7))
+        box.push(plugged() + boxCommand(1))
         waitFor("capture stopped") { mic.starts == 1 && !mic.running }
     }
 
     @Test
-    fun `box commands 7 and 8 start and stop the microphone`() {
+    fun `microphone audio goes to the box only between commands 1 and 2`() {
         val box = begin()
-        box.push(boxCommand(7))
-        waitFor("mic on") { mic.running }
-        mic.onData!!.invoke(ByteArray(640) { 1 }, 640)
-        val last = box.written.last()
-        val b = ByteBuffer.wrap(last).order(ByteOrder.LITTLE_ENDIAN)
-        assertEquals(7, b.getInt(8))
-        assertEquals(3, b.getInt(24))
-        assertEquals(16 + 12 + 640, last.size)
-        box.push(boxCommand(8))
+        box.push(plugged() + boxCommand(7) + boxCommand(12))
+        waitFor("both read") { logs.any { it.contains("box command 12 (#1)") } }
+        mic.speak()
+        assertEquals(0, box.micFrames().size)
+
+        box.push(boxCommand(1))
+        waitFor("first frame") { box.micFrames().size == 1 }
+        val frame = box.micFrames().single()
+        assertEquals(3, ByteBuffer.wrap(frame).order(ByteOrder.LITTLE_ENDIAN).getInt(24))
+        assertEquals(16 + 12 + 640, frame.size)
+        mic.speak()
+        assertEquals(2, box.micFrames().size)
+
+        box.push(boxCommand(2))
         waitFor("mic off") { !mic.running }
+        mic.speak()
+        assertEquals(2, box.micFrames().size)
     }
 
     @Test
@@ -409,7 +423,7 @@ class CarPlayBoxManagerTest {
     }
 
     @Test
-    fun `a background start holds the microphone and raises the screen when the phone connects`() {
+    fun `a background start raises the screen when the phone connects and leaves the microphone off`() {
         val box = FakeBox()
         assertTrue(manager.start("1314:1520", box, raiseOnPhone = true))
         waitFor("open") { box.types().size >= 5 }
@@ -419,7 +433,9 @@ class CarPlayBoxManagerTest {
         assertEquals(0, manager.screenRaises.value)
         box.push(plugged())
         waitFor("raise") { manager.screenRaises.value == 1 }
-        waitFor("mic on") { mic.running }
+        box.push(boxCommand(12))
+        waitFor("read on") { logs.any { it.contains("box command 12 (#2)") } }
+        assertFalse(mic.running)
     }
 
     @Test

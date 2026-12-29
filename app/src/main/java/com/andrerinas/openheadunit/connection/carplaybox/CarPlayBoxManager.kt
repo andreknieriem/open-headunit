@@ -249,7 +249,7 @@ class CarPlayBoxManager(
             }
             CarPlayBoxMessages.TYPE_COMMAND -> {
                 val n = CarPlayBoxMessages.parseCommand(frame.payload) ?: return
-                if (n != CarPlayBoxLinkSession.BOX_CMD_MIC_ON && n != CarPlayBoxLinkSession.BOX_CMD_MIC_OFF) {
+                if (n != CarPlayBoxLinkSession.BOX_CMD_USE_CAR_MIC && n != CarPlayBoxLinkSession.BOX_CMD_USE_BOX_MIC) {
                     val k = (commandCounts[n] ?: 0) + 1
                     commandCounts[n] = k
                     AppLog.i("CarPlayBox: box command $n (#$k)")

@@ -81,12 +81,32 @@ class CarPlayBoxLinkSessionTest {
         assertEquals(listOf(Action.End("unplugged")), run.actions.ends())
     }
 
+    private val start = CarPlayBoxLinkSession.BOX_CMD_MIC_START
+    private val stop = CarPlayBoxLinkSession.BOX_CMD_MIC_STOP
+    private val carMic = CarPlayBoxLinkSession.BOX_CMD_USE_CAR_MIC
+    private val boxMic = CarPlayBoxLinkSession.BOX_CMD_USE_BOX_MIC
+
     @Test
-    fun `box commands 7 and 8 switch the microphone`() {
+    fun `box commands 1 and 2 start and stop the microphone`() {
         val run = started()
-        assertEquals(listOf(Action.MicOn), run.step(Event.BoxCommand(7), 10))
-        assertEquals(listOf(Action.MicOff), run.step(Event.BoxCommand(8), 20))
+        assertEquals(listOf(Action.MicOn), run.step(Event.BoxCommand(start), 10))
+        assertEquals(listOf(Action.MicOff), run.step(Event.BoxCommand(stop), 20))
         assertTrue(run.step(Event.BoxCommand(99), 30).isEmpty())
+    }
+
+    @Test
+    fun `choosing the car microphone alone never starts it`() {
+        assertTrue(started().step(Event.BoxCommand(carMic), 10).isEmpty())
+        assertTrue(background().step(Event.BoxCommand(carMic), 200).none { it == Action.MicOn })
+    }
+
+    @Test
+    fun `choosing the box microphone stops ours until the car is chosen again`() {
+        val run = started()
+        assertEquals(listOf(Action.MicOff), run.step(Event.BoxCommand(boxMic), 10))
+        assertTrue(run.step(Event.BoxCommand(start), 20).isEmpty())
+        assertTrue(run.step(Event.BoxCommand(carMic), 30).isEmpty())
+        assertEquals(listOf(Action.MicOn), run.step(Event.BoxCommand(start), 40))
     }
 
     @Test
@@ -298,25 +318,21 @@ class CarPlayBoxLinkSessionTest {
     }
 
     @Test
-    fun `a background session holds the microphone until the phone connects`() {
+    fun `a phone connect never starts the microphone`() {
         val run = background()
-        assertTrue(run.step(Event.BoxCommand(CarPlayBoxLinkSession.BOX_CMD_MIC_ON), 200).none { it == Action.MicOn })
-        assertTrue(run.step(Event.PhoneConnected, 300).contains(Action.MicOn))
-        run.step(Event.PhoneGone, 400)
-        assertTrue(run.step(Event.PhoneConnected, 500).none { it == Action.MicOn })
-    }
-
-    @Test
-    fun `a microphone off before the phone connects drops the held microphone`() {
-        val run = background()
-        run.step(Event.BoxCommand(CarPlayBoxLinkSession.BOX_CMD_MIC_ON), 200)
-        run.step(Event.BoxCommand(CarPlayBoxLinkSession.BOX_CMD_MIC_OFF), 250)
+        run.step(Event.BoxCommand(carMic), 200)
         assertTrue(run.step(Event.PhoneConnected, 300).none { it == Action.MicOn })
+
+        val asked = background()
+        asked.step(Event.BoxCommand(start), 200)
+        assertTrue(asked.step(Event.PhoneConnected, 300).none { it == Action.MicOn })
     }
 
     @Test
-    fun `a normal session starts the microphone with no phone`() {
-        val run = started()
-        assertTrue(run.step(Event.BoxCommand(CarPlayBoxLinkSession.BOX_CMD_MIC_ON), 200).contains(Action.MicOn))
+    fun `a phone that leaves stops the microphone`() {
+        val run = linkedWithPhone()
+        run.step(Event.BoxCommand(start), 30)
+        assertTrue(run.step(Event.PhoneGone, 40).contains(Action.MicOff))
+        assertTrue(run.step(Event.PhoneConnected, 50).none { it == Action.MicOn })
     }
 }

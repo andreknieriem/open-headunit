@@ -1,5 +1,6 @@
 # Changelog
 ### 4.3.0-beta1
+- Apple CarPlay (Native): pace decoded video frames by the iPhone's AirPlay NTP capture timestamps (`SourceCadence`) to smooth out Wi-Fi/decode jitter when panning maps (#1537), thanks to @ndoo
 - Projection & Cold Boot: defer enabling Android Car Mode (`uiMode=car`) by 2.5 s after `TransportStarted` to avoid cold-boot window freezes, and skip redundant foreground `SINK_SETUP` re-launches while directly retaking video focus for a keyframe (#1510), thanks to @savaha
 - Apple CarPlay: add `CarPlayStatusTracker` & `StatusPillPolicy` coexistence (hiding the AA status pill while CarPlay is active/connecting), fix portrait orientation sizing, protocol-specific back handling, and add a floating edge exit button (#1521), thanks to @benzntech
 - Wi-Fi Direct: register `WifiDirectManager` with `RECEIVER_EXPORTED` for protected Android Wi-Fi/P2P system broadcasts so pre-Android 13 units (e.g. Android 9) do not drop them with `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (#1532), thanks to @AleBenUni

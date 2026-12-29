@@ -65,6 +65,66 @@ class PerformanceOverlayPolicyTest {
         assertEquals(68, PerformanceOverlayPolicy.temperatureC(zones))
     }
 
+    @Test
+    fun `battery charge, current and voltage zones are not temperatures`() {
+        val zones = listOf("pm6150-ibat-lvl0" to 500, "soc" to 100, "cpu-0-0-usr" to 45000)
+        assertEquals(45, PerformanceOverlayPolicy.temperatureC(
+            zones.filter { PerformanceOverlayPolicy.isTemperatureZone(it.first) }.map { it.second }
+        ))
+        listOf("soc", "pm6150-ibat-lvl1", "pm6150-vbat-lvl0", "PM6150L-BCL-lvl0").forEach {
+            assertFalse(it, PerformanceOverlayPolicy.isTemperatureZone(it))
+        }
+        listOf("soc-thmzone", "soc_max", null).forEach {
+            assertTrue("$it", PerformanceOverlayPolicy.isTemperatureZone(it))
+        }
+    }
+
+    @Test
+    fun `a throttle limit or a battery placeholder does not hide the hottest core`() {
+        // Read on two units: the lmh zones hold 75 C at idle and at full load, the battery zone 65 C.
+        val zones = listOf(
+            "cpu-1-2-usr" to 47400, "lmh-dcvs-00" to 75000, "lmh-dcvs-01" to 75000, "battery" to 65000
+        )
+        assertEquals(47, PerformanceOverlayPolicy.temperatureC(
+            zones.filter { PerformanceOverlayPolicy.isTemperatureZone(it.first) }.map { it.second }
+        ))
+    }
+
+    @Test
+    fun `temperature scales a zone in tenths of a degree`() {
+        assertEquals(42, PerformanceOverlayPolicy.temperatureC(listOf(425)))
+        assertEquals(12, PerformanceOverlayPolicy.temperatureC(listOf(126)))
+        assertEquals(125, PerformanceOverlayPolicy.temperatureC(listOf(1250)))
+        assertEquals(125, PerformanceOverlayPolicy.temperatureC(listOf(125)))
+        assertNull(PerformanceOverlayPolicy.temperatureC(listOf(1251)))
+    }
+
+    @Test
+    fun `one milli-degree zone near freezing is not read as tenths`() {
+        assertEquals(14, PerformanceOverlayPolicy.temperatureC(listOf(1200, 14000, 11000)))
+        assertEquals(14, PerformanceOverlayPolicy.temperatureC(listOf(900, 14000)))
+        assertEquals(14, PerformanceOverlayPolicy.temperatureC(listOf(1200, -5000, 14000, null)))
+        assertEquals(42, PerformanceOverlayPolicy.temperatureC(listOf(425, 380)))
+        // An error value is no milli-degree reading, so it does not end the tenths.
+        listOf(-2740, -32768, 200000).forEach { assertEquals(42, PerformanceOverlayPolicy.temperatureC(listOf(425, 380, it))) }
+    }
+
+    @Test
+    fun `a source closes only after three refused reads in a row`() {
+        val count = RefusalCount()
+        fun read(refused: Boolean): Boolean {
+            count.read(refused)
+            return count.closed
+        }
+        assertFalse(count.closed)
+        assertFalse(read(true))
+        assertFalse(read(true))
+        assertFalse(read(false))
+        assertFalse(read(true))
+        assertFalse(read(true))
+        assertTrue(read(true))
+    }
+
     private val all = PerformanceOverlayField.values().toSet()
     private val legacy = setOf(
         PerformanceOverlayField.FPS, PerformanceOverlayField.CPU,
@@ -128,6 +188,36 @@ class PerformanceOverlayPolicyTest {
                 setOf(PerformanceOverlayField.CPU), null, 12, null, 1.5, null, null
             )
         )
+    }
+
+    @Test
+    fun `temperature names the battery only when the sensors gave nothing`() {
+        fun temp(sensor: Int?, battery: Int?) = PerformanceOverlayPolicy.format(
+            setOf(PerformanceOverlayField.TEMP), null, null, null, null, sensor, null, batteryTempC = battery
+        )
+        assertEquals("Temp: 45C", temp(45, 34))
+        assertEquals("Temp: 34C batt", temp(null, 34))
+        assertEquals("Temp: --", temp(null, null))
+    }
+
+    @Test
+    fun `battery temperature is read in tenths and rejects placeholders`() {
+        assertEquals(34, PerformanceOverlayPolicy.batteryTemperatureC(345))
+        assertEquals(-30, PerformanceOverlayPolicy.batteryTemperatureC(-300))
+        assertEquals(100, PerformanceOverlayPolicy.batteryTemperatureC(1000))
+        listOf(null, 0, -301, 1001, Int.MIN_VALUE).forEach {
+            assertNull("$it", PerformanceOverlayPolicy.batteryTemperatureC(it))
+        }
+    }
+
+    @Test
+    fun `the zone scan stops only when nothing can be read`() {
+        assertTrue(PerformanceOverlayPolicy.stopThermalScan(listed = false, reads = 0, refused = 0))
+        assertTrue(PerformanceOverlayPolicy.stopThermalScan(listed = true, reads = 3, refused = 3))
+        assertFalse(PerformanceOverlayPolicy.stopThermalScan(listed = true, reads = 19, refused = 18))
+        // One zone that opens and then answers EINVAL is not a refusal.
+        assertFalse(PerformanceOverlayPolicy.stopThermalScan(listed = true, reads = 1, refused = 0))
+        assertFalse(PerformanceOverlayPolicy.stopThermalScan(listed = true, reads = 0, refused = 0))
     }
 
     @Test

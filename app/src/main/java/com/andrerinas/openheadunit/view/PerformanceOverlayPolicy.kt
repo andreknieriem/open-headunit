@@ -22,6 +22,16 @@ data class DeviceReadings(
 /** Inbound payload rate over one interval, in decimal Mbps. */
 data class LinkRate(val totalMbps: Double, val videoMbps: Double, val audioMbps: Double)
 
+/** One moment with no free file handle refuses a read, so only three in a row close a source. */
+class RefusalCount {
+    private var inARow = 0
+    val closed: Boolean get() = inARow >= 3
+
+    fun read(refused: Boolean) {
+        inARow = if (refused) inARow + 1 else 0
+    }
+}
+
 /** What a built overlay shows: the lines, their order and the side. A stored config that differs needs a reload. */
 data class OverlayConfig(
     val fields: Set<PerformanceOverlayField>,
@@ -89,7 +99,8 @@ object PerformanceOverlayPolicy {
         frameAgeMs: Long?,
         device: DeviceReadings = DeviceReadings(),
         link: LinkRate? = null,
-        order: List<PerformanceOverlayField> = DEFAULT_ORDER
+        order: List<PerformanceOverlayField> = DEFAULT_ORDER,
+        batteryTempC: Int? = null
     ): String = order.filter { it in fields }.joinToString("\n") { field ->
         when (field) {
             PerformanceOverlayField.FPS -> "FPS: ${fps?.toString() ?: "--"}"
@@ -100,7 +111,8 @@ object PerformanceOverlayPolicy {
                     ?: "--"
                 "CPU: app $app / sys $sys"
             }
-            PerformanceOverlayField.TEMP -> "Temp: ${tempC?.let { "${it}C" } ?: "--"}"
+            PerformanceOverlayField.TEMP ->
+                "Temp: ${tempC?.let { "${it}C" } ?: batteryTempC?.let { "${it}C batt" } ?: "--"}"
             PerformanceOverlayField.FRAME -> "Frame: ${frameAgeMs?.let { "${it}ms" } ?: "--"}"
             PerformanceOverlayField.BATTERY -> {
                 val level = device.batteryPercent?.let { "$it%" } ?: "--"
@@ -212,16 +224,36 @@ object PerformanceOverlayPolicy {
      * The hottest zone that answered. A zone that could not be read is a null entry and is skipped:
      * one EINVAL zone used to discard the whole scan, including the seventeen that read fine.
      */
-    fun temperatureC(rawZoneValues: List<Int?>): Int? = rawZoneValues
-        .mapNotNull { raw ->
+    fun temperatureC(rawZoneValues: List<Int?>): Int? {
+        // A cold milli-degree zone can read 1200, so tenths need a scan with no larger value.
+        val tenths = rawZoneValues.none { it != null && it in 1251..125000 }
+        return rawZoneValues.mapNotNull { raw ->
             when {
                 raw == null -> null
                 raw in 10000..125000 -> raw / 1000
                 raw in 10..125 -> raw
+                tenths && raw in 126..1250 -> raw / 10
                 else -> null
             }
-        }
-        .maxOrNull()
+        }.maxOrNull()
+    }
+
+    /**
+     * Qualcomm kernels list battery charge, current and voltage as zones, and lmh, a fixed throttle limit.
+     * A battery zone can be a fixed placeholder, so the battery figure comes from the broadcast alone.
+     */
+    fun isTemperatureZone(type: String?): Boolean =
+        type == null || (type != "soc" && NOT_TEMPERATURE.none { type.contains(it, ignoreCase = true) })
+
+    private val NOT_TEMPERATURE = listOf("ibat", "vbat", "bcl", "lmh", "battery")
+
+    /** The battery broadcast's tenths of a degree; 0 is the placeholder some ROMs send. */
+    fun batteryTemperatureC(tenths: Int?): Int? =
+        if (tenths == null || tenths == 0 || tenths !in -300..1000) null else tenths / 10
+
+    /** True for a refused scan: no listing, or no zone that opens. */
+    fun stopThermalScan(listed: Boolean, reads: Int, refused: Int): Boolean =
+        !listed || (reads > 0 && refused == reads)
 
     /** The sticky battery broadcast reports -1 for a missing extra; a scale of 0 is a broken ROM. */
     fun batteryPercent(level: Int, scale: Int): Int? =

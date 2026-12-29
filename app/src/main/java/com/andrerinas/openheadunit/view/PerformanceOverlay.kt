@@ -21,6 +21,7 @@ import com.andrerinas.openheadunit.aap.InboundRateMonitor
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import java.io.File
+import java.io.FileNotFoundException
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
@@ -230,7 +231,8 @@ class PerformanceOverlay(
         }
         return PerformanceOverlayPolicy.format(
             fields, fpsSnapshot, metrics.appCpuPercent, metrics.totalCpuPercent,
-            metrics.loadAverage, metrics.temperatureC, frameAgeMs, metrics.device, link, order
+            metrics.loadAverage, metrics.temperatureC, frameAgeMs, metrics.device, link, order,
+            metrics.batteryTemperatureC
         )
     }
 
@@ -245,6 +247,7 @@ class PerformanceOverlay(
             val totalCpuPercent: Int?,
             val loadAverage: Double?,
             val temperatureC: Int?,
+            val batteryTemperatureC: Int?,
             val device: DeviceReadings
         )
 
@@ -255,11 +258,13 @@ class PerformanceOverlay(
         private var previousTotalCpu: TotalCpuSnapshot? = null
         private var previousProcessCpuMs: Long? = null
         private var previousElapsedMs: Long? = null
+        private var sourcesLogged = false
 
         fun sample(sources: Set<PerformanceOverlaySource>): Metrics {
             var appCpu: Int? = null
             var totalCpu: Int? = null
             var load: Double? = null
+            var cpuSource: String? = null
             if (PerformanceOverlaySource.CPU in sources) {
                 val nowElapsedMs = SystemClock.elapsedRealtime()
                 val nowProcessCpuMs = android.os.Process.getElapsedCpuTime()
@@ -286,22 +291,51 @@ class PerformanceOverlay(
                     )
                 }
                 load = readLoadAverage()
+                // The first sample has no delta, so it cannot tell which source will answer.
+                if (previousProcess != null) {
+                    cpuSource = if (currentTotalCpu != null) "/proc/stat" else if (load != null) "load average" else "none"
+                }
             }
-            val temp = if (PerformanceOverlaySource.TEMP in sources) readTemperatureC() else null
-            return Metrics(appCpu, totalCpu, load, temp, readDevice(sources))
+            // One sticky read serves both the temperature fallback and the battery line.
+            val battery by lazy { readBattery() }
+            var temp: Int? = null
+            var batteryTemp: Int? = null
+            var tempSource: String? = null
+            if (PerformanceOverlaySource.TEMP in sources) {
+                temp = readTemperatureC()
+                if (temp == null) {
+                    batteryTemp = PerformanceOverlayPolicy.batteryTemperatureC(
+                        battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)
+                    )
+                }
+                tempSource = if (temp != null) "sensors" else if (batteryTemp != null) "battery" else "none"
+            }
+            logSources(tempSource, cpuSource, PerformanceOverlaySource.CPU in sources)
+            return Metrics(appCpu, totalCpu, load, temp, batteryTemp, readDevice(sources) { battery })
         }
 
-        private fun readDevice(sources: Set<PerformanceOverlaySource>): DeviceReadings {
+        // Once, so a reporter's log shows where the two figures come from.
+        private fun logSources(temperature: String?, cpu: String?, cpuWanted: Boolean) {
+            if (sourcesLogged || (cpuWanted && cpu == null)) return
+            val parts = listOfNotNull(temperature?.let { "temperature from $it" }, cpu?.let { "cpu from $it" })
+            if (parts.isEmpty()) return
+            sourcesLogged = true
+            AppLog.i("PerformanceOverlay: ${parts.joinToString(", ")}")
+        }
+
+        // A null receiver only reads the sticky broadcast, so nothing is left registered.
+        private fun readBattery(): Intent? = try {
+            appContext?.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        } catch (e: Exception) {
+            null
+        }
+
+        private fun readDevice(sources: Set<PerformanceOverlaySource>, readSticky: () -> Intent?): DeviceReadings {
             val context = appContext ?: return DeviceReadings()
             var percent: Int? = null
             var plugged = false
             if (PerformanceOverlaySource.BATTERY in sources) {
-                // A null receiver only reads the sticky broadcast, so nothing is left registered.
-                val battery = try {
-                    context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-                } catch (e: Exception) {
-                    null
-                }
+                val battery = readSticky()
                 if (battery != null) {
                     percent = PerformanceOverlayPolicy.batteryPercent(
                         battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1),
@@ -368,21 +402,41 @@ class PerformanceOverlay(
             }
         }
 
+        // A zone's type does not change, so one good read lasts the sampler.
+        private val zoneTypes = HashMap<String, String>()
+
+        private fun zoneType(zone: File): String? = zoneTypes[zone.name] ?: try {
+            zone.resolve("type").readText().trim().also { zoneTypes[zone.name] = it }
+        } catch (e: Exception) {
+            null
+        }
+
+        private val thermalRefusals = RefusalCount()
+
         // Each zone is read on its own: some SoCs register a zone whose temp answers EINVAL, and
         // one of those used to throw out of the scan and discard every zone that did answer.
         private fun readTemperatureC(): Int? {
+            if (thermalRefusals.closed) return null
             return try {
-                val thermalRoot = File("/sys/class/thermal")
-                val raw = thermalRoot.listFiles()
-                    ?.filter { it.name.startsWith("thermal_zone") }
-                    ?.map { zone ->
+                val listed = File("/sys/class/thermal").listFiles()
+                var reads = 0
+                var refused = 0
+                val raw = listed.orEmpty()
+                    .filter { it.name.startsWith("thermal_zone") }
+                    .filter { PerformanceOverlayPolicy.isTemperatureZone(zoneType(it)) }
+                    .map { zone ->
+                        reads++
                         try {
                             zone.resolve("temp").readText().trim().toIntOrNull()
+                        } catch (e: FileNotFoundException) {
+                            // A refused open. A driver that answers EINVAL or EAGAIN is not closed.
+                            refused++
+                            null
                         } catch (e: Exception) {
                             null
                         }
                     }
-                    .orEmpty()
+                thermalRefusals.read(PerformanceOverlayPolicy.stopThermalScan(listed != null, reads, refused))
                 PerformanceOverlayPolicy.temperatureC(raw)
             } catch (e: Exception) {
                 null

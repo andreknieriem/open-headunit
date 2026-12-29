@@ -329,6 +329,29 @@ class CarPlayBoxManagerTest {
     }
 
     @Test
+    fun `the microphone commands are logged like the others`() {
+        val box = begin()
+        listOf(1, 2, 7, 8).forEach { box.push(boxCommand(it)) }
+        waitFor("all four") { listOf(1, 2, 7, 8).all { n -> logs.any { it.contains("box command $n (#1)") } } }
+    }
+
+    @Test
+    fun `an unknown message type is logged once per session with its length and no payload`() {
+        fun unknown(type: Int, size: Int) = CarPlayBoxFrameCodec.encode(type, ByteArray(size) { 0x41 })
+        fun lines() = logs.filter { "box message type" in it }
+        val box = begin()
+        box.push(unknown(0x0E, 6) + unknown(0x0E, 9) + unknown(0xBB, 0) + boxCommand(12))
+        waitFor("read") { logs.any { it.contains("box command 12 (#1)") } }
+        assertEquals(
+            listOf("CarPlayBox: box message type 0x0e (6 bytes)", "CarPlayBox: box message type 0xbb (0 bytes)"),
+            lines().map { it.substring(it.indexOf("CarPlayBox:")) },
+        )
+        manager.stop("unplugged")
+        begin().push(unknown(0x0E, 6))
+        waitFor("again in a new session") { lines().size == 3 }
+    }
+
+    @Test
     fun `the phone type and the phase the box reports are logged`() {
         val box = begin()
         box.push(CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_PLUGGED, le(8).putInt(3).putInt(1).array()))

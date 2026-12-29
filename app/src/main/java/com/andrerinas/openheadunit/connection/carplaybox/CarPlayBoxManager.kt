@@ -47,6 +47,7 @@ class CarPlayBoxManager(
     private var linkState = CarPlayBoxLinkSession.State()
     private var decoder = CarPlayBoxFrameCodec.Decoder()
     private val commandCounts = HashMap<Int, Int>()
+    private val unknownTypes = HashSet<Int>()
     private val audioDecodeTypes = HashMap<Int, Int>()
     @Volatile private var micOn = false
     private var encryptedLogged = false
@@ -93,6 +94,7 @@ class CarPlayBoxManager(
             synchronized(reducerLock) { linkState = CarPlayBoxLinkSession.State(raiseOnPhone = raiseOnPhone) }
             decoder = CarPlayBoxFrameCodec.Decoder()
             commandCounts.clear()
+            unknownTypes.clear()
             audioDecodeTypes.clear()
             micOn = false
             encryptedLogged = false
@@ -249,12 +251,14 @@ class CarPlayBoxManager(
             }
             CarPlayBoxMessages.TYPE_COMMAND -> {
                 val n = CarPlayBoxMessages.parseCommand(frame.payload) ?: return
-                if (n != CarPlayBoxLinkSession.BOX_CMD_USE_CAR_MIC && n != CarPlayBoxLinkSession.BOX_CMD_USE_BOX_MIC) {
-                    val k = (commandCounts[n] ?: 0) + 1
-                    commandCounts[n] = k
-                    AppLog.i("CarPlayBox: box command $n (#$k)")
-                }
+                val k = (commandCounts[n] ?: 0) + 1
+                commandCounts[n] = k
+                AppLog.i("CarPlayBox: box command $n (#$k)")
                 feed(Event.BoxCommand(n))
+            }
+            // Type and length only: some payloads carry Bluetooth addresses.
+            else -> if (unknownTypes.add(frame.type)) {
+                AppLog.i("CarPlayBox: box message type 0x${"%02x".format(frame.type)} (${frame.payload.size} bytes)")
             }
         }
     }

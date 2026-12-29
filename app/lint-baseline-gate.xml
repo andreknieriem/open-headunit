@@ -8,7 +8,7 @@
         errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/aap/AapProjectionActivity.kt"
-            line="964"
+            line="1058"
             column="48"/>
     </issue>
 
@@ -74,7 +74,7 @@
         errorLine2="                                       ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/utils/BluetoothHelper.kt"
-            line="540"
+            line="542"
             column="40"/>
     </issue>
 
@@ -85,7 +85,7 @@
         errorLine2="                                       ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/utils/BluetoothHelper.kt"
-            line="540"
+            line="542"
             column="40"/>
     </issue>
 
@@ -96,7 +96,7 @@
         errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/utils/BluetoothLinkMonitor.kt"
-            line="66"
+            line="82"
             column="27"/>
     </issue>
 
@@ -129,7 +129,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="762"
+            line="766"
             column="9"/>
     </issue>
 
@@ -140,7 +140,7 @@
         errorLine2="                          ~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="2696"
+            line="2828"
             column="27"/>
     </issue>
 
@@ -151,7 +151,7 @@
         errorLine2="                                ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="2778"
+            line="2930"
             column="33"/>
     </issue>
 
@@ -162,7 +162,7 @@
         errorLine2="                                ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="2778"
+            line="2930"
             column="33"/>
     </issue>
 
@@ -173,7 +173,7 @@
         errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="2921"
+            line="3077"
             column="26"/>
     </issue>
 
@@ -184,7 +184,7 @@
         errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/decoder/audio/MicRecorder.kt"
-            line="410"
+            line="491"
             column="27"/>
     </issue>
 
@@ -195,7 +195,7 @@
         errorLine2="                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="1184"
+            line="1576"
             column="80"/>
     </issue>
 
@@ -206,7 +206,7 @@
         errorLine2="                                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="1186"
+            line="1578"
             column="126"/>
     </issue>
 
@@ -217,7 +217,7 @@
         errorLine2="                              ~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="1466"
+            line="1867"
             column="31"/>
     </issue>
 
@@ -228,7 +228,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="1526"
+            line="1927"
             column="13"/>
     </issue>
 
@@ -239,7 +239,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="1528"
+            line="1929"
             column="13"/>
     </issue>
 
@@ -250,7 +250,7 @@
         errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="1542"
+            line="1943"
             column="24"/>
     </issue>
 
@@ -261,7 +261,7 @@
         errorLine2="                                                           ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="1602"
+            line="2003"
             column="60"/>
     </issue>
 
@@ -272,19 +272,30 @@
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="1727"
+            line="2128"
             column="13"/>
     </issue>
 
     <issue
         id="MissingPermission"
         message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
-        errorLine1="        val named = dropped.joinToString { mac -> &quot;${chosen[mac]?.name ?: &quot;unnamed&quot;} ($mac)&quot; }"
-        errorLine2="                                                     ~~~~~~~~~~~~~~~~~">
+        errorLine1="        val name = try { BluetoothHelper.getBluetoothAdapter(context)?.getRemoteDevice(mac)?.name } catch (_: Exception) { null }"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="1783"
-            column="54"/>
+            line="2178"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        errorLine1="            &quot;${candidates.deviceFor(mac)?.name ?: &quot;unnamed&quot;} ($mac)&quot;"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
+            line="2207"
+            column="16"/>
     </issue>
 
     <issue
@@ -294,7 +305,7 @@
         errorLine2="                                              ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="1807"
+            line="2243"
             column="47"/>
     </issue>
 
@@ -305,7 +316,7 @@
         errorLine2="                                ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="1852"
+            line="2292"
             column="33"/>
     </issue>
 
@@ -316,7 +327,7 @@
         errorLine2="                                                                              ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="2159"
+            line="2597"
             column="79"/>
     </issue>
 
@@ -327,7 +338,7 @@
         errorLine2="                                                                                    ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="2165"
+            line="2603"
             column="85"/>
     </issue>
 
@@ -338,19 +349,30 @@
         errorLine2="                                    ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="2176"
+            line="2614"
             column="37"/>
     </issue>
 
     <issue
         id="MissingPermission"
         message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
-        errorLine1="                            &quot;${device.name ?: &quot;unnamed&quot;} (${device.address}) over &quot; +"
-        errorLine2="                               ~~~~~~~~~~~">
+        errorLine1="                                &quot;${device.name ?: &quot;unnamed&quot;} (${device.address}) over &quot; +"
+        errorLine2="                                   ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="2264"
-            column="32"/>
+            line="2710"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        errorLine1="                                &quot;${device.name ?: &quot;unnamed&quot;} (${device.address}) over &quot; +"
+        errorLine2="                                   ~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
+            line="2725"
+            column="36"/>
     </issue>
 
     <issue
@@ -360,7 +382,7 @@
         errorLine2="                                         ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="2290"
+            line="2751"
             column="42"/>
     </issue>
 
@@ -371,7 +393,7 @@
         errorLine2="                                             ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="2298"
+            line="2759"
             column="46"/>
     </issue>
 
@@ -382,7 +404,7 @@
         errorLine2="                                                                       ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="2314"
+            line="2781"
             column="72"/>
     </issue>
 
@@ -393,30 +415,19 @@
         errorLine2="                                                             ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="2326"
+            line="2795"
             column="62"/>
     </issue>
 
     <issue
         id="MissingPermission"
         message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
-        errorLine1="                    AppLog.i(&quot;NativeAA: Poke via $profile to ${device.name ?: &quot;unnamed&quot;} (${device.address}) failed: ${e.message}&quot;)"
-        errorLine2="                                                               ~~~~~~~~~~~">
+        errorLine1="                        AppLog.i(&quot;NativeAA: Poke via $profile to ${device.name ?: &quot;unnamed&quot;} (${device.address}) failed: ${e.message}&quot;)"
+        errorLine2="                                                                   ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="2342"
-            column="64"/>
-    </issue>
-
-    <issue
-        id="MissingPermission"
-        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
-        errorLine1="                &quot;NativeAA: the hands-free connection to ${device.name ?: &quot;unnamed&quot;} &quot; +"
-        errorLine2="                                                          ~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/andrerinas/openheadunit/connection/wifi/modes/nativeaa/NativeAaHandshakeManager.kt"
-            line="2420"
-            column="59"/>
+            line="2818"
+            column="68"/>
     </issue>
 
     <issue
@@ -470,7 +481,7 @@
         errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/direct/WifiDirectManager.kt"
-            line="1777"
+            line="1845"
             column="46"/>
     </issue>
 
@@ -481,7 +492,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/direct/WifiDirectManager.kt"
-            line="2925"
+            line="3022"
             column="13"/>
     </issue>
 
@@ -492,7 +503,7 @@
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/aap/AapControl.kt"
-            line="457"
+            line="607"
             column="17"/>
     </issue>
 
@@ -503,7 +514,7 @@
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/aap/AapControl.kt"
-            line="462"
+            line="612"
             column="17"/>
     </issue>
 
@@ -514,7 +525,7 @@
         errorLine2="                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/aap/AapProjectionActivity.kt"
-            line="2077"
+            line="2438"
             column="57"/>
     </issue>
 
@@ -525,7 +536,7 @@
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/aap/AapService.kt"
-            line="1176"
+            line="1401"
             column="32"/>
     </issue>
 
@@ -536,7 +547,7 @@
         errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/aap/AapService.kt"
-            line="2470"
+            line="2965"
             column="23"/>
     </issue>
 
@@ -613,7 +624,7 @@
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/AutoStartFragment.kt"
-            line="248"
+            line="249"
             column="33"/>
     </issue>
 
@@ -624,7 +635,7 @@
         errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/AutoStartFragment.kt"
-            line="254"
+            line="255"
             column="54"/>
     </issue>
 
@@ -635,7 +646,7 @@
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/AutoStartFragment.kt"
-            line="590"
+            line="594"
             column="17"/>
     </issue>
 
@@ -646,7 +657,7 @@
         errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/AutoStartFragment.kt"
-            line="595"
+            line="599"
             column="38"/>
     </issue>
 
@@ -657,7 +668,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/app/BootCompleteReceiver.kt"
-            line="100"
+            line="124"
             column="13"/>
     </issue>
 
@@ -668,7 +679,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/app/BootCompleteReceiver.kt"
-            line="101"
+            line="125"
             column="13"/>
     </issue>
 
@@ -756,7 +767,7 @@
         errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1938"
+            line="2018"
             column="29"/>
     </issue>
 
@@ -778,7 +789,7 @@
         errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/decoder/audio/PcmOutput.kt"
-            line="176"
+            line="190"
             column="52"/>
     </issue>
 
@@ -855,7 +866,7 @@
         errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/SettingsFragment.kt"
-            line="3819"
+            line="4498"
             column="41"/>
     </issue>
 
@@ -866,7 +877,7 @@
         errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/SettingsFragment.kt"
-            line="3825"
+            line="4504"
             column="46"/>
     </issue>
 
@@ -877,7 +888,7 @@
         errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/SettingsFragment.kt"
-            line="4100"
+            line="4786"
             column="41"/>
     </issue>
 
@@ -888,7 +899,7 @@
         errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/SettingsFragment.kt"
-            line="4106"
+            line="4792"
             column="46"/>
     </issue>
 
@@ -899,7 +910,7 @@
         errorLine2="                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/decoder/video/VideoDecoder.kt"
-            line="1683"
+            line="2096"
             column="61"/>
     </issue>
 
@@ -921,7 +932,7 @@
         errorLine2="                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/scan/WifiScanSettingsFragment.kt"
-            line="285"
+            line="293"
             column="85"/>
     </issue>
 
@@ -932,7 +943,7 @@
         errorLine2="                                                                       ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/aap/AapService.kt"
-            line="169"
+            line="207"
             column="72"/>
     </issue>
 
@@ -1027,34 +1038,12 @@
     <issue
         id="NewApi"
         message="Call requires API level 17 (current min is 16): `android.view.Display#getRealMetrics`"
-        errorLine1="                (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(m)"
-        errorLine2="                                                                                                   ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/andrerinas/openheadunit/view/DpiPreviewView.kt"
-            line="152"
-            column="100"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 17 (current min is 16): `android.view.Display#getRealMetrics`"
         errorLine1="                (requireContext().getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(m)"
         errorLine2="                                                                                                            ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/DpiSettingsFragment.kt"
-            line="246"
+            line="276"
             column="109"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 17 (current min is 16): `android.os.SystemClock#elapsedRealtimeNanos`"
-        errorLine1="        val result = nativeDecode(handle, buffer, offset, size, SystemClock.elapsedRealtimeNanos() / 1000L)"
-        errorLine2="                                                                            ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/andrerinas/openheadunit/decoder/video/FfmpegVideoDecoder.kt"
-            line="60"
-            column="77"/>
     </issue>
 
     <issue
@@ -1240,7 +1229,7 @@
         errorLine2="                    ~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/utils/HeadUnitScreenConfig.kt"
-            line="281"
+            line="312"
             column="21"/>
     </issue>
 
@@ -1273,7 +1262,7 @@
         errorLine2="                                                                                            ~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/OnboardingActivity.kt"
-            line="134"
+            line="138"
             column="93"/>
     </issue>
 
@@ -1383,7 +1372,7 @@
         errorLine2="                                ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/SettingsFragment.kt"
-            line="369"
+            line="397"
             column="33"/>
     </issue>
 
@@ -1394,7 +1383,7 @@
         errorLine2="                                                                                           ~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/SettingsFragment.kt"
-            line="374"
+            line="402"
             column="92"/>
     </issue>
 
@@ -1405,7 +1394,7 @@
         errorLine2="                                    ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/SettingsFragment.kt"
-            line="3306"
+            line="3827"
             column="37"/>
     </issue>
 
@@ -1449,7 +1438,7 @@
         errorLine2="                                           ~~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/connection/wifi/scan/WifiScanSettingsFragment.kt"
-            line="285"
+            line="293"
             column="44"/>
     </issue>
 
@@ -1647,11 +1636,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-ar/strings.xml"
-            line="1705"
+            line="1859"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1663,11 +1652,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-cs/strings.xml"
-            line="1704"
+            line="1858"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1679,11 +1668,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-de/strings.xml"
-            line="1712"
+            line="1893"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1695,11 +1684,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-es/strings.xml"
-            line="1711"
+            line="1866"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1711,11 +1700,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-fr/strings.xml"
-            line="1749"
+            line="1899"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1727,11 +1716,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-hi/strings.xml"
-            line="1750"
+            line="1904"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1743,11 +1732,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-hu/strings.xml"
-            line="1704"
+            line="1854"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1759,11 +1748,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-in/strings.xml"
-            line="1752"
+            line="1907"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1775,11 +1764,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-it/strings.xml"
-            line="1707"
+            line="1862"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1791,11 +1780,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-ja/strings.xml"
-            line="1707"
+            line="1862"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1807,11 +1796,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-ka/strings.xml"
-            line="1690"
+            line="1841"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1823,11 +1812,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-ko/strings.xml"
-            line="1742"
+            line="1897"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1839,11 +1828,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-nl/strings.xml"
-            line="1709"
+            line="1860"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1855,11 +1844,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-pl/strings.xml"
-            line="1710"
+            line="1861"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1871,11 +1860,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-ro/strings.xml"
-            line="1701"
+            line="1856"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1887,11 +1876,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-ru/strings.xml"
-            line="1702"
+            line="1895"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1903,11 +1892,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-th/strings.xml"
-            line="1756"
+            line="1907"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1919,11 +1908,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-tr/strings.xml"
-            line="1698"
+            line="1853"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1935,11 +1924,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-uk/strings.xml"
-            line="1706"
+            line="1889"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1951,11 +1940,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-vi/strings.xml"
-            line="1705"
+            line="1860"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1967,11 +1956,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-zh-rCN/strings.xml"
-            line="1701"
+            line="1856"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1983,11 +1972,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values-zh-rTW/strings.xml"
-            line="1701"
+            line="1856"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>
@@ -1999,11 +1988,11 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/com/andrerinas/openheadunit/main/HomeFragment.kt"
-            line="1157"
+            line="1161"
             column="77"/>
         <location
             file="src/main/res/values/strings.xml"
-            line="1855"
+            line="2095"
             column="5"
             message="Conflicting argument declaration here"/>
     </issue>

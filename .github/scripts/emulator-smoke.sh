@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Installs the debug APK on the running emulator, starts the main screen, and fails if the
-# app crashes or a class or method is missing on this API level.
+# Installs the debug APK on the running emulator, starts the main screen and then the
+# projection screen. Fails if the app crashes, the projection screen does not load, or a class
+# or method is missing on this API level.
 set -u
 PKG=com.andrerinas.headunitrevived
 OUT=${SMOKE_OUT:-smoke}
@@ -23,6 +24,11 @@ if ! timeout 60 adb shell am start -W -n "$PKG/com.andrerinas.openheadunit.main.
 fi
 cat "$OUT/start.txt"
 sleep 30
+# Needs no phone: the screen loads its layout, finds no session and goes back to the home screen.
+# It leaves before it is drawn, so "am start -W" would wait for nothing.
+adb shell am start -n "$PKG/com.andrerinas.openheadunit.aap.AapProjectionActivity" > "$OUT/projection.txt" 2>&1
+cat "$OUT/projection.txt"
+sleep 10
 adb logcat -d -v threadtime > "$OUT/logcat.txt"
 adb shell ps > "$OUT/ps.txt"
 
@@ -32,14 +38,18 @@ if grep -nE "FATAL EXCEPTION|NoSuchMethodError|NoClassDefFoundError|NoSuchFieldE
   head -n 40 "$OUT/faults.txt"
   status=1
 fi
+if ! grep -q "AapProjectionActivity: opened with no session" "$OUT/logcat.txt"; then
+  echo "::error::API $api: the projection screen did not load"
+  status=1
+fi
 if ! grep -q "$PKG" "$OUT/ps.txt"; then
-  echo "::error::API $api: the app process is not running 30 s after start"
+  echo "::error::API $api: the app process is not running after both screens were started"
   status=1
 fi
 
 {
   echo "### API $api start-up smoke"
-  if [ "$status" -eq 0 ]; then echo "Passed: the app started and logged no crash."; else echo "Failed: see faults.txt in the artifact."; fi
+  if [ "$status" -eq 0 ]; then echo "Passed: the app started, the projection screen loaded, and no crash was logged."; else echo "Failed: see the errors above and the logs in the artifact."; fi
   if [ -s "$OUT/faults.txt" ]; then echo '```'; head -n 20 "$OUT/faults.txt"; echo '```'; fi
 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 exit "$status"

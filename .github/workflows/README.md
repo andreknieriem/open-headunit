@@ -11,7 +11,7 @@ Runs on every pull request and on pushes to `main`. The jobs run in parallel:
 | **Lint (old Android APIs, format strings)** | `./gradlew :app:lintGithubDebug -PlintGate`: runs only the API level, format string and new-Android crash checks listed in `app/build.gradle.kts`, and fails on a finding not in `app/lint-baseline-gate.xml`. | Yes |
 | **Source checks (workflows, generated protobuf)** | `actionlint` and `zizmor` on `.github/workflows` (`.github/zizmor.yml` accepts actions pinned to tags), then protoc 25.1 on each `.proto`, failing if the committed Java in `aap/protocol/proto` changes. Seconds, no Gradle. | Yes |
 | **Dex API check (java.* above minSdk)** | After Build, reads the APK's dex and fails on a call from `com.andrerinas` code to a `java.*` API newer than minSdk 16 that `app/dex-api-baseline.txt` does not list. Seconds. | Yes |
-| **Start-up on API 16, 19, 21, 23** | After Build, installs its APK on an x86 emulator per level and starts it. Fails on a crash or a missing class, method or native library in logcat, or if the process is gone 30 s after start. | Yes |
+| **Start-up on API 16, 19, 21, 23** | After Build, installs its APK on an x86 emulator per level, starts it and opens the projection screen with no phone. Fails on a crash or a missing class, method or native library in logcat, if the projection screen does not load, or if the process is gone at the end. | Yes |
 
 "Intended to block" reflects the design; a failing check only actually
 prevents merge once the [branch-protection rule](#branch-protection) below is
@@ -79,7 +79,7 @@ these status checks:
   `persist-credentials: false`, so no later step can read the token from disk.
 - **Emulator start-up.** Robolectric runs API 23 and up only, so these jobs
   are the one check on the old versions minSdk 16 allows. They cover start-up
-  paths only, as the app has no instrumented tests. Dalvik's "Could not find
+  and the opening of the projection screen only, as the app has no instrumented tests. Dalvik's "Could not find
   method" lines on old levels are normal for guarded calls and do not fail the
   job. The script is `.github/scripts/emulator-smoke.sh`; logs upload as
   `smoke-api-<level>`.

@@ -3349,9 +3349,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         fun requestExitDialog(context: Context) {
             val activity = activeActivity?.get()
-            if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
+            if (activity != null && !ActivityState.isGone(activity)) {
                 activity.runOnUiThread {
-                    if (!activity.isFinishing && !activity.isDestroyed) {
+                    if (!ActivityState.isGone(activity)) {
                         activity.showExitDialog()
                     }
                 }

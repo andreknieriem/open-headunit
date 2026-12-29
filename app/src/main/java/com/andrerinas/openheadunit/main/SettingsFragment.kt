@@ -5960,10 +5960,8 @@ class SettingsFragment : Fragment() {
         private val SAVE_ITEM_ID = 1001
 
         /**
-         * List position carried across an activity recreate. SettingsActivity rebuilds its nav
-         * graph on recreate, which starts a fresh instance of this fragment without its saved
-         * state, so the position (and with it the highlighted group) is handed over here.
-         * SettingsActivity clears it on a normal open.
+         * A second recreate with a sub-screen open saves no position, since this view was never built.
+         * This carries it over. SettingsActivity clears it on a normal open.
          */
         @JvmStatic
         var carriedScroll: android.os.Parcelable? = null

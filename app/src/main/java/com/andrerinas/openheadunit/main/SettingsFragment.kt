@@ -93,6 +93,7 @@ import com.andrerinas.openheadunit.utils.SettingsBackupManager
 import com.andrerinas.openheadunit.utils.SettingsRestoreHandler
 import com.andrerinas.openheadunit.utils.ToastUtils
 import com.andrerinas.openheadunit.utils.NavigationShareControl
+import com.andrerinas.openheadunit.utils.ReportStoppedControl
 import com.andrerinas.openheadunit.utils.VpnControl
 import com.andrerinas.openheadunit.utils.DialogUtils
 import com.andrerinas.openheadunit.utils.ProjectionSetupQrDialog
@@ -2788,6 +2789,23 @@ class SettingsFragment : Fragment() {
                 onCheckedChanged = { isChecked ->
                     pendingUseGps = isChecked
                     checkChanges()
+                    updateSettingsList()
+                }
+            ))
+        }
+
+        // Github flavor only, through ReportStoppedControl. Written at once rather than on Save, and
+        // kept out of SettingsPendingCopy and backups: it arms the next connection, which clears it.
+        if (ReportStoppedControl.isAvailable()) {
+            items.add(SettingItem.ToggleSettingEntry(
+                stableId = "reportStoppedNextConnection",
+                nameResId = ReportStoppedControl.rowNameRes,
+                descriptionResId = ReportStoppedControl.rowDescriptionRes,
+                helpResId = ReportStoppedControl.rowHelpRes,
+                searchKeywords = "test stopped parked speed gear parking brake video",
+                isChecked = settings.reportStoppedNextConnection,
+                onCheckedChanged = { isChecked ->
+                    settings.reportStoppedNextConnection = isChecked
                     updateSettingsList()
                 }
             ))

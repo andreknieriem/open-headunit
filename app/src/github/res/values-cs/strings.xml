@@ -4,4 +4,7 @@
     <string name="keep_dummy_vpn_description">Udržuje offline VPN aplikace aktivní, dokud je připojen telefon. Určeno pro jednotky na 2,4 GHz nebo s občasným sekáním zvuku a obrazu, aby čip Wi-Fi jednotky přestal hledat jiné sítě. Dokud je zapnuto, ostatní aplikace v této jednotce nemají internet. Platí od dalšího připojení.</string>
     <string name="keep_dummy_vpn_summary">Udržuje offline VPN aktivní, dokud je připojen telefon. Ostatní aplikace pak nemají internet.</string>
     <string name="keep_dummy_vpn_denied">Oprávnění VPN zamítnuto. Offline VPN nelze spustit automaticky.</string>
+    <string name="report_stopped_next_connection">Testovací režim: hlásit vůz jako stojící</string>
+    <string name="report_stopped_next_connection_description">Jen pro příští připojení: sdělí Android Auto, že vůz stojí a je zaparkovaný.</string>
+    <string name="report_stopped_next_connection_help">Jen pro zkušební stavy a uzavřené testovací dráhy. Zapněte před připojením. Pro toto jedno připojení aplikace hlásí rychlost vozu 0, převodovku v poloze P a zataženou parkovací brzdu, takže Android Auto může povolit aplikace, které jinak povoluje jen při parkování. Poloha vozu se dál bere z telefonu nebo z této jednotky jako obvykle. Přepínač se při zahájení připojení sám vypne, takže další připojení je opět normální. Nikdy nepoužívejte na veřejné komunikaci.</string>
 </resources>

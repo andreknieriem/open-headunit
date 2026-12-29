@@ -4,4 +4,7 @@
     <string name="keep_dummy_vpn_description">휴대전화가 연결된 동안 이 앱의 오프라인 VPN을 켜 둡니다. 2.4 GHz 환경이거나 오디오와 영상이 주기적으로 끊기는 기기를 위한 기능으로, 헤드유닛의 Wi-Fi 칩이 다른 네트워크를 검색하지 않게 합니다. 이 VPN을 사용하는 동안에는 이 헤드유닛의 다른 앱에서 인터넷을 사용할 수 없습니다. 다음 연결부터 적용됩니다.</string>
     <string name="keep_dummy_vpn_summary">휴대전화가 연결되어 있는 동안 오프라인 VPN을 켜 둡니다. 다른 앱은 인터넷을 사용할 수 없게 됩니다.</string>
     <string name="keep_dummy_vpn_denied">VPN 권한이 거부되었습니다. 오프라인 VPN을 자동으로 시작할 수 없습니다.</string>
+    <string name="report_stopped_next_connection">테스트 모드: 차량을 정차 상태로 보고</string>
+    <string name="report_stopped_next_connection_description">다음 연결에만 적용: Android Auto에 차량이 정차 및 주차 중이라고 알립니다.</string>
+    <string name="report_stopped_next_connection_help">테스트 벤치와 폐쇄된 테스트 트랙 전용입니다. 연결하기 전에 켜세요. 그 한 번의 연결 동안 이 앱은 차량 속도 0, 기어 P, 주차 브레이크 체결로 보고하므로 Android Auto가 주차 중에만 허용하는 앱을 허용할 수 있습니다. 차량 위치는 평소처럼 휴대전화나 이 장치에서 계속 가져옵니다. 스위치는 연결이 시작되면 자동으로 꺼지므로 다음 연결은 다시 정상입니다. 절대 공공 도로에서 사용하지 마세요.</string>
 </resources>

@@ -4,4 +4,7 @@
     <string name="keep_dummy_vpn_description">Hält das Offline-VPN dieser App aktiv, während ein Smartphone verbunden ist. Gedacht für Geräte auf 2,4 GHz oder bei Audio- und Video-Rucklern, damit der WLAN-Chip des Headunits die Suche nach anderen Netzwerken einstellt. Währenddessen haben andere Apps auf diesem Headunit keinen Internetzugriff. Wirkt ab der nächsten Verbindung.</string>
     <string name="keep_dummy_vpn_summary">Offline-VPN aktiv halten, solange ein Smartphone verbunden ist. Andere Apps haben dann kein Internet.</string>
     <string name="keep_dummy_vpn_denied">VPN-Berechtigung verweigert. Das Offline-VPN kann nicht automatisch gestartet werden.</string>
+    <string name="report_stopped_next_connection">Testmodus: Fahrzeug als stehend melden</string>
+    <string name="report_stopped_next_connection_description">Nur nächste Verbindung: meldet Android Auto, dass das Fahrzeug steht und geparkt ist.</string>
+    <string name="report_stopped_next_connection_help">Nur für Prüfstände und abgesperrte Teststrecken. Vor dem Verbinden einschalten. Für diese eine Verbindung meldet die App eine Fahrzeuggeschwindigkeit von 0, die Fahrstufe P und eine angezogene Feststellbremse, sodass Android Auto Apps erlauben kann, die es sonst nur im Stand erlaubt. Die Fahrzeugposition kommt weiterhin wie gewohnt vom Telefon oder von diesem Gerät. Der Schalter schaltet sich beim Start der Verbindung selbst aus, sodass die nächste Verbindung wieder normal ist. Niemals im öffentlichen Straßenverkehr verwenden.</string>
 </resources>

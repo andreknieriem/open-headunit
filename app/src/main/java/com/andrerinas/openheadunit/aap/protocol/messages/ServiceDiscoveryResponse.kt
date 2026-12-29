@@ -22,6 +22,7 @@ import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.CarLink
 import com.andrerinas.openheadunit.utils.DisplayTargets
+import com.andrerinas.openheadunit.utils.ReportStoppedControl
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.decoder.video.AuxDisplayProfilePolicy
 import com.andrerinas.openheadunit.secondscreen.SecondScreenHub
@@ -88,6 +89,14 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
                     // Always announce Night sensor, as we control it via NightModeManager
                     sources.addSensors(makeSensorType(Sensors.SensorType.NIGHT))
                     AppLog.i("[ServiceDiscovery] Announcing NIGHT sensor support. Strategy: ${settings.nightMode}")
+
+                    // Report-stopped test mode covers this connection only, so it is switched off here.
+                    if (ReportStoppedPolicy.reportsStoppedCar(
+                            settings.reportStoppedNextConnection, ReportStoppedControl.isAvailable())) {
+                        settings.reportStoppedNextConnection = false
+                        StoppedCarSensors.types.forEach { sources.addSensors(makeSensorType(it)) }
+                        AppLog.i("[ServiceDiscovery] Report-stopped test mode: announcing CAR_SPEED, GEAR and PARKING_BRAKE for this connection")
+                    }
 
                 }.build()
             }.build()

@@ -4,4 +4,7 @@
     <string name="keep_dummy_vpn_description">Az alkalmazás offline VPN-jét aktívan tartja, amíg egy telefon csatlakozik. 2,4 GHz-es egységekhez vagy időnként akadozó hang és videó esetére szolgál, hogy a fejegység Wi-Fi-lapkája ne keressen más hálózatokat. Bekapcsolt állapotban a fejegység többi alkalmazásának nincs internete. A következő csatlakozáskor lép érvénybe.</string>
     <string name="keep_dummy_vpn_summary">Az offline VPN bekapcsolva marad, amíg egy telefon csatlakozik. A többi alkalmazás nem fér hozzá az internethez.</string>
     <string name="keep_dummy_vpn_denied">VPN-engedély megtagadva. Az offline VPN nem indítható automatikusan.</string>
+    <string name="report_stopped_next_connection">Tesztmód: az autó álló helyzetének jelzése</string>
+    <string name="report_stopped_next_connection_description">Csak a következő kapcsolatnál: közli az Android Autóval, hogy az autó áll és parkol.</string>
+    <string name="report_stopped_next_connection_help">Csak próbapadra és lezárt tesztpályára. Kapcsolódás előtt kapcsolja be. Erre az egy kapcsolatra az alkalmazás 0 sebességet, P fokozatot és behúzott rögzítőféket jelez, így az Android Auto engedélyezheti azokat az alkalmazásokat, amelyeket csak parkoláskor enged. Az autó helyzete továbbra is a telefonról vagy erről az egységről érkezik, a megszokott módon. A kapcsoló a kapcsolat indulásakor magától kikapcsol, így a következő kapcsolat ismét normál. Soha ne használja közúton.</string>
 </resources>

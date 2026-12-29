@@ -4,4 +4,7 @@
     <string name="keep_dummy_vpn_description">Włącza lokalny VPN (offline) na czas połączenia z telefonem. Opcja przydatna dla urządzeń działających na paśmie 2,4 GHz lub z okresowymi zacięciami dźwięku i obrazu — zapobiega wyszukiwaniu innych sieci przez układ Wi-Fi stacji. Gdy opcja jest włączona, inne aplikacje na tym urządzeniu nie mają dostępu do internetu. Zmiana zacznie obowiązywać od kolejnego połączenia.</string>
     <string name="keep_dummy_vpn_summary">Utrzymuje aktywną sieć VPN offline, gdy telefon jest połączony. Inne aplikacje tracą dostęp do internetu.</string>
     <string name="keep_dummy_vpn_denied">Odmówiono uprawnień VPN. Nie można automatycznie uruchomić VPN offline.</string>
+    <string name="report_stopped_next_connection">Tryb testowy: zgłaszaj samochód jako zatrzymany</string>
+    <string name="report_stopped_next_connection_description">Tylko następne połączenie: informuje Android Auto, że samochód stoi i jest zaparkowany.</string>
+    <string name="report_stopped_next_connection_help">Tylko do hamowni i zamkniętych torów testowych. Włącz przed połączeniem. Podczas tego jednego połączenia aplikacja zgłasza prędkość 0, bieg w pozycji P i zaciągnięty hamulec postojowy, więc Android Auto może zezwolić na aplikacje, na które pozwala tylko podczas postoju. Położenie samochodu nadal pochodzi z telefonu lub z tego urządzenia, jak zwykle. Przełącznik wyłącza się sam po rozpoczęciu połączenia, więc następne połączenie jest znów normalne. Nigdy nie używaj na drodze publicznej.</string>
 </resources>

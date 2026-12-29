@@ -4,4 +4,7 @@
     <string name="keep_dummy_vpn_description">Bir telefon bağlıyken bu uygulamanın çevrimdışı VPN\'ini açık tutar. 2,4 GHz kullanan veya zaman zaman ses ve görüntü takılması yaşayan üniteler içindir; böylece ünitenin Wi-Fi çipi başka ağları aramayı bırakır. Açıkken bu ünitedeki diğer uygulamalar internete erişemez. Sonraki bağlantıda uygulanır.</string>
     <string name="keep_dummy_vpn_summary">Telefon bağlıyken çevrimdışı VPN\'i açık tutar. Diğer uygulamalar internetsiz kalır.</string>
     <string name="keep_dummy_vpn_denied">VPN izni reddedildi. Çevrimdışı VPN otomatik olarak başlatılamıyor.</string>
+    <string name="report_stopped_next_connection">Test modu: aracı duruyor olarak bildir</string>
+    <string name="report_stopped_next_connection_description">Yalnızca sonraki bağlantı: Android Auto\'ya aracın durduğunu ve park hâlinde olduğunu bildirir.</string>
+    <string name="report_stopped_next_connection_help">Yalnızca test tezgâhları ve kapalı test pistleri için. Bağlanmadan önce açın. O tek bağlantı boyunca uygulama araç hızını 0, vitesi P ve el frenini çekili olarak bildirir; böylece Android Auto yalnızca park hâlindeyken izin verdiği uygulamalara izin verebilir. Aracın konumu her zamanki gibi telefondan veya bu üniteden gelmeye devam eder. Anahtar bağlantı başladığında kendiliğinden kapanır, bu yüzden sonraki bağlantı yeniden normaldir. Asla genel yolda kullanmayın.</string>
 </resources>

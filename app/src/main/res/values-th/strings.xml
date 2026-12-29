@@ -2159,4 +2159,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">หูฟังแบบมีสาย</string>
     <string name="mic_device_type_builtin">ในตัว</string>
+    <string name="native_aa_wake_stuck_hint">โทรศัพท์ไม่เชื่อมต่อ และ Android เวอร์ชันนี้ไม่อนุญาตให้แอปรีสตาร์ต Bluetooth เอง หากต้องการปลุกโทรศัพท์ ให้ปิดแล้วเปิด Bluetooth บนโทรศัพท์อีกครั้ง หรือรีสตาร์ต Open Headunit</string>
 </resources>

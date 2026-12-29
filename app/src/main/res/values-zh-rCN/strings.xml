@@ -2108,4 +2108,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">有线耳机</string>
     <string name="mic_device_type_builtin">内置</string>
+    <string name="native_aa_wake_stuck_hint">手机无法连接，且此 Android 版本不允许应用自行重启蓝牙。要唤醒手机，请将手机蓝牙关闭后再重新打开，或重启 Open Headunit。</string>
 </resources>

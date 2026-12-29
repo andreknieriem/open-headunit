@@ -2156,4 +2156,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">वायर्ड हेडसेट</string>
     <string name="mic_device_type_builtin">बिल्ट-इन</string>
+    <string name="native_aa_wake_stuck_hint">फ़ोन कनेक्ट नहीं हो रहा है, और Android का यह संस्करण ऐप को अपने आप Bluetooth रीस्टार्ट करने की अनुमति नहीं देता। फ़ोन को जगाने के लिए, फ़ोन का Bluetooth बंद करके फिर से चालू करें, या Open Headunit को रीस्टार्ट करें।</string>
 </resources>

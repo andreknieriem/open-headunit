@@ -2112,4 +2112,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">Auricolare con cavo</string>
     <string name="mic_device_type_builtin">Integrato</string>
+    <string name="native_aa_wake_stuck_hint">Il telefono non si connette e questa versione di Android non consente all\'app di riavviare il Bluetooth autonomamente. Per risvegliare il telefono, spegni e riaccendi il Bluetooth del telefono o riavvia Open Headunit.</string>
 </resources>

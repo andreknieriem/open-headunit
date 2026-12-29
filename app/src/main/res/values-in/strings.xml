@@ -2157,4 +2157,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">Headset Kabel</string>
     <string name="mic_device_type_builtin">Bawaan</string>
+    <string name="native_aa_wake_stuck_hint">Ponsel tidak mau terhubung, dan versi Android ini tidak mengizinkan aplikasi memulai ulang Bluetooth sendiri. Untuk membangunkan ponsel, matikan lalu nyalakan lagi Bluetooth ponsel, atau mulai ulang Open Headunit.</string>
 </resources>

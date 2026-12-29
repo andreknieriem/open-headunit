@@ -2113,4 +2113,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">Kabel-Headset</string>
     <string name="mic_device_type_builtin">Intern</string>
+    <string name="native_aa_wake_stuck_hint">Das Telefon verbindet sich nicht und diese Android-Version erlaubt es der App nicht, Bluetooth selbst neu zu starten. Schalte zum Aufwecken Bluetooth am Telefon kurz aus und wieder ein oder starte Open Headunit neu.</string>
 </resources>

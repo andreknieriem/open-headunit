@@ -2151,4 +2151,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">Casque filaire</string>
     <string name="mic_device_type_builtin">Intégré</string>
+    <string name="native_aa_wake_stuck_hint">Le téléphone ne se connecte pas et cette version d\'Android n\'autorise pas l\'application à redémarrer le Bluetooth d\'elle-même. Pour réveiller le téléphone, désactivez puis réactivez le Bluetooth du téléphone, ou redémarrez Open Headunit.</string>
 </resources>

@@ -2112,4 +2112,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">Tai nghe có dây</string>
     <string name="mic_device_type_builtin">Tích hợp</string>
+    <string name="native_aa_wake_stuck_hint">Điện thoại không kết nối và phiên bản Android này không cho phép ứng dụng tự khởi động lại Bluetooth. Để đánh thức điện thoại, hãy tắt rồi bật lại Bluetooth trên điện thoại hoặc khởi động lại Open Headunit.</string>
 </resources>

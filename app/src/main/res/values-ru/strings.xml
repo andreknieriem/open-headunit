@@ -2151,4 +2151,5 @@ Open Headunit предоставляется «как есть» без каки
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">Проводная гарнитура</string>
     <string name="mic_device_type_builtin">Встроенный</string>
+    <string name="native_aa_wake_stuck_hint">Телефон не подключается, а эта версия Android не позволяет приложению самостоятельно перезапустить Bluetooth. Чтобы разбудить телефон, выключите и снова включите Bluetooth на телефоне или перезапустите Open Headunit.</string>
 </resources>

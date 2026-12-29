@@ -2110,4 +2110,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">Bedrade headset</string>
     <string name="mic_device_type_builtin">Ingebouwd</string>
+    <string name="native_aa_wake_stuck_hint">De telefoon maakt geen verbinding en deze Android-versie staat niet toe dat de app Bluetooth zelf herstart. Schakel Bluetooth op de telefoon even uit en weer in, of herstart Open Headunit om de telefoon te wekken.</string>
 </resources>

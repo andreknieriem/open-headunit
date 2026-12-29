@@ -2091,4 +2091,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">სადენიანი ყურსასმენი</string>
     <string name="mic_device_type_builtin">ჩაშენებული</string>
+    <string name="native_aa_wake_stuck_hint">ტელეფონი ვერ უკავშირდება და Android-ის ეს ვერსია აპს არ აძლევს უფლებას Bluetooth თავად გადატვირთოს. ტელეფონის გასაღვიძებლად გამორთეთ და ისევ ჩართეთ ტელეფონის Bluetooth, ან გადატვირთეთ Open Headunit.</string>
 </resources>

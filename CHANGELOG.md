@@ -1,5 +1,6 @@
 # Changelog
 ### 4.3.0-beta1
+- Native AA (Android 13+): show a one-shot actionable toast and warning log when the "Waking your phone" loop hits Android 13+'s `SDK_TOO_NEW` Bluetooth radio-cycle restriction (#1542, refs #1404), thanks to @benzntech
 - Projection (Android < 5): fix crash when opening the projection or CarPlay box screen on Android 4.x by switching `edge_back_button.xml` from `android:src` to `app:srcCompat` for its vector icon, and add `LayoutVectorAttributeTest` to guard all layouts (#1536), thanks to @o-jcardenass
 - Apple CarPlay (Native): pace decoded video frames by the iPhone's AirPlay NTP capture timestamps (`SourceCadence`) to smooth out Wi-Fi/decode jitter when panning maps (#1537), thanks to @ndoo
 - Projection & Cold Boot: defer enabling Android Car Mode (`uiMode=car`) by 2.5 s after `TransportStarted` to avoid cold-boot window freezes, and skip redundant foreground `SINK_SETUP` re-launches while directly retaking video focus for a keyframe (#1510), thanks to @savaha

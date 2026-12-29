@@ -2104,4 +2104,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">유선 헤드셋</string>
     <string name="mic_device_type_builtin">내장</string>
+    <string name="native_aa_wake_stuck_hint">휴대폰이 연결되지 않으며, 이 Android 버전에서는 앱이 Bluetooth를 자동으로 재시작할 수 없습니다. 휴대폰을 깨우려면 휴대폰의 Bluetooth를 껐다가 다시 켜거나 Open Headunit을 재시작하세요.</string>
 </resources>

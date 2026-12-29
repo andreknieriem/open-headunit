@@ -2141,4 +2141,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">Дротова гарнітура</string>
     <string name="mic_device_type_builtin">Вбудований</string>
+    <string name="native_aa_wake_stuck_hint">Телефон не підключається, а ця версія Android не дозволяє додатку самостійно перезапустити Bluetooth. Щоб розбудити телефон, вимкніть і знову увімкніть Bluetooth на телефоні або перезапустіть Open Headunit.</string>
 </resources>

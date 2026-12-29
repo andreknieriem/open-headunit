@@ -2111,4 +2111,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">سماعة سلكية</string>
     <string name="mic_device_type_builtin">مدمج</string>
+    <string name="native_aa_wake_stuck_hint">لا يمكن للهاتف الاتصال، وهذا الإصدار من Android لا يسمح للتطبيق بإعادة تشغيل البلوتوث تلقائيًا. لإيقاظ الهاتف، أوقف تشغيل البلوتوث على الهاتف ثم أعد تشغيله، أو أعد تشغيل Open Headunit.</string>
 </resources>

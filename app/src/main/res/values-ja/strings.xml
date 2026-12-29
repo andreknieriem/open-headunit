@@ -2112,4 +2112,5 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">有線ヘッドセット</string>
     <string name="mic_device_type_builtin">内蔵</string>
+    <string name="native_aa_wake_stuck_hint">スマートフォンが接続できず、このAndroidバージョンではアプリからBluetoothを自動で再起動できません。接続を復帰するには、スマートフォンのBluetoothを一度オフにして再度オンにするか、Open Headunitを再起動してください。</string>
 </resources>

@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.view
 
 import com.andrerinas.openheadunit.aap.InboundRateMonitor
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** One overlay line each. Declaration order is the print order; the bit is the stored flag. */
 enum class PerformanceOverlayField(val bit: Int) {
@@ -22,6 +23,75 @@ data class DeviceReadings(
 /** Inbound payload rate over one interval, in decimal Mbps. */
 data class LinkRate(val totalMbps: Double, val videoMbps: Double, val audioMbps: Double)
 
+/**
+ * The system CPU figure from cpuidle. The kernel adds idle time only at a wake, so a core's share is
+ * taken between samples where its counters moved, at least five seconds apart to even out the lumps.
+ */
+class IdleCpuMeter {
+    private class Entry(val atMs: Long, val idle: CoreIdle, val isFirst: Boolean)
+
+    private class Core {
+        val entries = ArrayList<Entry>()
+        var share: Double? = null
+    }
+
+    private val cores = HashMap<Int, Core>()
+    private var sampledAtMs = 0L
+
+    /** [nowMs] must stand still in suspend, as the counters do. The figure is never below [appPercent]. */
+    fun sample(present: List<CoreIdle>, nowMs: Long, appPercent: Int?): Int? {
+        // A hidden overlay takes no samples, so what it last held is old. A full load also delays them, by seconds.
+        if (nowMs - sampledAtMs > MAX_GAP_MS) cores.clear()
+        sampledAtMs = nowMs
+        cores.keys.retainAll(present.map { it.core }.toSet())
+        present.forEach { share(it, nowMs) }
+        // A still core is asleep or fully busy. With every core that wakes busy, a sleeping one would get work.
+        val (still, waking) = cores.values.partition { nowMs - it.entries.last().atMs >= WINDOW_MS }
+        if (waking.all { (it.share ?: 0.0) >= BUSY_SHARE }) {
+            still.filter { it.entries.last().idle.usage > 0 }.forEach { it.share = 1.0 }
+        }
+        val shares = present.mapNotNull { share(it, nowMs) }
+        if (shares.isEmpty()) return null
+        // One core can leave 0..1 when a lump lands, and the excess cancels across cores and samples.
+        return maxOf((shares.average() * 100.0).roundToInt().coerceIn(0, 100), appPercent ?: 0)
+    }
+
+    private fun share(now: CoreIdle, nowMs: Long): Double? {
+        var core = cores.getOrPut(now.core) { Core() }
+        val newest = core.entries.lastOrNull()?.idle
+        if (newest != null && (now.timeUs < newest.timeUs || now.usage < newest.usage)) {
+            core = Core()
+            cores[now.core] = core
+        }
+        val entries = core.entries
+        val last = entries.lastOrNull()?.idle
+        if (last == null || last.timeUs != now.timeUs || last.usage != now.usage) {
+            entries.add(Entry(nowMs, now, last == null))
+        }
+        val startIndex = entries.indexOfLast { nowMs - it.atMs >= WINDOW_MS }.coerceAtLeast(0)
+        entries.subList(0, startIndex).clear()
+        // The first sample is not a wake, so the first change can credit idle time from before it.
+        val head = entries.first()
+        val tail = entries.last()
+        if (head.isFirst && tail.idle.timeUs - head.idle.timeUs > (tail.atMs - head.atMs) * 1000) {
+            entries.removeAt(0)
+            core.share = null
+        }
+        val start = entries.first()
+        val end = entries.last()
+        if (end.atMs <= start.atMs) return core.share?.coerceIn(0.0, 1.0)
+        val share = 1.0 - (end.idle.timeUs - start.idle.timeUs) / ((end.atMs - start.atMs) * 1000.0)
+        core.share = share
+        return share
+    }
+
+    private companion object {
+        const val WINDOW_MS = 5000L
+        const val MAX_GAP_MS = 30_000L
+        const val BUSY_SHARE = 0.9
+    }
+}
+
 /** One moment with no free file handle refuses a read, so only three in a row close a source. */
 class RefusalCount {
     private var inARow = 0
@@ -41,7 +111,7 @@ data class OverlayConfig(
 
 /**
  * The decidable half of the projection performance overlay: which lines print, what they say, what
- * must be sampled for them, the two CPU figures and the temperature it picks out of the thermal zones.
+ * must be sampled for them, the CPU figures and the temperature it picks out of the thermal zones.
  */
 object PerformanceOverlayPolicy {
 

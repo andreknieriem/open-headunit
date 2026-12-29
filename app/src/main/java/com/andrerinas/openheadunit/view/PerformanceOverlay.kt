@@ -258,7 +258,10 @@ class PerformanceOverlay(
         private var previousTotalCpu: TotalCpuSnapshot? = null
         private var previousProcessCpuMs: Long? = null
         private var previousElapsedMs: Long? = null
+        private val idleReader = CpuIdleReader()
+        private val idleMeter = IdleCpuMeter()
         private var sourcesLogged = false
+        private var samplesWithoutTotal = 0
 
         fun sample(sources: Set<PerformanceOverlaySource>): Metrics {
             var appCpu: Int? = null
@@ -290,11 +293,17 @@ class PerformanceOverlay(
                         currentTotalCpu.idleJiffies - previousTotal.idleJiffies
                     )
                 }
-                load = readLoadAverage()
-                // The first sample has no delta, so it cannot tell which source will answer.
-                if (previousProcess != null) {
-                    cpuSource = if (currentTotalCpu != null) "/proc/stat" else if (load != null) "load average" else "none"
+                // uptimeMillis, not elapsedRealtime: the idle counters stand still in suspend.
+                if (currentTotalCpu == null) {
+                    totalCpu = idleMeter.sample(idleReader.read(), SystemClock.uptimeMillis(), appCpu)
                 }
+                if (currentTotalCpu != null) cpuSource = "/proc/stat"
+                else if (totalCpu != null) cpuSource = "idle time"
+                if (totalCpu == null) load = readLoadAverage()
+                // The first sample has no delta, so it cannot tell which source will answer.
+                if (previousProcess == null) cpuSource = null
+                // The idle meter can need a few samples, so the log waits before it names a lesser source.
+                else if (cpuSource == null && ++samplesWithoutTotal > 10) cpuSource = if (load != null) "load average" else "none"
             }
             // One sticky read serves both the temperature fallback and the battery line.
             val battery by lazy { readBattery() }
@@ -368,17 +377,21 @@ class PerformanceOverlay(
             null
         }
 
+        private val totalCpuRefusals = RefusalCount()
+
         private fun readTotalCpuSnapshot(): TotalCpuSnapshot? {
+            if (totalCpuRefusals.closed) return null
             return try {
                 val cpuLine = File("/proc/stat").useLines { lines ->
                     lines.firstOrNull { it.startsWith("cpu ") }
-                } ?: return null
+                }.also { totalCpuRefusals.read(false) } ?: return null
                 val cpuValues = cpuLine.trim().split(Regex("\\s+")).drop(1).mapNotNull { it.toLongOrNull() }
                 if (cpuValues.size < 5) return null
                 val idle = cpuValues.getOrElse(3) { 0L } + cpuValues.getOrElse(4) { 0L }
                 val total = cpuValues.take(8).sum()
                 TotalCpuSnapshot(total, idle)
             } catch (e: Exception) {
+                totalCpuRefusals.read(true)
                 null
             }
         }

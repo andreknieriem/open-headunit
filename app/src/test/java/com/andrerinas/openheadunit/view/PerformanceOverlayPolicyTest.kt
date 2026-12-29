@@ -40,6 +40,250 @@ class PerformanceOverlayPolicyTest {
         assertEquals(40, PerformanceOverlayPolicy.totalCpuPercent(1000L, 600L))
     }
 
+    private fun idle(core: Int, timeUs: Long, usage: Long) = CoreIdle(core, timeUs, usage)
+
+    /** Feeds one core a sample each second; idle is in ms since boot. */
+    private fun IdleCpuMeter.at(second: Int, idleMs: Long, usage: Long, app: Int? = null) =
+        sample(listOf(idle(0, idleMs * 1000, usage)), 10_000L + second * 1000L, app)
+
+    @Test
+    fun `a core that sleeps across samples reads near its true load`() {
+        // 700 ms asleep then a 10 ms burst; the kernel credits the sleep only at the wake.
+        val meter = IdleCpuMeter()
+        val shown = (0..20).mapNotNull { second ->
+            val wakes = (second * 1000L + 10) / 710
+            meter.at(second, wakes * 700, wakes)
+        }
+        assertEquals(20, shown.size)
+        assertEquals(100.0 * 10 / 710, shown.average(), 5.0)
+    }
+
+    @Test
+    fun `a core that moves each second reads its share over five seconds`() {
+        val meter = IdleCpuMeter()
+        assertNull(meter.at(0, 0, 0))
+        val shown = (1..8).map { meter.at(it, it * 600L, it.toLong()) }
+        assertEquals(List(8) { 40 }, shown)
+        // The window is five seconds: an idle second moves the figure by a fifth.
+        assertEquals(32, meter.at(9, 8 * 600L + 1000, 9))
+    }
+
+    @Test
+    fun `a core whose counters did not move holds its share`() {
+        val meter = IdleCpuMeter()
+        meter.at(0, 0, 0)
+        assertEquals(40, meter.at(1, 600, 1))
+        (2..5).forEach { assertEquals(40, meter.at(it, 600, 1)) }
+        assertEquals(100, meter.at(6, 600, 1))
+        val never = IdleCpuMeter()
+        (0..4).forEach { assertNull(never.at(it, 600, 1)) }
+        assertEquals(100, never.at(5, 600, 1))
+        // Counters at zero since boot come from a kernel that does not count, not from a busy core.
+        val dead = IdleCpuMeter()
+        (0..9).forEach { assertNull(dead.at(it, 0, 0)) }
+    }
+
+    @Test
+    fun `counters that all stand still read as fully busy whenever the load began`() {
+        listOf(20_050L, 20_300L, 20_600L, 20_950L).forEach { loadAt ->
+            val meter = IdleCpuMeter()
+            // Eight cores 90 percent idle until the load, then none of them wakes again.
+            val shown = (0..59).map { second ->
+                val idleUntil = minOf(second * 1000L, loadAt)
+                meter.sample(List(8) { idle(it, idleUntil * 900, idleUntil / 10) }, 10_000L + second * 1000L, null)
+            }
+            assertEquals("$loadAt", 10, shown[19])
+            assertEquals("$loadAt", List(34) { 100 }, shown.drop(26))
+        }
+    }
+
+    @Test
+    fun `one core that still moves keeps the others at their held share`() {
+        val meter = IdleCpuMeter()
+        // Core 0 is 80 percent busy, core 1 stops at 40 percent, core 2 is busy from before the first sample.
+        val shown = (0..20).map { second ->
+            val once = minOf(second, 1)
+            val cores = listOf(
+                idle(0, second * 200_000L, second.toLong()), idle(1, once * 600_000L, once.toLong()), idle(2, 500L, 1)
+            )
+            meter.sample(cores, 10_000L + second * 1000L, null)
+        }
+        assertEquals(List(19) { 60 }, shown.drop(2))
+    }
+
+    @Test
+    fun `one short idle under full load does not bring the old shares back`() {
+        val meter = IdleCpuMeter()
+        // Eight cores 90 percent idle until 20.95 s, then busy; core 0 idles 10 ms once every seven seconds.
+        val shown = (0..59).map { second ->
+            val base = minOf(second * 1000L, 20_950L)
+            val naps = if (second > 20) (second - 20) / 7L else 0L
+            meter.sample(List(8) {
+                val nap = if (it == 0) naps else 0L
+                idle(it, base * 900 + nap * 10_000, base / 10 + nap)
+            }, 10_000L + second * 1000L, null)
+        }
+        assertTrue("$shown", shown.drop(26).all { it != null && it >= 95 })
+    }
+
+    @Test
+    fun `full load reads as full while single cores still idle for a moment`() {
+        // One core at a time idles 10 ms: always core 0, or a random one of the first seven. Core 7 never does.
+        listOf(1, 3, 4).forEach { every ->
+            listOf(false, true).forEach { roams ->
+                listOf(20_050L, 20_300L, 20_600L, 20_950L).forEach { loadAt ->
+                    val meter = IdleCpuMeter()
+                    val random = java.util.Random(7)
+                    val naps = LongArray(8)
+                    val shown = (0..90).map { second ->
+                        val base = minOf(second * 1000L, loadAt)
+                        if (second > 20 && second % every == 0) naps[if (roams) random.nextInt(7) else 0]++
+                        meter.sample(List(8) {
+                            idle(it, base * 900 + naps[it] * 10_000, base / 10 + naps[it])
+                        }, 10_000L + second * 1000L, null)
+                    }
+                    assertTrue("$every $roams $loadAt $shown", shown.drop(27).all { it != null && it >= 95 })
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `full load reads as full when it slows the sampler down`() {
+        listOf(3_500L, 4_000L, 7_000L, 12_000L).forEach { gapMs ->
+            val meter = IdleCpuMeter()
+            // Eight cores 90 percent idle until 20 s. The load then leaves one sample in [gapMs], and core 0 still naps.
+            val times = (0L..20_000L step 1000L) + (1..15).map { 20_000L + it * gapMs }
+            val shown = times.map { ms ->
+                val base = minOf(ms, 20_000L)
+                val naps = (ms - base) / 7_000L
+                meter.sample(List(8) {
+                    val nap = if (it == 0) naps else 0L
+                    idle(it, base * 900 + nap * 10_000, base / 10 + nap)
+                }, 10_000L + ms, null)
+            }
+            assertTrue("$gapMs $shown", shown.drop(1).all { it != null })
+            assertTrue("$gapMs $shown", shown.drop(21 + 3).all { it != null && it >= 95 })
+        }
+    }
+
+    @Test
+    fun `one busy core does not make the sleeping cores busy`() {
+        val meter = IdleCpuMeter()
+        // Core 0 is 95 percent busy, core 1 runs the sampler at 5 percent, six cores fall asleep after ten seconds.
+        val shown = (0..40).map { second ->
+            val awake = minOf(second, 10)
+            meter.sample(List(8) {
+                when (it) {
+                    0 -> idle(0, second * 50_000L, second.toLong())
+                    1 -> idle(1, second * 950_000L, second.toLong())
+                    else -> idle(it, awake * 950_000L, awake.toLong())
+                }
+            }, 10_000L + second * 1000L, null)
+        }
+        assertTrue("$shown", shown.drop(2).all { it != null && it <= 20 })
+    }
+
+    @Test
+    fun `a core taken for busy loses that share when it wakes`() {
+        val meter = IdleCpuMeter()
+        // Core 0 is 98 percent busy. Core 1 slept from before the first sample and wakes at 8 s for a moment.
+        val shown = (0..12).map { second ->
+            val slept = if (second < 8) idle(1, 1_000_000, 10) else idle(1, 21_000_000, 11)
+            meter.sample(listOf(idle(0, second * 20_000L, 1L + second), slept), 10_000L + second * 1000L, null)
+        }
+        assertEquals(99, shown[7])
+        assertEquals("$shown", List(5) { 98 }, shown.drop(8))
+    }
+
+    @Test
+    fun `a core that never counted stays out beside a busy one`() {
+        val meter = IdleCpuMeter()
+        val shown = (0..12).map { second ->
+            meter.sample(listOf(idle(0, second * 80_000L, 1L + second), idle(1, 0, 0)), 10_000L + second * 1000L, null)
+        }
+        assertEquals("$shown", List(12) { 92 }, shown.drop(1))
+    }
+
+    @Test
+    fun `a gap, a reset and a core that appears restart the still clock`() {
+        val still = listOf(idle(0, 600_000, 5))
+        fun IdleCpuMeter.still(second: Int, cores: List<CoreIdle> = still) =
+            sample(cores, 10_000L + second * 1000L, null)
+
+        val gap = IdleCpuMeter()
+        (0..4).forEach { assertNull(gap.still(it)) }
+        (40..44).forEach { assertNull(gap.still(it)) }
+        assertEquals(100, gap.still(45))
+
+        listOf(listOf(idle(0, 100, 1)), still + idle(1, 100, 1)).forEach { changed ->
+            val meter = IdleCpuMeter()
+            (0..3).forEach { assertNull(meter.still(it)) }
+            (4..8).forEach { assertNull(meter.still(it, changed)) }
+            assertEquals(100, meter.still(9, changed))
+            assertNull(meter.still(10, emptyList()))
+        }
+    }
+
+    @Test
+    fun `sleep from before the first sample does not pull the figure down`() {
+        val meter = IdleCpuMeter()
+        // Three cores run at 80 percent. The fourth slept 20.4 s, wakes at 0.4 s and runs at 50 percent.
+        val shown = (0..12).mapNotNull { second ->
+            val running = List(3) { idle(it, second * 200_000L, second.toLong()) }
+            val slept = if (second == 0) idle(3, 1_000_000, 10)
+            else idle(3, 21_400_000 + (second * 1000L - 400) * 500, 10L + second)
+            meter.sample(running + slept, 10_000L + second * 1000L, null)
+        }
+        assertEquals(12, shown.size)
+        assertTrue("$shown", shown.all { it in 72..80 })
+    }
+
+    @Test
+    fun `a gap of more than thirty seconds restarts the histories`() {
+        val kept = IdleCpuMeter()
+        kept.at(0, 0, 0)
+        kept.at(1, 600, 1)
+        assertEquals(40, kept.at(31, 18_600, 2))
+        val restarted = IdleCpuMeter()
+        restarted.at(0, 0, 0)
+        restarted.at(1, 600, 1)
+        assertNull(restarted.sample(listOf(idle(0, 18_600_000, 2)), 41_001L, null))
+        assertEquals(10, restarted.sample(listOf(idle(0, 19_500_000, 3)), 42_001L, null))
+    }
+
+    @Test
+    fun `a counter that went back and a core that returns start again`() {
+        val meter = IdleCpuMeter()
+        meter.at(0, 500, 5)
+        meter.at(1, 1100, 6)
+        assertNull(meter.at(2, 100, 1))
+        assertEquals(10, meter.at(3, 1000, 2))
+        assertNull(meter.sample(emptyList(), 14_000L, null))
+        assertNull(meter.at(5, 2000, 3))
+    }
+
+    @Test
+    fun `the mean clamps, not the core`() {
+        val meter = IdleCpuMeter()
+        fun at(second: Int, lumpUs: Long, lumpUsage: Long) = meter.sample(
+            listOf(idle(0, lumpUs, lumpUsage), idle(1, second * 200_000L, second.toLong())),
+            10_000L + second * 1000L, null
+        )
+        at(0, 0, 0)
+        (1..6).forEach { at(it, 0, 1) }
+        // One core was credited 8.4 s in the six seconds since it moved, the other is 80 percent busy.
+        assertEquals(20, at(7, 8_400_000, 2))
+    }
+
+    @Test
+    fun `the idle figure is not lower than the app figure`() {
+        val meter = IdleCpuMeter()
+        assertNull(meter.at(0, 0, 0, app = 30))
+        assertEquals(30, meter.at(1, 900, 1, app = 30))
+        assertEquals(10, meter.at(2, 1800, 2, app = 5))
+    }
+
     @Test
     fun `temperature takes the hottest zone and scales milli-degrees`() {
         assertEquals(67, PerformanceOverlayPolicy.temperatureC(listOf(65940, 67210)))

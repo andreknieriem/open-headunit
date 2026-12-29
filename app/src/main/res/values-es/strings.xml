@@ -1713,6 +1713,7 @@
     <string name="aa_exit_action_oem_launcher">Volver al lanzador del fabricante (minimizar)</string>
     <string name="aa_exit_action_app_home">Volver al inicio de la app</string>
     <string name="aa_exit_action_disconnect">Desconectar sesión</string>
+    <string name="aa_exit_action_dialog">Mostrar diálogo de salida</string>
     <string name="logs_copied_to_clipboard">Registros copiados al portapapeles. Si el registro superaba ~250 KB, solo se copiaron el inicio y el final para no exceder el límite del portapapeles de Android. El registro completo está en:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Error al copiar los registros al portapapeles</string>
     <string name="connecting_driver">Iniciando Android Auto con %s</string>

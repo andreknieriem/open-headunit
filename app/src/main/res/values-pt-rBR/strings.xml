@@ -1691,6 +1691,7 @@
     <string name="aa_exit_action_oem_launcher">Voltar à tela inicial original (minimizar)</string>
     <string name="aa_exit_action_app_home">Voltar ao início do app</string>
     <string name="aa_exit_action_disconnect">Desconectar sessão</string>
+    <string name="aa_exit_action_dialog">Mostrar diálogo de saída</string>
     <string name="logs_copied_to_clipboard">Logs copiados para a área de transferência. Se o log tinha mais de ~250 KB, apenas o início e o fim foram copiados para respeitar o limite de área de transferência do Android. O log completo foi salvo em:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Falha ao copiar logs para a área de transferência</string>
     <string name="connecting_driver">Iniciando Android Auto com %s</string>

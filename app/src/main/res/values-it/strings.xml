@@ -1657,6 +1657,7 @@
     <string name="aa_exit_action_oem_launcher">Torna al launcher OEM (Riduci a icona)</string>
     <string name="aa_exit_action_app_home">Torna alla Home dell\'app</string>
     <string name="aa_exit_action_disconnect">Disconnetti sessione</string>
+    <string name="aa_exit_action_dialog">Mostra finestra di uscita</string>
     <string name="logs_copied_to_clipboard">Log copiati negli appunti. Se il log superava ~250 KB, sono stati copiati solo l\'inizio e la fine per rispettare il limite degli appunti di Android. Il log completo è salvato in:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Impossibile copiare i log negli appunti</string>
     <string name="connecting_driver">Avvio di Android Auto con %s</string>

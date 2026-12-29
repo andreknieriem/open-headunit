@@ -817,6 +817,7 @@
     <string name="aa_exit_action_oem_launcher">OEM लॉन्चर पर लौटें (छोटा करें)</string>
     <string name="aa_exit_action_app_home">ऐप होम पर लौटें</string>
     <string name="aa_exit_action_disconnect">सत्र डिसकनेक्ट करें</string>
+    <string name="aa_exit_action_dialog">बाहर निकलने का संवाद दिखाएं</string>
     <string name="forced_scale">ज़बरदस्ती स्केल (पुराने डिवाइस के लिए सुधार)</string>
     <string name="forced_scale_description">SurfaceView इस्तेमाल करने वाले कुछ पुराने डिवाइसों में स्केलिंग की समस्या ठीक करता है। इसे तभी चालू करें जब तस्वीर बिगड़ी या खिसकी हुई दिखे।</string>
     <string name="forced_scale_summary">SurfaceView इस्तेमाल करने वाले पुराने डिवाइस पर स्केलिंग ठीक करता है।</string>

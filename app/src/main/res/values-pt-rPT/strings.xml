@@ -820,6 +820,7 @@
     <string name="aa_exit_action_oem_launcher">Regressar ao lançador de fábrica (Minimizar)</string>
     <string name="aa_exit_action_app_home">Regressar ao ecrã inicial da aplicação</string>
     <string name="aa_exit_action_disconnect">Desligar sessão</string>
+    <string name="aa_exit_action_dialog">Mostrar diálogo de saída</string>
     <string name="forced_scale">Escala forçada (Correção legada)</string>
     <string name="forced_scale_description">Corrige problemas de escala em alguns dispositivos mais antigos que utilizam SurfaceView. Utilize apenas se a imagem parecer distorcida ou deslocada.</string>
     <string name="forced_scale_summary">Corrige o dimensionamento em dispositivos antigos que usam SurfaceView.</string>

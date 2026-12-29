@@ -163,6 +163,10 @@ abstract class CarPlayScreenActivity : SurfaceActivity(), IProjectionView.Callba
                 endSession()
                 finish()
             }
+            Settings.ExitAction.EXIT_DIALOG -> {
+                AppLog.i("$name: OEM return -> opening exit dialog")
+                runOnUiThread { onBackPressedDispatcher.onBackPressed() }
+            }
         }
     }
 

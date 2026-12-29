@@ -1653,6 +1653,7 @@
     <string name="aa_exit_action_oem_launcher">العودة إلى المشغل الأصلي (تصغير)</string>
     <string name="aa_exit_action_app_home">العودة إلى الصفحة الرئيسية للتطبيق</string>
     <string name="aa_exit_action_disconnect">قطع الاتصال</string>
+    <string name="aa_exit_action_dialog">إظهار نافذة الخروج</string>
     <string name="logs_copied_to_clipboard">تم نسخ السجلات إلى الحافظة. إذا كان السجل أكبر من 250 كيلوبايت، تم نسخ البداية والنهاية فقط لتجنب تجاوز حد أندرويد؛ السجل الكامل محفوظ في:
 %s</string>
     <string name="logs_copy_to_clipboard_failed">فشل نسخ السجلات إلى الحافظة</string>

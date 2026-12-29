@@ -1651,6 +1651,7 @@
     <string name="aa_exit_action_oem_launcher">返回原廠主畫面（最小化）</string>
     <string name="aa_exit_action_app_home">返回應用程式主頁</string>
     <string name="aa_exit_action_disconnect">中斷連線</string>
+    <string name="aa_exit_action_dialog">顯示退出對話方塊</string>
     <string name="logs_copied_to_clipboard">記錄已複製到剪貼簿。如果記錄大於約 250 KB，為了不超過 Android 剪貼簿的限制，只會複製開頭和結尾。完整記錄已儲存於：\n%s</string>
     <string name="logs_copy_to_clipboard_failed">複製記錄至剪貼簿失敗</string>
     <string name="connecting_driver">正在透過 %s 啟動 Android Auto</string>

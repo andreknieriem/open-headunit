@@ -1706,6 +1706,7 @@
     <string name="aa_exit_action_oem_launcher">Zurück zum OEM-Launcher (Minimieren)</string>
     <string name="aa_exit_action_app_home">Zurück zum App-Hauptmenü</string>
     <string name="aa_exit_action_disconnect">Verbindung trennen</string>
+    <string name="aa_exit_action_dialog">Exit-Dialog anzeigen</string>
 
     <!-- Logs & Clipboard -->
     <string name="logs_copied_to_clipboard">Logs in die Zwischenablage kopiert. War das Log größer als ca. 250 KB, wurden nur Anfang und Ende kopiert, um das Limit der Android-Zwischenablage einzuhalten. Das vollständige Log ist gespeichert unter:\n%s</string>

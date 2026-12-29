@@ -1651,6 +1651,7 @@
     <string name="aa_exit_action_oem_launcher">Revenire la lansatorul OEM (Minimizare)</string>
     <string name="aa_exit_action_app_home">Revenire la ecranul principal al aplicației</string>
     <string name="aa_exit_action_disconnect">Deconectează sesiunea</string>
+    <string name="aa_exit_action_dialog">Afișează dialogul de ieșire</string>
     <string name="logs_copied_to_clipboard">Jurnalele au fost copiate în clipboard. Dacă jurnalul a depășit ~250 KB, s-au copiat doar începutul și sfârșitul, pentru a respecta limita clipboardului Android. Jurnalul complet este salvat în:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Nu s-au putut copia jurnalele în clipboard</string>
     <string name="connecting_driver">Se pornește Android Auto cu %s</string>

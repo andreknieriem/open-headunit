@@ -103,6 +103,10 @@ internal class AapControlMedia(
                             aapTransport.wasUserExit = true
                             aapTransport.stop()
                         }
+                        Settings.ExitAction.EXIT_DIALOG -> {
+                            AppLog.i("ExitAction: Opening exit dialog")
+                            AapProjectionActivity.requestExitDialog(ctx)
+                        }
                     }
                 }
                 return 0

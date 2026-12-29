@@ -2611,7 +2611,8 @@ class SettingsFragment : Fragment() {
             val exitActions = arrayOf(
                 getString(R.string.aa_exit_action_oem_launcher),
                 getString(R.string.aa_exit_action_app_home),
-                getString(R.string.aa_exit_action_disconnect)
+                getString(R.string.aa_exit_action_disconnect),
+                getString(R.string.aa_exit_action_dialog)
             )
             val currentExitActionIdx = (pendingAaExitAction ?: settings.rawAaExitAction).value
             items.add(SettingItem.SettingEntry(

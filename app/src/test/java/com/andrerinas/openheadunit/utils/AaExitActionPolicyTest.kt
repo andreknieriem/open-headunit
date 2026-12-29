@@ -18,12 +18,13 @@ class AaExitActionPolicyTest {
         assertEquals(Settings.ExitAction.OEM_LAUNCHER, Settings.ExitAction.fromInt(0))
         assertEquals(Settings.ExitAction.APP_HOME, Settings.ExitAction.fromInt(1))
         assertEquals(Settings.ExitAction.DISCONNECT, Settings.ExitAction.fromInt(2))
+        assertEquals(Settings.ExitAction.EXIT_DIALOG, Settings.ExitAction.fromInt(3))
     }
 
     @Test
     fun exitActionMappingFallsBackToDisconnectOnInvalidValues() {
         assertEquals(Settings.ExitAction.DISCONNECT, Settings.ExitAction.fromInt(-1))
-        assertEquals(Settings.ExitAction.DISCONNECT, Settings.ExitAction.fromInt(3))
+        assertEquals(Settings.ExitAction.DISCONNECT, Settings.ExitAction.fromInt(4))
         assertEquals(Settings.ExitAction.DISCONNECT, Settings.ExitAction.fromInt(999))
     }
 

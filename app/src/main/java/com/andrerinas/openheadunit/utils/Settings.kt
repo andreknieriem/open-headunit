@@ -221,7 +221,8 @@ class Settings(private val context: Context) {
     enum class ExitAction(val value: Int) {
         OEM_LAUNCHER(0),
         APP_HOME(1),
-        DISCONNECT(2);
+        DISCONNECT(2),
+        EXIT_DIALOG(3);
 
         companion object {
             private val map = values().associateBy(ExitAction::value)

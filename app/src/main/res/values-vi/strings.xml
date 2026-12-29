@@ -1655,6 +1655,7 @@
     <string name="aa_exit_action_oem_launcher">Quay lại trình khởi chạy OEM (Thu nhỏ)</string>
     <string name="aa_exit_action_app_home">Quay lại trang chủ ứng dụng</string>
     <string name="aa_exit_action_disconnect">Ngắt kết nối phiên</string>
+    <string name="aa_exit_action_dialog">Hiển thị hộp thoại thoát</string>
     <string name="logs_copied_to_clipboard">Đã sao chép nhật ký vào khay nhớ tạm. Nếu nhật ký lớn hơn khoảng 250 KB, chỉ phần đầu và phần cuối được sao chép để không vượt giới hạn khay nhớ tạm của Android. Nhật ký đầy đủ được lưu tại:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Không thể sao chép nhật ký vào khay nhớ tạm</string>
     <string name="connecting_driver">Đang khởi động Android Auto với %s</string>

@@ -1648,6 +1648,7 @@
     <string name="aa_exit_action_oem_launcher">OEM Başlatıcıya Dön (Küçült)</string>
     <string name="aa_exit_action_app_home">Uygulama Ana Sayfasına Dön</string>
     <string name="aa_exit_action_disconnect">Bağlantıyı kes</string>
+    <string name="aa_exit_action_dialog">Çıkış İletişim Kutusunu Göster</string>
     <string name="logs_copied_to_clipboard">Günlükler panoya kopyalandı. Günlük yaklaşık 250 KB\'tan büyükse Android pano sınırını aşmamak için yalnızca başı ve sonu kopyalandı; tam günlük şuraya kaydedildi:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Günlükler panoya kopyalanamadı</string>
     <string name="connecting_driver">%s ile Android Auto başlatılıyor</string>

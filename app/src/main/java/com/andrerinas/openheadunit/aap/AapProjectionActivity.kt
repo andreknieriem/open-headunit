@@ -1597,6 +1597,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     override fun onResume() {
         super.onResume()
         ProjectionRaiseGate.noteOurScreenInFront()
+        activeActivity = java.lang.ref.WeakReference(this)
         isForeground = true
         userLeftDeliberately = false
         userMovedToHome = false
@@ -3343,6 +3344,21 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         /** Set when projection stopped behind a foreign app (e.g. OEM NTG / radio), not our own Home. */
         @Volatile var coveredByOtherApp: Boolean = false
+
+        @Volatile private var activeActivity: java.lang.ref.WeakReference<AapProjectionActivity>? = null
+
+        fun requestExitDialog(context: Context) {
+            val activity = activeActivity?.get()
+            if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
+                activity.runOnUiThread {
+                    if (!activity.isFinishing && !activity.isDestroyed) {
+                        activity.showExitDialog()
+                    }
+                }
+            } else {
+                returnToAppHome(context)
+            }
+        }
 
         fun intent(context: Context): Intent {
             val aapIntent = Intent(context, AapProjectionActivity::class.java)

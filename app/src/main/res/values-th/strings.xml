@@ -819,6 +819,7 @@
     <string name="aa_exit_action_oem_launcher">กลับสู่ลอนเชอร์ติดรถ (ย่อขนาด)</string>
     <string name="aa_exit_action_app_home">กลับสู่หน้าแรกของแอป</string>
     <string name="aa_exit_action_disconnect">ยกเลิกการเชื่อมต่อเซสชัน</string>
+    <string name="aa_exit_action_dialog">แสดงกล่องโต้ตอบออก</string>
     <string name="forced_scale">บังคับปรับขนาด (แก้ปัญหารุ่นเก่า)</string>
     <string name="forced_scale_description">แก้ไขปัญหาการปรับขนาดบนอุปกรณ์รุ่นเก่าบางรุ่นที่ใช้ SurfaceView ใช้เฉพาะเมื่อภาพดูบิดเบี้ยวหรือเลื่อน</string>
     <string name="forced_scale_summary">แก้การปรับขนาดบนอุปกรณ์รุ่นเก่าที่ใช้ SurfaceView</string>

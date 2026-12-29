@@ -308,11 +308,14 @@ class VideoDecoder(
         presentationGeneration = 0L
     }
 
+    private val sourceCadence = SourceCadence()
+
     private fun newOutputTiming(
         allowRenderedFeedback: Boolean = surfaceKind.supportsRenderedFeedback(Build.VERSION.SDK_INT),
         expediteWhenBacklogged: (() -> Boolean)? = null,
     ): GalVideoOutputTiming {
         outputTiming?.retire()
+        sourceCadence.reset()
         // Preflight/non-GAL decoding has no transport-owned presentation generation.
         return GalVideoOutputTiming(if (presentationGeneration == 0L) null else presentationController,
             presentationGeneration, surfaceKind, feedbackAllowed = allowRenderedFeedback,
@@ -2470,6 +2473,7 @@ class VideoDecoder(
             publishFeed(owner) {
                 if (isKeyframe) keyframeToken = keyframeRepair.beginKeyframe(pts)
                 owner.timing?.register(pts, sourceTimeUs, receiverArrivalNs)
+                sourceCadence.register(pts, sourceTimeUs)
                 timingPts = pts
             } ?: return FeedResult.NO_INPUT_BUFFER
             // Output may already be released before this call returns. Reserve first, but do not
@@ -2585,7 +2589,8 @@ class VideoDecoder(
                 "fed=$fed (${fedFps}fps), dropped=$dropped, skipped=$skipped, " +
                 "concealed=$concealed, inputWait=${inputWait}ms, enqueueWait=${enqueueWait}ms, " +
                 "codec=$currentCodecName, presented=$presented (${presentedFps}fps)" +
-                (if (latency == null) "" else ", $latency")
+                (if (latency == null) "" else ", $latency") +
+                (sourceCadence.takeStats()?.let { ", $it" } ?: "")
         )
         reportBackpressure(elapsed, inputWait, dropped, warn)
     }
@@ -2769,6 +2774,9 @@ class VideoDecoder(
                         if (!running || outputThread !== self) break@outputLoop
                         if (render) deadline = timing?.admit(platformTiming, hasReplacement) ?: deadline
                         render = render && deadline != Long.MIN_VALUE
+                        if (render && deadline == 0L && platformTiming && timing?.controlsPresentation() != true) {
+                            deadline = sourceCadence.deadline(outputPts, System.nanoTime())
+                        }
                         timing?.releasing(outputPts, deadline, render)
                         // Only direct-display admission returns a future deadline.
                         if (render && deadline != 0L && Build.VERSION.SDK_INT >= 21) {

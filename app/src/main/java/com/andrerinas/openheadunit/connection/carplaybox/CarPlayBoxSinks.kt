@@ -17,7 +17,8 @@ import com.andrerinas.openheadunit.utils.TsMainUiAudioChannel
 
 /** The manager reaches the decoders only through these, so video and audio never see each other. */
 interface BoxVideoSink {
-    fun decode(buf: ByteArray, off: Int, len: Int)
+    /** [sourceTimeUs] is the sender's time for the frame, when the protocol carries one. */
+    fun decode(buf: ByteArray, off: Int, len: Int, sourceTimeUs: Long? = null)
     /** One callback for the decoder's three recovery hooks. */
     fun hookKeyframeRequests(request: (reason: String) -> Unit)
     fun unhookKeyframeRequests()
@@ -42,8 +43,8 @@ class VideoDecoderBoxSink(private val videoDecoder: VideoDecoder) : BoxVideoSink
     private var onStarved: (() -> Unit)? = null
     private var onDropped: (() -> Unit)? = null
 
-    override fun decode(buf: ByteArray, off: Int, len: Int) =
-        videoDecoder.decode(buf, off, len, false, VideoDecoder.CodecType.H264)
+    override fun decode(buf: ByteArray, off: Int, len: Int, sourceTimeUs: Long?) =
+        videoDecoder.decode(buf, off, len, false, VideoDecoder.CodecType.H264, sourceTimeUs)
 
     override fun hookKeyframeRequests(request: (String) -> Unit) {
         val error: (String) -> Unit = { request("decoder error: $it") }

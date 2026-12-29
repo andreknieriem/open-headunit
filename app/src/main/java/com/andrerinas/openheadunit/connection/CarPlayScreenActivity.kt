@@ -169,7 +169,7 @@ abstract class CarPlayScreenActivity : SurfaceActivity(), IProjectionView.Callba
     override fun onSurfaceCreated(surface: Surface) = Unit
 
     override fun onSurfaceChanged(surface: Surface, width: Int, height: Int, kind: VideoSurfaceKind) {
-        videoDecoder.setSurface(surface)
+        videoDecoder.setSurface(surface, kind)
         ownedSurface = surface
         onSurfaceReady(width, height)
     }

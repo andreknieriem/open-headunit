@@ -63,7 +63,7 @@ class CarPlayBoxManagerTest {
         var request: ((String) -> Unit)? = null
         var hooked = false
         var stops = 0
-        override fun decode(buf: ByteArray, off: Int, len: Int) { chunks.add(buf.copyOfRange(off, off + len)) }
+        override fun decode(buf: ByteArray, off: Int, len: Int, sourceTimeUs: Long?) { chunks.add(buf.copyOfRange(off, off + len)) }
         override fun hookKeyframeRequests(request: (String) -> Unit) { this.request = request; hooked = true }
         override fun unhookKeyframeRequests() { hooked = false }
         override fun stop(reason: String) { stops++ }

@@ -2699,13 +2699,34 @@ class NativeAaHandshakeManager(
                 // of this policy never firing at all.
                 if (deadLinkBlockedLoggedFor != device.address) {
                     deadLinkBlockedLoggedFor = device.address
-                    AppLog.i(
-                        "NativeAA: ${deadLinkFailures[device.address] ?: 0} failed pokes at " +
-                            "${device.name ?: "unnamed"} (${device.address}) over " +
-                            "${(now - firstFailure) / 1000}s earn a radio cycle, but " +
-                            "${radioCycleBlocker(device, decision.reason, firstFailure, now)} " +
-                            "refuses it."
-                    )
+                    val gate = radioCycleBlocker(device, decision.reason, firstFailure, now)
+                    if (gate == BluetoothRadioCyclePolicy.Blocker.SDK_TOO_NEW) {
+                        // From Android 13 up the app may not switch the unit's Bluetooth off, so
+                        // the cure this streak earned is unreachable and the "waking" pill has no
+                        // in-app way off. A warning, not an info: it is the one refusal a user can
+                        // act on, and exports reach the log at the default level.
+                        AppLog.w(
+                            "NativeAA: ${deadLinkFailures[device.address] ?: 0} failed pokes at " +
+                                "${device.name ?: "unnamed"} (${device.address}) over " +
+                                "${(now - firstFailure) / 1000}s earn a radio cycle, but this " +
+                                "Android version will not let the app cycle the unit's Bluetooth, " +
+                                "so the wake needs a hand: toggle the phone's or the unit's " +
+                                "Bluetooth off and on, or restart Open Headunit."
+                        )
+                        ToastUtils.showToast(
+                            context,
+                            R.string.native_aa_wake_stuck_hint,
+                            Toast.LENGTH_LONG,
+                            force = true
+                        )
+                    } else {
+                        AppLog.i(
+                            "NativeAA: ${deadLinkFailures[device.address] ?: 0} failed pokes at " +
+                                "${device.name ?: "unnamed"} (${device.address}) over " +
+                                "${(now - firstFailure) / 1000}s earn a radio cycle, but " +
+                                "$gate refuses it."
+                        )
+                    }
                 }
             }
         }

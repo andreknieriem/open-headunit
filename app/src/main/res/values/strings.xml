@@ -1722,6 +1722,7 @@
     <string name="preflight_later">Later</string>
     <string name="preflight_invalid_bssid">That is not a WiFi address. Enter six pairs of hex digits, like 02:1A:11:FF:3C:4D.</string>
     <string name="native_aa_wake_remeasure">Re-measure the Bluetooth wake</string>
+    <string name="native_aa_wake_stuck_hint">The phone will not connect, and this Android version will not let the app restart Bluetooth on its own. To wake the phone, switch the phone Bluetooth off and on again, or restart Open Headunit.</string>
     <string name="native_aa_wake_remeasure_help">To start wireless, the app can break this unit\'s hands-free link to the phone. The app tests once if the link comes back. If it does not, the app stops doing this and the row says Held back. Tap to clear the result, so the app tests again at the next connection. Hands-free can drop for a moment during the test.</string>
     <string name="native_aa_wake_verdict_unmeasured">Not measured yet</string>
     <string name="native_aa_wake_verdict_safe">Safe on this unit</string>

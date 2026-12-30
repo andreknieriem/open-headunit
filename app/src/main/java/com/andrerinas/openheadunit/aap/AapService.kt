@@ -47,6 +47,7 @@ import com.andrerinas.openheadunit.app.ActivityLaunchPolicy
 import com.andrerinas.openheadunit.app.BootCompleteReceiver
 import com.andrerinas.openheadunit.app.BootLoopPolicy
 import com.andrerinas.openheadunit.app.BootScreenPolicy
+import com.andrerinas.openheadunit.app.BootWakeLockPolicy
 import com.andrerinas.openheadunit.app.ProjectionCoverPolicy
 import com.andrerinas.openheadunit.app.ProjectionRaiseGate
 import com.andrerinas.openheadunit.app.BtAutoDisconnectArm
@@ -996,6 +997,10 @@ class AapService : Service() {
     private val wakeDetectReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val action = intent.action ?: return
+
+            if (BootWakeLockPolicy.shouldReleaseOnWakeDetect(action, ACC_OFF_ACTIONS)) {
+                releaseBootWakeLock(reason = action)
+            }
 
             when (action) {
                 Intent.ACTION_SCREEN_OFF -> {
@@ -3981,10 +3986,11 @@ class AapService : Service() {
         }
     }
 
-    private fun releaseBootWakeLock() {
+    private fun releaseBootWakeLock(reason: String? = null) {
         if (bootWakeLock?.isHeld == true) {
             bootWakeLock?.release()
-            AppLog.i("Boot WakeLock released")
+            val suffix = if (reason != null) " ($reason)" else ""
+            AppLog.i("Boot WakeLock released$suffix")
         }
         bootWakeLock = null
     }

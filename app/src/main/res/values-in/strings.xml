@@ -945,6 +945,7 @@
         <item>Komunikasi Suara (Peredam gema + bising)</item>
         <item>Headset Bluetooth (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Headset Bluetooth (koneksi asisten suara)</string>
     <string name="mic_echo_canceler">Pembatalan gema (AEC)</string>
     <string name="mic_echo_canceler_description">Mencoba menghilangkan gema dari mikrofon. Nonaktifkan jika suara hilang atau terdistorsi.</string>
     <string name="mic_echo_canceler_summary">Menghapus gema dari mikrofon. Matikan jika hening atau terdistorsi.</string>

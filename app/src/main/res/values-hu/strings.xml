@@ -475,6 +475,7 @@
         <item>Hangkommunikáció</item>
         <item>Bluetooth headset (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Bluetooth headset (hangasszisztens-kapcsolat)</string>
 
     <!-- Info Settings -->
     <string name="category_info">Információ</string>

@@ -508,6 +508,7 @@
         <item>Голосовая связь</item>
         <item>Bluetooth-гарнитура (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Bluetooth-гарнитура (канал голосового ассистента)</string>
 
     <!-- Info Settings -->
     <string name="category_info">Информация</string>

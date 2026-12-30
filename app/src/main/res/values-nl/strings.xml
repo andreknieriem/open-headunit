@@ -475,6 +475,7 @@
         <item>Spraakcommunicatie</item>
         <item>Bluetooth-headset (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Bluetooth-headset (verbinding van spraakassistent)</string>
 
     <!-- Info Settings -->
     <string name="category_info">Info</string>

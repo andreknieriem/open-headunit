@@ -502,6 +502,7 @@
         <item>Sesli İletişim (Yankı + gürültü engellenmiş)</item>
         <item>Bluetooth Kulaklık (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Bluetooth Kulaklık (sesli asistan bağlantısı)</string>
 
     <string name="category_info">Bilgi</string>
     <string name="about">Hakkında ve Destek</string>

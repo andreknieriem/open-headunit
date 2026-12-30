@@ -519,6 +519,7 @@
         <item>ხმოვანი კომუნიკაცია (ექოს + ხმაურის ჩახშობით)</item>
         <item>Bluetooth ყურსასმენი (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Bluetooth ყურსასმენი (ხმოვანი ასისტენტის კავშირი)</string>
     <string name="mic_echo_canceler">ექოს ჩახშობა (AEC)</string>
     <string name="mic_echo_canceler_description">ცდილობს მიკროფონიდან ექოს მოცილებას. გამორთეთ, თუ შეამჩნევთ ხმის გაქრობას ან დამახინჯებას.</string>
     <string name="mic_echo_canceler_summary">შლის ექოს მიკროფონიდან. გამორთეთ, თუ სიჩუმეა ან ხმა დამახინჯებულია.</string>

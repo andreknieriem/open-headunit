@@ -228,17 +228,22 @@ class MicSettingsFragment : Fragment() {
         }
 
         // Mic Input Source
-        val inputSourceTitles = resources.getStringArray(R.array.mic_input_sources)
+        val baseTitles = resources.getStringArray(R.array.mic_input_sources)
+        val voiceLinkOffered = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val inputSourceTitles = if (voiceLinkOffered) {
+            baseTitles + getString(R.string.mic_input_source_voice_link)
+        } else baseTitles
+        val sourceIndex = MicInputDevicePolicy.sourceListIndex(pendingMicInputSource!!, baseTitles.size, voiceLinkOffered)
         items.add(SettingItem.SettingEntry(
             stableId = "micInputSource",
             nameResId = R.string.mic_input_source,
             helpResId = R.string.mic_input_source_help,
-            value = inputSourceTitles.getOrElse(pendingMicInputSource!!) { getString(R.string.not_set) },
+            value = inputSourceTitles.getOrElse(sourceIndex) { getString(R.string.not_set) },
             onClick = { _ ->
                 MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
                     .setTitle(R.string.mic_input_source)
-                    .setSingleChoiceItems(inputSourceTitles, pendingMicInputSource!!) { dialog, which ->
-                        pendingMicInputSource = which
+                    .setSingleChoiceItems(inputSourceTitles, sourceIndex) { dialog, which ->
+                        pendingMicInputSource = MicInputDevicePolicy.sourceListValue(which, baseTitles.size)
                         checkChanges()
                         dialog.dismiss()
                         updateSettingsList()

@@ -476,6 +476,7 @@
         <item>Hlasová komunikace</item>
         <item>Bluetooth náhlavní souprava (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Bluetooth náhlavní souprava (připojení hlasového asistenta)</string>
 
     <!-- Info Settings -->
     <string name="category_info">Informace</string>

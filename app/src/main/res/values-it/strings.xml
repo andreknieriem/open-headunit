@@ -507,6 +507,7 @@
         <item>Comunicazione vocale (Cancellazione eco + rumore)</item>
         <item>Cuffie Bluetooth (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Cuffie Bluetooth (collegamento dell\'assistente vocale)</string>
 
     <!-- Info Settings -->
     <string name="category_info">Info</string>

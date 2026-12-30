@@ -943,6 +943,7 @@
         <item>आवाज़ संचार (इको + शोर रद्द)</item>
         <item>ब्लूटूथ हेडसेट (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">ब्लूटूथ हेडसेट (वॉइस असिस्टेंट लिंक)</string>
     <string name="mic_echo_canceler">इको कैंसलेशन (AEC)</string>
     <string name="mic_echo_canceler_description">माइक्रोफ़ोन से इको हटाने की कोशिश करता है। आवाज़ न आए या बिगड़ी आए तो इसे बंद करें।</string>
     <string name="mic_echo_canceler_summary">माइक्रोफ़ोन से गूँज हटाता है। आवाज़ बिल्कुल न आए या बिगड़ी आए, तो इसे बंद करें।</string>

@@ -83,4 +83,30 @@ class MicInputDevicePolicyTest {
         assertNull(MicInputDevicePolicy.findCommunicationSink(builtin, listOf(commSpeaker, commBuds)))
         assertNull(MicInputDevicePolicy.findCommunicationSink(tftSco, listOf(commSpeaker)))
     }
+
+    @Test
+    fun `voice link headset is the picked address, then the name, then the first`() {
+        val connected = listOf("AA:00" to "Phone", "AA:01" to "Buds", "AA:02" to "Helmet")
+        fun picked(address: String, name: String) = MicInputDevicePolicy.pickHeadset(
+            Device(id = 1, type = MicInputDevicePolicy.TYPE_BLUETOOTH_SCO, productName = name, address = address),
+            connected,
+        )
+        assertEquals(2, picked("aa:02", "Buds"))
+        assertEquals(1, picked("", "buds"))
+        assertEquals(0, picked("BB:00", "Other"))
+        assertEquals(0, MicInputDevicePolicy.pickHeadset(null, connected))
+        assertNull(MicInputDevicePolicy.pickHeadset(null, emptyList()))
+    }
+
+    @Test
+    fun `the appended source entry round-trips and older APIs show it as SCO`() {
+        val voice = MicRecorder.SOURCE_BLUETOOTH_VOICE
+        assertEquals(101, MicInputDevicePolicy.sourceListValue(5, 5))
+        assertEquals(5, MicInputDevicePolicy.sourceListIndex(voice, 5, true))
+        assertEquals(4, MicInputDevicePolicy.sourceListIndex(voice, 5, false))
+        for (row in 0..4) {
+            assertEquals(row, MicInputDevicePolicy.sourceListValue(row, 5))
+            assertEquals(row, MicInputDevicePolicy.sourceListIndex(row, 5, true))
+        }
+    }
 }

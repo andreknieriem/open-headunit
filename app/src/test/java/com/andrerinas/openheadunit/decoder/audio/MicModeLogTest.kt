@@ -2,6 +2,11 @@ package com.andrerinas.openheadunit.decoder.audio
 
 import android.Manifest
 import android.app.Application
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothHeadset
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.content.ContextWrapper
 import android.media.AudioDeviceInfo
@@ -78,7 +83,26 @@ class MicModeLogTest {
         assertEquals(1, removed)
     }
 
-    private class Bluetooth(initialized: Boolean) : AutoCloseable {
+    private class Bluetooth(
+        initialized: Boolean,
+        source: Int = MicRecorder.SOURCE_BLUETOOTH_SCO,
+        proxyAtOnce: Boolean = true,
+    ) : AutoCloseable {
+        private val phone = mock<BluetoothDevice> { on { address } doReturn "00:11:22:33:44:55" }
+        val voice = mock<BluetoothHeadset> {
+            on { connectedDevices } doReturn listOf(phone)
+            on { startVoiceRecognition(phone) } doReturn true
+            on { stopVoiceRecognition(phone) } doReturn true
+        }
+        var proxyListener: BluetoothProfile.ServiceListener? = null
+        val adapter = mock<BluetoothAdapter> {
+            on { getProfileProxy(any(), any(), eq(BluetoothProfile.HEADSET)) } doAnswer {
+                proxyListener = it.getArgument(1)
+                if (proxyAtOnce) proxyListener!!.onServiceConnected(BluetoothProfile.HEADSET, voice)
+                true
+            }
+        }
+        private val manager = mock<BluetoothManager>()
         val audio = mock<AudioManager>()
         private val headset = mock<AudioDeviceInfo> { on { type } doReturn AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
         private val minimum = Mockito.mockStatic(AudioRecord::class.java).apply {
@@ -97,9 +121,14 @@ class MicModeLogTest {
             shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO, Manifest.permission.BLUETOOTH_CONNECT)
             val context = object : ContextWrapper(app) {
                 override fun getSystemService(name: String): Any? =
-                    if (name == Context.AUDIO_SERVICE) audio else super.getSystemService(name)
+                    when (name) {
+                        Context.AUDIO_SERVICE -> audio
+                        Context.BLUETOOTH_SERVICE -> manager
+                        else -> super.getSystemService(name)
+                    }
             }
-            com.andrerinas.openheadunit.utils.Settings(context).micInputSource = MicRecorder.SOURCE_BLUETOOTH_SCO
+            whenever(manager.adapter).thenReturn(adapter)
+            com.andrerinas.openheadunit.utils.Settings(context).micInputSource = source
             whenever(audio.availableCommunicationDevices).thenReturn(listOf(headset))
             whenever(audio.setCommunicationDevice(headset)).thenReturn(true)
             whenever(audio.communicationDevice).thenReturn(headset)
@@ -154,5 +183,80 @@ class MicModeLogTest {
         bt.recorder.stop()
         bt.verifyRemovedOnce()
         assertEquals(0, lines.count { "at start" in it })
+    }
+
+    private val voiceChoice = MicRecorder.SOURCE_BLUETOOTH_VOICE
+
+    @Test fun `the voice choice starts voice recognition and never sets a communication device`(): Unit =
+        Bluetooth(initialized = true, source = voiceChoice).use { bt ->
+            repeat(2) { round ->
+                assertEquals(0, bt.recorder.start())
+                bt.recorder.stop()
+                bt.recorder.stop()
+                verify(bt.voice, times(round + 1)).startVoiceRecognition(any())
+                verify(bt.voice, times(round + 1)).stopVoiceRecognition(any())
+                verify(bt.adapter, times(round + 1)).closeProfileProxy(BluetoothProfile.HEADSET, bt.voice)
+            }
+            verify(bt.audio, never()).setCommunicationDevice(any())
+            verify(bt.audio, never()).clearCommunicationDevice()
+            verify(bt.audio, never()).mode = any()
+            assertEquals(listOf("open", "start", "close", "open", "start", "close"),
+                lines.map { it.substringAfter("at ").substringBefore(':') })
+        }
+
+    @Test fun `the mode log opens before voice recognition starts`(): Unit =
+        Bluetooth(initialized = true, source = voiceChoice).use { bt ->
+            assertEquals(0, bt.recorder.start())
+            val order = inOrder(bt.audio, bt.voice)
+            order.verify(bt.audio).addOnModeChangedListener(any(), any())
+            order.verify(bt.voice).startVoiceRecognition(any())
+            bt.recorder.stop()
+        }
+
+    @Test fun `a refused voice link falls back to the communication device without a stop`(): Unit =
+        Bluetooth(initialized = true, source = voiceChoice).use { bt ->
+            whenever(bt.voice.startVoiceRecognition(any())).thenReturn(false)
+            assertEquals(0, bt.recorder.start())
+            verify(bt.audio).setCommunicationDevice(any())
+            verify(bt.adapter).closeProfileProxy(BluetoothProfile.HEADSET, bt.voice)
+            bt.recorder.stop()
+            verify(bt.voice, never()).stopVoiceRecognition(any())
+        }
+
+    @Test fun `a throwing voice link falls back without a stop`(): Unit =
+        Bluetooth(initialized = true, source = voiceChoice).use { bt ->
+            whenever(bt.voice.startVoiceRecognition(any())).thenThrow(SecurityException("denied"))
+            assertEquals(0, bt.recorder.start())
+            verify(bt.audio).setCommunicationDevice(any())
+            verify(bt.adapter).closeProfileProxy(BluetoothProfile.HEADSET, bt.voice)
+            bt.recorder.stop()
+            verify(bt.voice, never()).stopVoiceRecognition(any())
+        }
+
+    @Test fun `a failed AudioRecord releases the voice link once`(): Unit =
+        Bluetooth(initialized = false, source = voiceChoice).use { bt ->
+            assertEquals(MicRecorder.ERROR_RECORDER_FAILED, bt.recorder.start())
+            verify(bt.voice).stopVoiceRecognition(any())
+            verify(bt.adapter).closeProfileProxy(BluetoothProfile.HEADSET, bt.voice)
+            bt.recorder.stop()
+            verify(bt.voice, times(1)).stopVoiceRecognition(any())
+            verify(bt.adapter, times(1)).closeProfileProxy(BluetoothProfile.HEADSET, bt.voice)
+        }
+
+    @Test fun `a proxy that arrives too late is closed and the capture falls back`(): Unit =
+        Bluetooth(initialized = true, source = voiceChoice, proxyAtOnce = false).use { bt ->
+            assertEquals(0, bt.recorder.start())
+            verify(bt.audio).setCommunicationDevice(any())
+            bt.proxyListener!!.onServiceConnected(BluetoothProfile.HEADSET, bt.voice)
+            verify(bt.adapter).closeProfileProxy(BluetoothProfile.HEADSET, bt.voice)
+            verify(bt.voice, never()).startVoiceRecognition(any())
+            bt.recorder.stop()
+        }
+
+    @Test fun `the SCO choice never touches voice recognition`(): Unit = Bluetooth(initialized = true).use { bt ->
+        assertEquals(0, bt.recorder.start())
+        bt.recorder.stop()
+        verify(bt.adapter, never()).getProfileProxy(any(), any(), any())
+        verify(bt.voice, never()).startVoiceRecognition(any())
     }
 }

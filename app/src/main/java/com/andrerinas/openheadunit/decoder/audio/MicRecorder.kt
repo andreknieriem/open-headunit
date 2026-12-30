@@ -97,6 +97,7 @@ class MicRecorder(
     private var scoReceiver: BroadcastReceiver? = null
     private var routingChangedListener: Any? = null
     private var modeLog: MicModeLog? = null
+    private var voiceLink: MicVoiceLink? = null
 
     companion object {
         // One hardware lifecycle FIFO also spans transport replacement: old cleanup precedes reopen.
@@ -107,6 +108,9 @@ class MicRecorder(
 
         // Sentinel value stored in settings to indicate Bluetooth SCO mode
         const val SOURCE_BLUETOOTH_SCO = 100
+
+        /** Bluetooth capture over a voice recognition link (API 31+). Older APIs treat it as SCO. */
+        const val SOURCE_BLUETOOTH_VOICE = 101
 
         /**
          * True while the uplink is the one holding MODE_IN_COMMUNICATION for SCO routing.
@@ -192,11 +196,20 @@ class MicRecorder(
         // Before cleanupSco() clears the device, so the close line reads what the capture had.
         modeLog?.close()
         modeLog = null
+        releaseVoiceLink()
         // Receiver ownership can precede a failed startBluetoothSco/setCommunicationDevice call.
         cleanupSco()
         val claim = claimedForeground
         claimedForeground = null
         cleanup("foreground claim") { claim?.release() }
+    }
+
+    private fun releaseVoiceLink() {
+        val link = voiceLink
+        voiceLink = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            cleanup("voice recognition link") { link?.release() }
+        }
     }
 
     private inline fun cleanup(name: String, release: () -> Unit) {
@@ -292,6 +305,8 @@ class MicRecorder(
             2 -> MediaRecorder.AudioSource.VOICE_RECOGNITION
             3 -> MediaRecorder.AudioSource.VOICE_COMMUNICATION
             4, SOURCE_BLUETOOTH_SCO -> SOURCE_BLUETOOTH_SCO
+            SOURCE_BLUETOOTH_VOICE ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) SOURCE_BLUETOOTH_VOICE else SOURCE_BLUETOOTH_SCO
             else -> MediaRecorder.AudioSource.DEFAULT
         }
     }
@@ -331,8 +346,8 @@ class MicRecorder(
             return startWithPreferredDevice(configuredSource)
         }
 
-        return if (configuredSource == SOURCE_BLUETOOTH_SCO) {
-            startScoAndRecord(preferredInput = null)
+        return if (isBluetoothSource(configuredSource)) {
+            startBluetooth(configuredSource)
         } else {
             startRecording(configuredSource, preferredInput = null)
         }
@@ -346,20 +361,20 @@ class MicRecorder(
         val mapped = rawInputs.map { it.toPolicyDevice() }
         return when (val res = MicInputDevicePolicy.resolve(settings.micPreferredDevice, mapped)) {
             MicInputDevicePolicy.Resolution.SystemDefault -> {
-                if (configuredSource == SOURCE_BLUETOOTH_SCO) startScoAndRecord(preferredInput = null)
+                if (isBluetoothSource(configuredSource)) startBluetooth(configuredSource)
                 else startRecording(configuredSource, preferredInput = null)
             }
             is MicInputDevicePolicy.Resolution.FallbackToDefault -> {
                 val label = res.missing.productName.ifEmpty { "type ${res.missing.type}" }
                 AppLog.i("MicRecorder: preferred mic '$label' is not connected; falling back to system default microphone")
-                val fallbackSource = if (configuredSource == SOURCE_BLUETOOTH_SCO) MediaRecorder.AudioSource.DEFAULT else configuredSource
+                val fallbackSource = if (isBluetoothSource(configuredSource)) MediaRecorder.AudioSource.DEFAULT else configuredSource
                 startRecording(fallbackSource, preferredInput = null)
             }
             is MicInputDevicePolicy.Resolution.Selected -> {
                 val targetInfo = rawInputs.firstOrNull { it.id == res.device.id }
                 AppLog.i("MicRecorder: using preferred mic '${res.device.productName}' (type=${res.device.type}, id=${res.device.id})")
-                if (MicInputDevicePolicy.needsBluetoothRouting(res.device.type) || configuredSource == SOURCE_BLUETOOTH_SCO) {
-                    startScoAndRecord(preferredInput = targetInfo, preferredPolicyDevice = res.device)
+                if (MicInputDevicePolicy.needsBluetoothRouting(res.device.type) || isBluetoothSource(configuredSource)) {
+                    startBluetooth(configuredSource, preferredInput = targetInfo, preferredPolicyDevice = res.device)
                 } else {
                     startRecording(configuredSource, preferredInput = targetInfo)
                 }
@@ -379,6 +394,66 @@ class MicRecorder(
             address = addr,
         )
     }
+
+    private fun isBluetoothSource(source: Int) =
+        source == SOURCE_BLUETOOTH_SCO || source == SOURCE_BLUETOOTH_VOICE
+
+    /** A picked device that is not Bluetooth keeps the SCO choice's behaviour under either choice. */
+    private fun startBluetooth(
+        source: Int,
+        preferredInput: Any? = null,
+        preferredPolicyDevice: MicInputDevicePolicy.Device? = null,
+    ): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && source == SOURCE_BLUETOOTH_VOICE &&
+        (preferredPolicyDevice == null || MicInputDevicePolicy.needsBluetoothRouting(preferredPolicyDevice.type))
+    ) {
+        startVoiceLinkAndRecord(preferredInput, preferredPolicyDevice)
+    } else {
+        startScoAndRecord(preferredInput, preferredPolicyDevice)
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.S)
+    private fun startVoiceLinkAndRecord(
+        preferredInput: Any?,
+        preferredPolicyDevice: MicInputDevicePolicy.Device?,
+    ): Int {
+        if (voiceLink != null) return 0 // Already linked; a second one would never be stopped.
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val link = MicVoiceLink(context)
+        var log: MicModeLog? = null
+        var failure = link.open(preferredPolicyDevice)
+        if (failure == null) {
+            modeLog?.close()
+            log = runCatching { MicModeWatch.open(audioManager) }.getOrNull()
+            modeLog = log
+            failure = link.start()
+        }
+        if (failure != null) {
+            log?.close()
+            link.release()
+            AppLog.i("MicRecorder: voice recognition link: fallback to SCO routing, $failure")
+            return startScoAndRecord(preferredInput, preferredPolicyDevice)
+        }
+        voiceLink = link
+        // No wait for the link: capture has to be open while the request is still fresh.
+        val result = startRecording(
+            MediaRecorder.AudioSource.VOICE_COMMUNICATION,
+            preferredInput = preferredInput ?: bluetoothInput(audioManager),
+        )
+        if (result == 0) {
+            log?.started()
+        } else {
+            log?.close()
+            releaseVoiceLink()
+        }
+        return result
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.S)
+    private fun bluetoothInput(audioManager: AudioManager): AudioDeviceInfo? = runCatching {
+        audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull {
+            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+        }
+    }.getOrNull()
 
     private fun startScoAndRecord(
         preferredInput: Any? = null,
@@ -422,11 +497,7 @@ class MicRecorder(
                 if (!success) {
                     bluetoothScoStarted = false
                 }
-                val inputTarget = preferredInput ?: runCatching {
-                    audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull {
-                        it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
-                    }
-                }.getOrNull()
+                val inputTarget = preferredInput ?: bluetoothInput(audioManager)
                 val result = startRecording(MediaRecorder.AudioSource.VOICE_COMMUNICATION, preferredInput = inputTarget)
                 // Not every caller stops after a failed start, so a failure closes the log here.
                 if (result == 0) log?.started() else log?.close()
@@ -624,6 +695,7 @@ class MicRecorder(
             MediaRecorder.AudioSource.REMOTE_SUBMIX -> "REMOTE_SUBMIX"
             MediaRecorder.AudioSource.UNPROCESSED -> "UNPROCESSED"
             SOURCE_BLUETOOTH_SCO -> "BLUETOOTH_SCO"
+            SOURCE_BLUETOOTH_VOICE -> "BLUETOOTH_VOICE"
             else -> "UNKNOWN ($source)"
         }
     }

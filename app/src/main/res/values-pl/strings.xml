@@ -476,6 +476,7 @@
         <item>Komunikacja głosowa</item>
         <item>Zestaw słuchawki Bluetooth (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Zestaw słuchawkowy Bluetooth (łącze asystenta głosowego)</string>
 
     <!-- Info Settings -->
     <string name="category_info">Informacje</string>

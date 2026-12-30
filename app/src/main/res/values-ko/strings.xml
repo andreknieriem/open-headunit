@@ -533,6 +533,7 @@
         <item>음성 통화(에코 및 노이즈 제거)</item>
         <item>블루투스 헤드셋(SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">블루투스 헤드셋(음성 어시스턴트 연결)</string>
     <string name="mic_echo_canceler">에코 제거(AEC)</string>
     <string name="mic_echo_canceler_description">마이크 입력의 에코 제거를 시도합니다. 소리가 들리지 않거나 왜곡되면 사용 중지하세요.</string>
     <string name="mic_echo_canceler_summary">마이크의 에코를 제거합니다. 소리가 없거나 왜곡되면 사용 중지하세요.</string>

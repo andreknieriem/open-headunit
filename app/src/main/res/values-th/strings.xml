@@ -945,6 +945,7 @@
         <item>การสื่อสารด้วยเสียง (ตัดเสียงสะท้อน + เสียงรบกวน)</item>
         <item>ชุดหูฟังบลูทูธ (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">ชุดหูฟังบลูทูธ (การเชื่อมต่อของผู้ช่วยเสียง)</string>
     <string name="mic_echo_canceler">การตัดเสียงสะท้อน (AEC)</string>
     <string name="mic_echo_canceler_description">พยายามตัดเสียงสะท้อนออกจากไมโครโฟน ปิดหากไม่มีเสียงหรือเสียงเพี้ยน</string>
     <string name="mic_echo_canceler_summary">ลดเสียงสะท้อนจากไมโครโฟน ปิดเมื่อเงียบหรือเสียงเพี้ยน</string>

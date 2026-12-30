@@ -475,6 +475,7 @@
         <item>语音通讯</item>
         <item>蓝牙耳机 (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">蓝牙耳机 (语音助手连接)</string>
 
     <!-- Info Settings -->
     <string name="category_info">信息</string>

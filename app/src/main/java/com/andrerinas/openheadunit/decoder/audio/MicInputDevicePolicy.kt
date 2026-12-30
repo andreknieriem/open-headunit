@@ -164,6 +164,32 @@ object MicInputDevicePolicy {
         return candidates.firstOrNull { it.type == selectedInput.type } ?: candidates.first()
     }
 
+    /**
+     * Which connected headset gets the voice link: [preferred] by address, else by name, else the
+     * first. [connected] holds address to name pairs. Null when none is connected.
+     */
+    fun pickHeadset(preferred: Device?, connected: List<Pair<String, String>>): Int? {
+        if (connected.isEmpty()) return null
+        fun find(wanted: String?, value: (Pair<String, String>) -> String): Int? =
+            if (wanted.isNullOrEmpty()) null
+            else connected.indexOfFirst { value(it).equals(wanted, ignoreCase = true) }.takeIf { it >= 0 }
+        return find(preferred?.address) { it.first } ?: find(preferred?.productName) { it.second } ?: 0
+    }
+
+    /**
+     * Row of the source list for a stored value. The voice link entry follows the [baseCount]
+     * translated ones; where it is not offered, its value shows as the SCO row.
+     */
+    fun sourceListIndex(stored: Int, baseCount: Int, voiceLinkOffered: Boolean): Int = when {
+        stored != MicRecorder.SOURCE_BLUETOOTH_VOICE -> stored
+        voiceLinkOffered -> baseCount
+        else -> baseCount - 1
+    }
+
+    /** Stored value for a picked row: the row itself, except the appended voice link entry. */
+    fun sourceListValue(index: Int, baseCount: Int): Int =
+        if (index == baseCount) MicRecorder.SOURCE_BLUETOOTH_VOICE else index
+
     /** Deduplicates and sorts selectable input devices cleanly for the settings picker. */
     fun pickerDevices(availableInputs: List<Device>): List<Device> =
         availableInputs

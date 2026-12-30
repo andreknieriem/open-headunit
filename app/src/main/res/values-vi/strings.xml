@@ -506,6 +506,7 @@
         <item>Giao tiếp thoại (Khử vang + nhiễu)</item>
         <item>Tai nghe Bluetooth (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Tai nghe Bluetooth (kết nối của trợ lý ảo)</string>
     <string name="mic_echo_canceler">Khử tiếng vang (AEC)</string>
     <string name="mic_echo_canceler_description">Cố gắng loại bỏ tiếng vang ở micro. Tắt nếu bị im lặng hoặc méo tiếng.</string>
     <string name="mic_echo_canceler_summary">Loại bỏ tiếng vọng khỏi micrô. Hãy tắt nếu bị im lặng hoặc méo tiếng.</string>

@@ -506,6 +506,7 @@
         <item>Comunicação de voz (cancelamento de eco e ruído)</item>
         <item>Fone Bluetooth (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Fone Bluetooth (conexão do assistente de voz)</string>
 
     <!-- Info Settings -->
     <string name="category_info">Informações</string>

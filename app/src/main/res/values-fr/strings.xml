@@ -756,6 +756,7 @@
         <item>Communication vocale (Écho + bruit annulés)</item>
         <item>Casque Bluetooth (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Casque Bluetooth (liaison de l\'assistant vocal)</string>
     <string name="mic_echo_canceler">Annulation d\'écho (AEC)</string>
     <string name="mic_echo_canceler_description">Tente de supprimer l\'écho du microphone. Désactivez cette option en cas de silence ou de distorsion.</string>
     <string name="mic_echo_canceler_summary">Supprime l\'écho du micro. Désactivez-le en cas de silence ou de distorsion.</string>

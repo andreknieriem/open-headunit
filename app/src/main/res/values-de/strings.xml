@@ -557,6 +557,7 @@
         <item>Sprachkommunikation (Echo- und Rauschunterdrückung)</item>
         <item>Bluetooth-Headset (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Bluetooth-Headset (Verbindung des Sprachassistenten)</string>
     <string name="mic_echo_canceler">Echounterdrückung (AEC)</string>
     <string name="mic_echo_canceler_description">Versucht, Echo aus dem Mikrofon zu entfernen. Deaktivieren bei Stille oder Verzerrung.</string>
     <string name="mic_echo_canceler_summary">Echo aus dem Mikrofonsignal entfernen. Bei Stille oder Verzerrung ausschalten.</string>

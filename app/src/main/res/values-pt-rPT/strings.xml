@@ -946,6 +946,7 @@
         <item>Comunicação de voz (Cancelamento de eco + ruído)</item>
         <item>Auscultadores Bluetooth (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Auscultadores Bluetooth (ligação do assistente de voz)</string>
     <string name="mic_echo_canceler">Cancelamento de eco (AEC)</string>
     <string name="mic_echo_canceler_description">Tenta remover o eco do microfone. Desative se notar silêncio ou distorção.</string>
     <string name="mic_echo_canceler_summary">Remove o eco do microfone. Desative se houver silêncio ou distorção.</string>

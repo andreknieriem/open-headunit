@@ -1087,6 +1087,7 @@
         <item>Voice Communication (Echo + noise cancelled)</item>
         <item>Bluetooth Headset (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Bluetooth headset (voice assistant link)</string>
     <string name="mic_echo_canceler">Echo cancellation (AEC)</string>
     <string name="mic_echo_canceler_description">Attempts to remove echo from the microphone. Disable if you experience silence or distortion.</string>
     <string name="mic_echo_canceler_summary">Remove echo from the microphone. Turn off for silence or distortion.</string>

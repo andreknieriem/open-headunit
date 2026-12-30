@@ -505,7 +505,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             val tag = if (callEnd) " call-end=true" else ""
             val raw = SystemProperties.get(MediaKeyReclaimPolicy.APP_ID_PROPERTY)
             val before = MediaKeyReclaimPolicy.appIdLabel(raw)
-            val skip = if (!isForeground) MediaKeyReclaimPolicy.Skip.NOT_IN_FRONT else null
+            val skip = when {
+                !isForeground -> MediaKeyReclaimPolicy.Skip.NOT_IN_FRONT
+                MediaKeyReclaimPolicy.leavesDriverSource(projectionFront?.keysMet == true, raw) ->
+                    MediaKeyReclaimPolicy.Skip.DRIVER_SOURCE
+                else -> null
+            }
             val outcome = if (skip == null) commManager.requestMediaKeyReclaim(raw, callEnd) else MediaKeyReclaimPolicy.Outcome(0, skip)
             if (MediaKeyReclaimPolicy.mayRequestAppId(outcome.skip)) App.provide(this@AapProjectionActivity).carKeysManager.reclaimRan()
             outcome.skip?.let {

@@ -16,7 +16,8 @@ object MediaKeyReclaimPolicy {
 
     enum class Skip(val label: String) {
         NO_TRANSPORT("no-transport"), NOT_IN_FRONT("not-in-front"), BELOW_API_26("below-api-26"),
-        SINK_OFF("sink-off"), SELF_MODE("self-mode"), NO_OUTPUT("no-output")
+        SINK_OFF("sink-off"), SELF_MODE("self-mode"), NO_OUTPUT("no-output"),
+        DRIVER_SOURCE("driver-source")
     }
 
     /** The count of outputs asked and the reason none was, from the audio path to the activity. */
@@ -43,6 +44,13 @@ object MediaKeyReclaimPolicy {
     /** Open an output only where the firmware names an app id that is not ours, or a call just ended. */
     fun mayOpenOutput(rawAppId: String?, callEnd: Boolean = false): Boolean =
         !rawAppId.isNullOrEmpty() && (callEnd || rawAppId != THIRD_PARTY_APP_ID)
+
+    /** Ids with no other player behind them: no source, the phone channel and ours. */
+    private val NO_PLAYER_IDS = setOf("0", "2", THIRD_PARTY_APP_ID)
+
+    /** The keys were ours in this visit and a player has the id now: the driver picked it. */
+    fun leavesDriverSource(keysMet: Boolean, rawAppId: String?): Boolean =
+        keysMet && !rawAppId.isNullOrEmpty() && rawAppId !in NO_PLAYER_IDS
 
     /** The platform returns "" for an absent or denied property. */
     fun appIdLabel(raw: String?): String = if (raw.isNullOrEmpty()) UNREADABLE else raw

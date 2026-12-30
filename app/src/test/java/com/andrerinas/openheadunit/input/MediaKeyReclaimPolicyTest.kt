@@ -92,6 +92,17 @@ class MediaKeyReclaimPolicyTest {
         assertFalse(MediaKeyReclaimPolicy.mayRequestAppId(Skip.SELF_MODE))
     }
 
+    @Test fun `leaves a player picked after the keys were ours in this visit`() {
+        for (id in listOf("1", "3", "8")) {
+            assertTrue(id, MediaKeyReclaimPolicy.leavesDriverSource(keysMet = true, rawAppId = id))
+            assertFalse(id, MediaKeyReclaimPolicy.leavesDriverSource(keysMet = false, rawAppId = id))
+        }
+        for (id in listOf("0", "2", "10", "", null)) {
+            assertFalse("$id", MediaKeyReclaimPolicy.leavesDriverSource(keysMet = true, rawAppId = id))
+        }
+        assertFalse(MediaKeyReclaimPolicy.mayRequestAppId(Skip.DRIVER_SOURCE))
+    }
+
     @Test fun `labels a missing app id as unreadable`() {
         assertEquals("unreadable", MediaKeyReclaimPolicy.appIdLabel(null))
         assertEquals("unreadable", MediaKeyReclaimPolicy.appIdLabel(""))

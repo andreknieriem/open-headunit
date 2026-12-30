@@ -12,6 +12,7 @@ import android.content.ContextWrapper
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.AudioRecord
+import com.andrerinas.openheadunit.connection.carplaybox.MicRecorderBoxMic
 import com.andrerinas.openheadunit.phonecall.CallRaisePolicy
 import com.andrerinas.openheadunit.phonecall.HandsFreeHoldPolicy
 import com.andrerinas.openheadunit.utils.AppLog
@@ -26,7 +27,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAudioRecord
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 
 /** The audio mode lines of a Bluetooth capture, alone and through the API 31+ branch of the recorder. */
 @RunWith(RobolectricTestRunner::class)
@@ -394,5 +398,75 @@ class MicModeLogTest {
             verify(bt.audio).startBluetoothSco()
             bt.recorder.stop()
             verify(bt.audio, never()).mode = screening
+        }
+
+    // The box posts to the real worker thread, where the construction mock does not reach.
+    private fun boxReads(result: Int) = ShadowAudioRecord.setSourceProvider {
+        object : ShadowAudioRecord.AudioRecordSource {
+            override fun readInByteArray(data: ByteArray, offset: Int, size: Int, blocking: Boolean): Int {
+                if (result == 0) Thread.sleep(5)
+                return result
+            }
+        }
+    }
+
+    private fun drainMicWorker() {
+        val done = CountDownLatch(1)
+        MicRecorder.postLifecycle { done.countDown() }
+        assertEquals(true, done.await(3, TimeUnit.SECONDS))
+    }
+
+    @Test fun `a read error in a box capture returns the mode to normal`(): Unit =
+        Bluetooth(initialized = true, source = callChoice).use { bt ->
+            boxReads(-6)
+            val box = MicRecorderBoxMic(bt.recorder)
+            box.start { _, _ -> }
+            verify(bt.audio, timeout(3000)).mode = normal
+            drainMicWorker()
+            verify(bt.audio).clearCommunicationDevice()
+            assertEquals(false, MicRecorder.holdsAudioMode(screening))
+            box.stop()
+            drainMicWorker()
+            verify(bt.audio, times(1)).mode = normal
+        }
+
+    @Test fun `a box start that fails at once gives back the device and the claim`(): Unit =
+        Bluetooth(initialized = true, source = callChoice).use { bt ->
+            val claim = MicRecorder.foregroundClaim!!
+            // The microphone is switched off mid-start, so the recorder refuses after it has routed.
+            whenever(bt.audio.setCommunicationDevice(any())).thenAnswer {
+                com.andrerinas.openheadunit.utils.Settings(RuntimeEnvironment.getApplication())
+                    .useHeadUnitMicrophone = false
+                true
+            }
+            MicRecorderBoxMic(bt.recorder).start { _, _ -> }
+            drainMicWorker()
+            verify(bt.audio).clearCommunicationDevice()
+            verify(claim).release()
+            verify(bt.audio, times(1)).mode = normal
+        }
+
+    @Test fun `a late box failure does not stop the newer capture`(): Unit =
+        Bluetooth(initialized = true, source = callChoice).use { bt ->
+            boxReads(0)
+            val box = MicRecorderBoxMic(bt.recorder)
+            val hold = CountDownLatch(1)
+            var first: MicRecorder.Listener? = null
+            // The replacement is asked for while the first start is still queued.
+            MicRecorder.postLifecycle { hold.await(3, TimeUnit.SECONDS) }
+            box.start { _, _ -> }
+            MicRecorder.postLifecycle { first = bt.recorder.listener }
+            box.stop()
+            box.start { _, _ -> }
+            hold.countDown()
+            drainMicWorker()
+            first!!.onMicCaptureFailed(-6)
+            drainMicWorker()
+            verify(bt.audio, times(1)).mode = normal // From the box stop alone.
+            assertEquals(true, MicRecorder.holdsAudioMode(screening))
+            bt.recorder.listener!!.onMicCaptureFailed(-6)
+            drainMicWorker()
+            verify(bt.audio, times(2)).mode = normal
+            assertEquals(false, MicRecorder.holdsAudioMode(screening))
         }
 }

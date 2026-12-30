@@ -218,11 +218,21 @@ class AudioDecoderBoxSink(
 class MicRecorderBoxMic(private val micRecorder: MicRecorder) : BoxMic {
 
     override fun start(onData: (ByteArray, Int) -> Unit) {
-        micRecorder.listener = object : MicRecorder.Listener {
+        val listener = object : MicRecorder.Listener {
             override fun onMicDataAvailable(mic_buf: ByteArray, mic_audio_len: Int, peak: Int) =
                 onData(mic_buf, mic_audio_len)
+
+            // A dead capture holds the audio mode until stop(); a late one must not stop its replacement.
+            override fun onMicCaptureFailed(error: Int) {
+                MicRecorder.postLifecycle { if (micRecorder.listener === this) micRecorder.stop() }
+            }
         }
-        MicRecorder.postLifecycle { micRecorder.start() }
+        // Set on the worker, so a start still queued cannot take this listener.
+        MicRecorder.postLifecycle {
+            micRecorder.listener = listener
+            // A refused start can leave the route and the foreground claim held.
+            if (micRecorder.start() != 0) micRecorder.stop()
+        }
     }
 
     override fun stop() {

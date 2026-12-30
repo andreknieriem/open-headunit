@@ -1988,7 +1988,9 @@ class AapService : Service() {
         // than left to the loop's own 15 s poll. A wireless session also marks the P2P group as
         // one that works, which is what keeps it up when the phone leaves later.
         (wifiLauncherManager.active as? WifiLauncherNative)?.onSessionEstablished()
-        if (UsbSessionQuiescePolicy.shouldAcquireWifiLock(commManager.isWirelessSession)) {
+        if (UsbSessionQuiescePolicy.shouldAcquireWifiLock(commManager.isWirelessSession, Build.VERSION.SDK_INT) {
+                HotspotManager.isApUp(this)
+            }) {
             acquireWifiLock()
         }
         // After the quiesce, which may have just stopped the P2P group: shouldStartForSession()

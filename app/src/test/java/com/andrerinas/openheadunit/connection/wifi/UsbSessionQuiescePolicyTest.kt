@@ -42,8 +42,15 @@ class UsbSessionQuiescePolicyTest {
 
     @Test
     fun `the wifi lock is for wireless sessions only`() {
-        assertTrue(UsbSessionQuiescePolicy.shouldAcquireWifiLock(sessionIsWireless = true))
-        assertFalse(UsbSessionQuiescePolicy.shouldAcquireWifiLock(sessionIsWireless = false))
+        assertTrue(UsbSessionQuiescePolicy.shouldAcquireWifiLock(sessionIsWireless = true, sdkInt = 17) { false })
+        assertFalse(UsbSessionQuiescePolicy.shouldAcquireWifiLock(sessionIsWireless = false, sdkInt = 17) { false })
+    }
+
+    /** From API 18 the platform ignores lock changes while it hosts an access point. */
+    @Test
+    fun `no wifi lock over our own hotspot up to Android 4_2`() {
+        assertFalse(UsbSessionQuiescePolicy.shouldAcquireWifiLock(sessionIsWireless = true, sdkInt = 17) { true })
+        assertTrue(UsbSessionQuiescePolicy.shouldAcquireWifiLock(sessionIsWireless = true, sdkInt = 18) { true })
     }
 
     @Test

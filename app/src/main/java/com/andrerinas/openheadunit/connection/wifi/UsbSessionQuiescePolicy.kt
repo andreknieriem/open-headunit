@@ -45,9 +45,11 @@ object UsbSessionQuiescePolicy {
 
     /**
      * A HIGH_PERF WiFi lock keeps the radio out of power save for a link that is not carrying
-     * this session's bytes.
+     * this session's bytes. Up to Android 4.2 (API 17) taking any lock re-applies the saved WiFi
+     * state, and on an HP Slate 7 Plus our hotspot went down with it, so a hosted one goes without.
      */
-    fun shouldAcquireWifiLock(sessionIsWireless: Boolean): Boolean = sessionIsWireless
+    fun shouldAcquireWifiLock(sessionIsWireless: Boolean, sdkInt: Int, hotspotIsUp: () -> Boolean): Boolean =
+        sessionIsWireless && (sdkInt > 17 || !hotspotIsUp())
 
     /**
      * Whether to refuse a request to arm the wireless stack.

@@ -31,6 +31,12 @@ object MediaKeyReclaimPolicy {
         else -> null
     }
 
+    /** The FYT property that names the app that has the steering media keys. */
+    const val APP_ID_PROPERTY = "sys.app_id"
+
+    /** An app id request goes out only past the sink and Self Mode checks. */
+    fun mayRequestAppId(skip: Skip?): Boolean = skip == null || skip == Skip.NO_OUTPUT
+
     /** The FYT app id for a third-party app in front. */
     private const val THIRD_PARTY_APP_ID = "10"
 

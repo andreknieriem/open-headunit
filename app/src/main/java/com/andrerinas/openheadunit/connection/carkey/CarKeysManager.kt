@@ -3,14 +3,16 @@ package com.andrerinas.openheadunit.connection.carkey
 import android.content.Context
 import com.andrerinas.openheadunit.utils.AppLog
 
-open class CarKeysManager {
+open class CarKeysManager(
+    private val all: Array<CarKeyReceiver> = CarKeyReceiver.newDefaultReceivers(),
+) {
 
-    private val all: Array<CarKeyReceiver> = CarKeyReceiver.newDefaultReceivers()
     private val registered: MutableSet<CarKeyReceiver> = mutableSetOf()
 
     @Volatile private var isSessionActive = false
     @Volatile private var isCarPlayKind = false
     @Volatile private var isLearningActive = false
+    private var projectionFront: ProjectionFront? = null
 
     val isLearning: Boolean get() = isLearningActive
 
@@ -34,8 +36,7 @@ open class CarKeysManager {
                     continue
 
                 if (!registered.contains(r)) {
-                    r.register(context)
-                    registered.add(r)
+                    register(r, context)
                 }
             }
             AppLog.d("CarKeysManager: ${registered.size} idle CarKeyReceivers registered")
@@ -89,6 +90,23 @@ open class CarKeysManager {
         onLearnStateChanged?.invoke()
     }
 
+    /** The projection in front, or null. A receiver that registers later gets it too. */
+    fun setProjectionFront(front: ProjectionFront?) {
+        projectionFront = front
+        registered.forEach { it.onProjectionFront(front) }
+    }
+
+    /** Not kept for a later receiver: a replay could take a source the driver chose since. */
+    fun reclaimRan() {
+        registered.forEach { it.onReclaimRan() }
+    }
+
+    private fun register(receiver: CarKeyReceiver, context: Context) {
+        receiver.register(context)
+        registered.add(receiver)
+        projectionFront?.let { receiver.onProjectionFront(it) }
+    }
+
     private fun registerSessionReceivers(context: Context) {
         try {
             for (r in all) {
@@ -97,8 +115,7 @@ open class CarKeysManager {
                     continue
 
                 if (!registered.contains(r)) {
-                    r.register(context)
-                    registered.add(r)
+                    register(r, context)
                     AppLog.i("CarKeysManager: Registered session-scoped receiver ${r.javaClass.simpleName}")
                 }
             }

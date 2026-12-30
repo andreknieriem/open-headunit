@@ -82,6 +82,16 @@ class MediaKeyReclaimPolicyTest {
         assertFalse(MediaKeyReclaimPolicy.mayOpenOutput(null, callEnd = true))
     }
 
+    @Test fun `allows an app id request only past the sink and Self Mode checks`() {
+        assertTrue(MediaKeyReclaimPolicy.mayRequestAppId(null))
+        assertTrue(MediaKeyReclaimPolicy.mayRequestAppId(Skip.NO_OUTPUT))
+        assertFalse(MediaKeyReclaimPolicy.mayRequestAppId(Skip.NO_TRANSPORT))
+        assertFalse(MediaKeyReclaimPolicy.mayRequestAppId(Skip.NOT_IN_FRONT))
+        assertFalse(MediaKeyReclaimPolicy.mayRequestAppId(Skip.BELOW_API_26))
+        assertFalse(MediaKeyReclaimPolicy.mayRequestAppId(Skip.SINK_OFF))
+        assertFalse(MediaKeyReclaimPolicy.mayRequestAppId(Skip.SELF_MODE))
+    }
+
     @Test fun `labels a missing app id as unreadable`() {
         assertEquals("unreadable", MediaKeyReclaimPolicy.appIdLabel(null))
         assertEquals("unreadable", MediaKeyReclaimPolicy.appIdLabel(""))

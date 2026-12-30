@@ -1790,9 +1790,10 @@
     <string name="carplay_native_unavailable_api">Needs Android 5.0 or later</string>
     <string name="carplay_native_unavailable_floor">Needs Android 4.2 or later</string>
     <string name="carplay_wireless_link">Wireless CarPlay network</string>
-    <string name="carplay_wireless_link_help">WiFi Direct: the head unit makes its own network for the iPhone. This is the default.\n\nNamed network: the iPhone joins a WiFi network this head unit is already on, either the head unit\'s own hotspot or a shared router. Use it when WiFi Direct does not work on this head unit. The network must have a password. The iPhone\'s own Personal Hotspot does not work.</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: the head unit makes its own network for the iPhone. This is the default.\n\nNamed network: the iPhone joins a WPA2 WiFi network this head unit is already on (hotspot or router).\n\nExisting WiFi: rides the shared WiFi LAN this head unit is joined to (including open networks with a blank password), skipping WiFi Direct. The iPhone\'s own Personal Hotspot does not work.</string>
     <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
     <string name="carplay_wireless_link_named">Named network</string>
+    <string name="carplay_wireless_link_existing_wifi">Existing WiFi</string>
     <string name="carplay_network_ssid">Network name</string>
     <string name="carplay_network_ssid_message">The name of the hotspot or WiFi network the head unit is on. Leave it empty to use the network the head unit has joined.</string>
     <string name="carplay_network_password">Network password</string>
@@ -1805,6 +1806,7 @@
     <string name="carplay_native_checking">Checking this unit...</string>
     <string name="carplay_native_signer_chip">Signer: MFi chip</string>
     <string name="carplay_native_signer_file">Signer: imported file</string>
+    <string name="carplay_native_signer_local">Signer: local (offline fallback)</string>
     <string name="carplay_native_signer_link">Signer: LIVI Link</string>
     <string name="carplay_native_signer_none">Signer: none</string>
     <string name="carplay_native_chip_candidate">MFi path found (%1$s), chip unknown</string>

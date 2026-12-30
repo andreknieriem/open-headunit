@@ -1639,8 +1639,9 @@ class OnboardingActivity : BaseActivity() {
             if (hasIdentity) R.string.onb_carplay_identity_loaded else R.string.onb_carplay_identity_missing
         )
         if (nativeSwitch != null) {
+            val canUseLocal = com.andrerinas.openheadunit.connection.carplaynative.CarPlayLocalIdentity.available(this, Build.VERSION.SDK_INT)
             isBinding = true
-            nativeSwitch.isEnabled = hasIdentity || settings.carPlayNativeEnabled
+            nativeSwitch.isEnabled = hasIdentity || canUseLocal || settings.carPlayNativeEnabled
             nativeSwitch.isChecked = settings.carPlayNativeEnabled
             isBinding = false
         }

@@ -17,6 +17,7 @@ import com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityFile
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeInfo
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeManager
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeProduct
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeSession.Phase
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySigner
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayStatusTracker
@@ -205,7 +206,7 @@ class CarPlayWirelessManager(
             if (!isLive && !aaSessionLive()) nudgeReconnect()
             return true
         }
-        val signer = CarPlayIdentityFile.signer(appContext, base64)
+        val signer = CarPlayNativeWiring.resolveSigner(appContext, base64)
         if (signer == null) {
             AppLog.i("CarPlayWireless: not started (no MFi identity configured)")
             running.set(false)
@@ -253,7 +254,7 @@ class CarPlayWirelessManager(
             )
             airPlayPort = airPlay.start()
             server = airPlay
-            AppLog.i("CarPlayWireless: AirPlay listening on port $airPlayPort (wifi=${wifi.ipv4.hostAddress}, ssid='${wifi.ssid}', wpa=${wifi.passphrase != null}, ch=${wifi.channel}, id=$macText, realBtMac=$hasRealBtMac)")
+            AppLog.i("CarPlayWireless: AirPlay listening on port $airPlayPort (link=${config.link}, wifi=${wifi.ipv4.hostAddress}, ssid='${wifi.ssid}', wpa=${wifi.passphrase != null}, ch=${wifi.channel}, id=$macText, realBtMac=$hasRealBtMac)")
 
             acquireMulticastLock()
             val responder = CarPlayMdnsResponder(
@@ -674,7 +675,14 @@ class CarPlayWirelessManager(
         val info = runCatching { wifiManager?.connectionInfo }.getOrNull()
         val stationSsid = CarPlayWirelessLinkPolicy.stationSsid(info?.ssid)
         val stationIpv4 = info?.let { CarPlayWirelessLinkPolicy.ipv4Text(it.ipAddress) }
-        return CarPlayWirelessLinkPolicy.pick(config.ssid, config.password, stationSsid, stationIpv4, interfaces)
+        return CarPlayWirelessLinkPolicy.pick(
+            config.ssid,
+            config.password,
+            stationSsid,
+            stationIpv4,
+            interfaces,
+            allowOpen = config.link == CarPlayWirelessLink.EXISTING_WIFI,
+        )
     }
 
     /** Only the IPv4 address goes out: the iPhone dials it on a shared network, where a scope-less link-local IPv6 is ambiguous. */
@@ -685,8 +693,8 @@ class CarPlayWirelessManager(
             val info = runCatching { (appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)?.connectionInfo }.getOrNull()
             channelOf(Build.VERSION.SDK_INT) { info?.frequency }
         } else 0
-        AppLog.i("CarPlayWireless: named network '${pick.ssid}' on ${pick.interfaceName} (${pick.ipv4}, ch=$channel)")
-        return WifiNetworkInfo(ipv4, listOf(pick.ipv4), pick.ssid, pick.passphrase, channel)
+        AppLog.i("CarPlayWireless: named network '${pick.ssid}' on ${pick.interfaceName} (${pick.ipv4}, ch=$channel, open=${pick.passphrase.isEmpty()})")
+        return WifiNetworkInfo(ipv4, listOf(pick.ipv4), pick.ssid, pick.passphrase.ifEmpty { null }, channel)
     }
 
     private fun resolveWifiNetwork(): WifiNetworkInfo? {

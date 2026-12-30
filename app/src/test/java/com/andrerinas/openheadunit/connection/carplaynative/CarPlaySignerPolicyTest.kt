@@ -6,17 +6,18 @@ import org.junit.Test
 
 class CarPlaySignerPolicyTest {
 
-    private fun choose(chip: Boolean, link: Boolean, file: Boolean) =
-        CarPlaySignerPolicy.choose(chipConfirmed = chip, linkReachable = link, identityFileValid = file)
+    private fun choose(chip: Boolean, link: Boolean, file: Boolean, local: Boolean = false) =
+        CarPlaySignerPolicy.choose(chipConfirmed = chip, linkReachable = link, identityFileValid = file, localIdentityAvailable = local)
 
     @Test
-    fun `chip wins then link then file then none`() {
-        assertEquals(Choice.CHIP, choose(chip = true, link = true, file = true))
-        assertEquals(Choice.CHIP, choose(chip = true, link = false, file = false))
-        assertEquals(Choice.LINK, choose(chip = false, link = true, file = true))
-        assertEquals(Choice.LINK, choose(chip = false, link = true, file = false))
-        assertEquals(Choice.FILE, choose(chip = false, link = false, file = true))
-        assertEquals(Choice.NONE, choose(chip = false, link = false, file = false))
+    fun `chip wins then link then file then local then none`() {
+        assertEquals(Choice.CHIP, choose(chip = true, link = true, file = true, local = true))
+        assertEquals(Choice.CHIP, choose(chip = true, link = false, file = false, local = false))
+        assertEquals(Choice.LINK, choose(chip = false, link = true, file = true, local = true))
+        assertEquals(Choice.LINK, choose(chip = false, link = true, file = false, local = false))
+        assertEquals(Choice.FILE, choose(chip = false, link = false, file = true, local = true))
+        assertEquals(Choice.LOCAL, choose(chip = false, link = false, file = false, local = true))
+        assertEquals(Choice.NONE, choose(chip = false, link = false, file = false, local = false))
     }
 
     @Test
@@ -31,6 +32,6 @@ class CarPlaySignerPolicyTest {
 
     @Test
     fun `labels are the log words`() {
-        assertEquals(listOf("chip", "link", "file", "none"), Choice.values().map { it.label })
+        assertEquals(listOf("chip", "link", "file", "local", "none"), Choice.values().map { it.label })
     }
 }

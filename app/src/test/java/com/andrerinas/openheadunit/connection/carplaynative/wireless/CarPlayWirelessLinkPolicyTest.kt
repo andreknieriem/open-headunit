@@ -115,9 +115,29 @@ class CarPlayWirelessLinkPolicyTest {
     }
 
     @Test
+    fun `EXISTING_WIFI allows open shared LAN networks and rejects iPhone hotspot`() {
+        val open = use(CarPlayWirelessLinkPolicy.pick("CafeWifi", "", "CafeWifi", "192.168.1.50", listOf(wlan), allowOpen = true))
+        assertEquals("wlan0", open.interfaceName)
+        assertEquals("192.168.1.50", open.ipv4)
+        assertEquals("CafeWifi", open.ssid)
+        assertEquals("", open.passphrase)
+        assertTrue(open.station)
+
+        val autoOpen = use(CarPlayWirelessLinkPolicy.pick("", "", "SharedLan", "192.168.1.50", listOf(wlan), allowOpen = true))
+        assertEquals("SharedLan", autoOpen.ssid)
+        assertEquals("", autoOpen.passphrase)
+
+        val onIphone = Interface("wlan0", "172.20.10.3")
+        assertEquals(Refusal.IPHONE_HOTSPOT, refusal(CarPlayWirelessLinkPolicy.pick("", "", "Ana's iPhone", "172.20.10.3", listOf(onIphone), allowOpen = true)))
+    }
+
+    @Test
     fun `an unknown stored id falls back to WiFi Direct`() {
         assertEquals(CarPlayWirelessLink.WIFI_DIRECT, CarPlayWirelessLink.byIdOrDefault(-1))
         assertEquals(CarPlayWirelessLink.NAMED_NETWORK, CarPlayWirelessLink.byIdOrDefault(1))
+        assertEquals(CarPlayWirelessLink.EXISTING_WIFI, CarPlayWirelessLink.byIdOrDefault(2))
+        assertTrue(CarPlayWirelessLinkPolicy.restartsOnWifiJoin(CarPlayWirelessLink.EXISTING_WIFI, connected = true, listening = false, stoppedByUser = false, carPlayWanted = true))
+        assertEquals("named", CarPlayWirelessLinkPolicy.networkFor(CarPlayWirelessLink.EXISTING_WIFI, { error("WiFi Direct resolver") }) { "named" })
     }
 
     @Test

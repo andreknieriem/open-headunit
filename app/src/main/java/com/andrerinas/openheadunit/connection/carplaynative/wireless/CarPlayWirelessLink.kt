@@ -7,7 +7,14 @@ enum class CarPlayWirelessLink(val id: Int) {
     WIFI_DIRECT(0),
 
     /** A WPA2 network the unit is already on: its own hotspot or a shared router. The user names it and gives the password. */
-    NAMED_NETWORK(1);
+    NAMED_NETWORK(1),
+
+    /**
+     * An existing shared Wi-Fi LAN (router or hotspot) the unit is already joined to, matching the
+     * earlier DiPlay `WirelessHotspotMode.EXISTING_WIFI` mode. Does not create a Wi-Fi Direct group
+     * and allows a blank passphrase for open networks.
+     */
+    EXISTING_WIFI(2);
 
     companion object {
         val DEFAULT = WIFI_DIRECT
@@ -46,8 +53,15 @@ object CarPlayWirelessLinkPolicy {
      * The station is the `wlan*` interface with [stationIpv4]. Any other `wlan*`, `ap*` or `swlan*` is the unit's hotspot
      * (older units put it on `wlan1`). A mobile or wired address never goes out.
      */
-    fun pick(userSsid: String, password: String, stationSsid: String?, stationIpv4: String?, interfaces: List<Interface>): Pick {
-        if (password.isEmpty()) return Pick.Refuse(Refusal.NO_PASSWORD)
+    fun pick(
+        userSsid: String,
+        password: String,
+        stationSsid: String?,
+        stationIpv4: String?,
+        interfaces: List<Interface>,
+        allowOpen: Boolean = false,
+    ): Pick {
+        if (password.isEmpty() && !allowOpen) return Pick.Refuse(Refusal.NO_PASSWORD)
         val station = stationIpv4?.let { ip -> interfaces.firstOrNull { it.ipv4 == ip && it.name.lowercase().startsWith("wlan") } }
         val hotspot = interfaces.firstOrNull { it !== station && it.name.lowercase().let { n -> n.startsWith("wlan") || n.startsWith("ap") || n.startsWith("swlan") } }
         val ssid = userSsid.trim()
@@ -82,7 +96,7 @@ object CarPlayWirelessLinkPolicy {
      * and a listener the user closed stays closed until the user starts it.
      */
     fun restartsOnWifiJoin(link: CarPlayWirelessLink, connected: Boolean, listening: Boolean, stoppedByUser: Boolean, carPlayWanted: Boolean): Boolean =
-        link == CarPlayWirelessLink.NAMED_NETWORK && connected && !listening && !stoppedByUser && carPlayWanted
+        link != CarPlayWirelessLink.WIFI_DIRECT && connected && !listening && !stoppedByUser && carPlayWanted
 
     /** The network the iPhone is told about comes from the link the listener started on, at start and at each iAP2 connect. */
     fun <T> networkFor(link: CarPlayWirelessLink, wifiDirect: () -> T?, named: () -> T?): T? =

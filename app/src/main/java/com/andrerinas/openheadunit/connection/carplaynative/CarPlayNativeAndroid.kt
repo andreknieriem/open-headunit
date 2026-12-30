@@ -143,7 +143,14 @@ class LockdownCarkitOpener(private val pairDirectory: File) : CarkitOpener {
 
 /** Builds the production pieces of native CarPlay from a context. */
 object CarPlayNativeWiring {
-    private val base64: (String) -> ByteArray = { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
+    internal val base64: (String) -> ByteArray = { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
+
+    /**
+     * Resolves the active signer: user-imported PKCS#7 identity under `no_backup/carplay/` first,
+     * else the local / offline-MFi P-256 fallback under `no_backup/offline-mfi/` (loaded or generated).
+     */
+    fun resolveSigner(context: Context, base64: (String) -> ByteArray = this.base64): CarPlaySigner? =
+        CarPlayIdentityFile.signer(context, base64) ?: CarPlayLocalIdentity.loadOrCreate(context, base64)
 
     /**
      * The one manager of a service, or null below [IphoneUsbPolicy.API_FLOOR]. Below API 21 the iPhone opens through
@@ -170,7 +177,7 @@ object CarPlayNativeWiring {
                     sdk = Build.VERSION.SDK_INT,
                     // Userspace IPv6/TCP/UDP stack runs directly over USB CDC-NCM without VpnService.
                     tunAvailable = true,
-                    signer = CarPlayIdentityFile.signer(context, base64),
+                    signer = resolveSigner(context, base64),
                     aaSessionLive = aaSessionLive(),
                 )
             },
@@ -242,8 +249,13 @@ object CarPlayNativeWiring {
         val settings = com.andrerinas.openheadunit.App.provide(context).settings
         if (!settings.showsCarPlay() || !settings.carPlayNativeEnabled) return false
         val sdk = android.os.Build.VERSION.SDK_INT
-        // A file stat, not a parse: the session parses the identity when it starts.
-        val signer = CarPlaySignerPolicy.choose(chipConfirmed = false, linkReachable = false, identityFileValid = CarPlayIdentityFile.present(context, sdk))
+        // A file stat and backup-policy check, not a parse: the session resolves the signer when it starts.
+        val signer = CarPlaySignerPolicy.choose(
+            chipConfirmed = false,
+            linkReachable = false,
+            identityFileValid = CarPlayIdentityFile.present(context, sdk),
+            localIdentityAvailable = CarPlayLocalIdentity.available(context, sdk),
+        )
         val unavailable = CarPlayNativeAvailability.check(sdk, tunAvailable = true, signerChoice = signer)
         return CarPlayNativeAvailability.effectiveEnabled(true, unavailable)
     }

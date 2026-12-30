@@ -676,7 +676,11 @@
     <string name="performance_overlay_no_lines">无行</string>
     <string name="show_performance_overlay">显示性能浮层</string>
     <string name="overlay_position">性能浮层位置</string>
-    <string name="overlay_position_help">把读数框放在画面的左上角或右上角。如果本机屏幕上的栏遮住了该角，请移动它。</string>
+    <string name="overlay_position_help">把读数框放在画面上：左上角、右上角，或通过“自定义”选择的位置。如果本机屏幕上的栏遮住了它，请移动它。你可以在预览中拖动读数框。</string>
+    <string name="overlay_position_custom">自定义</string>
+    <string name="overlay_position_custom_value">自定义 (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">水平位置</string>
+    <string name="overlay_position_y">垂直位置</string>
     <string name="overlay_permission_required">自动启动需要“显示在其他应用的上层”权限</string>
     <string name="usb_access_needed">Open Headunit 无权访问此 USB 设备。请按 USB 以允许。如果因此打开了其他应用，请在 Android 设置中清除该应用的 USB 默认设置。</string>
     <string name="usb_permission_denied">USB 权限被拒绝。请允许 USB 访问，以便自动连接。</string>

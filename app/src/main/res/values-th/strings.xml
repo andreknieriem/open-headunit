@@ -1225,7 +1225,11 @@
     <string name="performance_overlay_no_lines">ไม่มีบรรทัด</string>
     <string name="show_performance_overlay">แสดงข้อมูลประสิทธิภาพ</string>
     <string name="overlay_position">ตำแหน่งข้อมูลประสิทธิภาพ</string>
-    <string name="overlay_position_help">วางกล่องค่าที่วัดไว้ที่มุมซ้ายบนหรือมุมขวาบนของภาพ ย้ายหากมีแถบบนหน้าจอของอุปกรณ์บังมุมนั้น</string>
+    <string name="overlay_position_help">วางกล่องค่าที่วัดไว้บนภาพ: มุมซ้ายบน มุมขวาบน หรือตำแหน่งที่คุณเลือกด้วย \"กำหนดเอง\" ย้ายหากมีแถบบนหน้าจอของอุปกรณ์บังกล่อง คุณลากกล่องในตัวอย่างได้</string>
+    <string name="overlay_position_custom">กำหนดเอง</string>
+    <string name="overlay_position_custom_value">กำหนดเอง (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">ตำแหน่งแนวนอน</string>
+    <string name="overlay_position_y">ตำแหน่งแนวตั้ง</string>
     <string name="five_ghz_channel">ช่องสัญญาณ 5 GHz</string>
     <string name="five_ghz_channel_auto">อัตโนมัติ</string>
     <string name="five_ghz_channel_option">ช่องสัญญาณ %1$d (%2$d MHz)</string>

@@ -233,7 +233,20 @@
     <fragment
         android:id="@+id/performanceOverlaySettingsFragment"
         android:name="com.andrerinas.openheadunit.main.PerformanceOverlaySettingsFragment"
-        android:label="@string/performance_overlay_settings" />
+        android:label="@string/performance_overlay_settings">
+        <action
+            android:id="@+id/action_performanceOverlaySettingsFragment_to_overlayPositionFragment"
+            app:destination="@id/overlayPositionFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/overlayPositionFragment"
+        android:name="com.andrerinas.openheadunit.main.OverlayPositionFragment"
+        android:label="@string/overlay_position" />
 
     <fragment
         android:id="@+id/deviceSpecificSettingsFragment"

@@ -714,7 +714,11 @@ Open Headunit предоставляется «как есть» без каки
     <string name="performance_overlay_no_lines">Нет строк</string>
     <string name="show_performance_overlay">Показывать панель производительности</string>
     <string name="overlay_position">Положение панели производительности</string>
-    <string name="overlay_position_help">Помещает блок показаний в левый или правый верхний угол изображения. Переместите его, если панель на экране устройства закрывает этот угол.</string>
+    <string name="overlay_position_help">Помещает блок показаний на изображение: слева вверху, справа вверху или в выбранном месте (вариант «Своё»). Переместите его, если его закрывает панель на экране устройства. Блок можно перетащить в окне предпросмотра.</string>
+    <string name="overlay_position_custom">Своё</string>
+    <string name="overlay_position_custom_value">Своё (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Горизонтальное положение</string>
+    <string name="overlay_position_y">Вертикальное положение</string>
     <string name="show_performance_overlay_description">Показывает FPS, загрузку процессора, температуру и возраст кадра поверх проекции.</string>
     <string name="show_performance_overlay_help">Показывает небольшой блок с текущими показаниями поверх изображения Android Auto, например частоту кадров, загрузку процессора и температуру. Используйте его, чтобы выяснить, почему изображение тормозит. Показания выбираются в строках ниже. Блок показывается только на этом устройстве, не на телефоне.</string>
     <string name="overlay_permission_required">Для автозапуска нужно разрешение «Поверх других приложений»</string>

@@ -1371,7 +1371,11 @@
     <string name="performance_overlay_no_lines">No lines</string>
     <string name="show_performance_overlay">Show Performance Overlay</string>
     <string name="overlay_position">Performance overlay position</string>
-    <string name="overlay_position_help">Puts the readings box in the top left or top right corner of the picture. Move it if a bar on this unit\'s screen covers that corner.</string>
+    <string name="overlay_position_help">Puts the readings box on the picture: top left, top right, or a place you choose with Custom. Move it if a bar on this unit\'s screen covers it. You can drag the box in the preview.</string>
+    <string name="overlay_position_custom">Custom</string>
+    <string name="overlay_position_custom_value">Custom (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Horizontal position</string>
+    <string name="overlay_position_y">Vertical position</string>
     <!-- Debug-only: deliberately corrupts the projected video stream so the reassembler's
          failure paths can be exercised on a unit that is working correctly. Not translated on
          purpose - it is a developer tool and the terms are protocol terms. -->

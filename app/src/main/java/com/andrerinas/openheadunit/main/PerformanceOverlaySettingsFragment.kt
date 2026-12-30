@@ -35,14 +35,30 @@ class PerformanceOverlaySettingsFragment : Fragment() {
 
     private var pendingShow = false
     private var pendingFields = emptySet<PerformanceOverlayField>()
-    private var pendingPosition = Settings.OverlayPosition.LEFT
     private var pendingOrder = PerformanceOverlayPolicy.DEFAULT_ORDER
 
     private val hasChanges: Boolean
         get() = pendingShow != settings.showPerformanceOverlay ||
             pendingFields != settings.overlayFields ||
-            pendingPosition != settings.overlayPosition ||
             pendingOrder != settings.overlayOrder
+
+    // Loaded here, not with the view: unsaved changes outlive the trip to the position screen.
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        settings = App.provide(requireContext()).settings
+        pendingShow = savedInstanceState?.getBoolean(STATE_SHOW) ?: settings.showPerformanceOverlay
+        pendingFields = savedInstanceState?.let { PerformanceOverlayPolicy.fromBits(it.getInt(STATE_FIELDS)) }
+            ?: settings.overlayFields
+        pendingOrder = savedInstanceState?.getString(STATE_ORDER)?.let { PerformanceOverlayPolicy.normalizeOrder(it) }
+            ?: settings.overlayOrder
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_SHOW, pendingShow)
+        outState.putInt(STATE_FIELDS, PerformanceOverlayPolicy.toBits(pendingFields))
+        outState.putString(STATE_ORDER, pendingOrder.joinToString(",") { it.name })
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return inflater.inflate(R.layout.fragment_performance_overlay_settings, container, false)
@@ -50,12 +66,6 @@ class PerformanceOverlaySettingsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        settings = App.provide(requireContext()).settings
-        pendingShow = settings.showPerformanceOverlay
-        pendingFields = settings.overlayFields
-        pendingPosition = settings.overlayPosition
-        pendingOrder = settings.overlayOrder
-
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 handleBackPress()
@@ -126,7 +136,6 @@ class PerformanceOverlaySettingsFragment : Fragment() {
     private fun saveSettings() {
         if (pendingShow != settings.showPerformanceOverlay) settings.showPerformanceOverlay = pendingShow
         if (pendingFields != settings.overlayFields) settings.overlayFields = pendingFields
-        if (pendingPosition != settings.overlayPosition) settings.overlayPosition = pendingPosition
         PerformanceOverlayPolicy.orderToSave(pendingOrder, settings.overlayOrder)?.let { settings.overlayOrder = it }
         navigateBack()
     }
@@ -159,31 +168,41 @@ class PerformanceOverlaySettingsFragment : Fragment() {
             }
         ))
 
-        // The overlay sits in a top corner, and on a panel with an OEM bar that corner is covered.
-        val overlayPositions = arrayOf(getString(R.string.margin_left), getString(R.string.margin_right))
+        // The overlay sits in a top corner by default, and an OEM bar can cover it.
         items.add(SettingItem.SettingEntry(
             stableId = "overlayPosition",
             nameResId = R.string.overlay_position,
             helpResId = R.string.overlay_position_help,
-            value = overlayPositions.getOrElse(pendingPosition.value) { "" },
+            value = when (settings.overlayPosition) {
+                Settings.OverlayPosition.LEFT -> getString(R.string.margin_left)
+                Settings.OverlayPosition.RIGHT -> getString(R.string.margin_right)
+                Settings.OverlayPosition.CUSTOM -> getString(
+                    R.string.overlay_position_custom_value, settings.overlayXPercent, settings.overlayYPercent
+                )
+            },
             isEnabled = pendingShow,
-            onClick = { _ ->
-                MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
-                    .setTitle(R.string.overlay_position)
-                    .setSingleChoiceItems(overlayPositions, pendingPosition.value) { dialog, which ->
-                        Settings.OverlayPosition.fromInt(which)?.let { pendingPosition = it }
-                        updateSaveButtonState()
-                        dialog.dismiss()
-                        updateSettingsList()
-                    }
-                    .show()
-            }
+            onClick = { _ -> openPosition() }
         ))
 
         settingsAdapter.submitList(items)
     }
 
+    private fun openPosition() {
+        // A second tap during the slide would ask the new screen for an action it lacks.
+        if (findNavController().currentDestination?.id != R.id.performanceOverlaySettingsFragment) return
+        findNavController().navigate(
+            R.id.action_performanceOverlaySettingsFragment_to_overlayPositionFragment,
+            Bundle().apply {
+                putInt(OverlayPositionFragment.ARG_FIELDS, PerformanceOverlayPolicy.toBits(pendingFields))
+                putString(OverlayPositionFragment.ARG_ORDER, pendingOrder.joinToString(",") { it.name })
+            }
+        )
+    }
+
     private companion object {
+        const val STATE_SHOW = "show"
+        const val STATE_FIELDS = "fields"
+        const val STATE_ORDER = "order"
         const val SAVE_ITEM_ID = 1001
     }
 }

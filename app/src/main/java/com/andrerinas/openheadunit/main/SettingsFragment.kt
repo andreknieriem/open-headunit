@@ -3145,7 +3145,11 @@ class SettingsFragment : Fragment() {
                 overlayLabels,
                 getString(R.string.appearance_off),
                 getString(R.string.performance_overlay_no_lines),
-                getString(if (settings.overlayPosition == Settings.OverlayPosition.RIGHT) R.string.margin_right else R.string.margin_left).lowercase(),
+                getString(when (settings.overlayPosition) {
+                    Settings.OverlayPosition.LEFT -> R.string.margin_left
+                    Settings.OverlayPosition.RIGHT -> R.string.margin_right
+                    Settings.OverlayPosition.CUSTOM -> R.string.overlay_position_custom
+                }).lowercase(),
                 settings.overlayOrder
             ),
             searchKeywords = kw(
@@ -5957,10 +5961,8 @@ class SettingsFragment : Fragment() {
         private val SAVE_ITEM_ID = 1001
 
         /**
-         * List position carried across an activity recreate. SettingsActivity rebuilds its nav
-         * graph on recreate, which starts a fresh instance of this fragment without its saved
-         * state, so the position (and with it the highlighted group) is handed over here.
-         * SettingsActivity clears it on a normal open.
+         * A second recreate with a sub-screen open saves no position, since this view was never built.
+         * This carries it over. SettingsActivity clears it on a normal open.
          */
         @JvmStatic
         var carriedScroll: android.os.Parcelable? = null

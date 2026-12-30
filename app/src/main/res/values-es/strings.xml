@@ -680,7 +680,11 @@
     <string name="performance_overlay_no_lines">Sin líneas</string>
     <string name="show_performance_overlay">Mostrar panel de rendimiento</string>
     <string name="overlay_position">Posición del panel de rendimiento</string>
-    <string name="overlay_position_help">Pone el cuadro de lecturas en la esquina superior izquierda o superior derecha de la imagen. Muévelo si una barra de la pantalla de esta unidad cubre esa esquina.</string>
+    <string name="overlay_position_help">Pone el cuadro de lecturas sobre la imagen: arriba a la izquierda, arriba a la derecha o en el lugar que elijas con Personalizada. Muévelo si una barra de la pantalla de esta unidad lo tapa. Puedes arrastrar el cuadro en la vista previa.</string>
+    <string name="overlay_position_custom">Personalizada</string>
+    <string name="overlay_position_custom_value">Personalizada (X %1$d %%, Y %2$d %%)</string>
+    <string name="overlay_position_x">Posición horizontal</string>
+    <string name="overlay_position_y">Posición vertical</string>
     <string name="show_performance_overlay_description">Muestra los FPS, la carga de CPU, la temperatura y la antigüedad del fotograma sobre la proyección.</string>
     <string name="show_performance_overlay_help">Muestra un cuadro pequeño con lecturas en vivo sobre la imagen de Android Auto, por ejemplo la velocidad de fotogramas, la carga del procesador y la temperatura. Úsalo para encontrar por qué la imagen va lenta. Elige las lecturas en las filas de abajo. El cuadro aparece solo en esta unidad, no en el celular.</string>
     <string name="overlay_permission_required">El inicio automático requiere el permiso \'Mostrar sobre otras apps\'</string>

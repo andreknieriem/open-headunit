@@ -679,7 +679,11 @@
     <string name="performance_overlay_no_lines">Nessuna riga</string>
     <string name="show_performance_overlay">Mostra pannello prestazioni</string>
     <string name="overlay_position">Posizione del pannello prestazioni</string>
-    <string name="overlay_position_help">Mette il riquadro delle misure nell\'angolo in alto a sinistra o in alto a destra dell\'immagine. Spostalo se una barra dello schermo dell\'unità copre quell\'angolo.</string>
+    <string name="overlay_position_help">Mette il riquadro delle misure sull’immagine: in alto a sinistra, in alto a destra o in un punto a tua scelta con Personalizzata. Spostalo se una barra dello schermo dell’unità lo copre. Puoi trascinare il riquadro nell’anteprima.</string>
+    <string name="overlay_position_custom">Personalizzata</string>
+    <string name="overlay_position_custom_value">Personalizzata (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Posizione orizzontale</string>
+    <string name="overlay_position_y">Posizione verticale</string>
     <string name="show_performance_overlay_description">Mostra FPS, carico CPU, temperatura ed età del fotogramma sopra la proiezione.</string>
     <string name="show_performance_overlay_help">Mostra sopra l\'immagine di Android Auto un piccolo riquadro con misure in tempo reale, ad esempio frame rate, carico del processore e temperatura. Usalo per capire perché l\'immagine è lenta. Scegli le misure nelle righe sotto. Il riquadro appare solo su questa unità, non sul telefono.</string>
 

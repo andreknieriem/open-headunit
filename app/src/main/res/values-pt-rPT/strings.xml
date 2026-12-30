@@ -1225,7 +1225,11 @@
     <string name="performance_overlay_no_lines">Sem linhas</string>
     <string name="show_performance_overlay">Apresentar sobreposição de desempenho</string>
     <string name="overlay_position">Posição da sobreposição de desempenho</string>
-    <string name="overlay_position_help">Coloca a caixa de leituras no canto superior esquerdo ou superior direito da imagem. Mova-a se uma barra no ecrã desta unidade tapar esse canto.</string>
+    <string name="overlay_position_help">Coloca a caixa de leituras sobre a imagem: no canto superior esquerdo, no superior direito ou num local à sua escolha com Personalizada. Mova-a se uma barra no ecrã desta unidade a tapar. Pode arrastar a caixa na pré-visualização.</string>
+    <string name="overlay_position_custom">Personalizada</string>
+    <string name="overlay_position_custom_value">Personalizada (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Posição horizontal</string>
+    <string name="overlay_position_y">Posição vertical</string>
     <string name="five_ghz_channel">Canal de 5 GHz</string>
     <string name="five_ghz_channel_auto">Automático</string>
     <string name="five_ghz_channel_option">Canal %1$d (%2$d MHz)</string>

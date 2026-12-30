@@ -679,7 +679,11 @@
     <string name="performance_overlay_no_lines">بدون أسطر</string>
     <string name="show_performance_overlay">إظهار لوحة الأداء</string>
     <string name="overlay_position">موضع لوحة الأداء</string>
-    <string name="overlay_position_help">يضع مربع القراءات في الزاوية العلوية اليسرى أو العلوية اليمنى من الصورة. انقله إذا كان شريط على شاشة هذه الوحدة يغطي تلك الزاوية.</string>
+    <string name="overlay_position_help">يضع مربع القراءات على الصورة: أعلى اليسار أو أعلى اليمين أو في مكان تختاره من خلال \"مخصص\". انقله إذا كان شريط على شاشة هذه الوحدة يغطيه. يمكنك سحب المربع في المعاينة.</string>
+    <string name="overlay_position_custom">مخصص</string>
+    <string name="overlay_position_custom_value">مخصص (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">الموضع الأفقي</string>
+    <string name="overlay_position_y">الموضع الرأسي</string>
     <string name="show_performance_overlay_description">عرض معدل الإطارات واستخدام المعالج ودرجة الحرارة وعمر الإطار فوق العرض.</string>
     <string name="show_performance_overlay_help">يعرض مربعًا صغيرًا من القراءات المباشرة فوق صورة Android Auto، مثل معدل الإطارات وحمل المعالج ودرجة الحرارة. استخدمه لمعرفة سبب بطء الصورة. اختر القراءات في الصفوف التالية. يظهر المربع على هذه الوحدة فقط، وليس على الهاتف.</string>
     <string name="overlay_permission_required">يتطلب التشغيل التلقائي إذن \'إظهار فوق التطبيقات الأخرى\'</string>

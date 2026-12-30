@@ -676,7 +676,11 @@
     <string name="performance_overlay_no_lines">Geen regels</string>
     <string name="show_performance_overlay">Prestatie-overlay tonen</string>
     <string name="overlay_position">Positie van prestatie-overlay</string>
-    <string name="overlay_position_help">Zet het vak met meetwaarden in de linker- of rechterbovenhoek van het beeld. Verplaats het als een balk op het scherm van deze unit die hoek bedekt.</string>
+    <string name="overlay_position_help">Zet het vak met meetwaarden op het beeld: linksboven, rechtsboven of op een plek die je kiest met Aangepast. Verplaats het als een balk op het scherm van deze unit het bedekt. Je kunt het vak in het voorbeeld verslepen.</string>
+    <string name="overlay_position_custom">Aangepast</string>
+    <string name="overlay_position_custom_value">Aangepast (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Horizontale positie</string>
+    <string name="overlay_position_y">Verticale positie</string>
     <string name="overlay_permission_required">Automatisch starten vereist de machtiging \'Weergeven vóór andere apps\'</string>
     <string name="usb_access_needed">Open Headunit heeft geen toegang tot dit USB-apparaat. Druk op USB om toegang toe te staan. Als er een andere app voor opent, wis dan de USB-standaard van die app in de Android-instellingen.</string>
     <string name="usb_permission_denied">USB-machtiging geweigerd. Sta USB-toegang toe om automatisch te verbinden.</string>

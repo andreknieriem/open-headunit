@@ -677,7 +677,11 @@
     <string name="performance_overlay_no_lines">Satır yok</string>
     <string name="show_performance_overlay">Performans katmanını göster</string>
     <string name="overlay_position">Performans katmanının konumu</string>
-    <string name="overlay_position_help">Değer kutusunu görüntünün sol üst veya sağ üst köşesine koyar. Ünitenin ekranındaki bir çubuk o köşeyi kapatıyorsa taşıyın.</string>
+    <string name="overlay_position_help">Değer kutusunu görüntünün üzerine yerleştirir: sol üst, sağ üst veya Özel ile seçtiğiniz bir yer. Ünitenin ekranındaki bir çubuk kutuyu kapatıyorsa taşıyın. Kutuyu önizlemede sürükleyebilirsiniz.</string>
+    <string name="overlay_position_custom">Özel</string>
+    <string name="overlay_position_custom_value">Özel (X %%%1$d, Y %%%2$d)</string>
+    <string name="overlay_position_x">Yatay konum</string>
+    <string name="overlay_position_y">Dikey konum</string>
     <string name="show_performance_overlay_description">Yansıtmanın üzerinde FPS, CPU yükü, sıcaklık ve kare yaşını gösterir.</string>
     <string name="show_performance_overlay_help">Android Auto görüntüsünün üzerinde, kare hızı, işlemci yükü ve sıcaklık gibi canlı değerlerden oluşan küçük bir kutu gösterir. Görüntünün neden yavaş olduğunu bulmak için kullanın. Değerleri aşağıdaki satırlardan seçin. Kutu yalnızca bu ünitede görünür, telefonda görünmez.</string>
 

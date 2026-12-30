@@ -1,9 +1,11 @@
 package com.andrerinas.openheadunit.utils
 
+import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Point
 import android.os.Build
 import android.os.Looper
 import android.view.View
@@ -243,6 +245,61 @@ object SystemUI {
         observers[root]?.get()?.measureSurface(view, measure)
     }
 
+    /** The inset types that pad the projection in [mode]. */
+    private fun barsMask(mode: Settings.FullscreenMode): Int {
+        val cutout = if (Build.VERSION.SDK_INT >= 28) WindowInsetsCompat.Type.displayCutout() else 0
+        return when (mode) {
+            Settings.FullscreenMode.IMMERSIVE -> 0
+            Settings.FullscreenMode.IMMERSIVE_WITH_NOTCH -> cutout
+            Settings.FullscreenMode.STATUS_ONLY -> WindowInsetsCompat.Type.navigationBars() or cutout
+            Settings.FullscreenMode.NONE -> WindowInsetsCompat.Type.systemBars() or cutout
+        }
+    }
+
+    /**
+     * The area the projection draws in, inside its insets, asked from another screen. The last
+     * measured one when the screen settings still match it, else the display less the bars.
+     */
+    fun projectionCanvas(activity: Activity, settings: Settings): ProjectionCanvasPolicy.Rect {
+        val config = activity.resources.configuration
+        val multiWindow = HeadUnitScreenConfig.isSplitOrFreeform(activity)
+        val normalisation = ScreenOrientationPolicy.normalisation(
+            ScreenOrientationPolicy.effective(
+                settings.screenOrientation, Build.VERSION.SDK_INT, config.smallestScreenWidthDp, multiWindow
+            ),
+            config.orientation == Configuration.ORIENTATION_LANDSCAPE,
+            config.orientation == Configuration.ORIENTATION_PORTRAIT,
+        )
+        val hash = HeadUnitScreenConfig.computeSettingsHash(
+            settings, config.orientation, config.smallestScreenWidthDp, multiWindow
+        )
+        val cachedW = settings.cachedSurfaceWidth
+        val cachedH = settings.cachedSurfaceHeight
+        if (cachedW > 0 && cachedH > 0 && settings.cachedSurfaceSettingsHash == hash) {
+            return ScreenOrientationPolicy.normalise(cachedW, cachedH, normalisation)
+        }
+
+        val mode = settings.fullscreenMode
+        val mask = barsMask(mode)
+        val rootInsets = ViewCompat.getRootWindowInsets(activity.window.decorView)
+        val bars = if (mask == 0) Insets.NONE else rootInsets?.getInsetsIgnoringVisibility(mask) ?: Insets.NONE
+        val display = activity.windowManager.defaultDisplay
+        val size = Point()
+        // Below API 21 there are no insets to read, so the display's own usable size stands in.
+        val bare = mode == Settings.FullscreenMode.IMMERSIVE || mode == Settings.FullscreenMode.IMMERSIVE_WITH_NOTCH
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && (bare || rootInsets != null)) {
+            display.getRealSize(size)
+        } else {
+            display.getSize(size)
+        }
+        val canvas = ProjectionCanvasPolicy.canvas(
+            size.x, size.y,
+            bars.left + bars.right + settings.insetLeft + settings.insetRight,
+            bars.top + bars.bottom + settings.insetTop + settings.insetBottom,
+        )
+        return ScreenOrientationPolicy.normalise(canvas.width, canvas.height, normalisation)
+    }
+
     private data class FitPolicy(
         val mode: Settings.FullscreenMode,
         val automatic: Boolean,
@@ -381,13 +438,7 @@ object SystemUI {
 
         private fun apply(insets: WindowInsetsCompat): WindowInsetsCompat {
             val policy = policy()
-            val cutout = if (Build.VERSION.SDK_INT >= 28) WindowInsetsCompat.Type.displayCutout() else 0
-            val mask = when (policy.mode) {
-                Settings.FullscreenMode.IMMERSIVE -> 0
-                Settings.FullscreenMode.IMMERSIVE_WITH_NOTCH -> cutout
-                Settings.FullscreenMode.STATUS_ONLY -> WindowInsetsCompat.Type.navigationBars() or cutout
-                Settings.FullscreenMode.NONE -> WindowInsetsCompat.Type.systemBars() or cutout
-            }
+            val mask = barsMask(policy.mode)
             val bars = if (policy.automatic) Insets.NONE
                 else insets.getInsets(mask or WindowInsetsCompat.Type.ime())
             val manual = policy.manual

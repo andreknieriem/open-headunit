@@ -2480,7 +2480,7 @@ class Settings(private val context: Context) {
             prefs.edit().putBoolean("show-fps-counter", value).apply()
         }
 
-    // Which top corner the performance overlay sits in, for a panel whose OEM bar covers the other.
+    // A top corner or a custom place for the performance overlay, for a panel whose OEM bar covers part of it.
     var overlayPosition: OverlayPosition
         get() {
             val value = prefs.getInt("overlay-position", 0)
@@ -2489,6 +2489,18 @@ class Settings(private val context: Context) {
         set(value) {
             prefs.edit().putInt("overlay-position", value.value).apply()
         }
+
+    // Used by OverlayPosition.CUSTOM only: the share of the free room left of and above the box.
+    var overlayXPercent: Int
+        get() = prefs.getInt("overlay-x-percent", 0).coerceIn(0, 100)
+        set(value) { prefs.edit().putInt("overlay-x-percent", value.coerceIn(0, 100)).apply() }
+
+    var overlayYPercent: Int
+        get() = prefs.getInt("overlay-y-percent", 0).coerceIn(0, 100)
+        set(value) { prefs.edit().putInt("overlay-y-percent", value.coerceIn(0, 100)).apply() }
+
+    val hasOverlayXPercent: Boolean
+        get() = prefs.contains("overlay-x-percent")
 
     // One bit per overlay line; the default keeps all four.
     var overlayFields: Set<PerformanceOverlayField>
@@ -2972,7 +2984,8 @@ class Settings(private val context: Context) {
 
     enum class OverlayPosition(val value: Int) {
         LEFT(0),
-        RIGHT(1);
+        RIGHT(1),
+        CUSTOM(2);
 
         companion object {
             private val map = values().associateBy(OverlayPosition::value)

@@ -735,7 +735,11 @@
     <string name="overlay_field_bitrate_summary">მონაცემები, რომელსაც ტელეფონი გაშიფვრის შემდეგ ამ მოწყობილობას უგზავნის, Mbps-ში: ჯამური, ვიდეო და აუდიო.</string>
     <string name="show_performance_overlay">წარმადობის ინდიკატორის ჩვენება</string>
     <string name="overlay_position">წარმადობის ინდიკატორის მდებარეობა</string>
-    <string name="overlay_position_help">აჩვენებს ჩვენებების ველს გამოსახულების ზედა მარცხენა ან ზედა მარჯვენა კუთხეში. გადაიტანეთ, თუ ამ მოწყობილობის ეკრანზე რომელიმე ზოლი ამ კუთხეს ფარავს.</string>
+    <string name="overlay_position_help">აჩვენებს ჩვენებების ველს გამოსახულებაზე: ზემოთ მარცხნივ, ზემოთ მარჯვნივ ან თქვენ მიერ „მორგებული“ ვარიანტით არჩეულ ადგილას. გადაიტანეთ, თუ ამ მოწყობილობის ეკრანზე რომელიმე ზოლი მას ფარავს. ველის გადათრევა შეგიძლიათ გადახედვაში.</string>
+    <string name="overlay_position_custom">მორგებული</string>
+    <string name="overlay_position_custom_value">მორგებული (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">ჰორიზონტალური პოზიცია</string>
+    <string name="overlay_position_y">ვერტიკალური პოზიცია</string>
     <string name="show_performance_overlay_description">პროექციის ზემოთ აჩვენებს FPS-ს, პროცესორის დატვირთვას, ტემპერატურას და კადრის ასაკს.</string>
     <string name="show_performance_overlay_help">Android Auto-ს გამოსახულებაზე აჩვენებს პატარა ველს რეალურ დროში ჩვენებებით, მაგალითად კადრების სიხშირით, პროცესორის დატვირთვითა და ტემპერატურით. გამოიყენეთ იმის გასარკვევად, რატომ არის გამოსახულება ნელი. ჩვენებებს ქვემოთ მოცემულ რიგებში ირჩევთ. ველი მხოლოდ ამ მოწყობილობაზე ჩანს, ტელეფონზე არა.</string>
 

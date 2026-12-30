@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
+import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import android.content.res.Configuration
 import android.os.Build
@@ -134,13 +135,31 @@ class SettingsActivity : BaseActivity() {
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.settings_nav_host) as NavHostFragment
         val navController = navHostFragment.navController
 
+        // A rebuild keeps the stack the nav host restored: setting a graph again would pop it.
+        val restored = savedInstanceState != null &&
+            runCatching { navController.getBackStackEntry(R.id.settingsFragment) }.isSuccess
+        if (restored) {
+            // The XML graph starts at home, which Up from the settings list would relaunch.
+            navController.graph.startDestination = R.id.settingsFragment
+        } else {
+            openStartScreen(navController, savedInstanceState)
+        }
+
+        val root = findViewById<View>(R.id.settings_nav_host)
+        // Never the projection: this window has a search box and its own decor, so its content area
+        // is not the canvas the video is drawn into.
+        SystemUI.apply(window, root, appSettings.fullscreenMode, notesCanvas = false)
+        SystemUI.keepLegacyBarsHidden(window, appSettings.fullscreenMode)
+    }
+
+    private fun openStartScreen(navController: NavController, savedInstanceState: Bundle?) {
         // Set the start destination to settingsFragment instead of homeFragment
         val navGraph = navController.navInflater.inflate(R.navigation.nav_graph)
         navGraph.startDestination = R.id.settingsFragment
         navController.graph = navGraph
 
         // Open a specific sub-screen when requested (e.g. from the onboarding wizard),
-        // otherwise restore the sub-screen after recreate() (e.g. theme change from DarkModeFragment)
+        // otherwise the saved one if the nav host restored nothing.
         val requestedDestination = intent?.getIntExtra(EXTRA_DESTINATION, 0) ?: 0
         val restoredDestination = if (requestedDestination != 0) requestedDestination
             else savedInstanceState?.getInt(KEY_CURRENT_DESTINATION, 0) ?: 0
@@ -149,12 +168,6 @@ class SettingsActivity : BaseActivity() {
                 navController.navigate(restoredDestination)
             } catch (_: Exception) {}
         }
-
-        val root = findViewById<View>(R.id.settings_nav_host)
-        // Never the projection: this window has a search box and its own decor, so its content area
-        // is not the canvas the video is drawn into.
-        SystemUI.apply(window, root, appSettings.fullscreenMode, notesCanvas = false)
-        SystemUI.keepLegacyBarsHidden(window, appSettings.fullscreenMode)
     }
 
     override fun onStart() {

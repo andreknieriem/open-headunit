@@ -35,6 +35,7 @@ object HandsFreeHoldPolicy {
     const val NO_SESSION = -1L
     private const val MODE_IN_CALL = 2
     private const val MODE_IN_COMMUNICATION = 3
+    private const val MODE_CALL_SCREENING = 4
     private const val MODE_CALL_REDIRECT_MAX = 6
 
     enum class Refusal(val text: String) {
@@ -124,10 +125,10 @@ object HandsFreeHoldPolicy {
 
     /**
      * False while the audio mode shows a call (2 to 6): a dial then could move the call's audio.
-     * Mode 3 is no call when our own microphone holds it.
+     * Mode 3 or 4 is no call when our own microphone holds it.
      */
     fun mayDial(audioMode: Int, appHoldsCommunicationMode: Boolean): Boolean = when (audioMode) {
-        MODE_IN_COMMUNICATION -> appHoldsCommunicationMode
+        MODE_IN_COMMUNICATION, MODE_CALL_SCREENING -> appHoldsCommunicationMode
         in MODE_IN_CALL..MODE_CALL_REDIRECT_MAX -> false
         else -> true
     }

@@ -476,6 +476,7 @@
         <item>藍牙耳機 (SCO)</item>
     </string-array>
     <string name="mic_input_source_voice_link">藍牙耳機 (語音助理連線)</string>
+    <string name="mic_input_source_call_link">藍牙耳機 (通話連線)</string>
 
     <!-- Info Settings -->
     <string name="category_info">資訊</string>

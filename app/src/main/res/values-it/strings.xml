@@ -508,6 +508,7 @@
         <item>Cuffie Bluetooth (SCO)</item>
     </string-array>
     <string name="mic_input_source_voice_link">Cuffie Bluetooth (collegamento dell\'assistente vocale)</string>
+    <string name="mic_input_source_call_link">Cuffie Bluetooth (collegamento delle chiamate telefoniche)</string>
 
     <!-- Info Settings -->
     <string name="category_info">Info</string>

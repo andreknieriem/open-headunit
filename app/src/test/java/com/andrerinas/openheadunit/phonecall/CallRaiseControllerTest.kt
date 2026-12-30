@@ -19,7 +19,7 @@ class CallRaiseControllerTest {
         var enabled = true
         var foreground = false
         var userLeft = false
-        var holdsComm = false
+        var heldMode = AudioManager.MODE_NORMAL
         var screenOn: Boolean? = true
         var unlocked: Boolean? = true
         override fun interactive() = screenOn
@@ -36,7 +36,7 @@ class CallRaiseControllerTest {
         override fun post(delayMs: Long, task: Runnable) { queue += (now + delayMs) to task }
         override fun cancel(task: Runnable) { queue.removeAll { it.second === task } }
         override fun audioMode() = mode
-        override fun holdsCommunicationMode() = holdsComm
+        override fun holdsAudioMode(mode: Int) = heldMode != AudioManager.MODE_NORMAL && mode == heldMode
         override fun selfMode() = self
         override fun sessionConnected() = session
         override fun pipActive() = pip
@@ -425,11 +425,38 @@ class CallRaiseControllerTest {
         host.advance(2_000L)
         assertEquals(1, host.raises)
         controller.close("back")
-        host.holdsComm = true
+        host.heldMode = AudioManager.MODE_IN_COMMUNICATION
         host.mode = AudioManager.MODE_IN_COMMUNICATION
         controller.onAudioModeChanged(AudioManager.MODE_IN_COMMUNICATION)
         ring()
         host.advance(8_000L)
         assertEquals(1, host.raises)
+    }
+
+    @Test
+    fun `our own call screening mode does not end the ring`() {
+        ring()
+        host.advance(2_000L)
+        assertEquals(1, host.raises)
+        controller.close("back")
+        host.heldMode = AudioManager.MODE_CALL_SCREENING
+        host.mode = AudioManager.MODE_CALL_SCREENING
+        controller.onAudioModeChanged(AudioManager.MODE_CALL_SCREENING)
+        ring()
+        host.advance(8_000L)
+        assertEquals(1, host.raises)
+    }
+
+    @Test
+    fun `a mode 3 call while the microphone holds call screening ends the ring and raises`() {
+        ring()
+        host.advance(2_000L)
+        assertEquals(1, host.raises)
+        controller.close("back")
+        host.heldMode = AudioManager.MODE_CALL_SCREENING
+        host.mode = AudioManager.MODE_IN_COMMUNICATION
+        controller.onAudioModeChanged(AudioManager.MODE_IN_COMMUNICATION)
+        host.advance(CallRaisePolicy.FIRST_ATTEMPT_DELAY_MS + CallRaisePolicy.TICK_MS)
+        assertEquals(2, host.raises)
     }
 }

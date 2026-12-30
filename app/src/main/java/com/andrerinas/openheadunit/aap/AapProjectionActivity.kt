@@ -181,7 +181,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         override fun post(delayMs: Long, task: Runnable) { watchdogHandler.postDelayed(task, delayMs) }
         override fun cancel(task: Runnable) = watchdogHandler.removeCallbacks(task)
         override fun audioMode() = audioModeOrNormal()
-        override fun holdsCommunicationMode() = MicRecorder.holdsCommunicationMode
+        override fun holdsAudioMode(mode: Int) = MicRecorder.holdsAudioMode(mode)
         override fun selfMode() = isCallRaiseSelfMode()
         override fun sessionConnected() = commManager.isConnected
         override fun pipActive() = App.isPiPActive

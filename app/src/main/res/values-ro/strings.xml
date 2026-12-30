@@ -503,6 +503,7 @@
         <item>Cască Bluetooth (SCO)</item>
     </string-array>
     <string name="mic_input_source_voice_link">Cască Bluetooth (conexiunea asistentului vocal)</string>
+    <string name="mic_input_source_call_link">Cască Bluetooth (conexiunea apelurilor telefonice)</string>
 
     <!-- Info Settings -->
     <string name="category_info">Informații</string>

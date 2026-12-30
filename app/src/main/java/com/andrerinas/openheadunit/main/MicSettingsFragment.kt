@@ -229,11 +229,11 @@ class MicSettingsFragment : Fragment() {
 
         // Mic Input Source
         val baseTitles = resources.getStringArray(R.array.mic_input_sources)
-        val voiceLinkOffered = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        val inputSourceTitles = if (voiceLinkOffered) {
-            baseTitles + getString(R.string.mic_input_source_voice_link)
+        val appendedSourcesOffered = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val inputSourceTitles = if (appendedSourcesOffered) {
+            baseTitles + getString(R.string.mic_input_source_voice_link) + getString(R.string.mic_input_source_call_link)
         } else baseTitles
-        val sourceIndex = MicInputDevicePolicy.sourceListIndex(pendingMicInputSource!!, baseTitles.size, voiceLinkOffered)
+        val sourceIndex = MicInputDevicePolicy.sourceListIndex(pendingMicInputSource!!, baseTitles.size, appendedSourcesOffered)
         items.add(SettingItem.SettingEntry(
             stableId = "micInputSource",
             nameResId = R.string.mic_input_source,

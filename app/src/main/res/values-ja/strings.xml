@@ -509,6 +509,7 @@
         <item>Bluetoothヘッドセット（SCO）</item>
     </string-array>
     <string name="mic_input_source_voice_link">Bluetoothヘッドセット（音声アシスタント接続）</string>
+    <string name="mic_input_source_call_link">Bluetoothヘッドセット（通話接続）</string>
 
     <!-- Info Settings -->
     <string name="category_info">情報</string>

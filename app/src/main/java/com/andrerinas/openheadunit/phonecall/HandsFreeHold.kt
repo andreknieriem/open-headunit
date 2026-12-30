@@ -126,7 +126,8 @@ class HandsFreeHold(
                 }
             }
             if (!isHolding(gen)) {
-                if (!HandsFreeHoldPolicy.mayDial(audioMode(), MicRecorder.holdsCommunicationMode)) {
+                val mode = audioMode()
+                if (!HandsFreeHoldPolicy.mayDial(mode, MicRecorder.holdsAudioMode(mode))) {
                     delay(HandsFreeHoldPolicy.CALL_WAIT_MS)
                     continue
                 }

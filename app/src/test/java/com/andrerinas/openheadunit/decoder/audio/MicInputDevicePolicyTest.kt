@@ -104,6 +104,10 @@ class MicInputDevicePolicyTest {
         assertEquals(101, MicInputDevicePolicy.sourceListValue(5, 5))
         assertEquals(5, MicInputDevicePolicy.sourceListIndex(voice, 5, true))
         assertEquals(4, MicInputDevicePolicy.sourceListIndex(voice, 5, false))
+        val call = MicRecorder.SOURCE_BLUETOOTH_CALL
+        assertEquals(102, MicInputDevicePolicy.sourceListValue(6, 5))
+        assertEquals(6, MicInputDevicePolicy.sourceListIndex(call, 5, true))
+        assertEquals(4, MicInputDevicePolicy.sourceListIndex(call, 5, false))
         for (row in 0..4) {
             assertEquals(row, MicInputDevicePolicy.sourceListValue(row, 5))
             assertEquals(row, MicInputDevicePolicy.sourceListIndex(row, 5, true))

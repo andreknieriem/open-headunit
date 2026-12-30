@@ -2357,7 +2357,7 @@ class NativeAaHandshakeManager(
     /** A call rides on the link a cycle would drop, and the audio mode is the read that needs no permission. */
     private fun isCallActiveNow(): Boolean = try {
         val mode = (context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager).mode
-        CallState.isCallActive(mode, MicRecorder.holdsCommunicationMode) || CallState.isCallStarting(mode)
+        CallState.isCallActive(mode, MicRecorder.holdsAudioMode(mode)) || CallState.isCallStarting(mode)
     } catch (e: Exception) {
         // Unreadable is not a licence to drop somebody's call.
         true

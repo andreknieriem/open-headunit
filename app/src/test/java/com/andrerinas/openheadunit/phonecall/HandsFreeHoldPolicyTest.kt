@@ -171,6 +171,8 @@ class HandsFreeHoldPolicyTest {
     fun `our own microphone mode is not a call`() {
         assertTrue(HandsFreeHoldPolicy.mayDial(3, appHoldsCommunicationMode = true))
         assertFalse(HandsFreeHoldPolicy.mayDial(2, appHoldsCommunicationMode = true))
+        assertTrue(HandsFreeHoldPolicy.mayDial(4, appHoldsCommunicationMode = true))
+        assertFalse(HandsFreeHoldPolicy.mayDial(5, appHoldsCommunicationMode = true))
     }
 
     @Test

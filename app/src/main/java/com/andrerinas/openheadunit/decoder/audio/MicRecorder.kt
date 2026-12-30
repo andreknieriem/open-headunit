@@ -94,6 +94,7 @@ class MicRecorder(
     // Tracks whether this instance started Bluetooth SCO / communication routing so we can clean it up on stop()
     private var bluetoothScoStarted = false
     private var ownedCommunicationMode = false
+    private var ownedCallMode = false
     private var scoReceiver: BroadcastReceiver? = null
     private var routingChangedListener: Any? = null
     private var modeLog: MicModeLog? = null
@@ -113,14 +114,29 @@ class MicRecorder(
         const val SOURCE_BLUETOOTH_VOICE = 101
 
         /**
-         * True while the uplink is the one holding MODE_IN_COMMUNICATION for SCO routing.
-         *
-         * Read by anything that infers a phone call from the audio mode, so our own microphone
-         * does not look like one.
+         * Bluetooth capture that takes the audio mode as call screening (API 31+). Older APIs treat it as SCO.
+         * While we hold this mode, Telecom may not report a ringing call through the audio mode.
          */
+        const val SOURCE_BLUETOOTH_CALL = 102
+
+        // Audio modes newer than our minSdk.
+        private const val MODE_CALL_SCREENING = 4
+        private const val MODE_COMMUNICATION_REDIRECT = 6
+
+        /** The audio mode the uplink holds: 3 (legacy SCO), 4 (102), or normal for none. */
         @Volatile
-        var holdsCommunicationMode = false
-            private set
+        private var heldMode = AudioManager.MODE_NORMAL
+
+        /**
+         * True when [mode] is our own capture's and no call. Asked per mode, because a call can set 3
+         * while we hold 4. A held 3 also covers its redirected form, 6.
+         */
+        fun holdsAudioMode(mode: Int): Boolean = when (heldMode) {
+            AudioManager.MODE_IN_COMMUNICATION ->
+                mode == AudioManager.MODE_IN_COMMUNICATION || mode == MODE_COMMUNICATION_REDIRECT
+            MODE_CALL_SCREENING -> mode == MODE_CALL_SCREENING
+            else -> false
+        }
 
         /** RECORD_AUDIO is missing, or a ROM has revoked its app-op. */
         const val ERROR_NO_PERMISSION = -3
@@ -241,7 +257,10 @@ class MicRecorder(
         bluetoothScoStarted = false
         ownedCommunicationMode = false
         cleanup("SCO receiver") { receiver?.let { context.unregisterReceiver(it) } }
-        if (!ownedRouting) return
+        if (!ownedRouting) {
+            restoreCallMode() // A refused device owns no routing but still holds the mode.
+            return
+        }
         cleanup("SCO routing") {
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -255,9 +274,38 @@ class MicRecorder(
             }
             if (restoreCommMode) {
                 cleanup("audio mode") { audioManager.mode = AudioManager.MODE_NORMAL }
-                holdsCommunicationMode = false
+                heldMode = AudioManager.MODE_NORMAL
             }
         }
+        restoreCallMode()
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.S)
+    private fun takeCallMode(audioManager: AudioManager) {
+        var supported = false
+        try {
+            supported = audioManager.isCallScreeningModeSupported
+            if (supported) {
+                // Owned before the set: a mode left at 4 breaks the phone's audio.
+                ownedCallMode = true
+                heldMode = AudioManager.MODE_CALL_SCREENING
+                audioManager.mode = AudioManager.MODE_CALL_SCREENING
+            }
+        } catch (e: Exception) {
+            heldMode = AudioManager.MODE_NORMAL
+            AppLog.e("MicRecorder: call mode failed", e)
+        }
+        AppLog.i("MicRecorder: call mode: asked=${AudioManager.MODE_CALL_SCREENING} supported=$supported " +
+            "mode=${runCatching { audioManager.mode }.getOrDefault(-1)}")
+    }
+
+    private fun restoreCallMode() {
+        if (!ownedCallMode) return
+        ownedCallMode = false
+        cleanup("call mode") {
+            (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).mode = AudioManager.MODE_NORMAL
+        }
+        heldMode = AudioManager.MODE_NORMAL
     }
 
     private fun micAudioRead(run: CaptureRun): Int {
@@ -305,8 +353,8 @@ class MicRecorder(
             2 -> MediaRecorder.AudioSource.VOICE_RECOGNITION
             3 -> MediaRecorder.AudioSource.VOICE_COMMUNICATION
             4, SOURCE_BLUETOOTH_SCO -> SOURCE_BLUETOOTH_SCO
-            SOURCE_BLUETOOTH_VOICE ->
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) SOURCE_BLUETOOTH_VOICE else SOURCE_BLUETOOTH_SCO
+            SOURCE_BLUETOOTH_VOICE, SOURCE_BLUETOOTH_CALL ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) index else SOURCE_BLUETOOTH_SCO
             else -> MediaRecorder.AudioSource.DEFAULT
         }
     }
@@ -396,7 +444,7 @@ class MicRecorder(
     }
 
     private fun isBluetoothSource(source: Int) =
-        source == SOURCE_BLUETOOTH_SCO || source == SOURCE_BLUETOOTH_VOICE
+        source == SOURCE_BLUETOOTH_SCO || source == SOURCE_BLUETOOTH_VOICE || source == SOURCE_BLUETOOTH_CALL
 
     /** A picked device that is not Bluetooth keeps the SCO choice's behaviour under either choice. */
     private fun startBluetooth(
@@ -408,7 +456,8 @@ class MicRecorder(
     ) {
         startVoiceLinkAndRecord(preferredInput, preferredPolicyDevice)
     } else {
-        startScoAndRecord(preferredInput, preferredPolicyDevice)
+        // The mode step needs a communication device, which a picked non-Bluetooth input never gets.
+        startScoAndRecord(preferredInput, preferredPolicyDevice, callMode = source == SOURCE_BLUETOOTH_CALL)
     }
 
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.S)
@@ -458,6 +507,7 @@ class MicRecorder(
     private fun startScoAndRecord(
         preferredInput: Any? = null,
         preferredPolicyDevice: MicInputDevicePolicy.Device? = null,
+        callMode: Boolean = false,
     ): Int {
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
@@ -490,6 +540,7 @@ class MicRecorder(
                 modeLog?.close()
                 val log = runCatching { MicModeWatch.open(audioManager) }.getOrNull()
                 modeLog = log
+                if (callMode) takeCallMode(audioManager)
                 val success = runCatching { audioManager.setCommunicationDevice(bluetoothDevice) }
                     .onFailure { AppLog.e("MicRecorder: setCommunicationDevice failed", it) }
                     .getOrDefault(false)
@@ -500,7 +551,12 @@ class MicRecorder(
                 val inputTarget = preferredInput ?: bluetoothInput(audioManager)
                 val result = startRecording(MediaRecorder.AudioSource.VOICE_COMMUNICATION, preferredInput = inputTarget)
                 // Not every caller stops after a failed start, so a failure closes the log here.
-                if (result == 0) log?.started() else log?.close()
+                if (result == 0) {
+                    log?.started()
+                } else {
+                    log?.close()
+                    restoreCallMode()
+                }
                 return result
             } else {
                 AppLog.w("MicRecorder: No Bluetooth SCO/BLE headset found in available communication devices; falling back to default mic.")
@@ -513,7 +569,7 @@ class MicRecorder(
                 try {
                     audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
                     ownedCommunicationMode = true
-                    holdsCommunicationMode = true
+                    heldMode = AudioManager.MODE_IN_COMMUNICATION
                 } catch (e: Exception) {
                     AppLog.e("MicRecorder: Failed to set audio mode to MODE_IN_COMMUNICATION", e)
                 }
@@ -696,6 +752,7 @@ class MicRecorder(
             MediaRecorder.AudioSource.UNPROCESSED -> "UNPROCESSED"
             SOURCE_BLUETOOTH_SCO -> "BLUETOOTH_SCO"
             SOURCE_BLUETOOTH_VOICE -> "BLUETOOTH_VOICE"
+            SOURCE_BLUETOOTH_CALL -> "BLUETOOTH_CALL"
             else -> "UNKNOWN ($source)"
         }
     }

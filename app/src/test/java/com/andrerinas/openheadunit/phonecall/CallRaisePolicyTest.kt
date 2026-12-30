@@ -264,9 +264,9 @@ class CallRaisePolicyTest {
     }
 
     @Test
-    fun `another session counts modes 1 2 4 5 and 3 6 unless the microphone holds them`() {
+    fun `another session counts modes 1 2 5 and 3 4 6 unless the microphone holds them`() {
         val free = mapOf(0 to false, 1 to false, 2 to true, 3 to true, 4 to true, 5 to true, 6 to true)
-        val held = mapOf(0 to false, 1 to false, 2 to true, 3 to false, 4 to true, 5 to true, 6 to false)
+        val held = mapOf(0 to false, 1 to false, 2 to true, 3 to false, 4 to false, 5 to true, 6 to false)
         for (mode in 0..6) {
             assertEquals("mode $mode", free[mode], CallRaisePolicy.isCallMode(mode, false, selfMode = false))
             assertEquals("mode $mode held", held[mode], CallRaisePolicy.isCallMode(mode, true, selfMode = false))

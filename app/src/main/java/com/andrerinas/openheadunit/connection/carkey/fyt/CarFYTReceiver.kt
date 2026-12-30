@@ -19,6 +19,7 @@ import com.andrerinas.openheadunit.connection.carkey.CarKeyReceiver
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.SUExecutor
 import com.andrerinas.openheadunit.utils.SystemProperties
+import java.util.concurrent.ConcurrentLinkedQueue
 
 // based of decompilation of "com.syu.steer_HD.apk"
 // this mainly adds support for uis7870 (dudu 7, tested)
@@ -65,7 +66,9 @@ class CarFYTReceiver : CarKeyReceiver {
 
         private var handler: Handler? = null
         private var toolkit: RemoteToolkit? = null
-        private val modules = HashMap<Int, RemoteModule>()
+        // The unit keeps a listener until this process ends, so each one is taken back at session end.
+        private val registrations = ConcurrentLinkedQueue<Registration>()
+        @Volatile private var closed = false
 
         fun connect() {
             if (this.handler != null)
@@ -104,6 +107,8 @@ class CarFYTReceiver : CarKeyReceiver {
 
             this.handler!!.removeCallbacksAndMessages(null)
             this.handler!!.looper.quit()
+            closed = true
+            dropRegistrations()
             try {
                 context.unbindService(this)
             } catch (e: IllegalArgumentException) {
@@ -111,7 +116,6 @@ class CarFYTReceiver : CarKeyReceiver {
             }
             this.handler = null
             this.toolkit = null
-            this.modules.clear()
             suExecutor.setProp("sys.carlink.type", "0") // removes key focus from app
         }
 
@@ -131,21 +135,35 @@ class CarFYTReceiver : CarKeyReceiver {
 
         fun observe(moduleCode: Int, codes: IntArray): Boolean {
             val module = this.toolkit!!.getRemoteModule(moduleCode) ?: return false
-            modules[moduleCode] = module
             val callback = AAPCallback(moduleCode)
 
             // Flag 1 also pushes the current value at once, which replays the last key as a new press.
             for (code in codes) {
                 module.register(callback, code, 0)
+                registrations.add(Registration(module, callback, code))
             }
 
             return true
+        }
+
+        /** Takes each entry with poll(), so two callers cannot unregister one twice. */
+        private fun dropRegistrations() {
+            while (true) {
+                val entry = registrations.poll() ?: return
+                try {
+                    entry.module.unregister(entry.callback, entry.code)
+                } catch (e: Exception) {
+                    AppLog.w("CarKeyReceiver: FYT unregister of code ${entry.code} failed: ${e.message}")
+                }
+            }
         }
 
         override fun onServiceDisconnected(p0: ComponentName) {
             AppLog.i("CarKeyReceiver: Disconnected from FYT Service")
             this.toolkit = null
         }
+
+        private class Registration(val module: RemoteModule, val callback: ModuleCallback, val code: Int)
 
         private inner class AAPCallback(val moduleCode: Int) :
             ModuleCallback.Stub() {

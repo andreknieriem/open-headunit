@@ -530,6 +530,75 @@ class CarPlayBoxManagerTest {
         assertEquals(null, manager.userExitAgeMs())
     }
 
+    private fun exitWithPhone(reason: String) {
+        val box = begin()
+        box.push(plugged())
+        waitFor("phone") { manager.state.value == CarPlayBoxLinkSession.Phase.Linked(true) }
+        manager.stop(reason)
+    }
+
+    private fun resetBus(absentMs: Long) {
+        manager.onBoxDetached()
+        now += absentMs
+        manager.onBoxPresent()
+    }
+
+    private fun attachVerdict() =
+        CarPlayBoxPolicy.attach(true, true, manager.isLive, manager.boxUserExited, false, true)
+
+    @Test
+    fun `an oem exit with a phone holds through every reset of the box`() {
+        exitWithPhone("oem exit")
+        for (absentMs in listOf(2_400L, 3_300L, 2_400L)) {
+            resetBus(absentMs)
+            assertEquals(CarPlayBoxPolicy.Attach.UserExited, attachVerdict())
+        }
+        now += 60_000
+        manager.onBoxPresent()
+        assertEquals(CarPlayBoxPolicy.Attach.UserExited, attachVerdict())
+    }
+
+    @Test
+    fun `a user exit with a phone holds through a reset of the box`() {
+        exitWithPhone("user exit")
+        resetBus(2_400)
+        assertEquals(CarPlayBoxPolicy.Attach.UserExited, attachVerdict())
+    }
+
+    @Test
+    fun `an absence longer than a reset opens the box again`() {
+        exitWithPhone("oem exit")
+        assertEquals(CarPlayBoxPolicy.Attach.UserExited, attachVerdict())
+        resetBus(CarPlayBoxPolicy.RESET_ABSENT_MS + 1)
+        assertEquals(CarPlayBoxPolicy.Attach.Open, attachVerdict())
+    }
+
+    @Test
+    fun `a forgotten exit opens the box again`() {
+        exitWithPhone("oem exit")
+        assertEquals(CarPlayBoxPolicy.Attach.UserExited, attachVerdict())
+        manager.forgetUserExit()
+        assertEquals(CarPlayBoxPolicy.Attach.Open, attachVerdict())
+    }
+
+    @Test
+    fun `a successful start clears the hold`() {
+        exitWithPhone("oem exit")
+        assertTrue(manager.boxUserExited)
+        begin()
+        assertFalse(manager.boxUserExited)
+    }
+
+    @Test
+    fun `an oem exit with no phone leaves a quiet start after the reset`() {
+        begin()
+        manager.stop("oem exit")
+        assertTrue(manager.boxUserExited)
+        resetBus(2_400)
+        assertEquals(CarPlayBoxPolicy.Attach.Open, attachVerdict())
+        assertTrue(quietReattach())
+    }
+
     @Test
     fun `the phone is read as plugged before the stop and not after it`() {
         val box = begin()

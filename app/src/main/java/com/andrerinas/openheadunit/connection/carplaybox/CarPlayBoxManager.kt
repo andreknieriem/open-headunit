@@ -73,9 +73,11 @@ class CarPlayBoxManager(
 
     override val isLive: Boolean get() = live
 
-    /** Set by a user exit; only [onBoxDetached] clears it, so the box is not reopened until it leaves the bus. */
+    /** Set by a user exit, so the app does not reopen the box by itself; a tap or a real unplug clears it. */
     @Volatile var boxUserExited = false
         private set
+    private var exitHadPhone = false
+    private var exitDetachedAt: Long? = null
 
     /**
      * False, with nothing written, while a session is live or the arbiter refuses. [raiseOnPhone]
@@ -90,6 +92,7 @@ class CarPlayBoxManager(
             if (!ConnectionArbiter.beginBoxSession("CarPlay box $label", aaSessionLive())) return false
             live = true
             exitedWithNoPhoneAt = null
+            forgetUserExit()
             this.connection = connection
             synchronized(reducerLock) { linkState = CarPlayBoxLinkSession.State(raiseOnPhone = raiseOnPhone) }
             decoder = CarPlayBoxFrameCodec.Decoder()
@@ -130,11 +133,12 @@ class CarPlayBoxManager(
             live = false
             closing = connection
             connection = null
-            if (reason == "user exit") {
+            if (reason == "user exit" || reason == "oem exit") {
                 boxUserExited = true
                 // Read before the phase turns to Ended below.
                 val phase = synchronized(reducerLock) { linkState.phase }
-                if ((phase as? Phase.Linked)?.phoneConnected != true) exitedWithNoPhoneAt = clock()
+                exitHadPhone = (phase as? Phase.Linked)?.phoneConnected == true
+                if (!exitHadPhone) exitedWithNoPhoneAt = clock()
             }
         }
         synchronized(reducerLock) {
@@ -160,9 +164,28 @@ class CarPlayBoxManager(
 
     fun userExitAgeMs(): Long? = exitedWithNoPhoneAt?.let { clock() - it }
 
-    /** The box left the bus; it may be opened again when it returns. */
+    /** The box left the bus. With a phone connected it may be resetting itself, so the exit is kept and timed. */
     fun onBoxDetached() {
-        boxUserExited = false
+        synchronized(lifecycleLock) {
+            if (boxUserExited && exitHadPhone) exitDetachedAt = clock() else forgetUserExit()
+        }
+    }
+
+    /** The box is on the bus. The gap is read once, so a later scan does not see an old one. */
+    fun onBoxPresent() {
+        synchronized(lifecycleLock) {
+            val detachedAt = exitDetachedAt ?: return
+            exitDetachedAt = null
+            if (!CarPlayBoxPolicy.exitHolds(clock() - detachedAt)) boxUserExited = false
+        }
+    }
+
+    /** The user asked for the box again. */
+    fun forgetUserExit() {
+        synchronized(lifecycleLock) {
+            boxUserExited = false
+            exitDetachedAt = null
+        }
     }
 
     fun onSurfaceReady(width: Int, height: Int) {

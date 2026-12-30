@@ -230,7 +230,9 @@ class AapService : Service() {
     private val stationScanMonitor = StationScanMonitor()
     private val usbLauncherManager = UsbLauncherManager(this)
 
+    /** The CarPlay USB button. Only the box hears a user ask; the Android Auto selection rules stay. */
     fun checkAlreadyConnectedUsb() {
+        usbLauncherManager.openCarPlayBoxes(userRequested = true)
         usbLauncherManager.checkAlreadyConnected(force = true)
     }
     private val carPlayBoxLazy = lazy {

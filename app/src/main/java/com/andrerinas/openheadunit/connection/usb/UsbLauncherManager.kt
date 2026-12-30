@@ -737,6 +737,14 @@ class UsbLauncherManager(val service: AapService) {
      *                [UsbPlugInPolicy] allows it; an accessory identity is always connected.
      *                The connection type selection is asked first, for every trigger.
      */
+    /** Handles each box on the bus. A tap also forgets an exit while the box is off the bus in a reset. */
+    internal fun openCarPlayBoxes(userRequested: Boolean) {
+        if (userRequested) service.carPlayBoxManagerIfMade?.forgetUserExit()
+        UsbDeviceCompat.usbManager(service)?.deviceList?.values
+            ?.filter { CarPlayBoxPolicy.isBox(UsbDeviceCompat.describe(it)) }
+            ?.forEach { handleCarPlayBox(it, userRequested) }
+    }
+
     /**
      * Opens, asks for or refuses a CarPlay box. False when [device] is not a box, or the setting
      * is off and the device falls through to the Android Auto rules.
@@ -748,6 +756,7 @@ class UsbLauncherManager(val service: AapService) {
         AppLog.i("CarPlayBox: box $id attached; setting ${if (settings.carPlayBoxEnabled) "on" else "off"}")
         val usbManager = UsbDeviceCompat.usbManager(service) ?: return false
         val box = service.carPlayBoxManager
+        if (userRequested) box.forgetUserExit() else box.onBoxPresent()
         val commManager = App.provide(service).commManager
         val verdict = CarPlayBoxPolicy.attach(
             isBox = true,
@@ -837,9 +846,7 @@ class UsbLauncherManager(val service: AapService) {
         if (settingsRestart != null && !settingsRestart.acceptsSettingsRestart(commManager.connectionState.value)) return
         // A box is asked for before the AA gates: they would all reject it.
         if (settings.carPlayBoxEnabled) {
-            UsbDeviceCompat.usbManager(service)?.deviceList?.values
-                ?.filter { CarPlayBoxPolicy.isBox(UsbDeviceCompat.describe(it)) }
-                ?.forEach { handleCarPlayBox(it) }
+            openCarPlayBoxes(userRequested)
             if (service.carPlayBoxManager.isLive) return
         }
         // An iPhone too: some firmware sends its attach to its own app only, so the list is scanned as well.

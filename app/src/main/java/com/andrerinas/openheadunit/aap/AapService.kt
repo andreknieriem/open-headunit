@@ -2971,7 +2971,10 @@ class AapService : Service() {
                 return false
             }
             // A cable attempt is newer than a wireless ask, so the give-back after it listens again.
-            if (by.owner == ConnectionPriorityPolicy.Owner.USB) wakeAsked = false
+            if (by.owner == ConnectionPriorityPolicy.Owner.USB) {
+                wakeAsked = false
+                ConnectionStageTracker.noteWirelessAskEnded()
+            }
             // stop() clears the status pill, so on Main it runs before the claimer reports its stage.
             if (Looper.myLooper() == Looper.getMainLooper()) wifiLauncherManager.stop()
             else serviceScope.launch { wifiLauncherManager.stop() }
@@ -4361,6 +4364,7 @@ class AapService : Service() {
         if (intent?.action == ACTION_STOP_SERVICE) {
             AppLog.i("Stop action received. Broadcasting finish request to activities.")
             destroyIsUserStop = true
+            ConnectionStageTracker.noteWirelessAskEnded()
             sendBroadcast(Intent("com.andrerinas.openheadunit.ACTION_FINISH_ACTIVITIES").apply {
                 setPackage(packageName)
             })

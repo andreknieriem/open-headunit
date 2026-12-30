@@ -16,6 +16,7 @@ object ConnectionStageTracker {
     private val _stage = MutableStateFlow<ConnectionStage?>(null)
     private val _network = MutableStateFlow<ConnectionNetworkDetail?>(null)
     private val _peerName = MutableStateFlow<String?>(null)
+    private val _endedWirelessAsks = MutableStateFlow(0)
 
     /** Null means the stack is down and the pill is hidden. */
     val stage = _stage.asStateFlow()
@@ -25,6 +26,13 @@ object ConnectionStageTracker {
 
     /** Peer phone name for the active or connecting AA session, when known. */
     val peerName = _peerName.asStateFlow()
+
+    /** How many times USB or a Stop ended the user's wireless ask. [clear] leaves it alone. */
+    val endedWirelessAsks = _endedWirelessAsks.asStateFlow()
+
+    fun noteWirelessAskEnded() {
+        _endedWirelessAsks.update { it + 1 }
+    }
 
     /** A step of the attempt already running. Ignored if it would rewind the display. */
     fun report(candidate: ConnectionStage) {

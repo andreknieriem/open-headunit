@@ -78,6 +78,10 @@ _svc = (SRC / 'aap/AapService.kt').read_text()
 _start = _svc.index('ACTION_NATIVE_AA_POKE        -> {')
 _head = _svc[_start:_svc.index('                if (mac != null) {', _start)] + '}'
 fixture = fixture.replace('// POKE_HEAD\n', _head + '\n')
+# The head of the Stop branch, up to the first teardown step.
+_start = _svc.index('if (intent?.action == ACTION_STOP_SERVICE) {')
+_end = 'stopForegroundForShutdown()'
+fixture = fixture.replace('// STOP_HEAD\n', _svc[_start:_svc.index(_end, _start) + len(_end)] + '}\n')
 # The ask field with its setter, up to the blank line that ends the declaration.
 _ask = _svc.index('@Volatile var wakeAsked')
 fixture = fixture.replace('// WAKE_ASKED\n', _svc[_ask:_svc.index('\n\n', _ask)] + '\n')

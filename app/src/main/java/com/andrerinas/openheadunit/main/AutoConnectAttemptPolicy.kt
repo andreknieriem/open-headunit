@@ -70,8 +70,15 @@ object AutoConnectAttemptPolicy {
      * Whether a phone being plugged in replaces the attempt already running under [running].
      *
      * Only the plain pill of an automatic Bluetooth start, whose wireless stack USB stands down
-     * anyway. A Native-AA or CarPlay wake keeps its pill: if the user picked that phone, USB is
-     * refused, and the pill turns into the loading screen itself when the phone answers.
+     * anyway. A Native-AA or CarPlay wake keeps its pill here: the plug alone does not say USB will
+     * be taken. If USB does stand wireless down, [wirelessAskEnded] ends that pill.
      */
     fun usbLaunchReplaces(running: ConnectionUiMode): Boolean = running == ConnectionUiMode.PILL
+
+    /**
+     * Whether USB or a Stop ended the wireless ask since the attempt began. OVERLAY stays: it is a
+     * USB attempt or a phone that already answered.
+     */
+    fun wirelessAskEnded(running: ConnectionUiMode, endedAtStart: Int, endedNow: Int): Boolean =
+        running != ConnectionUiMode.OVERLAY && endedNow != endedAtStart
 }

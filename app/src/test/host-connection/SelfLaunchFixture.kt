@@ -214,6 +214,8 @@ object ConnectionStageTracker {
     val stage = MutableStateFlow(ConnectionStage.IDLE)
     val holds = mutableListOf<Boolean>()
     fun holdWake(held: Boolean) { holds.add(held) }
+    var endedAsks = 0
+    fun noteWirelessAskEnded() { endedAsks++ }
     fun clear() {}
 }
 object SessionStateIntent {
@@ -278,6 +280,11 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     fun startWirelessForSettings() { wirelessStarts++; rearm() }
     private fun commandPokeTarget(intent: Intent?): String? = intent?.getStringExtra(EXTRA_MAC)
     // STAND_DOWN
+    var destroyIsUserStop = false
+    private fun stopForegroundForShutdown() {}
+    fun stopAction(intent: Intent?) {
+        // STOP_HEAD
+    }
     // GIVE_BACK
     fun startWirelessAction(intent: Intent?): Int {
         when (ACTION_START_WIRELESS) {
@@ -351,6 +358,7 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
         const val ACTION_START_SELF_MODE = "start-self"
         const val EXTRA_SELF_MODE_VPN = "needs-vpn"
         const val ACTION_CANCEL_WIRELESS = "cancel"
+        const val ACTION_STOP_SERVICE = "stop"
         const val EXTRA_USB_ATTEMPT = "usb"
         const val START_STICKY = 1
         const val ACTION_START_WIRELESS = "start-wireless"
@@ -406,15 +414,28 @@ fun commandWakesTheArm() {
 fun cableAttemptEndsTheAsk() {
     Service().use { s ->
         s.wakeAsked = true // a WiFi tap whose phone never joined
+        val ended = ConnectionStageTracker.endedAsks
         check(s.standDownWireless(ArbiterClaim(ArbiterOwner.USB, "USB switch of phone")))
         s.giveBack(wireless = true, usb = false) // the plug formed no session
+        check(ConnectionStageTracker.endedAsks == ended + 1) { "the USB stand-down did not report the ended ask" }
         s.main.drain(); s.main.advanceBy(1500); s.main.drain()
         check(s.armAsks == listOf(false)) { "the give-back after a failed plug still carried the ask: ${s.armAsks}" }
     }
     Service().use { s ->
         s.wakeAsked = true
+        val ended = ConnectionStageTracker.endedAsks
         s.standDownWireless(ArbiterClaim(ArbiterOwner.MANUAL, "a manual connect"))
         check(s.wakeAsked) { "a manual claim dropped the user's ask" }
+        check(ConnectionStageTracker.endedAsks == ended) { "a manual claim reported an ended ask" }
+    }
+}
+fun userStopEndsTheAsk() {
+    Service().use { s ->
+        val ended = ConnectionStageTracker.endedAsks
+        s.stopAction(Intent(Service.ACTION_CANCEL_WIRELESS))
+        check(ConnectionStageTracker.endedAsks == ended) { "another action reported an ended ask" }
+        s.stopAction(Intent(Service.ACTION_STOP_SERVICE))
+        check(ConnectionStageTracker.endedAsks == ended + 1) { "the user's Stop did not report the ended ask" }
     }
 }
 fun main() {
@@ -424,6 +445,8 @@ fun main() {
     println("PASS: gh-1434 the start wireless command wakes the phone through a started arm")
     cableAttemptEndsTheAsk()
     println("PASS: gh-1434 a USB stand-down ends the wake ask")
+    userStopEndsTheAsk()
+    println("PASS: gh-1434 the user's Stop ends the wireless ask")
     sessionClearsWakeAsk()
     println("PASS: gh-1434 a session clears the wake ask")
     Service().use { s ->

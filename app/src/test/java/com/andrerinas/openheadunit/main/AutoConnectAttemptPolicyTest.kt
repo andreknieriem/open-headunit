@@ -119,4 +119,19 @@ class AutoConnectAttemptPolicyTest {
         // Already the loading screen: a second attach must not restart it or its deadline.
         assertFalse(AutoConnectAttemptPolicy.usbLaunchReplaces(ConnectionUiMode.OVERLAY))
     }
+
+    @Test
+    fun `an ended wireless ask ends every attempt except the loading screen`() {
+        assertTrue(AutoConnectAttemptPolicy.wirelessAskEnded(ConnectionUiMode.PILL, 3, 4))
+        assertTrue(AutoConnectAttemptPolicy.wirelessAskEnded(ConnectionUiMode.PILL_THEN_OVERLAY, 3, 4))
+        // A USB attempt, or a phone that already answered.
+        assertFalse(AutoConnectAttemptPolicy.wirelessAskEnded(ConnectionUiMode.OVERLAY, 3, 4))
+    }
+
+    @Test
+    fun `an ask that ended before the attempt began leaves it alone`() {
+        ConnectionUiMode.values().forEach {
+            assertFalse("$it", AutoConnectAttemptPolicy.wirelessAskEnded(it, 4, 4))
+        }
+    }
 }

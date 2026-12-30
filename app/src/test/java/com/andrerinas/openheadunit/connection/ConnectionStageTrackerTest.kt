@@ -175,4 +175,14 @@ class ConnectionStageTrackerTest {
         assertEquals(ConnectionStage.PREPARING_NETWORK, ConnectionStageTracker.stage.value)
         assertEquals(com.andrerinas.openheadunit.main.HomePrimaryPolicy.Status.CONNECTING, card().status)
     }
+
+    // A launcher restart calls clear() during a live tap, whose attempt must survive it.
+    @Test
+    fun `clear neither ends nor forgets a wireless ask`() {
+        val before = ConnectionStageTracker.endedWirelessAsks.value
+        ConnectionStageTracker.noteWirelessAskEnded()
+        assertEquals(before + 1, ConnectionStageTracker.endedWirelessAsks.value)
+        ConnectionStageTracker.clear()
+        assertEquals(before + 1, ConnectionStageTracker.endedWirelessAsks.value)
+    }
 }

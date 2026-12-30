@@ -58,23 +58,39 @@ object LocalHotspotPolicy {
     /** Up to Android 9 the platform brings every local-only hotspot up on 2.4 GHz. */
     const val LAST_24GHZ_ONLY_SDK = 28
 
+    /** From Android 16 the local hotspot takes a configuration, so an app can ask it for 5 GHz. */
+    const val BAND_REQUEST_SDK = 36
+
+    /** Whether this start asks for 5 GHz before the plain call. */
+    fun asks5GhzFirst(
+        sdkInt: Int,
+        band: HotspotBandPreference,
+        supports5Ghz: Boolean,
+        seenAbove24: Boolean,
+        refusedThisBoot: Boolean,
+    ): Boolean = sdkInt >= BAND_REQUEST_SDK && band != HotspotBandPreference.FORCE_2_4GHZ &&
+        (supports5Ghz || seenAbove24) && !refusedThisBoot
+
+    fun refusedThisBoot(refusedBoot: Int, boot: Int?): Boolean = boot != null && refusedBoot == boot
+
     /**
-     * Whether the system hotspot is to be used after the user picked [band]. An app cannot name a band
-     * in `startLocalOnlyHotspot`, so 5 GHz needs the unit's own hotspot, which runs on the band set in
+     * Whether the system hotspot is to be used after the user picked [band]. Below [BAND_REQUEST_SDK]
+     * an app cannot name a band, so 5 GHz needs the unit's own hotspot, which runs on the band set in
      * the unit's settings. 2.4 GHz is what the local one always is up to [LAST_24GHZ_ONLY_SDK]; above
      * that, and for automatic, the source stays what the user had.
      */
     fun useSystemAfterBandChoice(sdkInt: Int, band: HotspotBandPreference, useSystemHotspot: Boolean): Boolean =
         when {
             sdkInt < MIN_SDK -> useSystemHotspot
-            band == HotspotBandPreference.FORCE_5GHZ -> true
+            band == HotspotBandPreference.FORCE_5GHZ && sdkInt < BAND_REQUEST_SDK -> true
             band == HotspotBandPreference.FORCE_2_4GHZ && sdkInt <= LAST_24GHZ_ONLY_SDK -> false
             else -> useSystemHotspot
         }
 
-    /** The band the row shows. A stored 5 GHz choice does not reach the local source, so it is not shown there. */
+    /** The band the row shows. Below [BAND_REQUEST_SDK] a stored 5 GHz choice does not reach the local source. */
     fun shownBand(sdkInt: Int, source: Source, stored: HotspotBandPreference): HotspotBandPreference = when {
         source != Source.LOCAL_ONLY || stored != HotspotBandPreference.FORCE_5GHZ -> stored
+        sdkInt >= BAND_REQUEST_SDK -> stored
         sdkInt <= LAST_24GHZ_ONLY_SDK -> HotspotBandPreference.FORCE_2_4GHZ
         else -> HotspotBandPreference.AUTO
     }
@@ -246,6 +262,9 @@ object LocalHotspotPolicy {
     data class AfterStart(val failure: LocalHotspotFailure, val isStartFailure: Boolean, val invalidates: Boolean)
 
     /** A failure before `onStarted` is a start failure. One after it ends a run that was live. */
+    /** A 5 GHz hotspot the platform ends this soon after its start counts as refused. */
+    const val EARLY_END_MS = 10_000L
+
     fun afterStart(event: HostEvent, started: Boolean, wifiOn: Boolean = true, offOnPurpose: Boolean = false): AfterStart = when (event) {
         HostEvent.Stopped -> AfterStart(LocalHotspotFailure.PLATFORM_STOPPED, isStartFailure = !started, invalidates = true)
         is HostEvent.Failed ->
@@ -365,6 +384,9 @@ object LocalHotspotPolicy {
 
     fun failedLine(reason: Int, failure: LocalHotspotFailure, sdkInt: Int) =
         "LocalHotspot: start failed reason=$reason (${failure.name}): ${failure.describe(sdkInt)}"
+
+    const val ASK_5GHZ_LINE = "LocalHotspot: 5 GHz asked first"
+    fun refused5GhzLine(why: String) = "LocalHotspot: 5 GHz refused ($why), plain call"
 
     fun closedLine(reason: CloseReason) = "LocalHotspot: closed (${reason.label})"
 

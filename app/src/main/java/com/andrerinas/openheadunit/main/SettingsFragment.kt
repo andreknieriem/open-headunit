@@ -5648,7 +5648,11 @@ class SettingsFragment : Fragment() {
         items.add(SettingItem.SegmentedButtonSettingEntry(
             stableId = "hotspotBand",
             nameResId = R.string.hotspot_band,
-            helpResId = if (picksSource) R.string.hotspot_band_source_hint else R.string.hotspot_band_hint,
+            helpResId = when {
+                !picksSource -> R.string.hotspot_band_hint
+                Build.VERSION.SDK_INT >= LocalHotspotPolicy.BAND_REQUEST_SDK -> R.string.hotspot_band_source_hint_a16
+                else -> R.string.hotspot_band_source_hint
+            },
             options = listOf(
                 getString(R.string.hotspot_band_auto),
                 getString(R.string.hotspot_band_5ghz),

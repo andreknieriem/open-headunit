@@ -1416,6 +1416,7 @@
     <string name="hotspot_wifi_off_help_scanning_on">ホットスポットがオンの間は Wi-Fi がオフになり、アプリを終了するか接続方式を変更するとオンに戻ります。Wi-Fi Direct の機能は使えなくなります。この機器は位置情報の設定で「Wi-Fi スキャン」がオンのため、スキャンを続けることがあります。これもオフにしてください。</string>
     <string name="hotspot_wifi_off_help_scanning_off">ホットスポットがオンの間は Wi-Fi がオフになり、アプリを終了するか接続方式を変更するとオンに戻ります。Wi-Fi Direct の機能は使えなくなります。この機器の位置情報の設定では「Wi-Fi スキャン」がオフになっています。この状態で問題ありません。</string>
     <string name="hotspot_wifi_off_help_scanning_unknown">ホットスポットがオンの間は Wi-Fi がオフになり、アプリを終了するか接続方式を変更するとオンに戻ります。Wi-Fi Direct の機能は使えなくなります。この機器の位置情報の設定で「Wi-Fi スキャン」がオンの場合は、スキャンを続けることがあります。</string>
+    <string name="hotspot_band_source_hint_a16">「自動」または「5GHzのみ」では、アプリは自分のホットスポットに5GHzを要求します。機器が拒否した場合、ホットスポットは2.4GHzで起動することがあります。</string>
     <string name="use_system_hotspot">システムのホットスポットを使用</string>
     <string name="use_system_hotspot_summary">オフ: アプリが独自のホットスポットを起動します。設定は不要です。</string>
     <string name="use_system_hotspot_help">オフ: Android 8 以降では、アプリが独自のローカル ホットスポットを起動するため、設定は不要です。この場合、名前、パスワード、インターフェース、チャンネルの行は機能しないので非表示になります。入力済みの値は保存されたままです。オン: 従来どおりこの機器のホットスポットを使用します。名前、パスワード、インターフェースを手動で設定できます。</string>

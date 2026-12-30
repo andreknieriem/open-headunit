@@ -44,6 +44,9 @@ class LocalHotspotLedger<T : Any> {
         call
     }
 
+    /** An unanswered 5 GHz request gives its stamp back: the plain call that follows pays one. */
+    fun forgive() = synchronized(lock) { if (stamps.isNotEmpty()) stamps.removeAt(stamps.lastIndex) }
+
     /** The call returned: a refusal is forgiven. */
     fun accepted() = synchronized(lock) { refusedAtMs = null }
 

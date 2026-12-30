@@ -33,6 +33,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtDiscove
 import com.andrerinas.openheadunit.main.SettingsActivity
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.BluetoothHelper
+import com.andrerinas.openheadunit.utils.BootCount
 import com.andrerinas.openheadunit.utils.ConnectionIssue
 import com.andrerinas.openheadunit.utils.ConnectionIssues
 import kotlinx.coroutines.launch
@@ -292,7 +293,7 @@ class WifiLauncherNative : WifiLauncher {
         )
         verdict.remember?.let { settings.softApLastGroup = it }
         val address = SoftApEndpointStabilityPolicy.grade(
-            verdict.stability, ip, psk, bootCount(), settings.softApAddressRecord,
+            verdict.stability, ip, psk, BootCount.read(service), settings.softApAddressRecord,
             bssid = bssid.takeIf { MacAddressPolicy.isUsable(it) },
         )
         address.remember?.let { settings.softApAddressRecord = it }
@@ -336,17 +337,6 @@ class WifiLauncherNative : WifiLauncher {
                 "matches ($moved); a phone holding it needs this head unit forgotten in Android Auto."
         )
         ConnectionIssues.raiseOnce(service, ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT)
-    }
-
-    /** Null below API 24, where the platform does not count boots and tethering used a fixed address. */
-    private fun bootCount(): Int? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
-        return try {
-            android.provider.Settings.Global.getInt(service.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1)
-                .takeIf { it >= 0 }
-        } catch (e: Exception) {
-            null
-        }
     }
 
     private fun setupSoftAp() {

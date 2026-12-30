@@ -1410,6 +1410,7 @@
     <string name="hotspot_wifi_off_help_scanning_on">無線基地台開啟期間 Wi-Fi 會關閉，離開應用程式或變更連線方式後恢復。Wi-Fi Direct 功能會停止運作。本機的位置資訊設定中已開啟「掃描 Wi-Fi」，因此仍可能進行掃描。請一併關閉。</string>
     <string name="hotspot_wifi_off_help_scanning_off">無線基地台開啟期間 Wi-Fi 會關閉，離開應用程式或變更連線方式後恢復。Wi-Fi Direct 功能會停止運作。本機的位置資訊設定中「掃描 Wi-Fi」已關閉，這樣是正確的。</string>
     <string name="hotspot_wifi_off_help_scanning_unknown">無線基地台開啟期間 Wi-Fi 會關閉，離開應用程式或變更連線方式後恢復。Wi-Fi Direct 功能會停止運作。如果本機的位置資訊設定中開啟了「掃描 Wi-Fi」，仍可能進行掃描。</string>
+    <string name="hotspot_band_source_hint_a16">選擇「自動」或「僅 5 GHz」時，應用程式會為自己的無線基地台要求 5 GHz。如果本機拒絕，無線基地台可能以 2.4 GHz 啟動。</string>
     <string name="use_system_hotspot">使用系統無線基地台</string>
     <string name="use_system_hotspot_summary">已關閉：應用程式會啟動自己的無線基地台，不需要設定。</string>
     <string name="use_system_hotspot_help">已關閉：在 Android 8 以上版本，應用程式會啟動自己的本機無線基地台，不需要任何設定。這時名稱、密碼、介面和頻道這幾列不會作用，因此已隱藏。您輸入的值仍會保留。已開啟：應用程式會像以前一樣使用本機的無線基地台，您可以手動設定名稱、密碼和介面。</string>

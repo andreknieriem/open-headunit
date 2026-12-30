@@ -1410,6 +1410,7 @@
     <string name="hotspot_wifi_off_help_scanning_on">热点开启期间 WLAN 会关闭，退出应用或更改连接方式后恢复。Wi-Fi Direct 功能会停用。本机的位置信息设置中已开启“WLAN 扫描”，因此仍可能进行扫描。请将它一并关闭。</string>
     <string name="hotspot_wifi_off_help_scanning_off">热点开启期间 WLAN 会关闭，退出应用或更改连接方式后恢复。Wi-Fi Direct 功能会停用。本机的位置信息设置中“WLAN 扫描”已关闭，这样是正确的。</string>
     <string name="hotspot_wifi_off_help_scanning_unknown">热点开启期间 WLAN 会关闭，退出应用或更改连接方式后恢复。Wi-Fi Direct 功能会停用。如果本机的位置信息设置中开启了“WLAN 扫描”，则仍可能进行扫描。</string>
+    <string name="hotspot_band_source_hint_a16">选择“自动”或“仅 5 GHz”时，应用会为自己的热点请求 5 GHz。如果本机拒绝，热点可能以 2.4 GHz 启动。</string>
     <string name="use_system_hotspot">使用系统热点</string>
     <string name="use_system_hotspot_summary">已关闭：应用启动自己的热点，无需设置。</string>
     <string name="use_system_hotspot_help">已关闭：在 Android 8 及更高版本上，应用会启动自己的本地热点，无需任何设置。此时名称、密码、接口和信道这几行不起作用，因此已隐藏。您已填的值仍会保留。已开启：应用像以前一样使用本机的热点，您可以手动设置名称、密码和接口。</string>

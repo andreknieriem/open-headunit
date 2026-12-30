@@ -3542,6 +3542,11 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("radio-seen-above-24ghz", false)
         set(value) = prefs.edit().putBoolean("radio-seen-above-24ghz", value).apply()
 
+    /** The boot in which this unit refused a 5 GHz local hotspot, so no later start pays again. */
+    var hotspot5GhzRefusedBoot: Int
+        get() = prefs.getInt("hotspot-5ghz-refused-boot", -1)
+        set(value) = prefs.edit().putInt("hotspot-5ghz-refused-boot", value).apply()
+
     var useLibusb: Boolean
         get() = prefs.getBoolean("use-libusb", false)
         set(value) = prefs.edit().putBoolean("use-libusb", value).apply()

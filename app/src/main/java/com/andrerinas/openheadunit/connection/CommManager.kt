@@ -1791,10 +1791,10 @@ class CommManager(
     }
 
     /** Same guard as [retakeVideoFocusForKeyframe]: only a started transport has live outputs. */
-    fun requestMediaKeyReclaim(appId: String?): MediaKeyReclaimPolicy.Outcome {
+    fun requestMediaKeyReclaim(appId: String?, callEnd: Boolean = false): MediaKeyReclaimPolicy.Outcome {
         val noTransport = MediaKeyReclaimPolicy.Outcome(0, MediaKeyReclaimPolicy.Skip.NO_TRANSPORT)
         if (_connectionState.value !is ConnectionState.TransportStarted) return noTransport
-        return _transport?.aapAudio?.requestMediaKeyReclaim(appId) ?: noTransport
+        return _transport?.aapAudio?.requestMediaKeyReclaim(appId, callEnd) ?: noTransport
     }
 
     fun pauseForSleep() {

@@ -75,6 +75,13 @@ class MediaKeyReclaimPolicyTest {
         assertTrue(MediaKeyReclaimPolicy.mayOpenOutput("8"))
     }
 
+    @Test fun `opens an output at id 10 only at the call end`() {
+        assertTrue(MediaKeyReclaimPolicy.mayOpenOutput("10", callEnd = true))
+        assertFalse(MediaKeyReclaimPolicy.mayOpenOutput("10"))
+        assertFalse(MediaKeyReclaimPolicy.mayOpenOutput("", callEnd = true))
+        assertFalse(MediaKeyReclaimPolicy.mayOpenOutput(null, callEnd = true))
+    }
+
     @Test fun `labels a missing app id as unreadable`() {
         assertEquals("unreadable", MediaKeyReclaimPolicy.appIdLabel(null))
         assertEquals("unreadable", MediaKeyReclaimPolicy.appIdLabel(""))

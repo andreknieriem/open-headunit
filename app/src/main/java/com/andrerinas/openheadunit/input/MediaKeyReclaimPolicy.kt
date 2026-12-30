@@ -34,8 +34,9 @@ object MediaKeyReclaimPolicy {
     /** The FYT app id for a third-party app in front. */
     private const val THIRD_PARTY_APP_ID = "10"
 
-    /** Open an output only where the firmware names an app id and it is not ours. */
-    fun mayOpenOutput(rawAppId: String?): Boolean = !rawAppId.isNullOrEmpty() && rawAppId != THIRD_PARTY_APP_ID
+    /** Open an output only where the firmware names an app id that is not ours, or a call just ended. */
+    fun mayOpenOutput(rawAppId: String?, callEnd: Boolean = false): Boolean =
+        !rawAppId.isNullOrEmpty() && (callEnd || rawAppId != THIRD_PARTY_APP_ID)
 
     /** The platform returns "" for an absent or denied property. */
     fun appIdLabel(raw: String?): String = if (raw.isNullOrEmpty()) UNREADABLE else raw

@@ -376,11 +376,11 @@ internal class AapAudio(
     }
 
     /** Returns how many outputs were asked to reclaim the media keys, or why none was. */
-    fun requestMediaKeyReclaim(appId: String?): MediaKeyReclaimPolicy.Outcome {
+    fun requestMediaKeyReclaim(appId: String?, callEnd: Boolean = false): MediaKeyReclaimPolicy.Outcome {
         val skip = MediaKeyReclaimPolicy.skipReason(Build.VERSION.SDK_INT, sessionConfig.enabled,
             audioDecoder.liveOutputCount(decoderSession), isLoopbackSession())
         if (skip != null) return MediaKeyReclaimPolicy.Outcome(0, skip)
-        val asked = audioDecoder.requestMediaKeyReclaim(decoderSession, MediaKeyReclaimPolicy.mayOpenOutput(appId))
+        val asked = audioDecoder.requestMediaKeyReclaim(decoderSession, MediaKeyReclaimPolicy.mayOpenOutput(appId, callEnd))
         return MediaKeyReclaimPolicy.Outcome(asked,
             if (asked > 0) null else MediaKeyReclaimPolicy.Skip.NO_OUTPUT)
     }

@@ -93,8 +93,9 @@ class AirPlayServerTest {
         assertEquals(200, p.authSetup().status)
         val timing = DatagramSocket(0, loopback).also { toClose.add(it) }
         val ports = p.setupSession(timing)
+        val opened = log.count("event channel open")
         p.connectEvents(ports.event)
-        assertTrue(awaitTrue { log.count("event channel open") == 1 })
+        assertTrue(awaitTrue { log.count("event channel open") == opened + 1 })
         return Session(p, ports, timing)
     }
 

@@ -67,6 +67,14 @@ class ConnectionIssuesTest {
     }
 
     @Test
+    fun `the scan stall record stands and clears on its own`() {
+        ConnectionIssues.raise(store, ConnectionIssue.STATION_SCANS_STALL_LINK, 1_000L)
+        assertEquals(listOf(ConnectionIssue.STATION_SCANS_STALL_LINK), ConnectionIssues.standing(store).map { it.issue })
+        ConnectionIssues.clear(store, ConnectionIssue.STATION_SCANS_STALL_LINK)
+        assertEquals(emptyList<ConnectionIssue>(), ConnectionIssues.standing(store).map { it.issue })
+    }
+
+    @Test
     fun `nothing raised means nothing standing`() {
         assertTrue(ConnectionIssues.standing(store).isEmpty())
     }

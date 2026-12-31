@@ -1403,6 +1403,10 @@
     <string name="connection_issue_banner_bt_silent">Điện thoại đã kết nối qua Bluetooth, nhưng Bluetooth của thiết bị này không thể gửi được gì. Nhấn để chọn chế độ không cần đến nó, chẳng hạn như Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Điện thoại không biết cần tham gia mạng nào, vì thiết bị này không chia sẻ địa chỉ WiFi của nó. Bật Vị trí, hoặc nhấn để nhập địa chỉ thủ công.</string>
     <string name="connection_issue_banner_hotspot_off">Điểm phát sóng của thiết bị này đang tắt nên điện thoại không có mạng để kết nối. Hãy bật nó, hoặc nhấn để ứng dụng tự bật.</string>
+    <string name="connection_issue_banner_scan_stall">Việc quét Wi-Fi trên thiết bị này làm Android Auto bị giật. Nhấn để xem cách khắc phục.</string>
+    <string name="scan_stall_dialog_title">Tắt Wi-Fi để dùng Android Auto?</string>
+    <string name="scan_stall_dialog_message">Ứng dụng chuyển sang điểm phát sóng của thiết bị này và tắt Wi-Fi khi điểm phát sóng đang bật. Khi đó thiết bị không có mạng Wi-Fi. Điểm phát sóng thường ở 2,4 GHz nên hình có thể bị giới hạn ở 720p với 30 fps.</string>
+    <string name="scan_stall_dialog_switch">Chuyển</string>
     <string name="connection_issue_banner_local_hotspot">Thiết bị này không thể bật điểm phát sóng riêng nên điện thoại không có mạng để kết nối. Nhấn để bật “Dùng điểm phát sóng của hệ thống”.</string>
     <string name="hotspot_wifi_off">Tắt Wi-Fi khi bật điểm phát sóng</string>
     <string name="hotspot_wifi_off_summary">Ngừng việc quét Wi-Fi có thể làm Android Auto bị giật.</string>

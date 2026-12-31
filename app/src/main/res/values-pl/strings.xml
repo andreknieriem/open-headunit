@@ -1404,6 +1404,10 @@
     <string name="connection_issue_banner_bt_silent">Telefon połączył się przez Bluetooth, ale Bluetooth tego urządzenia nie mógł nic wysłać. Dotknij, aby wybrać tryb, który tego nie wymaga, na przykład Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Telefon nie dowiedział się, z jaką siecią się połączyć, ponieważ to urządzenie nie udostępniło swojego adresu WiFi. Włącz lokalizację lub dotknij, aby wpisać adres ręcznie.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspot tego urządzenia jest wyłączony, więc telefon nie miał sieci do połączenia. Włącz go lub dotknij, aby zrobiła to aplikacja.</string>
+    <string name="connection_issue_banner_scan_stall">Skanowanie Wi-Fi na tej stacji powoduje zacinanie Android Auto. Dotknij, aby zobaczyć rozwiązanie.</string>
+    <string name="scan_stall_dialog_title">Wyłączyć Wi-Fi dla Android Auto?</string>
+    <string name="scan_stall_dialog_message">Aplikacja przełączy się na hotspot stacji i wyłączy Wi-Fi, gdy hotspot będzie włączony. Stacja nie będzie wtedy połączona z żadną siecią Wi-Fi. Hotspot zwykle działa w paśmie 2,4 GHz, więc obraz może być ograniczony do 720p przy 30 fps.</string>
+    <string name="scan_stall_dialog_switch">Przełącz</string>
     <string name="connection_issue_banner_local_hotspot">Ta stacja nie mogła uruchomić własnego hotspotu, więc telefon nie miał sieci do połączenia. Dotknij, aby włączyć opcję „Użyj hotspotu systemowego”.</string>
     <string name="hotspot_wifi_off">Wyłączaj Wi-Fi, gdy hotspot jest włączony</string>
     <string name="hotspot_wifi_off_summary">Zatrzymuje skanowanie Wi-Fi, które może zacinać Android Auto.</string>

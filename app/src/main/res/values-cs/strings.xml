@@ -1403,6 +1403,10 @@
     <string name="connection_issue_banner_bt_silent">Telefon se připojil přes Bluetooth, ale Bluetooth této jednotky mu nedokázal nic poslat. Klepnutím zvolte režim, který ho nepotřebuje, například Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Telefon se nedozvěděl, ke které síti se má připojit, protože tato jednotka nesdílela svou adresu Wi-Fi. Zapněte polohu, nebo klepnutím zadejte adresu ručně.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspot této jednotky je vypnutý, takže telefon neměl k čemu se připojit. Zapněte ho, nebo klepnutím nechte hotspot zapnout aplikaci.</string>
+    <string name="connection_issue_banner_scan_stall">Vyhledávání Wi-Fi na této jednotce způsobuje zasekávání Android Auto. Klepnutím zobrazíte řešení.</string>
+    <string name="scan_stall_dialog_title">Vypnout Wi-Fi kvůli Android Auto?</string>
+    <string name="scan_stall_dialog_message">Aplikace přejde na hotspot autorádia a po dobu, kdy je hotspot zapnutý, vypne Wi-Fi. Autorádio pak nebude připojeno k žádné síti Wi-Fi. Hotspot obvykle běží na 2,4 GHz, takže obraz může být omezen na 720p při 30 fps.</string>
+    <string name="scan_stall_dialog_switch">Přepnout</string>
     <string name="connection_issue_banner_local_hotspot">Toto autorádio nemohlo spustit vlastní hotspot, takže telefon neměl k čemu se připojit. Klepnutím zapnete možnost „Použít systémový hotspot“.</string>
     <string name="hotspot_wifi_off">Vypnout Wi-Fi, když je zapnutý hotspot</string>
     <string name="hotspot_wifi_off_summary">Zastaví vyhledávání Wi-Fi, které může zasekávat Android Auto.</string>

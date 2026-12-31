@@ -1399,6 +1399,10 @@
     <string name="connection_issue_banner_bt_silent">您的手机已通过蓝牙连接，但本机的蓝牙未能向其发送任何数据。点按可选择无需蓝牙的模式，例如 Wireless Helper。</string>
     <string name="connection_issue_banner_bssid">本机不肯提供其 WLAN 地址，因此手机不知道该加入哪个网络。请开启位置信息，或点按手动输入地址。</string>
     <string name="connection_issue_banner_hotspot_off">本机的热点已关闭，手机没有可加入的网络。请开启热点，或点按让应用为您开启。</string>
+    <string name="connection_issue_banner_scan_stall">本机的 WLAN 扫描会导致 Android Auto 卡顿。点按查看解决办法。</string>
+    <string name="scan_stall_dialog_title">要为 Android Auto 关闭 WLAN 吗？</string>
+    <string name="scan_stall_dialog_message">应用会改用本机热点，并在热点开启期间关闭 WLAN。此时本机没有 WLAN 网络。热点通常为 2.4 GHz，因此画面可能会限制在 720p、30 fps。</string>
+    <string name="scan_stall_dialog_switch">切换</string>
     <string name="connection_issue_banner_local_hotspot">本机无法启动自己的热点，手机没有可加入的网络。点按即可开启“使用系统热点”。</string>
     <string name="hotspot_wifi_off">热点开启时关闭 WLAN</string>
     <string name="hotspot_wifi_off_summary">停止可能导致 Android Auto 卡顿的 WLAN 扫描。</string>

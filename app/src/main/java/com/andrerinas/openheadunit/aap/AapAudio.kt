@@ -32,7 +32,9 @@ internal class AapAudio(
         /** Self Mode. A lambda, not a flag: the session is not connected when this is constructed. */
         private val isLoopbackSession: () -> Boolean = { false },
         /** Notifies the phone when an external source (e.g. car FM radio) takes permanent focus. */
-        private val onSystemAudioFocusLost: () -> Unit = {}) {
+        private val onSystemAudioFocusLost: () -> Unit = {},
+        /** The `elapsedRealtime` of each PCM starvation in this session. */
+        private val onAudioDropout: (Long) -> Unit = {}) {
 
     internal val sessionConfig = AudioSessionConfig.from(settings)
     private val staticAudioFocus = sessionConfig.staticFocus
@@ -207,7 +209,8 @@ internal class AapAudio(
                 playbackLease.close()
                 // Post before the shared output's bounded join; all resources belong to this AapAudio.
                 mainHandler.post { releaseAllFocusOnMain() }
-            }
+            },
+            dropout = onAudioDropout
         ))
     }
     private val playbackFocusListener = object : AudioManager.OnAudioFocusChangeListener {

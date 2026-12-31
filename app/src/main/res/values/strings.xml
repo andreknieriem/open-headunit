@@ -1680,6 +1680,10 @@
     <string name="connection_issue_banner_bt_silent">Your phone connected over Bluetooth, but this unit\'s Bluetooth could not send it anything. Tap to pick a mode that does not need it, such as Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Your phone was not told which network to join, because this unit would not share its WiFi address. Turn on Location, or tap to enter the address by hand.</string>
     <string name="connection_issue_banner_hotspot_off">This unit\'s hotspot is off, so your phone had no network to join. Turn it on, or tap to let the app switch it on.</string>
+    <string name="connection_issue_banner_scan_stall">Wi-Fi scans on this unit stall Android Auto. Tap to see the fix.</string>
+    <string name="scan_stall_dialog_title">Turn Wi-Fi off for Android Auto?</string>
+    <string name="scan_stall_dialog_message">The app switches to this unit\'s hotspot and turns Wi-Fi off while the hotspot is on. The unit then has no Wi-Fi network. The hotspot is usually 2.4 GHz, so the picture can be limited to 720p at 30 fps.</string>
+    <string name="scan_stall_dialog_switch">Switch</string>
     <string name="connection_issue_banner_local_hotspot">This unit could not start its own hotspot, so your phone had no network to join. Tap to turn on \'Use the system hotspot\'.</string>
     <string name="hotspot_wifi_off">Turn Wi-Fi off while the hotspot is on</string>
     <string name="hotspot_wifi_off_summary">Stops the Wi-Fi scans that can stall Android Auto.</string>

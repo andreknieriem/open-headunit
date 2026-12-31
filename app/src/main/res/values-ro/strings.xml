@@ -1399,6 +1399,10 @@
     <string name="connection_issue_banner_bt_silent">Telefonul dvs. s-a conectat prin Bluetooth, dar Bluetooth-ul acestei unități nu a putut trimite nimic. Atingeți pentru a alege un mod care nu are nevoie de el, precum Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Telefonul nu a aflat la ce rețea să se conecteze, deoarece această unitate nu a partajat adresa sa WiFi. Activați Locația sau atingeți pentru a introduce adresa manual.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspotul acestei unități este oprit, așa că telefonul nu avea la ce rețea să se conecteze. Porniți-l sau atingeți pentru ca aplicația să îl pornească.</string>
+    <string name="connection_issue_banner_scan_stall">Căutările Wi-Fi ale acestei unități fac Android Auto să se blocheze. Atingeți pentru a vedea soluția.</string>
+    <string name="scan_stall_dialog_title">Opriți Wi-Fi pentru Android Auto?</string>
+    <string name="scan_stall_dialog_message">Aplicația trece la hotspotul acestei unități și oprește Wi-Fi cât timp hotspotul este pornit. Unitatea nu mai are atunci nicio rețea Wi-Fi. Hotspotul funcționează de obicei pe 2,4 GHz, așa că imaginea poate fi limitată la 720p la 30 fps.</string>
+    <string name="scan_stall_dialog_switch">Treci</string>
     <string name="connection_issue_banner_local_hotspot">Această unitate nu a putut porni propriul hotspot, așa că telefonul nu avea la ce rețea să se conecteze. Atingeți pentru a activa „Folosește hotspotul sistemului”.</string>
     <string name="hotspot_wifi_off">Oprește Wi-Fi când hotspotul este pornit</string>
     <string name="hotspot_wifi_off_summary">Oprește căutările Wi-Fi care pot bloca Android Auto.</string>

@@ -1455,6 +1455,10 @@
     <string name="connection_issue_banner_bt_silent">Votre téléphone s\'est connecté en Bluetooth, mais le Bluetooth de cet appareil n\'a rien pu lui envoyer. Appuyez pour choisir un mode qui n\'en a pas besoin, comme l\'Assistant sans fil.</string>
     <string name="connection_issue_banner_bssid">Le réseau à rejoindre n\'a pas été communiqué à votre téléphone, car cet appareil n\'a pas partagé son adresse Wi-Fi. Activez la localisation ou appuyez pour saisir l\'adresse manuellement.</string>
     <string name="connection_issue_banner_hotspot_off">Le point d\'accès de cet appareil est désactivé : votre téléphone n\'avait aucun réseau à rejoindre. Activez-le ou appuyez pour que l\'application l\'active.</string>
+    <string name="connection_issue_banner_scan_stall">Les recherches Wi-Fi de cet appareil saccadent Android Auto. Appuyez pour voir la solution.</string>
+    <string name="scan_stall_dialog_title">Désactiver le Wi-Fi pour Android Auto ?</string>
+    <string name="scan_stall_dialog_message">L\'application passe au point d\'accès de cet appareil et désactive le Wi-Fi tant que le point d\'accès est activé. L\'appareil n\'a alors plus de réseau Wi-Fi. Le point d\'accès est généralement en 2,4 GHz, l\'image peut donc être limitée à 720p à 30 fps.</string>
+    <string name="scan_stall_dialog_switch">Changer</string>
     <string name="connection_issue_banner_local_hotspot">Cet appareil n’a pas pu démarrer son propre point d’accès, donc votre téléphone n’avait aucun réseau à rejoindre. Appuyez pour activer « Utiliser le point d’accès du système ».</string>
     <string name="hotspot_wifi_off">Couper le Wi-Fi quand le point d\'accès est activé</string>
     <string name="hotspot_wifi_off_summary">Arrête les recherches Wi-Fi qui peuvent saccader Android Auto.</string>

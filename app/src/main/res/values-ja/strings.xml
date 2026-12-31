@@ -1405,6 +1405,10 @@
     <string name="connection_issue_banner_bt_silent">スマートフォンはBluetoothで接続されましたが、この機器のBluetoothは何も送信できませんでした。タップして、Wireless Helperなど、それを必要としないモードを選択してください。</string>
     <string name="connection_issue_banner_bssid">この機器がWiFiアドレスを共有しなかったため、スマートフォンはどのネットワークに接続すべきか分かりませんでした。位置情報をオンにするか、タップしてアドレスを手動で入力してください。</string>
     <string name="connection_issue_banner_hotspot_off">この機器のホットスポットがオフのため、スマートフォンが接続するネットワークがありませんでした。オンにするか、タップしてアプリでオンにしてください。</string>
+    <string name="connection_issue_banner_scan_stall">この機器のWi-FiスキャンでAndroid Autoがカクつきます。タップして解決方法を確認してください。</string>
+    <string name="scan_stall_dialog_title">Android Autoのために Wi-Fi をオフにしますか？</string>
+    <string name="scan_stall_dialog_message">この機器のホットスポットに切り替え、ホットスポットがオンの間は Wi-Fi をオフにします。その間、この機器は Wi-Fi ネットワークを使用できません。ホットスポットは通常2.4GHzのため、映像が720p・30fpsに制限されることがあります。</string>
+    <string name="scan_stall_dialog_switch">切り替える</string>
     <string name="connection_issue_banner_local_hotspot">この機器は独自のホットスポットを起動できなかったため、スマートフォンが接続するネットワークがありませんでした。タップして「システムのホットスポットを使用」をオンにしてください。</string>
     <string name="hotspot_wifi_off">ホットスポットがオンの間は Wi-Fi をオフ</string>
     <string name="hotspot_wifi_off_summary">Android Autoがカクつく原因になる Wi-Fi スキャンを止めます。</string>

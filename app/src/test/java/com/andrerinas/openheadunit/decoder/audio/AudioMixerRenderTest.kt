@@ -112,6 +112,23 @@ class AudioMixerRenderTest {
         assertTrue("never produced sound", sawSound)
     }
 
+    @Test fun `a starvation reaches the dropout listener with its own time`() {
+        val dropouts = mutableListOf<Long>()
+        val mixer = AudioMixer(onDropout = { dropouts.add(it) })
+        val state = mixer.registerChannel(4, 48000, 2, 1, false)
+        val pcm = ShortArray(9600) { 100 }
+        state.buffer.noteArrival(0L, 4800)
+        state.buffer.write(pcm, pcm.size, 0L)
+        var starved: Long? = null
+        for (cycle in 1..400) {
+            mixer.renderCycle(cycle * 10L, 480)
+            val event = mixer.takeStarvation(state) ?: continue
+            starved = event.atMs
+            break
+        }
+        assertEquals(listOf(checkNotNull(starved) { "the bank never ran dry" }), dropouts)
+    }
+
     @Test fun `one channel at unity gain matches the old stage`() = parity(false, 1f, false, 32768)
 
     @Test fun `one channel below unity matches the old stage`() = parity(false, 0.6f, false, 32768)

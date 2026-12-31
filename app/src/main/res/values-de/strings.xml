@@ -1438,6 +1438,10 @@
     <string name="connection_issue_banner_bt_silent">Dein Telefon hat sich über Bluetooth verbunden, aber das Bluetooth dieses Geräts konnte nichts senden. Tippe hier, um einen Modus zu wählen, der das nicht braucht, etwa Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Dein Telefon wusste nicht, welchem Netzwerk es beitreten soll, weil dieses Gerät seine WLAN-Adresse nicht mitgeteilt hat. Aktiviere den Standort oder tippe hier, um die Adresse manuell einzugeben.</string>
     <string name="connection_issue_banner_hotspot_off">Der Hotspot dieses Geräts ist ausgeschaltet, sodass dein Telefon kein Netzwerk zum Verbinden hatte. Schalte ihn ein, oder tippe hier, damit die App ihn einschaltet.</string>
+    <string name="connection_issue_banner_scan_stall">WLAN-Suchen auf diesem Gerät bringen Android Auto ins Stocken. Tippe hier, um die Lösung zu sehen.</string>
+    <string name="scan_stall_dialog_title">WLAN für Android Auto ausschalten?</string>
+    <string name="scan_stall_dialog_message">Die App wechselt zum Hotspot dieses Geräts und schaltet WLAN aus, solange der Hotspot an ist. Das Gerät hat dann kein WLAN-Netzwerk. Der Hotspot läuft meist auf 2,4 GHz, daher kann das Bild auf 720p bei 30 fps begrenzt sein.</string>
+    <string name="scan_stall_dialog_switch">Wechseln</string>
     <string name="connection_issue_banner_local_hotspot">Dieses Gerät konnte keinen eigenen Hotspot starten, sodass dein Smartphone kein Netzwerk zum Verbinden hatte. Tippe hier, um „System-Hotspot verwenden“ einzuschalten.</string>
     <string name="hotspot_wifi_off">WLAN bei aktivem Hotspot ausschalten</string>
     <string name="hotspot_wifi_off_summary">Verhindert WLAN-Suchen, die Android Auto ins Stocken bringen können.</string>

@@ -1405,6 +1405,10 @@
     <string name="connection_issue_banner_bt_silent">Il telefono si è connesso via Bluetooth, ma il Bluetooth di questa unità non è riuscito a inviargli nulla. Tocca per scegliere una modalità che non ne ha bisogno, come Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Il telefono non ha saputo a quale rete connettersi, perché questa unità non ha condiviso il suo indirizzo WiFi. Attiva la posizione, o tocca per inserire l\'indirizzo a mano.</string>
     <string name="connection_issue_banner_hotspot_off">L\'hotspot di questa unità è spento, quindi il telefono non aveva rete a cui collegarsi. Attivalo, o tocca per lasciare che l\'app lo attivi.</string>
+    <string name="connection_issue_banner_scan_stall">Le ricerche Wi-Fi di questa unità fanno scattare Android Auto. Tocca per vedere la soluzione.</string>
+    <string name="scan_stall_dialog_title">Disattivare il Wi-Fi per Android Auto?</string>
+    <string name="scan_stall_dialog_message">L\'app passa all\'hotspot di questa unità e spegne il Wi-Fi mentre l\'hotspot è attivo. L\'unità resta quindi senza rete Wi-Fi. L\'hotspot è di solito a 2,4 GHz, quindi l\'immagine può essere limitata a 720p a 30 fps.</string>
+    <string name="scan_stall_dialog_switch">Passa</string>
     <string name="connection_issue_banner_local_hotspot">Questa unità non è riuscita ad avviare un hotspot proprio, quindi il telefono non aveva rete a cui collegarsi. Tocca per attivare «Usa l’hotspot di sistema».</string>
     <string name="hotspot_wifi_off">Spegni il Wi-Fi quando l\'hotspot è attivo</string>
     <string name="hotspot_wifi_off_summary">Ferma le ricerche Wi-Fi che possono far scattare Android Auto.</string>

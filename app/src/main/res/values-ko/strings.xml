@@ -1396,6 +1396,10 @@
     <string name="connection_issue_banner_bt_silent">휴대전화가 블루투스로 연결되었지만 이 기기의 블루투스로 휴대전화에 데이터를 전송하지 못했습니다. 블루투스가 필요 없는 모드(예: Wireless Helper)를 선택하려면 탭하세요.</string>
     <string name="connection_issue_banner_bssid">이 기기의 Wi-Fi 주소를 확인할 수 없어 휴대전화에 연결할 네트워크 정보를 보내지 못했습니다. 위치 서비스를 켜거나, 주소를 직접 입력하려면 탭하세요.</string>
     <string name="connection_issue_banner_hotspot_off">이 기기의 핫스팟이 꺼져 있어 휴대전화가 연결할 네트워크가 없었습니다. 핫스팟을 켜거나, 앱이 대신 켜게 하려면 탭하세요.</string>
+    <string name="connection_issue_banner_scan_stall">이 기기의 Wi-Fi 검색 때문에 Android Auto가 끊깁니다. 해결 방법을 보려면 탭하세요.</string>
+    <string name="scan_stall_dialog_title">Android Auto를 위해 Wi-Fi를 끄시겠습니까?</string>
+    <string name="scan_stall_dialog_message">앱이 이 기기의 핫스팟으로 전환하고, 핫스팟이 켜져 있는 동안 Wi-Fi를 끕니다. 그동안 이 기기는 Wi-Fi 네트워크를 사용할 수 없습니다. 핫스팟은 보통 2.4 GHz이므로 화면이 30fps의 720p로 제한될 수 있습니다.</string>
+    <string name="scan_stall_dialog_switch">전환</string>
     <string name="connection_issue_banner_local_hotspot">이 기기가 자체 핫스팟을 시작하지 못해 휴대전화가 연결할 네트워크가 없었습니다. \'시스템 핫스팟 사용\'을 사용 설정하려면 탭하세요.</string>
     <string name="hotspot_wifi_off">핫스팟이 켜져 있는 동안 Wi-Fi 끄기</string>
     <string name="hotspot_wifi_off_summary">Android Auto가 끊기는 원인이 될 수 있는 Wi-Fi 검색을 중지합니다.</string>

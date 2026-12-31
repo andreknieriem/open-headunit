@@ -1518,6 +1518,10 @@
     <string name="connection_issue_banner_bt_silent">โทรศัพท์ของคุณเชื่อมต่อผ่านบลูทูธแล้ว แต่บลูทูธของยูนิตนี้ส่งข้อมูลไปให้ไม่ได้ แตะเพื่อเลือกโหมดที่ไม่ต้องใช้บลูทูธ เช่น Wireless Helper</string>
     <string name="connection_issue_banner_bssid">โทรศัพท์ของคุณไม่ทราบว่าต้องเข้าร่วมเครือข่ายใด เพราะยูนิตนี้ไม่เปิดเผยที่อยู่ Wi-Fi ของตัวเอง เปิดตำแหน่งที่ตั้ง หรือแตะเพื่อป้อนที่อยู่ด้วยตนเอง</string>
     <string name="connection_issue_banner_hotspot_off">ฮอตสปอตของยูนิตนี้ปิดอยู่ โทรศัพท์จึงไม่มีเครือข่ายให้เข้าร่วม เปิดฮอตสปอต หรือแตะเพื่อให้แอปเปิดให้</string>
+    <string name="connection_issue_banner_scan_stall">การสแกนหา Wi-Fi บนยูนิตนี้ทำให้ Android Auto กระตุก แตะเพื่อดูวิธีแก้</string>
+    <string name="scan_stall_dialog_title">ปิด Wi-Fi เพื่อใช้ Android Auto ใช่ไหม</string>
+    <string name="scan_stall_dialog_message">แอปจะเปลี่ยนไปใช้ฮอตสปอตของยูนิตนี้และปิด Wi-Fi ขณะที่ฮอตสปอตเปิดอยู่ ยูนิตจะไม่มีเครือข่าย Wi-Fi ในระหว่างนั้น ฮอตสปอตมักทำงานที่ 2.4 GHz ภาพจึงอาจถูกจำกัดไว้ที่ 720p ที่ 30 fps</string>
+    <string name="scan_stall_dialog_switch">เปลี่ยน</string>
     <string name="connection_issue_banner_local_hotspot">ยูนิตนี้เริ่มฮอตสปอตของตัวเองไม่ได้ โทรศัพท์จึงไม่มีเครือข่ายให้เข้าร่วม แตะเพื่อเปิด “ใช้ฮอตสปอตของระบบ”</string>
     <string name="hotspot_wifi_off">ปิด Wi-Fi ขณะเปิดฮอตสปอต</string>
     <string name="hotspot_wifi_off_summary">หยุดการสแกนหา Wi-Fi ที่อาจทำให้ Android Auto กระตุก</string>

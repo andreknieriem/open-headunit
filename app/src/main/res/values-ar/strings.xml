@@ -1403,6 +1403,10 @@
     <string name="connection_issue_banner_bt_silent">اتصل هاتفك عبر البلوتوث، لكن بلوتوث هذه الوحدة لم يستطع إرسال أي شيء إليه. انقر لاختيار وضع لا يحتاج إليه، مثل Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">لم يُخبَر هاتفك بأي شبكة عليه الانضمام إليها، لأن هذه الوحدة رفضت مشاركة عنوان WiFi الخاص بها. شغّل خدمة الموقع، أو انقر لإدخال العنوان يدويًا.</string>
     <string name="connection_issue_banner_hotspot_off">نقطة اتصال هذه الوحدة متوقفة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. شغّلها، أو انقر للسماح للتطبيق بتشغيلها.</string>
+    <string name="connection_issue_banner_scan_stall">عمليات البحث عن شبكات Wi-Fi في هذه الوحدة تقطّع Android Auto. انقر لمعرفة الحل.</string>
+    <string name="scan_stall_dialog_title">هل تريد إيقاف Wi-Fi من أجل Android Auto؟</string>
+    <string name="scan_stall_dialog_message">ينتقل التطبيق إلى نقطة اتصال هذه الوحدة ويوقف Wi-Fi أثناء تشغيل نقطة الاتصال. وبذلك لا تكون الوحدة متصلة بأي شبكة Wi-Fi. تعمل نقطة الاتصال عادةً بتردد 2.4 غيغاهرتز، لذا قد تقتصر الصورة على 720p بمعدل 30 إطارًا في الثانية.</string>
+    <string name="scan_stall_dialog_switch">تبديل</string>
     <string name="connection_issue_banner_local_hotspot">تعذّر على هذه الوحدة تشغيل نقطة اتصالها الخاصة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. انقر لتفعيل «استخدام نقطة اتصال النظام».</string>
     <string name="hotspot_wifi_off">إيقاف Wi-Fi أثناء تشغيل نقطة الاتصال</string>
     <string name="hotspot_wifi_off_summary">يمنع عمليات البحث عن شبكات Wi-Fi التي قد تقطّع Android Auto.</string>

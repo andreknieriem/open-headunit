@@ -1396,6 +1396,10 @@
     <string name="connection_issue_banner_bt_silent">Telefonunuz Bluetooth ile bağlandı ancak bu ünitenin Bluetooth\'u ona hiçbir şey gönderemedi. Buna ihtiyaç duymayan, Kablosuz Yardımcı gibi bir mod seçmek için dokunun.</string>
     <string name="connection_issue_banner_bssid">Bu ünite Wi-Fi adresini paylaşmadığından telefonunuz hangi ağa katılacağını öğrenemedi. Konumu açın veya adresi elle girmek için dokunun.</string>
     <string name="connection_issue_banner_hotspot_off">Bu ünitenin erişim noktası kapalı olduğundan telefonunuzun katılacağı bir ağ yoktu. Erişim noktasını açın veya uygulamanın açması için dokunun.</string>
+    <string name="connection_issue_banner_scan_stall">Bu ünitedeki Wi-Fi taramaları Android Auto\'yu takıltıyor. Çözümü görmek için dokunun.</string>
+    <string name="scan_stall_dialog_title">Android Auto için Wi-Fi kapatılsın mı?</string>
+    <string name="scan_stall_dialog_message">Uygulama bu ünitenin erişim noktasına geçer ve erişim noktası açıkken Wi-Fi\'ı kapatır. Ünitenin bu sırada Wi-Fi ağı olmaz. Erişim noktası genellikle 2,4 GHz\'dir, bu yüzden görüntü 30 fps\'de 720p ile sınırlı kalabilir.</string>
+    <string name="scan_stall_dialog_switch">Geç</string>
     <string name="connection_issue_banner_local_hotspot">Bu ünite kendi erişim noktasını başlatamadığından telefonunuzun katılacağı bir ağ yoktu. ‘Sistem erişim noktasını kullan’ seçeneğini açmak için dokunun.</string>
     <string name="hotspot_wifi_off">Erişim noktası açıkken Wi-Fi\'ı kapat</string>
     <string name="hotspot_wifi_off_summary">Android Auto\'yu takıltabilen Wi-Fi taramalarını durdurur.</string>

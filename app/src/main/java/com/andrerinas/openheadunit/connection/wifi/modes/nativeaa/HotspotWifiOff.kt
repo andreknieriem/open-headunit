@@ -5,6 +5,8 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.SystemClock
 import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.aap.AapService
+import com.andrerinas.openheadunit.connection.wifi.direct.ScanStallPolicy
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOffPolicy.State
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOffPolicy.Step
@@ -46,6 +48,8 @@ object HotspotWifiOff {
             // The platform's state leaves out our own local hotspot.
             (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && LocalOnlyHotspotHost.processLedger.isUp())
         open fun now(): Long = SystemClock.elapsedRealtime()
+        open suspend fun proveRoute(app: Context): OemAppManager.ExecutionBackend = WifiStackRecovery.proveRoute(app)
+        open fun usbSession(app: Context): Boolean = App.provide(app).commManager.isUsbSession
         open suspend fun route(app: Context, reason: String): OemAppManager.ExecutionBackend =
             WifiStackRecovery.provenRoute(app, reason)
         open suspend fun setWifi(app: Context, on: Boolean, reason: String, unless: () -> Boolean) {
@@ -221,6 +225,29 @@ object HotspotWifiOff {
                 restore(app, settings, point)
             }
             if (turnOffNow && wants && io.apUp(app)) onHotspotPublished(app)
+        }
+    }
+
+    /**
+     * The scan banner's fix: the hotspot with Wi-Fi off. It runs in this scope, so a screen that goes
+     * away during the root or ADB prompt cannot leave it half done. [done] is true when the user
+     * now has to turn Wi-Fi off by hand.
+     */
+    fun switchFromScanStall(context: Context, done: (noRoute: Boolean) -> Unit) {
+        val app = context.applicationContext ?: context
+        val settings = io.settings(app)
+        val useSystem = ScanStallPolicy.useSystemHotspotAfterRemedy(settings.nativeApStrategy, settings.useSystemHotspot)
+        if (useSystem != settings.useSystemHotspot) settings.useSystemHotspot = useSystem
+        if (settings.nativeApStrategy != NativeStrategy.HOTSPOT) settings.nativeApStrategy = NativeStrategy.HOTSPOT
+        if (!settings.hotspotWifiOff) settings.hotspotWifiOff = true
+        val asked = synchronized(gate) { generation }
+        scope.launch(main) {
+            val noRoute = Build.VERSION.SDK_INT < HotspotWifiOffPolicy.COMMAND_SDK ||
+                io.proveRoute(app) == OemAppManager.ExecutionBackend.NONE
+            // The prompt can take 30 s: an exit or a USB session in that time wins.
+            val overtaken = synchronized(gate) { asked != generation } || io.usbSession(app)
+            if (!overtaken) AapService.applyWirelessSettings(app, startWireless = true, turnWifiOffNow = true)
+            done(noRoute && !overtaken)
         }
     }
 

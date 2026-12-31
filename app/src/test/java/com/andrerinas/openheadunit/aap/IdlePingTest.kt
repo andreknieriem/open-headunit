@@ -8,6 +8,7 @@ import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.aap.protocol.proto.Control
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
 import com.andrerinas.openheadunit.connection.projection.SocketProjectionConnection
+import com.andrerinas.openheadunit.connection.wifi.direct.ScanStallWatch
 import com.andrerinas.openheadunit.decoder.audio.MicRecorder
 import com.andrerinas.openheadunit.decoder.video.VideoFaultInjector
 import com.andrerinas.openheadunit.utils.AppLog
@@ -51,6 +52,7 @@ class IdlePingTest {
             set("handshakeStarted", true)
             set("handshakeFinished", CountDownLatch(0))
             set("linkGapMonitor", LinkGapMonitor())
+            set("scanStallWatch", ScanStallWatch())
             set("inboundRateMonitor", InboundRateMonitor())
             set("videoGapMonitor", LinkGapMonitor())
             set("audioGapMonitor", LinkGapMonitor())
@@ -117,6 +119,17 @@ class IdlePingTest {
         } finally {
             AppLog.LOGGER = logger
         }
+    }
+
+    @Test fun onlyTheMusicChannelMarksALinkWindowAsHeard() = withFixture { f ->
+        val watch = ScanStallWatch()
+        f.set("scanStallWatch", watch)
+        val heard = ScanStallWatch::class.java.getDeclaredField("music").apply { isAccessible = true }
+        f.receive(Channel.ID_AU1)
+        f.receive(Channel.ID_AU2)
+        assertEquals("speech and system sounds", false, heard.get(watch))
+        f.receive(Channel.ID_AUD)
+        assertEquals(true, heard.get(watch))
     }
 
     @Test fun periodicPingUsesStandardFrameWithoutRefreshingInboundHealth() = withFixture { f ->

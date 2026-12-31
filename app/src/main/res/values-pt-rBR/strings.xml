@@ -1438,6 +1438,10 @@
     <string name="connection_issue_banner_bt_silent">Seu celular conectou via Bluetooth, mas o Bluetooth desta unidade não conseguiu enviar nada. Toque para escolher um modo que não precise disso, como o Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">O celular não recebeu a informação de qual rede usar, porque esta unidade não compartilhou seu endereço Wi-Fi. Ative a localização ou toque para digitar o endereço manualmente.</string>
     <string name="connection_issue_banner_hotspot_off">O ponto de acesso desta unidade está desligado, então seu celular não tinha rede para se conectar. Ative-o, ou toque para deixar o app ativá-lo.</string>
+    <string name="connection_issue_banner_scan_stall">As buscas por Wi-Fi desta unidade fazem o Android Auto travar. Toque para ver a solução.</string>
+    <string name="scan_stall_dialog_title">Desligar o Wi-Fi para o Android Auto?</string>
+    <string name="scan_stall_dialog_message">O app muda para o ponto de acesso desta unidade e desliga o Wi-Fi enquanto o ponto de acesso está ligado. A unidade fica então sem rede Wi-Fi. O ponto de acesso costuma ser de 2,4 GHz, então a imagem pode ficar limitada a 720p a 30 fps.</string>
+    <string name="scan_stall_dialog_switch">Mudar</string>
     <string name="connection_issue_banner_local_hotspot">Esta unidade não conseguiu iniciar o próprio ponto de acesso, então seu celular não tinha rede para se conectar. Toque para ativar “Usar o ponto de acesso do sistema”.</string>
     <string name="hotspot_wifi_off">Desligar o Wi-Fi com o ponto de acesso ligado</string>
     <string name="hotspot_wifi_off_summary">Impede as buscas por Wi-Fi que podem travar o Android Auto.</string>

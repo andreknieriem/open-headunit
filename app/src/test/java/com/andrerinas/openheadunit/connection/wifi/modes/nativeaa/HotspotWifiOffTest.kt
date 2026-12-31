@@ -71,11 +71,18 @@ class HotspotWifiOffTest {
         var hangs = false
         var probe: CompletableDeferred<Unit>? = null
         var proven = true
+        var setup: CompletableDeferred<Unit>? = null
+        var usb = false
         val commands = mutableListOf<Boolean>()
         override fun settings(context: Context) = this@HotspotWifiOffTest.settings
         override fun wifiOn(app: Context) = wifi
         override fun apUp(app: Context) = true
         override fun now() = clock.currentTime
+        override suspend fun proveRoute(app: Context): OemAppManager.ExecutionBackend {
+            setup?.await()
+            return OemAppManager.ExecutionBackend.ADB
+        }
+        override fun usbSession(app: Context) = usb
         override suspend fun route(app: Context, reason: String): OemAppManager.ExecutionBackend {
             probe?.await()
             return if (proven) OemAppManager.ExecutionBackend.ADB else OemAppManager.ExecutionBackend.NONE
@@ -444,6 +451,19 @@ class HotspotWifiOffTest {
         assertFalse(HotspotWifiOff.offOnPurpose(context))
     }
 
+    @Test fun `the scan banner switch needs no screen and writes only what differs`() {
+        settings.hotspotWifiOff = false
+        var noRoute: Boolean? = null
+        HotspotWifiOff.switchFromScanStall(context) { noRoute = it }
+        clock.advanceUntilIdle()
+        assertEquals(false, noRoute)
+        assertTrue(settings.hotspotWifiOff)
+        val store = context.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE)
+        assertFalse("an unchanged source keeps its default live", store.contains("use-system-hotspot"))
+        assertEquals(AapService.ACTION_START_WIRELESS, shadowOf(context).nextStartedService.action)
+        assertEquals(listOf(false), radio.commands)
+    }
+
     /** The real setup check, as the settings row runs it, on a unit whose ADB answers. */
     private fun setupCheckPasses() {
         radio.proven = true
@@ -505,6 +525,28 @@ class HotspotWifiOffTest {
         } finally {
             ledger.closed(host)
         }
+    }
+
+    private fun switchWithPromptUp(meanwhile: () -> Unit): Boolean? {
+        radio.setup = CompletableDeferred()
+        var noRoute: Boolean? = null
+        HotspotWifiOff.switchFromScanStall(context) { noRoute = it }
+        clock.runCurrent()
+        meanwhile()
+        radio.setup!!.complete(Unit)
+        clock.advanceUntilIdle()
+        return noRoute
+    }
+
+    @Test fun `an exit during the banner's prompt starts no wireless`() {
+        assertEquals(false, switchWithPromptUp { HotspotWifiOff.settle(context, "service stop", userExit = true) })
+        assertNull(shadowOf(context).nextStartedService)
+        assertEquals(emptyList<Boolean>(), radio.commands)
+    }
+
+    @Test fun `a USB session during the banner's prompt starts no wireless`() {
+        assertEquals(false, switchWithPromptUp { radio.usb = true })
+        assertNull(shadowOf(context).nextStartedService)
     }
 
     /** The auto-start receiver on a unit whose "auto-start on Wi-Fi" names the joined network. */

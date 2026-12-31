@@ -34,7 +34,9 @@ class AudioMixer(
     private val onRecoveryActivity: () -> Unit = {},
     private val matchingMode: AudioTimeCorrectionMode = AudioTimeCorrectionMode.OHU,
     /** Null plays on [stream] as before; see [AudioRoutingPolicy]. */
-    private val carUsage: AudioRoutingPolicy.CarUsage? = null
+    private val carUsage: AudioRoutingPolicy.CarUsage? = null,
+    /** Gets the `elapsedRealtime` of each PCM starvation, on the mixer thread: hand it over and return. */
+    private val onDropout: (Long) -> Unit = {}
 ) {
     companion object {
         const val OUTPUT_SAMPLE_RATE = 48000
@@ -113,6 +115,9 @@ class AudioMixer(
     private val renderDeadline = PcmRenderDeadline()
     private val limiter = MixerSoftClipper()
     private val ducking = MixerDuckingEnvelope(OUTPUT_SAMPLE_RATE)
+
+    internal fun takeStarvation(state: Channel): AdaptivePcmBuffer.Starvation? =
+        state.buffer.takeStarvation()?.also { onDropout(it.atMs) }
 
     /** Ask the mixer thread to re-enter STARTED on its output, so the media keys come back to us. */
     internal fun requestMediaKeyReclaim() {
@@ -605,7 +610,7 @@ class AudioMixer(
             }
             if (now >= nextPcmDiagnosticMs) {
                 for ((id, state) in channels) {
-                    state.buffer.takeStarvation()?.let { event ->
+                    takeStarvation(state)?.let { event ->
                         recordDiagnostic(now, "PCM starvation channel=$id at=${event.atMs}ms " +
                             "reportDelay=${(now - event.atMs).coerceAtLeast(0)}ms " +
                             "available=${event.availableFrames} target=${event.targetFrames} frames " +

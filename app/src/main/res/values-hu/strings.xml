@@ -1399,6 +1399,10 @@
     <string name="connection_issue_banner_bt_silent">A telefon Bluetoothon csatlakozott, de az egység Bluetooth-ja nem tudott semmit küldeni neki. Érintse meg, és válasszon olyan módot, amelyhez erre nincs szükség, például a Wireless Helpert.</string>
     <string name="connection_issue_banner_bssid">A telefon nem kapta meg, melyik hálózathoz csatlakozzon, mert az egység nem osztotta meg a Wi-Fi-címét. Kapcsolja be a Tartózkodási helyet, vagy érintse meg a cím kézi megadásához.</string>
     <string name="connection_issue_banner_hotspot_off">Az egység hotspotja ki van kapcsolva, ezért a telefonnak nem volt hálózata, amelyhez csatlakozhatott volna. Kapcsolja be, vagy érintse meg, hogy az alkalmazás bekapcsolja.</string>
+    <string name="connection_issue_banner_scan_stall">Az egység Wi-Fi-keresései akadoztatják az Android Autót. Érintse meg a megoldáshoz.</string>
+    <string name="scan_stall_dialog_title">Kikapcsolja a Wi-Fit az Android Auto miatt?</string>
+    <string name="scan_stall_dialog_message">Az alkalmazás átvált az egység hotspotjára, és kikapcsolja a Wi-Fit, amíg a hotspot be van kapcsolva. Az egységnek ekkor nincs Wi-Fi-hálózata. A hotspot általában 2,4 GHz-es, ezért a kép 720p és 30 fps értékre korlátozódhat.</string>
+    <string name="scan_stall_dialog_switch">Váltás</string>
     <string name="connection_issue_banner_local_hotspot">Az egység nem tudta elindítani a saját hotspotját, ezért a telefonnak nem volt hálózata, amelyhez csatlakozhatott volna. Érintse meg a „Rendszer-hotspot használata” bekapcsolásához.</string>
     <string name="hotspot_wifi_off">Wi-Fi kikapcsolása bekapcsolt hotspot mellett</string>
     <string name="hotspot_wifi_off_summary">Leállítja a Wi-Fi-kereséseket, amelyek akadoztathatják az Android Autót.</string>

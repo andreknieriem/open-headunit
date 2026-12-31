@@ -1399,6 +1399,10 @@
     <string name="connection_issue_banner_bt_silent">手機已透過藍牙連線，但本機的藍牙無法傳送任何資料給它。輕觸以選擇不需要藍牙的模式，例如 Wireless Helper。</string>
     <string name="connection_issue_banner_bssid">手機不知道要加入哪個網路，因為本機不願分享其 Wi-Fi 位址。請開啟位置功能，或輕觸以手動輸入位址。</string>
     <string name="connection_issue_banner_hotspot_off">本機的無線基地台已關閉，手機沒有可加入的網路。請開啟無線基地台，或輕觸讓應用程式代為開啟。</string>
+    <string name="connection_issue_banner_scan_stall">本機的 Wi-Fi 掃描會造成 Android Auto 卡頓。輕觸查看解決方法。</string>
+    <string name="scan_stall_dialog_title">要為 Android Auto 關閉 Wi-Fi 嗎？</string>
+    <string name="scan_stall_dialog_message">應用程式會改用本機的無線基地台，並在無線基地台開啟期間關閉 Wi-Fi。此時本機沒有 Wi-Fi 網路。無線基地台通常為 2.4 GHz，因此畫面可能限制在 720p、30 fps。</string>
+    <string name="scan_stall_dialog_switch">切換</string>
     <string name="connection_issue_banner_local_hotspot">本機無法啟動自己的無線基地台，手機沒有可加入的網路。輕觸即可開啟「使用系統無線基地台」。</string>
     <string name="hotspot_wifi_off">無線基地台開啟時關閉 Wi-Fi</string>
     <string name="hotspot_wifi_off_summary">停止可能造成 Android Auto 卡頓的 Wi-Fi 掃描。</string>

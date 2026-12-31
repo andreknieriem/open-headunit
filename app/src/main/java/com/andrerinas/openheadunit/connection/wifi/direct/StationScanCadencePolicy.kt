@@ -44,13 +44,15 @@ object StationScanCadencePolicy {
      * @param station what the bring-up did to this unit's own association. A disconnected station
      *   is the state that scans, so a cadence read without it attributes nothing; the deciding
      *   lines rotate out of a head unit's buffer long before a stutter is noticed.
+     * @param joinedNow the association as this line is written: a drive leaves the network behind
      * @param sources observed Android scan-source flags, or all-null to omit the clause
      */
     fun summarise(
         scanTimesMs: List<Long>,
         windowMs: Long,
         station: StationStandDownOutcome = StationStandDownOutcome.UNKNOWN,
-        sources: ScanSourceContext = ScanSourceContext()
+        sources: ScanSourceContext = ScanSourceContext(),
+        joinedNow: Boolean? = null
     ): String? {
         if (scanTimesMs.isEmpty()) return null
 
@@ -64,7 +66,8 @@ object StationScanCadencePolicy {
                     "longest ${format(sorted.last())}s)" + placed(scanTimesMs)
             }
         }
-        val whose = station.scanClause?.let { " $it" } ?: ""
+        val now = joinedNow?.let { if (it) " It is joined now." else " It is not joined now." } ?: ""
+        val whose = station.scanClause?.let { " $it$now" } ?: ""
         val sourceNotes = sourceClause(sources)?.let { " $it" } ?: ""
         return "station scans: ${scanTimesMs.size} in ${windowMs}ms, $cadence. Each one takes the " +
             "radio off the group's channel.$whose$sourceNotes"

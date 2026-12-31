@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.main
 
 import com.andrerinas.openheadunit.aap.NativeTransport
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOffPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApBssidPolicy
 import com.andrerinas.openheadunit.utils.ConnectionIssue
 import com.andrerinas.openheadunit.utils.StandingIssue
@@ -62,6 +63,8 @@ object ConnectionIssueBannerPolicy {
      *   so it is keyed like `HANDS_FREE_HELD_ELSEWHERE`.
      * - `HOME_WIFI_REJOINED_BESIDE_GROUP` is raised in `StationStandDown`, which only stands the
      *   station down for a Native AA WiFi Direct group.
+     * - `STATION_SCANS_STALL_LINK` is raised by `ScanStallWatch` on a Native AA wireless session from
+     *   API 26. On the hotspot it applies only while WiFi is on: with it off nothing scans.
      * - `STALE_USB_ACCESSORY` is raised in `UsbLauncherManager` once both recovery steps fail. USB
      *   runs in every wireless mode and on a cable-only unit, so it is keyed to all of them.
      *
@@ -74,6 +77,8 @@ object ConnectionIssueBannerPolicy {
         transport: NativeTransport,
         wirelessSelected: Boolean,
         localHotspot: Boolean = false,
+        wifiOn: Boolean = true,
+        sdkInt: Int = HotspotWifiOffPolicy.MIN_SDK,
     ): Set<ConnectionIssue> {
         // Keyed on its endpoint rather than on a mode or on wireless being chosen: it is raised
         // only when the peer we dialled was Android Auto's own head unit server, so its presence
@@ -88,7 +93,10 @@ object ConnectionIssueBannerPolicy {
         // reason its last attempt failed, however recently the record was written.
         if (!wirelessSelected) return anyMode
         if (mode != NATIVE_AA_MODE) return anyMode
-        return anyMode + when (transport) {
+        val scanStall = sdkInt >= HotspotWifiOffPolicy.MIN_SDK &&
+            (transport == NativeTransport.WIFI_DIRECT || wifiOn)
+        val scans = if (scanStall) setOf(ConnectionIssue.STATION_SCANS_STALL_LINK) else emptySet()
+        return anyMode + scans + when (transport) {
             NativeTransport.WIFI_DIRECT -> EITHER_NATIVE_TRANSPORT + setOf(
                 ConnectionIssue.BSSID_UNAVAILABLE,
                 ConnectionIssue.WIFI_DIRECT_GROUP_REFUSED,
@@ -146,6 +154,8 @@ object ConnectionIssueBannerPolicy {
      * WiFi settings, and a stand-down that holds through a session retires it.
      * `WIFI_DIRECT_RESTARTS_UNIT` has none: its remedy is leaving WiFi Direct, which [relevantNow]
      * already answers.
+     * `STATION_SCANS_STALL_LINK` has none: the setting can be on while WiFi is still on, so it proves
+     * nothing. [relevantNow] reads the live WiFi state instead.
      *
      * @param hotspotSsid [com.andrerinas.openheadunit.utils.Settings.hotspotSsid]
      * @param hotspotPassword [com.andrerinas.openheadunit.utils.Settings.hotspotPassword] — needed

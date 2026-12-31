@@ -83,6 +83,19 @@ class StationScanCadencePolicyTest {
     }
 
     @Test
+    fun `a station that lost its network after the bring-up is not reported as joined now`() {
+        val lost = StationScanCadencePolicy.summarise(
+            listOf(0L, 3_900L), 31_000L, StationStandDownOutcome.JOINED, joinedNow = false
+        )!!
+        assertTrue(lost, lost.contains("At bring-up the station stayed joined to its own network. It is not joined now."))
+
+        val held = StationScanCadencePolicy.summarise(
+            listOf(0L, 3_900L), 31_000L, StationStandDownOutcome.JOINED, joinedNow = true
+        )!!
+        assertTrue(held, held.contains("It is joined now."))
+    }
+
+    @Test
     fun `no scans stays null whatever the station did`() {
         assertNull(
             StationScanCadencePolicy.summarise(

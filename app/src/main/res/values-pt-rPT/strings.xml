@@ -1518,6 +1518,10 @@
     <string name="connection_issue_banner_bt_silent">O telemóvel ligou-se por Bluetooth, mas o Bluetooth desta unidade não conseguiu enviar-lhe nada. Toque para escolher um modo que não o exija, como o Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Não foi indicado ao telemóvel a que rede se ligar, porque esta unidade não partilhou o seu endereço Wi-Fi. Ative a Localização ou toque para introduzir o endereço manualmente.</string>
     <string name="connection_issue_banner_hotspot_off">A zona Wi-Fi desta unidade está desativada, por isso o telemóvel não tinha nenhuma rede a que se ligar. Ative-a ou toque para a app a ativar.</string>
+    <string name="connection_issue_banner_scan_stall">As procuras de Wi-Fi desta unidade fazem o Android Auto encravar. Toque para ver a solução.</string>
+    <string name="scan_stall_dialog_title">Desativar o Wi-Fi para o Android Auto?</string>
+    <string name="scan_stall_dialog_message">A app muda para a zona Wi-Fi desta unidade e desativa o Wi-Fi enquanto a zona Wi-Fi está ativa. A unidade fica então sem rede Wi-Fi. A zona Wi-Fi é normalmente de 2,4 GHz, por isso a imagem pode ficar limitada a 720p a 30 fps.</string>
+    <string name="scan_stall_dialog_switch">Mudar</string>
     <string name="connection_issue_banner_local_hotspot">Esta unidade não conseguiu iniciar a sua própria zona Wi-Fi, por isso o telemóvel não tinha nenhuma rede a que se ligar. Toque para ativar “Usar a zona Wi-Fi do sistema”.</string>
     <string name="hotspot_wifi_off">Desativar o Wi-Fi com a zona Wi-Fi ativa</string>
     <string name="hotspot_wifi_off_summary">Impede as procuras de Wi-Fi que podem fazer o Android Auto encravar.</string>

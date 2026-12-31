@@ -1518,6 +1518,10 @@
     <string name="connection_issue_banner_bt_silent">Ponsel Anda terhubung melalui Bluetooth, tetapi Bluetooth unit ini tidak dapat mengirim apa pun kepadanya. Ketuk untuk memilih mode yang tidak memerlukannya, misalnya Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Ponsel Anda tidak diberi tahu jaringan mana yang harus diikuti, karena unit ini tidak membagikan alamat Wi-Fi-nya. Aktifkan Lokasi, atau ketuk untuk memasukkan alamat secara manual.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspot unit ini nonaktif, sehingga ponsel Anda tidak punya jaringan untuk diikuti. Aktifkan hotspot, atau ketuk agar aplikasi mengaktifkannya.</string>
+    <string name="connection_issue_banner_scan_stall">Pemindaian Wi-Fi di unit ini membuat Android Auto tersendat. Ketuk untuk melihat solusinya.</string>
+    <string name="scan_stall_dialog_title">Matikan Wi-Fi untuk Android Auto?</string>
+    <string name="scan_stall_dialog_message">Aplikasi beralih ke hotspot unit ini dan mematikan Wi-Fi selama hotspot aktif. Unit ini lalu tidak punya jaringan Wi-Fi. Hotspot biasanya 2,4 GHz, sehingga gambar bisa terbatas pada 720p 30 fps.</string>
+    <string name="scan_stall_dialog_switch">Beralih</string>
     <string name="connection_issue_banner_local_hotspot">Unit ini tidak dapat memulai hotspot sendiri, sehingga ponsel Anda tidak punya jaringan untuk diikuti. Ketuk untuk mengaktifkan ‘Gunakan hotspot sistem’.</string>
     <string name="hotspot_wifi_off">Matikan Wi-Fi saat hotspot aktif</string>
     <string name="hotspot_wifi_off_summary">Menghentikan pemindaian Wi-Fi yang bisa membuat Android Auto tersendat.</string>

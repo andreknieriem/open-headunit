@@ -1384,6 +1384,10 @@
     <string name="connection_issue_banner_bt_silent">თქვენი ტელეფონი დაუკავშირდა Bluetooth-ით, მაგრამ ამ მოწყობილობის Bluetooth-მა ვერაფერი გაუგზავნა. შეეხეთ, რომ აირჩიოთ რეჟიმი, რომელსაც ეს არ სჭირდება, მაგალითად Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">თქვენმა ტელეფონმა ვერ გაიგო, რომელ ქსელს უნდა შეუერთდეს, რადგან ამ მოწყობილობამ არ გაუზიარა თავისი WiFi მისამართი. ჩართეთ მდებარეობა ან შეეხეთ მისამართის ხელით შესაყვანად.</string>
     <string name="connection_issue_banner_hotspot_off">ამ მოწყობილობის ჰოტსპოტი გამორთულია, ამიტომ თქვენს ტელეფონს დასაკავშირებელი ქსელი არ ჰქონდა. ჩართეთ იგი ან შეეხეთ, რომ აპმა ჩართოს.</string>
+    <string name="connection_issue_banner_scan_stall">ამ მოწყობილობის Wi-Fi სკანირება Android Auto-ს აფერხებს. შეეხეთ გამოსავლის სანახავად.</string>
+    <string name="scan_stall_dialog_title">გამოირთოს Wi-Fi Android Auto-სთვის?</string>
+    <string name="scan_stall_dialog_message">აპი ამ მოწყობილობის ჰოტსპოტზე გადადის და თიშავს Wi-Fi-ს, სანამ ჰოტსპოტი ჩართულია. მოწყობილობას მაშინ Wi-Fi ქსელი არ აქვს. ჰოტსპოტი ჩვეულებრივ 2.4 GHz-ზე მუშაობს, ამიტომ გამოსახულება შეიძლება 720p-ითა და 30 fps-ით შეიზღუდოს.</string>
+    <string name="scan_stall_dialog_switch">გადართვა</string>
     <string name="connection_issue_banner_local_hotspot">ამ მოწყობილობამ საკუთარი ჰოტსპოტი ვერ გაუშვა, ამიტომ თქვენს ტელეფონს დასაკავშირებელი ქსელი არ ჰქონდა. შეეხეთ, რომ ჩაირთოს „სისტემის ჰოტსპოტის გამოყენება“.</string>
     <string name="hotspot_wifi_off">Wi-Fi-ს გამორთვა ჩართული ჰოტსპოტისას</string>
     <string name="hotspot_wifi_off_summary">აჩერებს Wi-Fi სკანირებას, რომელმაც შეიძლება Android Auto შეაფერხოს.</string>

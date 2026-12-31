@@ -1,5 +1,8 @@
 package com.andrerinas.openheadunit.main
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOff
+import android.net.wifi.WifiManager
 import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
@@ -1529,7 +1532,9 @@ class MainActivity : BaseActivity() {
                     transport = settings.nativeApStrategy,
                     wirelessSelected = settings.showsWifi(),
                     localHotspot = LocalHotspotPolicy.source(Build.VERSION.SDK_INT, settings.useSystemHotspot) ==
-                        LocalHotspotPolicy.Source.LOCAL_ONLY
+                        LocalHotspotPolicy.Source.LOCAL_ONLY,
+                    wifiOn = (applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager).isWifiEnabled,
+                    sdkInt = Build.VERSION.SDK_INT
                 ),
                 remedyApplied = ConnectionIssueBannerPolicy.remedyApplied(
                     hotspotSsid = settings.hotspotSsid,
@@ -1586,6 +1591,8 @@ class MainActivity : BaseActivity() {
                     R.string.connection_issue_banner_home_wifi_rejoined
                 ConnectionIssue.STALE_USB_ACCESSORY ->
                     R.string.connection_issue_banner_stale_usb_accessory
+                ConnectionIssue.STATION_SCANS_STALL_LINK ->
+                    R.string.connection_issue_banner_scan_stall
             }
         )
         banner.setOnClickListener { openRemedyFor(issue) }
@@ -1621,6 +1628,25 @@ class MainActivity : BaseActivity() {
                 ToastUtils.showToast(this@MainActivity, R.string.wifi_restart_failed, Toast.LENGTH_LONG, force = true)
                 openWifiPanel()
             }
+        }
+    }
+
+    private fun confirmScanStallRemedy() {
+        MaterialAlertDialogBuilder(this, R.style.DarkAlertDialog)
+            .setTitle(R.string.scan_stall_dialog_title)
+            .setMessage(R.string.scan_stall_dialog_message)
+            .setPositiveButton(R.string.scan_stall_dialog_switch) { _, _ -> applyScanStallRemedy() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** The same setup path as the settings row: prove the route now, or hand over the WiFi panel. */
+    private fun applyScanStallRemedy() {
+        HotspotWifiOff.switchFromScanStall(applicationContext) { noRoute ->
+            // Never over another screen, such as a projection that started during the prompt.
+            if (noRoute && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) openWifiPanel()
+            // The screen may be gone by now.
+            if (lifecycle.currentState != Lifecycle.State.DESTROYED) updateConnectionIssueBanner()
         }
     }
 
@@ -1662,6 +1688,11 @@ class MainActivity : BaseActivity() {
             ConnectionIssue.PHONE_REFUSED_HANDS_FREE -> return
             // The remedy is on the phone, and this unit is already applying the one it has.
             ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT -> return
+            // The remedy moves the route, so its cost is named before anything changes.
+            ConnectionIssue.STATION_SCANS_STALL_LINK -> {
+                confirmScanStallRemedy()
+                return
+            }
             // The remedy is a WiFi restart: done here when root or local ADB allows, else the panel.
             ConnectionIssue.WIFI_DIRECT_STACK_STUCK -> {
                 restartWifiFromBanner()

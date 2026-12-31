@@ -28,7 +28,8 @@ class AudioDecoder {
         val retired: (Int, Any) -> Unit = { _, _ -> },
         val canRender: () -> Boolean = { true },
         val canRenderChannel: ((Int) -> Boolean)? = null,
-        val onSessionClosed: () -> Unit = {}
+        val onSessionClosed: () -> Unit = {},
+        val dropout: (Long) -> Unit = {}
     )
     class PlaybackSession internal constructor(internal val callbacks: PlaybackCallbacks) {
         @Volatile internal var closed = false // Mutated under the lock; telemetry only observes it.
@@ -204,7 +205,7 @@ class AudioDecoder {
             if (staticAudioFocus && mixer == null) {
                 mixer = AudioMixer(stream, attachHwDspEqualizer, preferAAudio = preferAAudio,
                     keepOutputActive = true, duckMediaForSpeech = true, canRender = callbacks.canRender,
-                    matchingMode = matchingMode, carUsage = carUsage)
+                    matchingMode = matchingMode, carUsage = carUsage, onDropout = callbacks.dropout)
                     .also { it.start() }
                 createdSharedMixer = true
                 AppLog.i("AudioDecoder: Created shared AudioMixer on channel $channel")
@@ -218,7 +219,7 @@ class AudioDecoder {
                             (!isMediaChannel && callbacks.canRenderChannel?.invoke(channel) == true)
                     },
                     onRecoveryActivity = { callbacks.activity(channel, owner) }, matchingMode = matchingMode,
-                    carUsage = carUsage).also { it.start() }
+                    carUsage = carUsage, onDropout = callbacks.dropout).also { it.start() }
             }
             val track = AudioTrackWrapper(
                 sampleRateInHz = sampleRate,

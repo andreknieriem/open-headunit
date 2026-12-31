@@ -3473,6 +3473,10 @@ class Settings(private val context: Context) {
         get() = prefs.getLong("connection-issue-local-hotspot-at", 0L)
         set(value) = prefs.edit().putLong("connection-issue-local-hotspot-at", value).apply()
 
+    var connectionIssueScanStallAtEpochMs: Long
+        get() = prefs.getLong("connection-issue-scan-stall-at", 0L)
+        set(value) = prefs.edit().putLong("connection-issue-scan-stall-at", value).apply()
+
     var connectionIssueStaleUsbAccessoryAtEpochMs: Long
         get() = prefs.getLong("connection-issue-stale-usb-accessory", 0L)
         set(value) = prefs.edit().putLong("connection-issue-stale-usb-accessory", value).apply()

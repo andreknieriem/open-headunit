@@ -1516,6 +1516,10 @@
     <string name="connection_issue_banner_bt_silent">आपका फ़ोन ब्लूटूथ से जुड़ा, लेकिन इस यूनिट का ब्लूटूथ उसे कुछ भी नहीं भेज सका। ऐसा मोड चुनने के लिए टैप करें जिसे ब्लूटूथ की ज़रूरत न हो, जैसे वायरलेस हेल्पर।</string>
     <string name="connection_issue_banner_bssid">आपके फ़ोन को नहीं बताया गया कि किस नेटवर्क से जुड़ना है, क्योंकि यह यूनिट अपना वाई-फ़ाई पता नहीं बता रही। लोकेशन चालू करें, या पता खुद डालने के लिए टैप करें।</string>
     <string name="connection_issue_banner_hotspot_off">इस यूनिट का हॉटस्पॉट बंद है, इसलिए आपके फ़ोन के जुड़ने के लिए कोई नेटवर्क नहीं था। इसे चालू करें, या ऐप से चालू कराने के लिए टैप करें।</string>
+    <string name="connection_issue_banner_scan_stall">इस यूनिट पर वाई-फ़ाई स्कैन से Android Auto अटकता है। समाधान देखने के लिए टैप करें।</string>
+    <string name="scan_stall_dialog_title">Android Auto के लिए वाई-फ़ाई बंद करें?</string>
+    <string name="scan_stall_dialog_message">ऐप इस यूनिट के हॉटस्पॉट पर स्विच करता है और हॉटस्पॉट चालू रहने तक वाई-फ़ाई बंद रखता है। तब यूनिट के पास कोई वाई-फ़ाई नेटवर्क नहीं होता। हॉटस्पॉट आम तौर पर 2.4 GHz पर चलता है, इसलिए तस्वीर 30 fps पर 720p तक सीमित हो सकती है।</string>
+    <string name="scan_stall_dialog_switch">स्विच करें</string>
     <string name="connection_issue_banner_local_hotspot">यह यूनिट अपना हॉटस्पॉट शुरू नहीं कर सकी, इसलिए आपके फ़ोन के जुड़ने के लिए कोई नेटवर्क नहीं था। ‘सिस्टम हॉटस्पॉट इस्तेमाल करें’ को चालू करने के लिए टैप करें।</string>
     <string name="hotspot_wifi_off">हॉटस्पॉट चालू रहने पर वाई-फ़ाई बंद करें</string>
     <string name="hotspot_wifi_off_summary">उन वाई-फ़ाई स्कैन को रोकता है, जिनसे Android Auto अटक सकता है।</string>

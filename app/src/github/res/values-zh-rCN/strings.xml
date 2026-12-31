@@ -12,4 +12,15 @@
     <string name="navigation_share_apps_help">将 Android Auto 导航的逐向指引更新发送给您在此选择的应用，例如本机上的状态栏或仪表盘。每个所选应用都会收到当前道路和下一条道路、距离下一转向的距离与时间、转向动作本身、到达目的地的剩余距离与时间以及 ETA。它不会获取您的位置或目的地。只有您选择的应用才会收到，未选择任何应用时不会共享任何信息。</string>
     <string name="navigation_share_apps_off">关闭</string>
     <string name="navigation_share_apps_none_installed">没有可供选择的应用。</string>
+    <string name="device_specific_model_hcn">HCN 固件（Junsun 等）</string>
+    <string name="device_specific_hcn_keep_alive">阻止固件关闭应用</string>
+    <string name="device_specific_hcn_keep_alive_summary">播放其他媒体时，固件会关闭本应用。设备所有者可阻止这种情况。</string>
+    <string name="device_specific_hcn_keep_alive_help">运行一次 adb 命令，即可让应用成为设备所有者。系统随后会跳过对它的强行停止。代价：开启期间无法卸载应用，“清除存储空间”和“强行停止”会变灰，设置中会显示“此设备受管理”。如果设备上有账号，则会失败。在此关闭即可撤销。</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">此车机的固件没有 HCN 媒体源服务，因此该修复在这里不起作用。</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. 移除车机上的所有账号。通过蓝牙配对的手机也可能算作账号。如果该命令仍提示存在账号，目前已知的唯一办法是恢复出厂设置：之后请先运行该命令，再配对手机或添加账号。\n2. 连接 adb。\n3. 运行一次此命令：\n\n%1$s\n\n然后返回此处。开关会自动开启。</string>
+    <string name="device_specific_hcn_keep_alive_copy">复制命令</string>
+    <string name="device_specific_hcn_keep_alive_release">关闭</string>
+    <string name="device_specific_hcn_keep_alive_release_message">应用将不再是设备所有者。固件可以再次关闭它。关闭屏幕的权限也会一并移除。</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">系统拒绝移除设备所有者。</string>
+    <string name="external_power_grant_is_device_owner">本应用是设备所有者，因此系统会保留此授权。请先在“设备专用设置”中关闭“阻止固件关闭应用”。</string>
 </resources>

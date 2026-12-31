@@ -12,4 +12,15 @@
     <string name="navigation_share_apps_help">將 Android Auto 導航的逐步指引更新傳送給您在此選取的應用程式，例如本機上的狀態列或儀表板。每個所選應用程式都會收到目前道路與下一條道路、距離下一個轉向的距離與時間、轉向動作本身、距離目的地的剩餘距離與時間以及 ETA。它不會取得您的位置或目的地。只有您選取的應用程式才會收到，未選取任何應用程式時不會分享任何資訊。</string>
     <string name="navigation_share_apps_off">關閉</string>
     <string name="navigation_share_apps_none_installed">沒有可供選擇的應用程式。</string>
+    <string name="device_specific_model_hcn">HCN 韌體（Junsun 等）</string>
+    <string name="device_specific_hcn_keep_alive">防止韌體關閉應用程式</string>
+    <string name="device_specific_hcn_keep_alive_summary">播放其他媒體時，韌體會關閉本應用程式。裝置擁有者可防止這種情況。</string>
+    <string name="device_specific_hcn_keep_alive_help">執行一次 adb 指令，讓應用程式成為裝置擁有者。系統就會略過強制停止。代價：開啟期間無法解除安裝應用程式，「清除儲存空間」和「強制停止」會變成灰色，設定會顯示「這部裝置受到管理」。如果主機上有帳戶就會失敗。在此關閉即可復原。</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">這台主機的韌體沒有 HCN 媒體來源服務，因此這項修正在這裡沒有作用。</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. 移除主機上的所有帳戶。透過藍牙配對的手機也可能算作帳戶。如果指令仍回報有帳戶，目前已知的唯一方法是恢復原廠設定：之後請先執行指令，再配對手機或新增帳戶。\n2. 連接 adb。\n3. 執行一次這個指令：\n\n%1$s\n\n然後回到這裡。切換開關會自動開啟。</string>
+    <string name="device_specific_hcn_keep_alive_copy">複製指令</string>
+    <string name="device_specific_hcn_keep_alive_release">關閉</string>
+    <string name="device_specific_hcn_keep_alive_release_message">應用程式將不再是裝置擁有者。韌體可以再次關閉它。關閉螢幕的權限也會一併移除。</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">系統拒絕移除裝置擁有者。</string>
+    <string name="external_power_grant_is_device_owner">本應用程式是裝置擁有者，因此系統會保留這項授權。請先在「裝置專用設定」中關閉「防止韌體關閉應用程式」。</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.device.DeviceHackDefinition
 import com.andrerinas.openheadunit.device.DeviceProfiles
 import com.andrerinas.openheadunit.device.DeviceSpecificHeadUnitSettings
 import com.andrerinas.openheadunit.main.settings.SettingItem
@@ -26,6 +27,7 @@ class DeviceSpecificSettingsFragment : Fragment() {
     private val availability = mutableMapOf<String, Boolean>()
     private val checking = mutableSetOf<String>()
     private var checkGeneration = 0
+    private val toggleErrors = mutableMapOf<String, Int>()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_device_specific_settings, container, false)
@@ -49,7 +51,7 @@ class DeviceSpecificSettingsFragment : Fragment() {
         if (!::settingsAdapter.isInitialized || !::deviceSettings.isInitialized) return
         val items = mutableListOf<SettingItem>()
 
-        val profiles = DeviceProfiles.all
+        val profiles = DeviceProfiles.offered(requireContext(), deviceSettings)
         val currentProfile = DeviceProfiles.selected(deviceSettings)
         items.add(SettingItem.SettingEntry(
             stableId = "deviceSpecificHeadUnitModel",
@@ -80,17 +82,21 @@ class DeviceSpecificSettingsFragment : Fragment() {
                 nameResId = hack.titleResId,
                 descriptionResId = hack.descriptionResId,
                 helpResId = hack.helpResId,
-                isChecked = deviceSettings.isEnabled(hack),
-                isEnabled = availability[hack.id] == true || deviceSettings.isEnabled(hack),
+                isChecked = isOn(hack),
+                isEnabled = availability[hack.id] == true || isOn(hack),
                 descriptionOverride = if (hack.id in checking) {
                     getString(hack.checkingResId)
                 } else {
                     null
                 },
                 onCheckedChanged = { enabled ->
-                    deviceSettings.setEnabled(hack, enabled)
+                    if (hack.externalState != null) onExternalToggle(hack, enabled)
+                    else deviceSettings.setEnabled(hack, enabled)
                 }
             ))
+            toggleErrors[hack.id]?.let {
+                items.add(SettingItem.InfoBanner(stableId = "${hack.id}.toggleError", textResId = it))
+            }
             if (availability[hack.id] == false) {
                 items.add(SettingItem.InfoBanner(
                     stableId = "${hack.id}.unavailable",
@@ -99,6 +105,31 @@ class DeviceSpecificSettingsFragment : Fragment() {
             }
         }
         settingsAdapter.submitList(items)
+    }
+
+    private fun isOn(hack: DeviceHackDefinition) =
+        DeviceProfiles.isEnabled(requireContext(), deviceSettings, hack)
+
+    /** An external-state switch stores nothing: it asks for the change, then reads the state again. */
+    private fun onExternalToggle(hack: DeviceHackDefinition, enabled: Boolean) {
+        if (enabled != isOn(hack)) {
+            hack.onExternalToggle?.invoke(requireContext(), enabled) { error ->
+                if (error == 0) toggleErrors.remove(hack.id) else toggleErrors[hack.id] = error
+                if (view != null) rebind()
+            }
+        }
+        rebind()
+    }
+
+    /** DiffUtil sees no change when the switch snapped back, so rebind every row. */
+    private fun rebind() {
+        updateSettingsList()
+        settingsAdapter.notifyDataSetChanged()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::settingsAdapter.isInitialized) rebind()
     }
 
     private fun checkAvailability() {

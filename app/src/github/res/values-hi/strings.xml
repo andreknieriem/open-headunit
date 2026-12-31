@@ -12,4 +12,15 @@
     <string name="navigation_share_apps_help">Android Auto नेविगेशन के टर्न-बाय-टर्न अपडेट यहाँ चुने गए ऐप्स को भेजता है, जैसे इस यूनिट का स्टेटस बार या डैशबोर्ड। प्रत्येक चुने गए ऐप को वर्तमान और अगली सड़क, अगले मोड़ की दूरी व समय, मोड़ का निर्देश, गंतव्य तक बची दूरी व समय, और ETA मिलता है। उसे आपकी लोकेशन या गंतव्य नहीं मिलता। केवल चुने गए ऐप्स को ही यह जानकारी मिलती है, और जब कोई ऐप नहीं चुना हो तो कुछ भी साझा नहीं होता।</string>
     <string name="navigation_share_apps_off">बंद</string>
     <string name="navigation_share_apps_none_installed">चुनने के लिए कोई ऐप नहीं।</string>
+    <string name="device_specific_model_hcn">HCN फ़र्मवेयर (Junsun और अन्य)</string>
+    <string name="device_specific_hcn_keep_alive">फ़र्मवेयर को ऐप बंद करने से रोकें</string>
+    <string name="device_specific_hcn_keep_alive_summary">दूसरा मीडिया चलने पर फ़र्मवेयर ऐप बंद कर देता है। डिवाइस ओनर इसे रोकता है।</string>
+    <string name="device_specific_hcn_keep_alive_help">ऐप को डिवाइस ओनर बनाने के लिए एक बार adb कमांड चलाएं। इसके बाद सिस्टम उसका फ़ोर्स स्टॉप छोड़ देता है। कीमत: विकल्प चालू रहने तक आप ऐप अनइंस्टॉल नहीं कर सकते, \"स्टोरेज खाली करें\" और \"ज़बरदस्ती रोकें\" धूसर हो जाते हैं, और सेटिंग में \"इस डिवाइस को प्रबंधित किया जाता है\" दिखता है। यूनिट पर कोई खाता होने पर यह विफल होता है। इसे पूर्ववत करने के लिए यहां बंद करें।</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">इस यूनिट के फ़र्मवेयर में HCN मीडिया सोर्स सेवा नहीं है, इसलिए यह सुधार यहां कुछ नहीं करता।</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. यूनिट से सभी खाते हटाएं। Bluetooth से जोड़ा गया फ़ोन भी एक खाता गिना जा सकता है। अगर कमांड अब भी खाते होने की जानकारी देती है, तो फ़ैक्ट्री रीसेट ही एकमात्र ज्ञात तरीका है: उसके बाद, फ़ोन पेयर करने या खाता जोड़ने से पहले कमांड चलाएं।\n2. adb कनेक्ट करें।\n3. यह कमांड एक बार चलाएं:\n\n%1$s\n\nफिर यहां लौटें। स्विच अपने आप चालू हो जाता है।</string>
+    <string name="device_specific_hcn_keep_alive_copy">कमांड कॉपी करें</string>
+    <string name="device_specific_hcn_keep_alive_release">बंद करें</string>
+    <string name="device_specific_hcn_keep_alive_release_message">ऐप अब डिवाइस ओनर नहीं रहता। फ़र्मवेयर इसे फिर बंद कर सकता है। स्क्रीन बंद करने की अनुमति भी हट जाती है।</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">सिस्टम ने डिवाइस ओनर हटाने से मना कर दिया।</string>
+    <string name="external_power_grant_is_device_owner">यह ऐप डिवाइस ओनर है, इसलिए सिस्टम यह अनुमति बनाए रखता है। पहले \"डिवाइस-विशिष्ट सेटिंग्स\" में \"फ़र्मवेयर को ऐप बंद करने से रोकें\" बंद करें।</string>
 </resources>

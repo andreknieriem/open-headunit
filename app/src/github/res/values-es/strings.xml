@@ -12,4 +12,15 @@
     <string name="navigation_share_apps_help">Envía las indicaciones giro a giro de la navegación de Android Auto a las apps que elijas aquí, por ejemplo una barra de estado o un tablero en esta unidad. Cada app elegida recibe la vía actual y la siguiente, la distancia y el tiempo hasta la próxima maniobra, la maniobra en sí, la distancia y el tiempo restantes hasta el destino y el ETA. No recibe tu posición ni tu destino. Solo las apps que elijas los reciben, y no se comparte nada mientras no haya ninguna app elegida.</string>
     <string name="navigation_share_apps_off">Desactivado</string>
     <string name="navigation_share_apps_none_installed">No hay apps para elegir.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun y otros)</string>
+    <string name="device_specific_hcn_keep_alive">Evitar que el firmware cierre la app</string>
+    <string name="device_specific_hcn_keep_alive_summary">El firmware cierra la app con otros medios. Lo evita el propietario.</string>
+    <string name="device_specific_hcn_keep_alive_help">Ejecuta una vez un comando adb para que la app sea propietaria del dispositivo. Así el sistema omite su cierre forzado. Inconvenientes: no puedes desinstalar la app mientras esté activado, \"Borrar almacenamiento\" y \"Forzar detención\" aparecen en gris, y Ajustes muestra \"Este dispositivo está administrado\". Falla si la unidad tiene una cuenta. Desactívalo aquí para deshacerlo.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">El firmware de esta unidad no tiene el servicio de fuente multimedia HCN, así que esta corrección no hace nada aquí.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Quita todas las cuentas de la unidad. Un teléfono vinculado por Bluetooth puede contar como una cuenta. Si el comando sigue indicando que hay cuentas, la única solución conocida es restablecer la configuración de fábrica: después, ejecuta el comando antes de vincular un teléfono o agregar una cuenta.\n2. Conecta adb.\n3. Ejecuta este comando una vez:\n\n%1$s\n\nLuego vuelve aquí. El interruptor se activa solo.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copiar comando</string>
+    <string name="device_specific_hcn_keep_alive_release">Desactivar</string>
+    <string name="device_specific_hcn_keep_alive_release_message">La app deja de ser propietaria del dispositivo. El firmware puede volver a cerrarla. También se quita el permiso para apagar la pantalla.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">El sistema rechazó quitar al propietario del dispositivo.</string>
+    <string name="external_power_grant_is_device_owner">La app es la propietaria del dispositivo, por eso el sistema mantiene este permiso. Primero desactiva \"Evitar que el firmware cierre la app\" en \"Ajustes específicos del dispositivo\".</string>
 </resources>

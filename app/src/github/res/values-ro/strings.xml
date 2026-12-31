@@ -12,4 +12,15 @@
     <string name="navigation_share_apps_help">Trimite actualizările pas cu pas din navigarea Android Auto către aplicațiile pe care le alegeți aici, de exemplu o bară de stare sau un panou de bord pe această unitate. Fiecare aplicație aleasă primește drumul curent și următorul drum, distanța și timpul până la următoarea manevră, manevra în sine, distanța și timpul rămase până la destinație și ETA. Nu primește poziția sau destinația dvs. Doar aplicațiile pe care le alegeți primesc aceste date și nimic nu este partajat cât timp nu este aleasă nicio aplicație.</string>
     <string name="navigation_share_apps_off">Dezactivat</string>
     <string name="navigation_share_apps_none_installed">Nicio aplicație din care să alegeți.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun și altele)</string>
+    <string name="device_specific_hcn_keep_alive">Împiedicați firmware-ul să închidă aplicația</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware-ul închide aplicația cu alt media. Proprietarul dispozitivului o apără.</string>
+    <string name="device_specific_hcn_keep_alive_help">Rulați o dată o comandă adb pentru ca aplicația să devină proprietarul dispozitivului. Sistemul omite apoi oprirea ei forțată. Dezavantaje: nu puteți dezinstala aplicația cât timp opțiunea e activă, „Ștergeți spațiul de stocare” și „Oprire forțată” devin gri, iar Setările afișează „Acest dispozitiv este gestionat”. Eșuează dacă unitatea are un cont. Dezactivați opțiunea aici pentru a anula.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Firmware-ul acestei unități nu are serviciul sursă media HCN, deci această remediere nu face nimic aici.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Eliminați toate conturile de pe unitate. Un telefon asociat prin Bluetooth poate fi considerat un cont. Dacă comanda încă raportează conturi, singura metodă cunoscută este revenirea la setările din fabrică: apoi, rulați comanda înainte de a asocia un telefon sau de a adăuga un cont.\n2. Conectați adb.\n3. Rulați o dată această comandă:\n\n%1$s\n\nApoi reveniți aici. Comutatorul se activează singur.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copiați comanda</string>
+    <string name="device_specific_hcn_keep_alive_release">Dezactivați</string>
+    <string name="device_specific_hcn_keep_alive_release_message">Aplicația nu mai este proprietarul dispozitivului. Firmware-ul o poate închide din nou. Se elimină și permisiunea de a opri ecranul.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">Sistemul a refuzat eliminarea proprietarului dispozitivului.</string>
+    <string name="external_power_grant_is_device_owner">Aplicația este proprietarul dispozitivului, deci sistemul păstrează această permisiune. Dezactivați mai întâi „Împiedicați firmware-ul să închidă aplicația” în „Setări specifice dispozitivului”.</string>
 </resources>

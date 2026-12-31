@@ -12,4 +12,15 @@
     <string name="navigation_share_apps_help">Mengirim pembaruan belokan demi belokan dari navigasi Android Auto ke aplikasi yang Anda pilih di sini, misalnya bilah status atau dasbor di unit ini. Setiap aplikasi yang dipilih menerima nama jalan saat ini dan jalan berikutnya, jarak dan waktu ke manuver berikutnya, manuver itu sendiri, sisa jarak dan waktu ke tujuan, serta ETA. Aplikasi tidak menerima posisi atau tujuan Anda. Hanya aplikasi yang Anda pilih yang menerimanya, dan tidak ada yang dibagikan jika tidak ada aplikasi yang dipilih.</string>
     <string name="navigation_share_apps_off">Nonaktif</string>
     <string name="navigation_share_apps_none_installed">Tidak ada aplikasi untuk dipilih.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun dan lainnya)</string>
+    <string name="device_specific_hcn_keep_alive">Cegah firmware menutup aplikasi</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware menutup aplikasi saat media lain main. Pemilik perangkat mencegahnya.</string>
+    <string name="device_specific_hcn_keep_alive_help">Jalankan satu perintah adb sekali agar aplikasi menjadi pemilik perangkat. Sistem lalu melewati penghentian paksanya. Konsekuensi: Anda tidak dapat mencopot aplikasi selama opsi aktif, \"Hapus penyimpanan\" dan \"Paksa berhenti\" menjadi abu-abu, dan Setelan menampilkan \"Perangkat ini dikelola\". Gagal jika unit memiliki akun. Nonaktifkan di sini untuk membatalkan.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Firmware unit ini tidak memiliki layanan sumber media HCN, jadi perbaikan ini tidak berfungsi di sini.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Hapus semua akun dari unit. Ponsel yang disambungkan melalui Bluetooth bisa dihitung sebagai akun. Jika perintah masih melaporkan adanya akun, satu-satunya cara yang diketahui adalah reset ke setelan pabrik: setelah itu, jalankan perintah sebelum menyambungkan ponsel atau menambahkan akun.\n2. Hubungkan adb.\n3. Jalankan perintah ini sekali:\n\n%1$s\n\nLalu kembali ke sini. Sakelar menyala sendiri.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Salin perintah</string>
+    <string name="device_specific_hcn_keep_alive_release">Nonaktifkan</string>
+    <string name="device_specific_hcn_keep_alive_release_message">Aplikasi tidak lagi menjadi pemilik perangkat. Firmware dapat menutupnya lagi. Izin untuk mematikan layar juga dihapus.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">Sistem menolak menghapus pemilik perangkat.</string>
+    <string name="external_power_grant_is_device_owner">Aplikasi ini adalah pemilik perangkat, jadi sistem mempertahankan izin ini. Nonaktifkan dulu \"Cegah firmware menutup aplikasi\" di \"Setelan Khusus Perangkat\".</string>
 </resources>

@@ -12,4 +12,15 @@
     <string name="navigation_share_apps_help">Elküldi az Android Auto navigáció lépésről lépésre frissítéseit az itt kiválasztott alkalmazásoknak, például ezen az egységen egy állapotsornak vagy műszerfalnak. Minden kiválasztott alkalmazás megkapja az aktuális és a következő utat, a következő manőver távolságát és idejét, magát a manővert, a célig hátralévő távolságot és időt, valamint az ETA-t. A tartózkodási helyedet és az úti célodat nem kapja meg. Csak a kiválasztott alkalmazások kapják meg, és ha nincs kiválasztva alkalmazás, semmi sem kerül megosztásra.</string>
     <string name="navigation_share_apps_off">Ki</string>
     <string name="navigation_share_apps_none_installed">Nincs választható alkalmazás.</string>
+    <string name="device_specific_model_hcn">HCN firmware (Junsun és mások)</string>
+    <string name="device_specific_hcn_keep_alive">A firmware ne zárja be az alkalmazást</string>
+    <string name="device_specific_hcn_keep_alive_summary">Más média indításakor a firmware bezárja az appot. Eszköztulajdonos véd ellene.</string>
+    <string name="device_specific_hcn_keep_alive_help">Futtass egyszer egy adb-parancsot, hogy az alkalmazás eszköztulajdonos legyen. A rendszer ekkor kihagyja a kényszerített leállítását. Hátrányok: amíg be van kapcsolva, nem távolíthatod el az alkalmazást, a „Tárhely törlése” és a „Kényszerített leállítás” szürke lesz, a Beállítások pedig ezt írja: „Ez az eszköz felügyelt”. Sikertelen, ha az egységen van fiók. Itt kapcsold ki a visszavonáshoz.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Az egység firmware-ében nincs HCN médiaforrás-szolgáltatás, ezért ez a javítás itt nem csinál semmit.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Távolítsd el az összes fiókot az egységről. A Bluetooth-on párosított telefon is fióknak számíthat. Ha a parancs továbbra is fiókokat jelez, az egyetlen ismert megoldás a gyári beállítások visszaállítása: utána futtasd a parancsot, mielőtt telefont párosítasz vagy fiókot adsz hozzá.\n2. Csatlakoztasd az adb-t.\n3. Futtasd egyszer ezt a parancsot:\n\n%1$s\n\nEzután térj vissza ide. A kapcsoló magától bekapcsol.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Parancs másolása</string>
+    <string name="device_specific_hcn_keep_alive_release">Kikapcsolás</string>
+    <string name="device_specific_hcn_keep_alive_release_message">Az alkalmazás megszűnik eszköztulajdonos lenni. A firmware újra bezárhatja. A képernyő kikapcsolásának engedélye is megszűnik.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">A rendszer elutasította az eszköztulajdonos eltávolítását.</string>
+    <string name="external_power_grant_is_device_owner">Az alkalmazás az eszköztulajdonos, ezért a rendszer megtartja ezt az engedélyt. Előbb kapcsold ki a(z) „A firmware ne zárja be az alkalmazást” beállítást itt: Eszközspecifikus beállítások.</string>
 </resources>

@@ -12,4 +12,15 @@
     <string name="navigation_share_apps_help">Gửi thông tin dẫn đường từng chặng từ Android Auto đến các ứng dụng bạn chọn ở đây, ví dụ thanh trạng thái hoặc bảng đồng hồ trên thiết bị này. Mỗi ứng dụng được chọn sẽ nhận tên đường hiện tại và đường tiếp theo, khoảng cách và thời gian đến thao tác tiếp theo, chính thao tác đó, khoảng cách và thời gian còn lại tới đích và ETA. Ứng dụng không nhận vị trí hay điểm đến của bạn. Chỉ các ứng dụng bạn chọn mới nhận được, và không có gì được chia sẻ khi chưa chọn ứng dụng nào.</string>
     <string name="navigation_share_apps_off">Tắt</string>
     <string name="navigation_share_apps_none_installed">Không có ứng dụng nào để chọn.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun và các loại khác)</string>
+    <string name="device_specific_hcn_keep_alive">Ngăn firmware đóng ứng dụng</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware đóng ứng dụng khi phát nội dung khác. Chủ sở hữu thiết bị ngăn được.</string>
+    <string name="device_specific_hcn_keep_alive_help">Chạy một lệnh adb một lần để biến ứng dụng thành chủ sở hữu thiết bị. Khi đó hệ thống bỏ qua việc buộc dừng ứng dụng. Đánh đổi: bạn không thể gỡ cài đặt ứng dụng khi tùy chọn bật, \"Xóa bộ nhớ\" và \"Buộc dừng\" chuyển sang màu xám, và Cài đặt hiển thị \"Thiết bị này đang được quản lý\". Việc này thất bại nếu thiết bị có tài khoản. Tắt tùy chọn tại đây để hoàn tác.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Firmware của thiết bị này không có dịch vụ nguồn phương tiện HCN nên bản sửa này không có tác dụng ở đây.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Xóa mọi tài khoản trên thiết bị. Điện thoại đã ghép nối qua Bluetooth có thể được tính là một tài khoản. Nếu lệnh vẫn báo còn tài khoản, cách duy nhất đã biết là đặt lại về trạng thái ban đầu: sau đó, hãy chạy lệnh trước khi ghép nối điện thoại hoặc thêm tài khoản.\n2. Kết nối adb.\n3. Chạy lệnh này một lần:\n\n%1$s\n\nSau đó quay lại đây. Công tắc tự bật.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Sao chép lệnh</string>
+    <string name="device_specific_hcn_keep_alive_release">Tắt</string>
+    <string name="device_specific_hcn_keep_alive_release_message">Ứng dụng không còn là chủ sở hữu thiết bị. Firmware có thể đóng ứng dụng lại. Quyền tắt màn hình cũng bị xoá.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">Hệ thống từ chối gỡ chủ sở hữu thiết bị.</string>
+    <string name="external_power_grant_is_device_owner">Ứng dụng là chủ sở hữu thiết bị nên hệ thống giữ quyền này. Hãy tắt \"Ngăn firmware đóng ứng dụng\" trong \"Cài đặt riêng cho thiết bị\" trước.</string>
 </resources>

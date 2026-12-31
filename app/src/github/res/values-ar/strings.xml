@@ -12,4 +12,15 @@
     <string name="navigation_share_apps_help">يرسل تحديثات التوجيه خطوة بخطوة من ملاحة Android Auto إلى التطبيقات التي تختارها هنا، مثل شريط حالة أو لوحة معلومات على هذه الوحدة. يحصل كل تطبيق مختار على الطريق الحالي والطريق التالي، والمسافة والوقت حتى المناورة التالية، والمناورة نفسها، والمسافة والوقت المتبقيين للوصول إلى الوجهة، ووقت الوصول المتوقع (ETA). ولا يحصل على موقعك أو وجهتك. لا تصل البيانات إلا إلى التطبيقات التي تختارها، ولا يُشارك شيء ما لم يُختر أي تطبيق.</string>
     <string name="navigation_share_apps_off">متوقف</string>
     <string name="navigation_share_apps_none_installed">لا توجد تطبيقات للاختيار منها.</string>
+    <string name="device_specific_model_hcn">برنامج HCN الثابت (Junsun وغيره)</string>
+    <string name="device_specific_hcn_keep_alive">منع البرنامج الثابت من إغلاق التطبيق</string>
+    <string name="device_specific_hcn_keep_alive_summary">يغلق البرنامج الثابت التطبيق عند تشغيل وسائط أخرى. مالك الجهاز يمنع ذلك.</string>
+    <string name="device_specific_hcn_keep_alive_help">نفّذ أمر adb واحدًا مرة واحدة لجعل التطبيق مالك الجهاز. عندها يتجاوز النظام الإيقاف الإجباري للتطبيق. السلبيات: لا يمكنك إلغاء تثبيت التطبيق أثناء تشغيل الخيار، ويصبح \"محو مساحة التخزين\" و\"إيقاف إجباري\" باللون الرمادي، وتعرض الإعدادات \"تتم إدارة هذا الجهاز\". يفشل ذلك إذا كان على الوحدة حساب. أوقف الخيار هنا للتراجع عنه.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">لا تحتوي الوحدة على خدمة مصدر وسائط HCN في البرنامج الثابت، لذا لا يؤثر هذا الإصلاح هنا.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. أزل كل الحسابات من الوحدة. قد يُحتسب الهاتف المقترن عبر Bluetooth حسابًا. وإذا استمر الأمر في الإبلاغ عن وجود حسابات، فالطريقة الوحيدة المعروفة هي إعادة الضبط على الإعدادات الأصلية، ثم تنفيذ الأمر قبل إقران هاتف أو إضافة حساب.\n2. وصّل adb.\n3. نفّذ هذا الأمر مرة واحدة:\n\n%1$s\n\nثم ارجع إلى هنا. يعمل المفتاح تلقائيًا.</string>
+    <string name="device_specific_hcn_keep_alive_copy">نسخ الأمر</string>
+    <string name="device_specific_hcn_keep_alive_release">إيقاف</string>
+    <string name="device_specific_hcn_keep_alive_release_message">لن يبقى التطبيق مالك الجهاز. يمكن للبرنامج الثابت إغلاقه مرة أخرى. كما ستتم إزالة إذن إطفاء الشاشة.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">رفض النظام إزالة مالك الجهاز.</string>
+    <string name="external_power_grant_is_device_owner">التطبيق هو مالك الجهاز، لذا يحتفظ النظام بهذا الإذن. أوقف \"منع البرنامج الثابت من إغلاق التطبيق\" في إعدادات خاصة بالجهاز أولًا.</string>
 </resources>

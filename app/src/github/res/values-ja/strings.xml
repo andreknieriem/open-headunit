@@ -12,4 +12,15 @@
     <string name="navigation_share_apps_help">Android Auto ナビのターンバイターン案内を、ここで選択したアプリ（このユニット上のステータスバーやダッシュボードなど）に送信します。選択した各アプリは、現在の道路と次の道路、次の案内までの距離と時間、案内内容そのもの、目的地までの残り距離と時間、および ETA を受け取ります。現在地や目的地は送信されません。選択したアプリのみが受け取り、アプリが選択されていない場合は何も共有されません。</string>
     <string name="navigation_share_apps_off">オフ</string>
     <string name="navigation_share_apps_none_installed">選択できるアプリがありません。</string>
+    <string name="device_specific_model_hcn">HCNファームウェア（Junsunなど）</string>
+    <string name="device_specific_hcn_keep_alive">ファームウェアによるアプリの終了を防ぐ</string>
+    <string name="device_specific_hcn_keep_alive_summary">他のメディアの再生時にファームウェアがアプリを終了します。デバイス所有者にすると防げます。</string>
+    <string name="device_specific_hcn_keep_alive_help">adbコマンドを1回実行して、アプリをデバイス所有者にします。すると、システムはアプリの強制停止を行いません。注意点：オンの間はアプリをアンインストールできません。「ストレージを消去」と「強制停止」がグレーになり、設定に「このデバイスは管理されています」と表示されます。ユニットにアカウントがあると失敗します。元に戻すには、ここでオフにします。</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">このユニットのファームウェアにはHCNメディアソースサービスがないため、この修正はここでは機能しません。</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. ユニットからすべてのアカウントを削除します。Bluetoothでペア設定したスマートフォンも、アカウントとして数えられる場合があります。コマンドでまだアカウントがあると表示される場合、わかっている方法は初期設定へのリセットのみです。リセット後は、スマートフォンをペア設定したりアカウントを追加したりする前に、コマンドを実行してください。\n2. adbを接続します。\n3. 次のコマンドを1回実行します。\n\n%1$s\n\nその後、ここに戻ります。スイッチは自動でオンになります。</string>
+    <string name="device_specific_hcn_keep_alive_copy">コマンドをコピー</string>
+    <string name="device_specific_hcn_keep_alive_release">オフにする</string>
+    <string name="device_specific_hcn_keep_alive_release_message">アプリはデバイス所有者ではなくなります。ファームウェアが再びアプリを終了できます。画面をオフにする権限も削除されます。</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">システムがデバイス所有者の解除を拒否しました。</string>
+    <string name="external_power_grant_is_device_owner">このアプリはデバイス所有者のため、システムはこの許可を維持します。先に「機種固有の設定」で「ファームウェアによるアプリの終了を防ぐ」をオフにしてください。</string>
 </resources>

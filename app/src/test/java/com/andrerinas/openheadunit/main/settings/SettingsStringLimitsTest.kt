@@ -255,4 +255,24 @@ class SettingsStringLimitsTest {
         val unused = keys.filterNot { Regex("""(R\.string\.|@string/)$it\b""").containsMatchIn(sources) }
         assertTrue("unused strings: $unused", unused.isEmpty())
     }
+
+    @Test
+    fun `keep-alive strings stay in the github flavor`() {
+        val feature = Regex("hcn|duck_for_prompts|external_power_grant_is_device_owner")
+        val own = githubDefaults.keys.filter { feature.containsMatchIn(it) }
+        assertTrue("the scan found only $own", own.size >= 11)
+        (listOf(File(res, "values")) + localeDirs()).forEach { dir ->
+            val leaked = strings(File(dir, "strings.xml"))
+                .filter { feature.containsMatchIn(it.key) || it.value.contains("HCN") }.keys
+            assertTrue("${dir.name} holds $leaked", leaked.isEmpty())
+        }
+        val references = File("src/main/java").walkTopDown().filter { it.extension == "kt" }
+            .filter { file -> own.any { Regex("R\\.string\\.$it\\b").containsMatchIn(file.readText()) } }
+            .toList()
+        assertTrue("main references github strings: $references", references.isEmpty())
+        githubRes.listFiles { f -> f.isDirectory && f.name.startsWith("values-") }!!.forEach { dir ->
+            val missing = own - strings(File(dir, "strings.xml")).keys
+            assertTrue("github ${dir.name} misses $missing", missing.isEmpty())
+        }
+    }
 }

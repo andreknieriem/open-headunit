@@ -24,4 +24,15 @@
     <string name="report_stopped_next_connection">Test mode: report the car as stopped</string>
     <string name="report_stopped_next_connection_description">Next connection only: tells Android Auto the car is stopped and parked.</string>
     <string name="report_stopped_next_connection_help">For test benches and closed test tracks only. Turn it on before connecting. For that one connection this app reports a car speed of 0, the gear in Park and the parking brake on, so Android Auto may allow apps that it only allows while parked. The car\'s position still comes from the phone or from this unit as usual. The switch turns itself off when the connection starts, so the next connection is normal again. Never use it on a public road.</string>
+    <string name="device_specific_model_hcn">HCN firmware (Junsun and others)</string>
+    <string name="device_specific_hcn_keep_alive">Stop the firmware closing the app</string>
+    <string name="device_specific_hcn_keep_alive_summary">The firmware closes this app when other media plays. Device owner stops it.</string>
+    <string name="device_specific_hcn_keep_alive_help">Run one adb command once to make the app the device owner. The system then skips its force stop. Costs: you cannot uninstall the app while it is on, \"Clear storage\" and \"Force stop\" turn grey, and Settings says \"This device is managed\". It fails if the unit has an account. Switch it off here to undo it.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">This unit\'s firmware has no HCN media source service, so this fix does nothing here.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Remove every account on the unit. A phone paired over Bluetooth can count as one. If the command still reports accounts, a factory reset is the only known way: run the command before you pair a phone or add an account.\n2. Connect adb.\n3. Run this command once:\n\n%1$s\n\nThen come back here. The switch turns on by itself.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copy command</string>
+    <string name="device_specific_hcn_keep_alive_release">Switch off</string>
+    <string name="device_specific_hcn_keep_alive_release_message">The app stops being the device owner. The firmware can close it again. The permission to turn the screen off goes too.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">The system refused to remove the device owner.</string>
+    <string name="external_power_grant_is_device_owner">This app is the device owner, so the system keeps this grant. Switch off \"Stop the firmware closing the app\" in Device-Specific Settings first.</string>
 </resources>

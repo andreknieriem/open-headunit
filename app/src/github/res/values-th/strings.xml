@@ -12,4 +12,15 @@
     <string name="navigation_share_apps_help">ส่งข้อมูลการนำทางแบบทีละเลี้ยวจาก Android Auto ไปยังแอปที่คุณเลือกที่นี่ เช่น แถบสถานะหรือแดชบอร์ดบนเครื่องนี้ แต่ละแอปที่เลือกจะได้รับชื่อถนนปัจจุบันและถนนถัดไป ระยะทางและเวลาถึงจุดเลี้ยวถัดไป รูปแบบการเลี้ยว ระยะทางและเวลาที่เหลือถึงจุดหมาย และ ETA โดยจะไม่ได้รับตำแหน่งหรือจุดหมายของคุณ มีเพียงแอปที่คุณเลือกเท่านั้นที่ได้รับ และจะไม่มีการแชร์ข้อมูลใดๆ หากไม่ได้เลือกแอป</string>
     <string name="navigation_share_apps_off">ปิด</string>
     <string name="navigation_share_apps_none_installed">ไม่มีแอปให้เลือก</string>
+    <string name="device_specific_model_hcn">เฟิร์มแวร์ HCN (Junsun และอื่นๆ)</string>
+    <string name="device_specific_hcn_keep_alive">ไม่ให้เฟิร์มแวร์ปิดแอป</string>
+    <string name="device_specific_hcn_keep_alive_summary">เฟิร์มแวร์ปิดแอปเมื่อมีสื่ออื่นเล่น เจ้าของอุปกรณ์ช่วยป้องกันได้</string>
+    <string name="device_specific_hcn_keep_alive_help">เรียกใช้คำสั่ง adb หนึ่งครั้งเพื่อให้แอปเป็นเจ้าของอุปกรณ์ จากนั้นระบบจะข้ามการบังคับหยุดแอป ข้อเสีย: ขณะเปิดอยู่จะถอนการติดตั้งแอปไม่ได้ \"ล้างพื้นที่เก็บข้อมูล\" และ \"บังคับหยุด\" เป็นสีเทา และการตั้งค่าแสดง \"อุปกรณ์นี้ได้รับการจัดการ\" จะล้มเหลวหากหน่วยมีบัญชีอยู่ ปิดที่นี่เพื่อยกเลิก</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">เฟิร์มแวร์ของหน่วยนี้ไม่มีบริการแหล่งสื่อ HCN การแก้ไขนี้จึงไม่ทำอะไรที่นี่</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. ลบบัญชีทั้งหมดออกจากหน่วย โทรศัพท์ที่จับคู่ผ่าน Bluetooth อาจนับเป็นบัญชีได้ หากคำสั่งยังรายงานว่ามีบัญชีอยู่ วิธีเดียวที่ทราบคือการรีเซ็ตเป็นค่าเริ่มต้น จากนั้นให้เรียกใช้คำสั่งก่อนจับคู่โทรศัพท์หรือเพิ่มบัญชี\n2. เชื่อมต่อ adb\n3. เรียกใช้คำสั่งนี้หนึ่งครั้ง:\n\n%1$s\n\nแล้วกลับมาที่นี่ สวิตช์จะเปิดเอง</string>
+    <string name="device_specific_hcn_keep_alive_copy">คัดลอกคำสั่ง</string>
+    <string name="device_specific_hcn_keep_alive_release">ปิด</string>
+    <string name="device_specific_hcn_keep_alive_release_message">แอปจะไม่เป็นเจ้าของอุปกรณ์อีกต่อไป เฟิร์มแวร์ปิดแอปได้อีกครั้ง สิทธิ์การปิดหน้าจอจะถูกลบด้วย</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">ระบบปฏิเสธการนำเจ้าของอุปกรณ์ออก</string>
+    <string name="external_power_grant_is_device_owner">แอปนี้เป็นเจ้าของอุปกรณ์ ระบบจึงคงสิทธิ์นี้ไว้ ปิด \"ไม่ให้เฟิร์มแวร์ปิดแอป\" ใน \"การตั้งค่าเฉพาะอุปกรณ์\" ก่อน</string>
 </resources>

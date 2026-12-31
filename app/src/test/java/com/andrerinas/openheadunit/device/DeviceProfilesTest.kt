@@ -115,6 +115,46 @@ class DeviceProfilesTest {
     }
 
     @Test
+    fun `HCN model is not offered off HCN firmware but stays listed while selected`() {
+        val settings = settings(mutableMapOf())
+        val others = DeviceProfiles.all.map { it.id } - "hcn"
+        assertEquals(others, DeviceProfiles.offered(mock(), settings).map { it.id })
+        settings.modelKey = "hcn"
+        assertEquals(others + "hcn", DeviceProfiles.offered(mock(), settings).map { it.id })
+    }
+
+    @Test
+    fun `HCN keep-alive follows the device owner state and not a preference`() {
+        val settings = settings(mutableMapOf("device-specific-hcn-keep-alive" to true))
+        settings.modelKey = "hcn"
+        val hack = DeviceProfiles.selected(settings).hacks.single { it.id == "hcn.keep_alive" }
+        assertEquals(DeviceHackScope.SERVICE, hack.scope)
+        assertFalse(DeviceProfiles.isEnabled(mock(), settings, hack))
+        assertTrue(DeviceProfiles.enabledHacks(mock(), settings).isEmpty())
+    }
+
+    @Test
+    fun `external state wins over the preference in both directions`() {
+        val settings = settings(mutableMapOf())
+        val on = hackWith(externalState = { true })
+        val off = hackWith(externalState = { false })
+        val plain = hackWith(externalState = null)
+        assertTrue(DeviceProfiles.isEnabled(mock(), settings, on))
+        assertFalse(DeviceProfiles.isEnabled(mock(), settings, plain))
+        settings.setEnabled(plain, true)
+        assertTrue(DeviceProfiles.isEnabled(mock(), settings, plain))
+        settings.setEnabled(off, true)
+        assertFalse(DeviceProfiles.isEnabled(mock(), settings, off))
+    }
+
+    private fun hackWith(externalState: ((Context) -> Boolean)?) = DeviceHackDefinition(
+        id = "t", titleResId = 0, descriptionResId = 0, preferenceKey = "t-pref",
+        checkingResId = 0, unavailableResId = 0, isAvailable = { true },
+        scope = DeviceHackScope.SERVICE, externalState = externalState,
+        create = { _, _ -> throw UnsupportedOperationException() }
+    )
+
+    @Test
     fun `registry has unique stable model hack and preference identifiers`() {
         val profiles = DeviceProfiles.all
         assertEquals(profiles.size, profiles.map { it.id }.distinct().size)

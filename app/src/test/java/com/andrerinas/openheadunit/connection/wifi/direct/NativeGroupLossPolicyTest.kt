@@ -25,4 +25,31 @@ class NativeGroupLossPolicyTest {
     fun `neither condition, nothing to drop`() {
         assertFalse(NativeGroupLossPolicy.invalidatesOnDisconnect(isNativeMode = false, wasGroupOwner = false))
     }
+
+    @Test
+    fun `a group we still own under our name outlived the broadcast`() {
+        assertTrue(NativeGroupLossPolicy.stillOurs(true, true, "DIRECT-ab-car", "DIRECT-ab-car"))
+    }
+
+    @Test
+    fun `no group, another owner or another name is a loss`() {
+        assertFalse(NativeGroupLossPolicy.stillOurs(false, false, null, "DIRECT-ab-car"))
+        assertFalse(NativeGroupLossPolicy.stillOurs(true, false, "DIRECT-ab-car", "DIRECT-ab-car"))
+        assertFalse(NativeGroupLossPolicy.stillOurs(true, true, "DIRECT-cd-car", "DIRECT-ab-car"))
+        assertFalse(NativeGroupLossPolicy.stillOurs(true, true, null, null))
+    }
+
+    @Test
+    fun `before the first group info the requested name decides`() {
+        assertTrue(NativeGroupLossPolicy.stillOurs(true, true, "DIRECT-ab-car", null, "DIRECT-ab-car"))
+        assertFalse(NativeGroupLossPolicy.stillOurs(true, true, "DIRECT-cd-car", null, "DIRECT-ab-car"))
+        assertFalse(NativeGroupLossPolicy.stillOurs(true, false, "DIRECT-ab-car", null, "DIRECT-ab-car"))
+        assertFalse(NativeGroupLossPolicy.stillOurs(false, false, null, null, "DIRECT-ab-car"))
+    }
+
+    @Test
+    fun `before the first group info an owned group is kept when no name was requested`() {
+        assertTrue(NativeGroupLossPolicy.stillOurs(true, true, "DIRECT-ab-car", null, null))
+        assertFalse(NativeGroupLossPolicy.stillOurs(true, false, "DIRECT-ab-car", null, null))
+    }
 }

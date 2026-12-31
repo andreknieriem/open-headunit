@@ -1,7 +1,9 @@
 package com.andrerinas.openheadunit.connection.wifi.direct
 
 import android.app.Application
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.wifi.WifiManager
 import android.net.wifi.p2p.WifiP2pDevice
@@ -182,6 +184,86 @@ class WifiDirectManagerColdStartTest {
         f.owner.stop()
     }
 
+    @Test
+    fun `a late not-connected broadcast keeps a group that is still up`() {
+        val f = GradedGroup()
+        f.deliver(BSSID_A)
+        f.platformHas("DIRECT-AB-Car")
+        f.notConnected()
+        assertEquals(0, f.invalidations)
+        assertEquals("the group must not be graded again", "DIRECT-AB-Car", f.gradedSsid())
+        f.owner.stop()
+    }
+
+    @Test
+    fun `a group the platform removed is invalidated once`() {
+        val f = GradedGroup()
+        f.deliver(BSSID_A)
+        f.platformHas(null)
+        f.notConnected()
+        assertEquals(1, f.invalidations)
+        assertEquals(null, f.gradedSsid())
+        f.owner.stop()
+    }
+
+    @Test
+    fun `a group under another name is a lost group`() {
+        val f = GradedGroup()
+        f.deliver(BSSID_A)
+        f.platformHas("DIRECT-ZZ-Other")
+        f.notConnected()
+        assertEquals(1, f.invalidations)
+        f.owner.stop()
+    }
+
+    @Test
+    fun `an answer after stop does nothing`() {
+        val f = GradedGroup()
+        f.deliver(BSSID_A)
+        val answer = f.holdAnswer()
+        f.notConnected()
+        f.owner.stop()
+        val before = f.invalidations
+        answer(null)
+        assertEquals(before, f.invalidations)
+    }
+
+    @Test
+    fun `a group already recreated is not invalidated twice`() {
+        val f = GradedGroup()
+        f.deliver(BSSID_A)
+        val answer = f.holdAnswer()
+        f.notConnected()
+        f.forgetGroup()
+        answer(null)
+        assertEquals(1, f.invalidations)
+        f.owner.stop()
+    }
+
+    @Test
+    fun `a loss answer asked before the first group info keeps the group it graded`() {
+        val f = GradedGroup()
+        val answer = f.holdAnswer()
+        f.notConnected()
+        f.deliver(BSSID_A)
+        answer(Fixture.mockGroup(name = "DIRECT-AB-Car", freq = 5765))
+        assertEquals(0, f.invalidations)
+        assertEquals("the group must not be graded again", "DIRECT-AB-Car", f.gradedSsid())
+        f.owner.stop()
+    }
+
+    @Test
+    fun `a broadcast answered before any group info keeps the group, which is then graded`() {
+        val f = GradedGroup()
+        f.platformHas("DIRECT-AB-Car")
+        f.notConnected()
+        assertEquals(0, f.invalidations)
+        f.deliver(BSSID_A)
+        assertEquals(0, f.invalidations)
+        assertEquals("DIRECT-AB-Car", f.gradedSsid())
+        f.owner.stop()
+    }
+
     /** A Native owner group delivered through the real callback, on real stored settings. */
     private class GradedGroup {
         private val app: Application = RuntimeEnvironment.getApplication()
@@ -190,11 +272,15 @@ class WifiDirectManagerColdStartTest {
             wifiDirectStableIdentity = true
         }
         private val delivered = LinkedBlockingQueue<GroupIdentityStability>()
-        val owner: WifiDirectManager = Fixture(existingGroup = null, realSettings = settings).owner
+        private val fixture = Fixture(existingGroup = null, realSettings = settings)
+        val owner: WifiDirectManager = fixture.owner
+        var invalidations = 0
+            private set
 
         init {
             boot(5)
             owner.readGroupIp = { "192.168.49.1" }
+            owner.setNativeGroupInvalidatedListener { invalidations++ }
             owner.setCredentialsListener { _, _, _, _, identity -> delivered.add(identity) }
             field("nativeAdoptDecisionPending").set(owner, false)
         }
@@ -215,6 +301,24 @@ class WifiDirectManagerColdStartTest {
                 .invoke(owner, "test", true)
         }
 
+        fun platformHas(name: String?) {
+            fixture.groupAnswer = name?.let { Fixture.mockGroup(name = it, freq = 5765) }
+        }
+
+        fun holdAnswer(): (WifiP2pGroup?) -> Unit {
+            fixture.heldAnswers = mutableListOf()
+            return { group -> fixture.heldAnswers!!.single().onGroupInfoAvailable(group) }
+        }
+
+        fun notConnected() {
+            field("isGroupOwner").set(owner, true)
+            val receiver = field("receiver").get(owner) as BroadcastReceiver
+            receiver.onReceive(fixture.context, Intent(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION))
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+
+        fun gradedSsid() = field("nativeIdentityAssessedSsid").get(owner) as String?
+
         fun storeOldRecord(lastBssid: String) {
             settings.wifiDirectAddressRecord = SoftApAddressRecord(
                 "192.168.49.1", SoftApEndpointStabilityPolicy.passphraseDigest("abcdefgh1234"), null, true)
@@ -234,6 +338,8 @@ class WifiDirectManagerColdStartTest {
         var removals = 0
         var purgeRequested = false
         var managerGroupInfoQueries = 0
+        var groupAnswer: WifiP2pGroup? = existingGroup
+        var heldAnswers: MutableList<WifiP2pManager.GroupInfoListener>? = null
         private val kept = StoredP2pIdentity("DIRECT-AB-Car", "abcdefgh1234")
         private lateinit var persistentInfoListener: Any
         private val infoClass = Class.forName("android.net.wifi.p2p.WifiP2pManager\$PersistentGroupInfoListener")
@@ -265,8 +371,10 @@ class WifiDirectManagerColdStartTest {
                     val listener = call.arguments[1] as WifiP2pManager.GroupInfoListener
                     if (listener is WifiDirectManager) {
                         managerGroupInfoQueries++
+                    } else if (heldAnswers != null) {
+                        heldAnswers?.add(listener)
                     } else {
-                        listener.onGroupInfoAvailable(existingGroup)
+                        listener.onGroupInfoAvailable(groupAnswer)
                     }
                     null
                 }
@@ -274,12 +382,12 @@ class WifiDirectManagerColdStartTest {
             }
         })
         val owner: WifiDirectManager
+        val context: Context = mock(Context::class.java)
 
         init {
             val app = mock(App::class.java)
             val component = mock(AppComponent::class.java)
             val settings = realSettings ?: mock(Settings::class.java)
-            val context = mock(Context::class.java)
             `when`(context.applicationContext).thenReturn(app)
             `when`(context.packageManager).thenReturn(mock(PackageManager::class.java))
             `when`(context.getSystemService(Context.WIFI_P2P_SERVICE)).thenReturn(platform)

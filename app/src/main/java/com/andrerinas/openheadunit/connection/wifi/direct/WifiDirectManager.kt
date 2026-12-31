@@ -536,6 +536,9 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
      */
     private var nativeIdentityAssessedSsid: String? = null
 
+    /** The name of the group we last saw ourselves own. */
+    private var nativeGroupSsid: String? = null
+
     /** The verdict for the current group, handed to the phone beside its credentials. */
     @Volatile
     private var nativeIdentityStability = GroupIdentityStability.UNPROVEN
@@ -684,6 +687,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
         lastIdentityReportSsid = null
         nativeIdentityAssessedSsid = null
         nativeIdentityStability = GroupIdentityStability.UNPROVEN
+        nativeGroupSsid = null
         addressWatchKey = null
         nativeJoinWatchdogSsid = null
         lastFrequencyUnreadableSsid = null
@@ -1060,14 +1064,10 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                     } else {
                         val isNative = App.provide(context).settings.wifiConnectionMode == WifiLauncherMode.NATIVE
                         if (NativeGroupLossPolicy.invalidatesOnDisconnect(isNative, isGroupOwner)) {
-                            invalidateNativeGroupCredentials("the platform took it down")
+                            confirmNativeGroupLoss()
+                        } else {
+                            noteGroupDisconnected()
                         }
-                        isConnected = false
-                        isClientConnected = false
-                        lastNativeGroupStatusMessage = null
-                        ConnectionStageTracker.reportNetwork(null)
-                        isGroupCreatingOrCreated = false
-                        cancelNativeJoinWatchdog()
                     }
                 }
             }
@@ -1098,6 +1098,44 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
         } catch (e: Exception) {
             AppLog.e("WifiDirectManager: Unexpected error in init", e)
         }
+    }
+
+    /** Asks for the group before dropping it: the broadcast alone does not prove it is gone. */
+    @SuppressLint("MissingPermission")
+    private fun confirmNativeGroupLoss() {
+        val mgr = manager
+        val ch = channel
+        val gen = generation
+        val epoch = credentialsEpoch
+        val lost = {
+            // A moved epoch means a recreate has dropped these credentials already.
+            if (epoch == credentialsEpoch) invalidateNativeGroupCredentials("the platform took it down")
+            noteGroupDisconnected()
+        }
+        if (mgr == null || ch == null) {
+            lost()
+            return
+        }
+        mgr.requestGroupInfo(ch) { group ->
+            if (supersededByStop(gen, "the lost-group check")) return@requestGroupInfo
+            // Read here: a group info answered since the request has named the group.
+            val requestedName = (nativeRequestedIdentity as? P2pGroupIdentity.Named)?.networkName
+            if (NativeGroupLossPolicy.stillOurs(
+                    group != null, group?.isGroupOwner == true, group?.networkName, nativeGroupSsid, requestedName)) {
+                AppLog.i("WifiDirectManager: the \"not connected\" broadcast was late, and the group ${group?.networkName} is still up.")
+            } else {
+                lost()
+            }
+        }
+    }
+
+    private fun noteGroupDisconnected() {
+        isConnected = false
+        isClientConnected = false
+        lastNativeGroupStatusMessage = null
+        ConnectionStageTracker.reportNetwork(null)
+        isGroupCreatingOrCreated = false
+        cancelNativeJoinWatchdog()
     }
 
     // Self-heals a stuck PROV-DISC retry loop (no AAP session ever connects, so nothing
@@ -1496,6 +1534,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
             AppLog.i("WifiDirectManager: onGroupInfoAvailable: SSID: $ssid, BSSID: $bssid (source=$bssidSource), GO: $isOwner, IFACE: ${iface ?: "null"}, Freq: $frequency MHz ($band$channelLabel)$requestedLabel")
 
             if (isNativeAaMode() && isOwner) {
+                nativeGroupSsid = ssid
                 // The group answered, so a refresh landing now may hand it out rather than wait.
                 nativeCreateRequestedAtMs = 0L
                 // What the settings screen shows the user. Written as read, masked address included,

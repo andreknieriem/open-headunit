@@ -3,6 +3,8 @@ package com.andrerinas.openheadunit.connection.carplaynative.wireless
 import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.Interface
 import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.Pick
 import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.Refusal
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.StartTrigger
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.Step
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -104,6 +106,94 @@ class CarPlayWirelessLinkPolicyTest {
     @Test
     fun `a listener the user closed is not brought back by a WiFi join`() {
         assertFalse(CarPlayWirelessLinkPolicy.restartsOnWifiJoin(CarPlayWirelessLink.NAMED_NETWORK, connected = true, listening = false, stoppedByUser = true, carPlayWanted = true))
+    }
+
+    private fun step(
+        trigger: StartTrigger, wanted: Boolean = true, listening: Boolean = false, live: Boolean = false,
+        stoppedByUser: Boolean = false, androidAutoBusy: Boolean = false,
+        linkChanged: Boolean = false, signerStale: Boolean = false,
+    ) = CarPlayWirelessLinkPolicy.step(
+        trigger, wanted, listening, live, stoppedByUser, androidAutoBusy, linkChanged, signerStale,
+    )
+
+    @Test
+    fun `wireless CarPlay starts only when wanted and not already running`() {
+        for (trigger in StartTrigger.values()) {
+            assertEquals(Step.START, step(trigger))
+            assertEquals(Step.CLOSE, step(trigger, wanted = false))
+            // start() on a running manager nudges a reconnect.
+            assertEquals(Step.NOTHING, step(trigger, listening = true))
+            assertEquals(Step.NOTHING, step(trigger, live = true))
+        }
+    }
+
+    @Test
+    fun `CarPlay that is not wanted closes, whatever the listener does`() {
+        for (trigger in StartTrigger.values()) {
+            assertEquals(Step.CLOSE, step(trigger, wanted = false, listening = true))
+            assertEquals(Step.CLOSE, step(trigger, wanted = false, listening = true, live = true))
+            assertEquals(Step.CLOSE, step(trigger, wanted = false, androidAutoBusy = true, linkChanged = true))
+        }
+    }
+
+    @Test
+    fun `a user stop holds against a search and yields to the user`() {
+        assertEquals(Step.NOTHING, step(StartTrigger.SEARCH, stoppedByUser = true))
+        assertEquals(Step.START, step(StartTrigger.USER, stoppedByUser = true))
+    }
+
+    @Test
+    fun `a late start under Android Auto is owed, not dropped`() {
+        assertEquals(Step.OWE, step(StartTrigger.SEARCH, androidAutoBusy = true))
+        assertEquals(Step.OWE, step(StartTrigger.USER, androidAutoBusy = true))
+        // The launch start runs beside the Android Auto bring-up, as before.
+        assertEquals(Step.START, step(StartTrigger.LAUNCH, androidAutoBusy = true))
+    }
+
+    @Test
+    fun `a new signer restarts an idle listener and leaves a live session`() {
+        assertEquals(Step.RESTART, step(StartTrigger.USER, listening = true, signerStale = true))
+        assertEquals(Step.NOTHING, step(StartTrigger.USER, listening = true, live = true, signerStale = true))
+        // Owed before any close: the old listener stays until Android Auto ends.
+        assertEquals(Step.OWE, step(StartTrigger.USER, listening = true, signerStale = true, androidAutoBusy = true))
+        assertEquals(Step.START, step(StartTrigger.USER, signerStale = true))
+    }
+
+    @Test
+    fun `a changed link restarts a running listener, live or not`() {
+        assertEquals(Step.RESTART, step(StartTrigger.USER, listening = true, linkChanged = true))
+        assertEquals(Step.RESTART, step(StartTrigger.USER, listening = true, live = true, linkChanged = true))
+        assertEquals(Step.RESTART, step(StartTrigger.USER, listening = true, linkChanged = true, androidAutoBusy = true))
+        assertEquals(Step.START, step(StartTrigger.USER, linkChanged = true))
+    }
+
+    @Test
+    fun `a late start holds for the driver prompt only while the prompt is still to come`() {
+        fun holds(asksAlways: Boolean, trigger: StartTrigger, checked: Boolean) =
+            CarPlayWirelessLinkPolicy.holdsForPrompt(asksAlways, trigger, checked, noPromptCame = false)
+        for (trigger in listOf(StartTrigger.SEARCH, StartTrigger.USER)) {
+            assertTrue(holds(true, trigger, false))
+            assertFalse(holds(true, trigger, true))
+        }
+        // At launch the home can ask before the service is up, so the launch start holds as before.
+        assertTrue(holds(true, StartTrigger.LAUNCH, true))
+        assertFalse(holds(false, StartTrigger.LAUNCH, false))
+    }
+
+    @Test
+    fun `no start holds for a driver prompt after a check that asked nothing`() {
+        for (trigger in StartTrigger.values()) {
+            assertFalse(CarPlayWirelessLinkPolicy.holdsForPrompt(true, trigger, true, noPromptCame = true))
+        }
+    }
+
+    @Test
+    fun `a failed start gets one more try, and only one`() {
+        assertTrue(CarPlayWirelessLinkPolicy.triesStartAgain(started = false, secondTry = false, stoppedByUser = false))
+        assertFalse(CarPlayWirelessLinkPolicy.triesStartAgain(started = false, secondTry = true, stoppedByUser = false))
+        assertFalse(CarPlayWirelessLinkPolicy.triesStartAgain(started = true, secondTry = false, stoppedByUser = false))
+        // A user stop overtakes a start, which then reports a failure.
+        assertFalse(CarPlayWirelessLinkPolicy.triesStartAgain(started = false, secondTry = false, stoppedByUser = true))
     }
 
     @Test

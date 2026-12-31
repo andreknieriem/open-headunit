@@ -190,6 +190,9 @@ class Service {
     var wirelessPausedForSettings=false
     fun initWifiModeWithOptionalWait() {}
     fun rearmWirelessAfterWiredSession(quiesced: Boolean, standDownPending: Boolean=false)=false
+    // Launcher stops seen by each ask: an ask before the teardown could reuse a group that it removes.
+    val owedAsks=mutableListOf<Int>()
+    fun askOwedCarPlayWireless(state: CommManager.ConnectionState.Disconnected) { owedAsks.add(wifiLauncherManager.stops) }
     fun notifyEnd(state: CommManager.ConnectionState.Disconnected) { onDisconnected(state) }
     // CALLBACK
 }
@@ -228,7 +231,10 @@ fun main() {
         val ended=CommManager.ConnectionState.Disconnected()
         commManager.connectionState.value=ended
         exitTeardownState=ended; exitTeardownDone=CompletableDeferred()
-        notifyEnd(ended); commManager.gate.complete(Unit); main.drain()
+        notifyEnd(ended); main.drain()
+        check(owedAsks.isEmpty()) { "wireless CarPlay asked before the teardown" }
+        commManager.gate.complete(Unit); main.drain()
+        check(owedAsks==listOf(1)) { "wireless CarPlay must be asked once, after the launcher stop: $owedAsks" }
         check(wifiLauncherManager.stops==1 && gpsStops==1 && userExitedAA && hctParks==1)
         check(exitTeardownDone!!.isCompleted)
         serviceScope.cancel()
@@ -247,6 +253,7 @@ fun main() {
         check(!exitTeardownDone!!.isCompleted)
         commManager.gate.complete(Unit); main.drain()
         check(!exitTeardownDone!!.isCompleted && wifiLauncherManager.stops==0 && videoDecoder.stops==0)
+        check(owedAsks.size==1) { "a superseded end must ask for wireless CarPlay once: $owedAsks" }
         serviceScope.cancel()
     }
     // Self is admitted while an earlier attempt is still Connecting (isConnected is false). That

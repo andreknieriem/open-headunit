@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapService
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.StartTrigger
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
 import com.andrerinas.openheadunit.connection.wifi.WirelessRearmPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelaySession
@@ -62,6 +63,8 @@ object SettingsRestoreHandler {
             ContextCompat.startForegroundService(context,
                 Intent(context, AapService::class.java).setAction(AapService.ACTION_STOP_SERVICE))
         }
+        val linkChanged = changedKeys.any { it == "carplay-wireless-link" || it.startsWith("carplay-network-") }
+        AapService.instance?.startCarPlayWireless(StartTrigger.USER, linkChanged)
         AppThemeManager.reapply(context, settings)
         return recreate
     }

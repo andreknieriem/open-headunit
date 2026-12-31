@@ -25,8 +25,10 @@ import android.widget.Toast
 import android.widget.ViewFlipper
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.aap.VehicleTypePolicy
 import com.andrerinas.openheadunit.app.BaseActivity
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.StartTrigger
 import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import com.andrerinas.openheadunit.decoder.video.preflight.VideoPreflightClipOutcome
 import com.andrerinas.openheadunit.decoder.video.preflight.VideoPreflightFailure
@@ -102,6 +104,7 @@ class OnboardingActivity : BaseActivity() {
     private val restoreModel: OnboardingRestoreViewModel by viewModels()
     private val restoringSettings: Boolean
         get() = restoreModel.state.value == OnboardingRestoreViewModel.State.Importing
+    private val chipSearch: OnboardingChipSearchViewModel by viewModels()
 
     private var step = 0
     private var isBinding = false
@@ -215,6 +218,9 @@ class OnboardingActivity : BaseActivity() {
         restoreBtn.setOnClickListener { onRestoreSettings() }
 
         render()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { chipSearch.state.collect { updateCarPlayStep() } }
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 restoreModel.state.collect { state ->
@@ -482,6 +488,9 @@ class OnboardingActivity : BaseActivity() {
                 if (storable) launchCarPlayIdentityPicker()
             }
         }
+        findViewById<MaterialButton>(R.id.onb_carplay_chip_button).setOnClickListener {
+            chipSearch.search(this@OnboardingActivity, userAsked = true)
+        }
         updateCarPlayStep()
 
         // --- Display: detected panel + size/orientation, pre-selected from detection ---
@@ -746,6 +755,7 @@ class OnboardingActivity : BaseActivity() {
             else -> true
         }
         if (step == STEP_CONNECTION) updateConnectionPlatformVisibility()
+        chipSearch.onStep(this, shown = step == STEP_CARPLAY)
         if (step == STEP_CARPLAY) updateCarPlayStep()
         if (step == STEP_READY) findViewById<TextView>(R.id.onb_ready_summary).text = summaryText()
         if (step == STEP_AUDIO) audioStep?.onShown() else audioStep?.onHidden()
@@ -920,6 +930,7 @@ class OnboardingActivity : BaseActivity() {
         deferredThisSession = true
         settings.onboardingVersion = CURRENT_ONBOARDING_VERSION
         settings.commit()
+        AapService.instance?.startCarPlayWireless(StartTrigger.USER)
         finish()
     }
 
@@ -1042,6 +1053,8 @@ class OnboardingActivity : BaseActivity() {
             AppLog.i("OnboardingActivity: the app holds the home role, keeping the launcher alias")
         }
         settings.commit()
+        // The service started before the wizard, with the settings as they were then.
+        AapService.instance?.startCarPlayWireless(StartTrigger.USER)
     }
 
     // --- Language ---
@@ -1638,9 +1651,30 @@ class OnboardingActivity : BaseActivity() {
         status?.text = getString(
             if (hasIdentity) R.string.onb_carplay_identity_loaded else R.string.onb_carplay_identity_missing
         )
+        val chipSaved = com.andrerinas.openheadunit.connection.carplaynative.MfiChipFile.read(this) != null
+        // With a chip, a missing file is not a fault.
+        status?.visibility = if (chipSaved && !hasIdentity) View.GONE else View.VISIBLE
+        val searchOffered = com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolicy.searchOffered(Build.VERSION.SDK_INT)
+        val search = chipSearch.state.value
+        val chipText = com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolicy.chipText(search.verdict, chipSaved)
+        findViewById<MaterialButton>(R.id.onb_carplay_chip_button)?.apply {
+            visibility = if (searchOffered) View.VISIBLE else View.GONE
+            isEnabled = !search.searching
+        }
+        findViewById<TextView>(R.id.onb_carplay_chip_status)?.apply {
+            // Before any search the button says it.
+            val unsearched = chipText == com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolicy.ChipText.SEARCH
+            visibility = if (searchOffered && (search.searching || !unsearched)) View.VISIBLE else View.GONE
+            setText(
+                if (search.searching) R.string.carplay_native_checking
+                else com.andrerinas.openheadunit.connection.carplaynative.MfiChipSearch.textRes(chipText)
+            )
+        }
         if (nativeSwitch != null) {
             isBinding = true
-            nativeSwitch.isEnabled = hasIdentity || settings.carPlayNativeEnabled
+            nativeSwitch.isEnabled = com.andrerinas.openheadunit.connection.carplaynative.CarPlaySignerPolicy.switchEnabled(
+                filePresent = hasIdentity, chipSaved = chipSaved, alreadyOn = settings.carPlayNativeEnabled,
+            )
             nativeSwitch.isChecked = settings.carPlayNativeEnabled
             isBinding = false
         }

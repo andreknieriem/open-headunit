@@ -84,6 +84,40 @@ object CarPlayWirelessLinkPolicy {
     fun restartsOnWifiJoin(link: CarPlayWirelessLink, connected: Boolean, listening: Boolean, stoppedByUser: Boolean, carPlayWanted: Boolean): Boolean =
         link == CarPlayWirelessLink.NAMED_NETWORK && connected && !listening && !stoppedByUser && carPlayWanted
 
+    /** What asks: the service's own, a search that found the chip by itself, or the user. Weakest first. */
+    enum class StartTrigger { LAUNCH, SEARCH, USER }
+
+    /** What to do with the listener. OWE: Android Auto is in the way, so ask again when its session ends. */
+    enum class Step { NOTHING, START, RESTART, CLOSE, OWE }
+
+    /**
+     * A user's stop yields only to the user, a live session is cut for a changed link but not for a new signer,
+     * and a late start waits for Android Auto, since it can create a Wi-Fi Direct group.
+     */
+    fun step(
+        trigger: StartTrigger, carPlayWanted: Boolean, listening: Boolean, live: Boolean,
+        stoppedByUser: Boolean, androidAutoBusy: Boolean, linkChanged: Boolean, signerStale: Boolean,
+    ): Step = when {
+        !carPlayWanted -> Step.CLOSE
+        listening && linkChanged -> Step.RESTART
+        live || (listening && !signerStale) -> Step.NOTHING
+        !listening && stoppedByUser && trigger != StartTrigger.USER -> Step.NOTHING
+        androidAutoBusy && trigger != StartTrigger.LAUNCH -> Step.OWE
+        listening -> Step.RESTART
+        else -> Step.START
+    }
+
+    /**
+     * Whether a start holds the listener for the driver prompt. A late start after the home's check gets no
+     * prompt to release it. The launch start holds after a check too, unless that check asked nothing.
+     */
+    fun holdsForPrompt(asksAlways: Boolean, trigger: StartTrigger, promptChecked: Boolean, noPromptCame: Boolean): Boolean =
+        asksAlways && !noPromptCame && (trigger == StartTrigger.LAUNCH || !promptChecked)
+
+    /** A failed start gets one more try: a restart can read the group that it is removing. */
+    fun triesStartAgain(started: Boolean, secondTry: Boolean, stoppedByUser: Boolean): Boolean =
+        !started && !secondTry && !stoppedByUser
+
     /** The network the iPhone is told about comes from the link the listener started on, at start and at each iAP2 connect. */
     fun <T> networkFor(link: CarPlayWirelessLink, wifiDirect: () -> T?, named: () -> T?): T? =
         if (link == CarPlayWirelessLink.WIFI_DIRECT) wifiDirect() else named()

@@ -101,6 +101,9 @@ import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeActivit
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeManager
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeScreenPolicy
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.StartTrigger
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.Step
 import com.andrerinas.openheadunit.connection.ConnectionArbiter
 import com.andrerinas.openheadunit.connection.ConnectionPriorityPolicy
 import com.andrerinas.openheadunit.connection.ConnectionStage
@@ -339,7 +342,10 @@ class AapService : Service() {
             this,
             aaSessionLive = { commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting },
             onRaiseScreen = { serviceScope.launch(Dispatchers.Main) { raiseCarPlayNative() } },
-        )?.also { watchCarModeSource(it.phase) }
+        )?.also {
+            watchCarModeSource(it.phase)
+            it.onUserStop = { carPlayWirelessOwed = null }
+        }
     }
 
     /** The wireless CarPlay manager, or null below the CarPlay API floor. Stopped in [onDestroy]. */
@@ -1554,15 +1560,85 @@ class AapService : Service() {
         scheduleBootLoopStrikeClear()
         registerNetworkMonitor()
         FloatingButtonManager.update(this)
-        if (appSettings.showsCarPlay() && appSettings.showsWifi() && CarPlayNativeWiring.enabled(this)) {
-            val manualOnly = appSettings.showsAndroidAuto() &&
-                appSettings.wifiConnectionMode == WifiLauncherMode.NATIVE &&
-                appSettings.nativeDriverSelectionMode == com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.Mode.ALWAYS
-            serviceScope.launch(Dispatchers.IO) {
-                if (manualOnly) carPlayWirelessManager?.setPromptHold(true)
-                carPlayWirelessManager?.start()
-            }
+        startCarPlayWireless(StartTrigger.LAUNCH)
+    }
+
+    /** Whether the settings ask for wireless CarPlay on a unit that can run it. */
+    private fun carPlayWirelessWanted(): Boolean {
+        val settings = App.provide(this).settings
+        return settings.showsCarPlay() && settings.showsWifi() && CarPlayNativeWiring.enabled(this)
+    }
+
+    private val carPlayWirelessStartLock = Any()
+
+    /** The trigger of a start that Android Auto put off. */
+    @Volatile private var carPlayWirelessOwed: StartTrigger? = null
+
+    /** Starts, restarts or closes wireless CarPlay, whichever the settings and the signer now ask for. */
+    fun startCarPlayWireless(trigger: StartTrigger, linkChanged: Boolean = false) {
+        if (isDestroying) return
+        // Outside the lock: a start holds it for seconds, and close() is what overtakes that start.
+        if (!carPlayWirelessWanted()) {
+            carPlayWirelessOwed = null
+            AppLog.i("AapService: wireless CarPlay ${Step.CLOSE}, not wanted (trigger=$trigger)")
+            carPlayWirelessManagerIfMade?.close()
+            return
         }
+        // IO: start() waits for the network.
+        serviceScope.launch(Dispatchers.IO) {
+            synchronized(carPlayWirelessStartLock) { stepCarPlayWireless(trigger, linkChanged) }
+        }
+    }
+
+    private fun stepCarPlayWireless(trigger: StartTrigger, linkChanged: Boolean, secondTry: Boolean = false) {
+        if (isDestroying) return
+        val manager = carPlayWirelessManager ?: return
+        val asked = carPlayWirelessOwed?.let { maxOf(it, trigger) } ?: trigger
+        val signerStale = manager.signerStale
+        // Read here, not by the caller: the settings can change while this waits for the lock.
+        val step = CarPlayWirelessLinkPolicy.step(
+            asked, carPlayWirelessWanted(), manager.isListening, manager.isLive, manager.stoppedByUser,
+            androidAutoBusy = isSessionUpOrForming(), linkChanged = linkChanged, signerStale = signerStale,
+        )
+        AppLog.i(
+            "AapService: wireless CarPlay $step (trigger=$asked, listening=${manager.isListening}, " +
+                "linkChanged=$linkChanged, signerChanged=$signerStale)"
+        )
+        carPlayWirelessOwed = asked.takeIf { step == Step.OWE }
+        if (step == Step.CLOSE) manager.close()
+        if (step != Step.START && step != Step.RESTART) return
+        if (step == Step.RESTART) manager.close()
+        val settings = App.provide(this).settings
+        val asksAlways = settings.showsAndroidAuto() &&
+            settings.wifiConnectionMode == WifiLauncherMode.NATIVE &&
+            settings.nativeDriverSelectionMode == com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.Mode.ALWAYS
+        if (CarPlayWirelessLinkPolicy.holdsForPrompt(asksAlways, asked, driverPromptChecked, driverPromptNotComing)) {
+            manager.holdForStartPrompt()
+            // The home's check can end between the read and the hold.
+            if (driverPromptNotComing) manager.releaseStartPromptHold()
+        }
+        val started = manager.start()
+        // A close in the first moments of start() is lost, so ask once more.
+        if (isDestroying || !carPlayWirelessWanted()) {
+            AppLog.i("AapService: wireless CarPlay ${Step.CLOSE}, not wanted after its start (trigger=$asked)")
+            manager.close()
+            return
+        }
+        if (CarPlayWirelessLinkPolicy.triesStartAgain(started, secondTry, manager.stoppedByUser)) {
+            AppLog.i("AapService: wireless CarPlay start failed; trying once more (trigger=$asked)")
+            // The whole step again, so "wanted" and Android Auto are read again.
+            stepCarPlayWireless(asked, linkChanged = false, secondTry = true)
+        } else if (!started && secondTry) {
+            AppLog.w("AapService: wireless CarPlay start failed again; it stays off (trigger=$asked)")
+        }
+    }
+
+    /** Asks again for a start that Android Auto put off. A settings restart brings it back, so the mark stays. */
+    private fun askOwedCarPlayWireless(state: CommManager.ConnectionState.Disconnected) {
+        val owed = carPlayWirelessOwed ?: return
+        if (state.isSettingsRestart) return
+        AppLog.i("AapService: the session ended; asking for wireless CarPlay again (trigger=$owed)")
+        startCarPlayWireless(owed)
     }
 
     private fun carModeOwnerPrefs() = getSharedPreferences(CAR_MODE_OWNER_PREFS, MODE_PRIVATE)
@@ -1850,6 +1926,8 @@ class AapService : Service() {
                             )
                             projectingSinceMs = 0L
                             onDisconnected(state)
+                        } else {
+                            askOwedCarPlayWireless(state) // No teardown runs for this end.
                         }
                     }
                     else -> {}
@@ -2459,6 +2537,7 @@ class AapService : Service() {
                 } finally {
                     settleStandDown()
                     teardownCompletion?.complete(Unit)
+                    askOwedCarPlayWireless(state)
                 }
             }
             return
@@ -2629,6 +2708,8 @@ class AapService : Service() {
                 settleStandDown()
                 // Complete this Exit's waiter, not a newer stop-service request's waiter.
                 teardownCompletion?.complete(Unit)
+                // Last: a start before the teardown ends can reuse a group that it removes.
+                askOwedCarPlayWireless(state)
             }
         }
 
@@ -3337,8 +3418,8 @@ class AapService : Service() {
     private fun restartCarPlayNamedLinkOnJoin(isConnected: Boolean) {
         val manager = carPlayWirelessManagerIfMade ?: return
         val settings = App.provide(this).settings
-        val wanted = !isDestroying && settings.showsCarPlay() && settings.showsWifi() && CarPlayNativeWiring.enabled(this)
-        if (!com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.restartsOnWifiJoin(
+        val wanted = !isDestroying && carPlayWirelessWanted()
+        if (!CarPlayWirelessLinkPolicy.restartsOnWifiJoin(
                 settings.carPlayWirelessLink, isConnected, manager.isListening, manager.stoppedByUser, wanted,
             )
         ) return
@@ -5176,6 +5257,16 @@ class AapService : Service() {
         const val ACTION_END_SESSION_STAY_ARMED    = "com.andrerinas.openheadunit.ACTION_END_SESSION_STAY_ARMED"
         const val ACTION_NATIVE_AA_CANCEL_POKE      = "com.andrerinas.openheadunit.ACTION_NATIVE_AA_CANCEL_POKE"
         const val EXTRA_DEFER_CARPLAY               = "defer_carplay"
+        /** Set once the home has checked whether to ask for the driver, so no prompt is still to come. */
+        @Volatile var driverPromptChecked = false
+        /** The home's check ran and put nothing on screen, so no start waits for a prompt. */
+        @Volatile var driverPromptNotComing = false
+
+        fun noDriverPrompt() {
+            driverPromptNotComing = true
+            instance?.carPlayWirelessManagerIfMade?.releaseStartPromptHold()
+        }
+
         const val ACTION_NATIVE_AA_PROMPT_SHOWN     = "com.andrerinas.openheadunit.ACTION_NATIVE_AA_PROMPT_SHOWN"
         const val ACTION_NATIVE_AA_PROMPT_DISMISSED = "com.andrerinas.openheadunit.ACTION_NATIVE_AA_PROMPT_DISMISSED"
         const val ACTION_NEARBY_CONNECT             = "com.andrerinas.openheadunit.ACTION_NEARBY_CONNECT"

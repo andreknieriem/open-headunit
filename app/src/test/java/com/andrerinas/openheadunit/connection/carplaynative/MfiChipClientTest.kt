@@ -69,6 +69,17 @@ class MfiChipClientTest {
     }
 
     @Test
+    fun `a sleeping chip gets a second try on a bus whose failed read outlasts the window`() {
+        val clock = Clock()
+        val chip = FakeChip(0x10, refusals = 1)
+        val slow = object : I2cTransport by chip {
+            override fun read(address: Int, count: Int): ByteArray? =
+                chip.read(address, count).also { if (it == null) clock.now += 2_000_000_000L }
+        }
+        assertTrue(clock.client(slow).probe())
+    }
+
+    @Test
     fun `no chip ends the probe after the window`() {
         val clock = Clock()
         assertFalse(clock.client(FakeChip(0x40)).probe())
@@ -118,6 +129,38 @@ class MfiChipClientTest {
             try { client.sign(ByteArray(n)); org.junit.Assert.fail("accepted $n bytes") } catch (e: IllegalArgumentException) { }
             assertTrue(chip.writes.isEmpty())
         }
+    }
+
+    @Test
+    fun `a signature length outside 1 to 512 is refused`() {
+        for (size in listOf(0, 513)) {
+            val chip = FakeChip(0x10)
+            chip.registers[0x11] = byteArrayOf((size shr 8).toByte(), size.toByte())
+            val client = Clock().client(chip).also { it.probe() }
+            try { client.sign(ByteArray(32)); org.junit.Assert.fail("length $size") } catch (e: SignerException) { }
+        }
+        for (size in listOf(1, 512)) {
+            val chip = FakeChip(0x10)
+            chip.registers[0x11] = byteArrayOf((size shr 8).toByte(), size.toByte())
+            assertEquals(size, Clock().client(chip).also { it.probe() }.sign(ByteArray(32)).size)
+        }
+    }
+
+    @Test
+    fun `an interrupt during a status poll or the major read passes through`() {
+        val chip = FakeChip(0x10)
+        chip.registers[0x02] = byteArrayOf(3)
+        var interrupt = false
+        var now = 0L
+        val client = MfiChipClient(chip, { now }, {
+            now += it
+            if (interrupt) { interrupt = false; throw SignerInterruptedException() }
+            if (it == MfiChipClient.AUTH_START_WAIT) { chip.refusals = 1; interrupt = true }
+        }).also { it.probe() }
+        try { client.sign(ByteArray(32)); org.junit.Assert.fail("status poll swallowed it") } catch (e: SignerInterruptedException) { }
+        chip.refusals = 1
+        interrupt = true
+        try { ChipSigner(client).protocolMajor(); org.junit.Assert.fail("major read swallowed it") } catch (e: SignerInterruptedException) { }
     }
 
     @Test
@@ -188,6 +231,22 @@ class MfiChipClientTest {
         chip.registers[0x30] = byteArrayOf(0, 0)
         val signer = ChipSigner(Clock().client(chip).also { it.probe() })
         try { signer.certificate(); org.junit.Assert.fail("empty certificate") } catch (e: SignerException) { }
+    }
+
+    @Test
+    fun `an implausible certificate length is refused before the data is read`() {
+        for (size in listOf(0, 1, MfiChipClient.CERT_MAX + 1, 0xffff)) {
+            val chip = FakeChip(0x10)
+            chip.registers[0x30] = byteArrayOf((size shr 8).toByte(), size.toByte())
+            val client = Clock().client(chip).also { it.probe() }
+            try { client.readCertificate(); org.junit.Assert.fail("length $size") } catch (e: SignerException) { }
+            assertEquals(0, chip.certDataReads)
+        }
+        for (size in listOf(2, MfiChipClient.CERT_MAX)) {
+            val chip = FakeChip(0x10)
+            chip.registers[0x30] = byteArrayOf((size shr 8).toByte(), size.toByte())
+            assertEquals(size, Clock().client(chip).also { it.probe() }.readCertificate().size)
+        }
     }
 
     @Test

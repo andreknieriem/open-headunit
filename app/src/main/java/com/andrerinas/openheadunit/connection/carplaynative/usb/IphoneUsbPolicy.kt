@@ -25,7 +25,7 @@ object IphoneUsbPolicy {
 
     /** The order is the order of the checks. The first row that holds is the answer. */
     enum class Attach {
-        NotAnIphone, Disabled, BelowApiFloor, NoTunnel, NoSigner,
+        NotAnIphone, Disabled, BelowApiFloor, NoSigner,
         AlreadyLive, UserExited, RefusedAaLive, AskPermission, RequestMode, Open,
     }
 
@@ -40,7 +40,6 @@ object IphoneUsbPolicy {
         isIphone: Boolean,
         enabled: Boolean,
         sdk: Int,
-        tunAvailable: Boolean,
         signerAvailable: Boolean,
         sessionLive: Boolean,
         userExited: Boolean,
@@ -51,7 +50,6 @@ object IphoneUsbPolicy {
         !isIphone -> Attach.NotAnIphone
         !enabled -> Attach.Disabled
         sdk < API_FLOOR -> Attach.BelowApiFloor
-        !tunAvailable -> Attach.NoTunnel
         !signerAvailable -> Attach.NoSigner
         sessionLive -> Attach.AlreadyLive
         userExited -> Attach.UserExited

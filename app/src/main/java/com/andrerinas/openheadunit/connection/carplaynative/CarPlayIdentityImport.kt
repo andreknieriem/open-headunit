@@ -187,6 +187,7 @@ object CarPlayIdentityFile {
         certificateFile(context).writeBytes(identity.certificate)
         // PKCS#8 DER is what a Java private key encodes to.
         keyFile(context).writeBytes(identity.key.encoded)
+        CarPlaySigners.revision.incrementAndGet()
         return true
     }
 

@@ -9,17 +9,16 @@ import org.junit.Test
 class IphoneUsbPolicyTest {
 
     private fun attach(
-        iphone: Boolean = true, enabled: Boolean = true, sdk: Int = 35, tun: Boolean = true, signer: Boolean = true,
+        iphone: Boolean = true, enabled: Boolean = true, sdk: Int = 35, signer: Boolean = true,
         live: Boolean = false, exited: Boolean = false, aa: Boolean = false, permission: Boolean = true, configs: Int = 6,
-    ) = IphoneUsbPolicy.attach(iphone, enabled, sdk, tun, signer, live, exited, aa, permission, configs)
+    ) = IphoneUsbPolicy.attach(iphone, enabled, sdk, signer, live, exited, aa, permission, configs)
 
     @Test
     fun `each verdict row in its fixed order`() {
         // Every earlier row is false while the later rows would also fire.
-        assertEquals(Attach.NotAnIphone, attach(iphone = false, enabled = false, sdk = 17, tun = false, signer = false, live = true))
-        assertEquals(Attach.Disabled, attach(enabled = false, sdk = 17, tun = false, signer = false, live = true))
-        assertEquals(Attach.BelowApiFloor, attach(sdk = 16, tun = false, signer = false, live = true))
-        assertEquals(Attach.NoTunnel, attach(tun = false, signer = false, live = true))
+        assertEquals(Attach.NotAnIphone, attach(iphone = false, enabled = false, sdk = 17, signer = false, live = true))
+        assertEquals(Attach.Disabled, attach(enabled = false, sdk = 17, signer = false, live = true))
+        assertEquals(Attach.BelowApiFloor, attach(sdk = 16, signer = false, live = true))
         assertEquals(Attach.NoSigner, attach(signer = false, live = true, exited = true))
         assertEquals(Attach.AlreadyLive, attach(live = true, exited = true, aa = true))
         assertEquals(Attach.UserExited, attach(exited = true, aa = true, permission = false))

@@ -52,7 +52,7 @@ class CarPlayNativeManagerTest {
                     sessionInputsCalls.incrementAndGet()
                     holdSessionInputs?.await(10, TimeUnit.SECONDS)
                 }
-                CarPlayNativeInputs(enabled, 34, true, fx.signer, aaLive)
+                CarPlayNativeInputs(enabled, 34, fx.signer, aaLive)
             },
             product = product, displaySize = { 1280 to 720 }, densityDpi = { 160 },
             network = fx.network, clock = fx.clock::now, tickMs = 10, peerGate = { _, _ -> true },

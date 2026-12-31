@@ -105,9 +105,8 @@ object ArbiterBoxGate : BoxGate {
 class CarPlayNativeInputs(
     val enabled: Boolean,
     val sdk: Int,
-    val tunAvailable: Boolean,
     /** The signer, or null when none is set up. */
-    val signer: CarPlaySigner?,
+    val signer: CarPlaySignerSource?,
     val aaSessionLive: Boolean,
 )
 
@@ -189,7 +188,7 @@ class CarPlayNativeManager(
             latch.held
         }
         val verdict = IphoneUsbPolicy.attach(
-            isIphone = isIphone, enabled = i.enabled, sdk = i.sdk, tunAvailable = i.tunAvailable, signerAvailable = i.signer != null,
+            isIphone = isIphone, enabled = i.enabled, sdk = i.sdk, signerAvailable = i.signer != null,
             sessionLive = live, userExited = exited, aaSessionLive = i.aaSessionLive,
             hasPermission = permitted,
             configurationCount = if (isIphone && i.enabled) usb.configurationCount(device) else 0,

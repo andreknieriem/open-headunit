@@ -19,6 +19,8 @@ import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeManager
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeProduct
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeSession.Phase
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySigner
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySignerSource
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySigners
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayStatusTracker
 import com.andrerinas.openheadunit.connection.carplaynative.SignerException
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.AirPlayServer
@@ -103,6 +105,11 @@ class CarPlayWirelessManager(
 
     val isListening: Boolean get() = running.get()
 
+    @Volatile private var signerRevision = 0
+
+    /** A listener that signs with what was there before the last import or chip search. */
+    val signerStale: Boolean get() = running.get() && signerRevision != CarPlaySigners.revision.get()
+
     @Volatile var hasRealBluetoothMac: Boolean = true
         private set
 
@@ -120,6 +127,8 @@ class CarPlayWirelessManager(
     private var airPlayPort: Int = 7000
     private var sessionActive = false
     @Volatile private var promptHeld: Boolean = false
+    // Apart from promptHeld, so that releasing it cannot lift a prompt's or a driver switch's hold.
+    @Volatile private var startHeld: Boolean = false
     @Volatile private var holdUntilMs: Long = 0L
     @Volatile private var targetPhoneMac: String? = null
     @Volatile private var targetPhoneUntilMs: Long = 0L
@@ -129,9 +138,12 @@ class CarPlayWirelessManager(
     @Volatile var stoppedByUser: Boolean = false
         private set
 
+    /** Lets the service drop a start it still owes. */
+    var onUserStop: () -> Unit = {}
+
     private fun isDeferred(): Boolean =
         com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.DriverPlatformPolicy.shouldDeferCarPlay(
-            promptHeld = promptHeld,
+            promptHeld = promptHeld || startHeld,
             nowMs = clock(),
             holdUntilMs = holdUntilMs,
         )
@@ -141,7 +153,21 @@ class CarPlayWirelessManager(
         promptHeld = held
         if (held) {
             AppLog.i("CarPlayWireless: background probe held (driver selection prompt visible)")
+        } else {
+            startHeld = false
         }
+    }
+
+    /** A start's hold for a driver prompt that is still to come. */
+    fun holdForStartPrompt() {
+        startHeld = true
+        AppLog.i("CarPlayWireless: background probe held until the driver prompt check")
+    }
+
+    fun releaseStartPromptHold() {
+        if (!startHeld) return
+        startHeld = false
+        AppLog.i("CarPlayWireless: no driver prompt came; background probe released")
     }
 
     /** Defers background CarPlay probing/AirPlay for [durationMs] (e.g. after AA pick or Cancel). */
@@ -161,6 +187,7 @@ class CarPlayWirelessManager(
     @SuppressLint("MissingPermission")
     fun connectToPhone(mac: String): Boolean {
         promptHeld = false
+        startHeld = false
         holdUntilMs = 0L
         targetPhoneMac = mac
         targetPhoneUntilMs = clock() + com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.CHOSEN_EXCLUSIVE_MS
@@ -205,9 +232,10 @@ class CarPlayWirelessManager(
             if (!isLive && !aaSessionLive()) nudgeReconnect()
             return true
         }
-        val signer = CarPlayIdentityFile.signer(appContext, base64)
+        signerRevision = CarPlaySigners.revision.get()
+        val signer = CarPlaySigners.create(appContext, base64)
         if (signer == null) {
-            AppLog.i("CarPlayWireless: not started (no MFi identity configured)")
+            AppLog.i("CarPlayWireless: not started (no MFi signer is set up)")
             running.set(false)
             return false
         }
@@ -339,6 +367,7 @@ class CarPlayWirelessManager(
             // so the iPhone does not auto-reconnect 2 seconds later and can rejoin normal Wi-Fi.
             // Tapping "Start Wireless CarPlay" on the Home screen calls start() again cleanly.
             stoppedByUser = true
+            onUserStop()
             close()
         }
     }
@@ -374,7 +403,7 @@ class CarPlayWirelessManager(
     private fun onBluetoothIap2Connected(
         device: BluetoothDevice,
         stream: BlockingDuplexByteStream,
-        signer: CarPlaySigner,
+        signer: CarPlaySignerSource,
         btMacBytes: ByteArray,
         hasRealBtMac: Boolean,
         macText: String,
@@ -404,7 +433,7 @@ class CarPlayWirelessManager(
         }
         val runner = WirelessIap2Runner(
             stream = stream,
-            signer = signer,
+            signers = signer,
             product = product,
             serialNumber = pairingId,
             btMacBytes = btMacBytes,
@@ -784,7 +813,7 @@ class CarPlayWirelessManager(
      */
     private class WirelessIap2Runner(
         private val stream: BlockingDuplexByteStream,
-        private val signer: CarPlaySigner,
+        private val signers: CarPlaySignerSource,
         private val product: CarPlayNativeProduct,
         private val serialNumber: String,
         private val btMacBytes: ByteArray,
@@ -803,6 +832,8 @@ class CarPlayWirelessManager(
         private var retriedIdentify = false
         private var wifiInfoSent = 0
         private var startSent = false
+        /** The identity the last certificate came from; its signature answers the challenge. */
+        private var signer: CarPlaySigner? = null
 
         fun start() {
             thread = Thread({ run() }, "carplay-bt-iap2-ctrl").apply { isDaemon = true; start() }
@@ -866,7 +897,7 @@ class CarPlayWirelessManager(
         private fun onFrame(frame: Iap2Frame) {
             when (frame.messageId) {
                 Iap2Messages.REQUEST_CERTIFICATE -> {
-                    val cert = try { signer.certificate() } catch (e: SignerException) {
+                    val cert = try { signers.identity().also { signer = it }.certificate() } catch (e: SignerException) {
                         AppLog.w("CarPlayWireless: MFi cert failed (${e.message})")
                         stop()
                         return
@@ -875,7 +906,9 @@ class CarPlayWirelessManager(
                 }
                 Iap2Messages.REQUEST_CHALLENGE -> {
                     val challenge = Iap2Messages.challenge(frame) ?: return
-                    val sig = try { signer.sign(challenge) } catch (e: SignerException) {
+                    val sig = try {
+                        (signer ?: throw SignerException("no certificate was read")).sign(challenge)
+                    } catch (e: SignerException) {
                         AppLog.w("CarPlayWireless: MFi sign failed (${e.message})")
                         stop()
                         return

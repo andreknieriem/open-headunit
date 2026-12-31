@@ -5552,23 +5552,14 @@ class SettingsFragment : Fragment() {
         ))
     }
 
-    /**
-     * Ask for root, or run one ADB command, now, while the user is at the settings screen. Asking
-     * later would put a root prompt or "Allow USB debugging?" in front of a driver.
-     */
+    /** The route is proven now, while the user is at the settings screen. */
     private fun probeWifiRestartRoute() {
         viewLifecycleOwner.lifecycleScope.launch {
             val ctx = context ?: return@launch
-            val rootGranted = WifiStackRecovery.requestRoot()
-            settings.wifiRestartRootGranted = rootGranted
-            val adbVerified = !rootGranted &&
-                WifiStackRecovery.availableRoute() == OemAppManager.ExecutionBackend.ADB &&
-                WifiStackRecovery.verifyAdb(ctx.applicationContext)
-            settings.wifiRestartAdbVerified = adbVerified
-            val message = when {
-                rootGranted -> R.string.auto_restart_wifi_root_granted
-                adbVerified -> R.string.auto_restart_wifi_adb
-                else -> R.string.auto_restart_wifi_unavailable
+            val message = when (WifiStackRecovery.proveRoute(ctx.applicationContext)) {
+                OemAppManager.ExecutionBackend.ROOT -> R.string.auto_restart_wifi_root_granted
+                OemAppManager.ExecutionBackend.ADB -> R.string.auto_restart_wifi_adb
+                OemAppManager.ExecutionBackend.NONE -> R.string.auto_restart_wifi_unavailable
             }
             ToastUtils.showToast(ctx, message, Toast.LENGTH_LONG, force = true)
         }

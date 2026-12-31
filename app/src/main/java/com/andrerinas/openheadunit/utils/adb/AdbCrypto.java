@@ -22,28 +22,15 @@ import javax.crypto.NoSuchPaddingException;
 public class AdbCrypto {
     public static final int KEY_LENGTH_BITS = 2048;
     public static final int KEY_LENGTH_WORDS = 64;
-    public static final byte[] SIGNATURE_PADDING;
-
-    private static final int[] SIGNATURE_PADDING_AS_INT = {
-        0, 1, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-        255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0, 48, 33, 48, 9,
-        6, 5, 43, 14, 3, 2, 26, 5, 0, 4, 20
-    };
+    private static final byte[] SHA1_INFO = {48, 33, 48, 9, 6, 5, 43, 14, 3, 2, 26, 5, 0, 4, 20};
+    /** PKCS#1 v1.5 up to the token. It must fill the key size, or adbd rejects the signature. */
+    private static final byte[] SIGNATURE_PADDING = new byte[KEY_LENGTH_BITS / 8 - 20];
 
     static {
-        SIGNATURE_PADDING = new byte[SIGNATURE_PADDING_AS_INT.length];
-        for (int i = 0; i < SIGNATURE_PADDING_AS_INT.length; i++) {
-            SIGNATURE_PADDING[i] = (byte) SIGNATURE_PADDING_AS_INT[i];
-        }
+        int info = SIGNATURE_PADDING.length - SHA1_INFO.length;
+        java.util.Arrays.fill(SIGNATURE_PADDING, 2, info - 1, (byte) 0xFF);
+        SIGNATURE_PADDING[1] = 1;
+        System.arraycopy(SHA1_INFO, 0, SIGNATURE_PADDING, info, SHA1_INFO.length);
     }
 
     private KeyPair keyPair;

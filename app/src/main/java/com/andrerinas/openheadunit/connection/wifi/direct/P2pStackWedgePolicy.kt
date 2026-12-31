@@ -25,8 +25,12 @@ object P2pStackWedgePolicy {
 
     const val HOUR_MS = 3_600_000L
 
-    /** Run through root or this unit's ADB; both can call `svc`. The pause lets the supplicant exit. */
-    const val RESTART_COMMAND = "svc wifi disable && sleep 3 && svc wifi enable"
+    /** Run through root or this unit's ADB; both can call `svc`. */
+    const val OFF_COMMAND = "svc wifi disable"
+    const val ON_COMMAND = "svc wifi enable"
+
+    /** The pause lets the supplicant exit. */
+    const val RESTART_COMMAND = "$OFF_COMMAND && sleep 3 && $ON_COMMAND"
 
     /** How many of [times] fall within [windowMs] before [now]. A time after [now] is a clock jump and is ignored. */
     fun countRecent(times: Collection<Long>, now: Long, windowMs: Long = WINDOW_MS): Int =

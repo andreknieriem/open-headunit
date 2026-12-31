@@ -85,4 +85,11 @@ class P2pStackWedgePolicyTest {
         assertFalse(P2pStackWedgePolicy.mayRestartAutomatically(viaRoot = false, viaAdb = true, adbVerified = false))
         assertFalse(P2pStackWedgePolicy.mayRestartAutomatically(viaRoot = false, viaAdb = false, adbVerified = true))
     }
+
+    @Test
+    fun `the restart is the off command and then the on command`() {
+        assertEquals("svc wifi disable", P2pStackWedgePolicy.OFF_COMMAND)
+        assertEquals("svc wifi enable", P2pStackWedgePolicy.ON_COMMAND)
+        assertEquals("svc wifi disable && sleep 3 && svc wifi enable", P2pStackWedgePolicy.RESTART_COMMAND)
+    }
 }

@@ -127,10 +127,6 @@ public class AdbConnection implements Closeable {
         }
     }
 
-    public void connect() throws IOException, InterruptedException {
-        connect(8000);
-    }
-
     /** Interactive setup can allow more time for RSA approval without changing other callers. */
     public void connect(long timeoutMs) throws IOException, InterruptedException {
         if (timeoutMs <= 0) throw new IllegalArgumentException("timeoutMs must be positive");

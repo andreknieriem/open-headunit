@@ -16,6 +16,7 @@ import com.andrerinas.openheadunit.connection.UnresponsivePeerPolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.P2pTeardownTracker
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiDirectManager
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiRadioSwitchPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOff
 import com.andrerinas.openheadunit.connection.wifi.server.WirelessServer
 import com.andrerinas.openheadunit.connection.wifi.server.WirelessServerHistory
 import com.andrerinas.openheadunit.connection.wifi.server.WirelessServerRestartPolicy
@@ -85,8 +86,9 @@ class WifiLauncherSharedServices(val service: AapService) {
         // single-radio unit it takes down the only network that was working.
         val wifiManager =
             service.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-        val radioBlockedOff = wifiManager != null &&
-            WifiRadioSwitchPolicy.isBlockedOff(wifiManager.isWifiEnabled, Build.VERSION.SDK_INT)
+        val radioBlockedOff = wifiManager != null && WifiRadioSwitchPolicy.isBlockedOff(
+            wifiManager.isWifiEnabled, Build.VERSION.SDK_INT, offByApp = HotspotWifiOff.isMarked(service)
+        )
         if (radioBlockedOff) {
             AppLog.i(
                 "AapService: WiFi is off and this Android does not let an app switch it on, so no " +
@@ -97,6 +99,7 @@ class WifiLauncherSharedServices(val service: AapService) {
             hotspotTeardown = service.serviceScope.launch(Dispatchers.IO) {
                 AppLog.i("AapService: Mode requires WiFi Direct — ensuring hotspot is disabled first...")
                 HotspotManager.disableAndAwaitDown(service)
+                HotspotWifiOff.settle(service, "Wi-Fi Direct start").join()
             }
         }
 

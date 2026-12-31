@@ -35,6 +35,16 @@ class LocalHotspotLedgerTest {
     }
 
     @Test
+    fun `a hotspot is up from its answer to its end`() {
+        ledger.called(1_000L, "a")
+        assertFalse(ledger.isUp())
+        ledger.answered("a")
+        assertTrue(ledger.isUp())
+        ledger.closed("a")
+        assertFalse(ledger.isUp())
+    }
+
+    @Test
     fun `begin closes the stray even when the close lambda does not tell the ledger`() {
         ledger.called(1_000L, "a")
         ledger.begin(2_000L) { }

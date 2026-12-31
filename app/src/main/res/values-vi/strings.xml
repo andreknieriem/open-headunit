@@ -1404,6 +1404,16 @@
     <string name="connection_issue_banner_bssid">Điện thoại không biết cần tham gia mạng nào, vì thiết bị này không chia sẻ địa chỉ WiFi của nó. Bật Vị trí, hoặc nhấn để nhập địa chỉ thủ công.</string>
     <string name="connection_issue_banner_hotspot_off">Điểm phát sóng của thiết bị này đang tắt nên điện thoại không có mạng để kết nối. Hãy bật nó, hoặc nhấn để ứng dụng tự bật.</string>
     <string name="connection_issue_banner_local_hotspot">Thiết bị này không thể bật điểm phát sóng riêng nên điện thoại không có mạng để kết nối. Nhấn để bật “Dùng điểm phát sóng của hệ thống”.</string>
+    <string name="hotspot_wifi_off">Tắt Wi-Fi khi bật điểm phát sóng</string>
+    <string name="hotspot_wifi_off_summary">Ngừng việc quét Wi-Fi có thể làm Android Auto bị giật.</string>
+    <string name="hotspot_wifi_off_root">Ứng dụng tắt và bật Wi-Fi bằng root.</string>
+    <string name="hotspot_wifi_off_adb">Ứng dụng tắt và bật Wi-Fi bằng ADB cục bộ.</string>
+    <string name="hotspot_wifi_off_manual">Thiết bị này không có root hay ADB cục bộ. Hãy tự tắt Wi-Fi sau khi điểm phát sóng đã bật.</string>
+    <string name="hotspot_wifi_off_by_hand">Hãy tự tắt Wi-Fi trước khi điểm phát sóng khởi động.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Phiên bản Android này không cho ứng dụng tắt và bật Wi-Fi thay bạn. Hãy tự tắt Wi-Fi trước khi điểm phát sóng khởi động, rồi bật lại khi cần. Tắt cả “Quét tìm Wi-Fi” trong phần cài đặt vị trí.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">Wi-Fi tắt khi điểm phát sóng đang bật và bật lại khi bạn thoát ứng dụng hoặc đổi cách kết nối. Các tính năng WiFi Direct sẽ ngừng hoạt động. Thiết bị này đang bật “Quét tìm Wi-Fi” trong phần cài đặt vị trí nên vẫn có thể quét. Hãy tắt cả mục đó.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">Wi-Fi tắt khi điểm phát sóng đang bật và bật lại khi bạn thoát ứng dụng hoặc đổi cách kết nối. Các tính năng WiFi Direct sẽ ngừng hoạt động. “Quét tìm Wi-Fi” đang tắt trong phần cài đặt vị trí của thiết bị này, như vậy là đúng.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">Wi-Fi tắt khi điểm phát sóng đang bật và bật lại khi bạn thoát ứng dụng hoặc đổi cách kết nối. Các tính năng WiFi Direct sẽ ngừng hoạt động. Nếu “Quét tìm Wi-Fi” đang bật trong phần cài đặt vị trí của thiết bị này, thiết bị vẫn có thể quét.</string>
     <string name="use_system_hotspot">Dùng điểm phát sóng của hệ thống</string>
     <string name="use_system_hotspot_summary">Đang tắt: ứng dụng tự bật điểm phát sóng riêng và không cần thiết lập.</string>
     <string name="use_system_hotspot_help">Đang tắt: trên Android 8 trở lên, ứng dụng tự bật điểm phát sóng cục bộ riêng và không cần thiết lập gì. Khi đó các hàng tên, mật khẩu, giao diện và kênh không có tác dụng nên được ẩn. Các giá trị của bạn vẫn được lưu. Đang bật: ứng dụng dùng điểm phát sóng của thiết bị này như trước, và bạn có thể tự đặt tên, mật khẩu và giao diện.</string>

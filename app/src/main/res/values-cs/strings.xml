@@ -1404,6 +1404,16 @@
     <string name="connection_issue_banner_bssid">Telefon se nedozvěděl, ke které síti se má připojit, protože tato jednotka nesdílela svou adresu Wi-Fi. Zapněte polohu, nebo klepnutím zadejte adresu ručně.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspot této jednotky je vypnutý, takže telefon neměl k čemu se připojit. Zapněte ho, nebo klepnutím nechte hotspot zapnout aplikaci.</string>
     <string name="connection_issue_banner_local_hotspot">Toto autorádio nemohlo spustit vlastní hotspot, takže telefon neměl k čemu se připojit. Klepnutím zapnete možnost „Použít systémový hotspot“.</string>
+    <string name="hotspot_wifi_off">Vypnout Wi-Fi, když je zapnutý hotspot</string>
+    <string name="hotspot_wifi_off_summary">Zastaví vyhledávání Wi-Fi, které může zasekávat Android Auto.</string>
+    <string name="hotspot_wifi_off_root">Aplikace vypíná a zapíná Wi-Fi pomocí rootu.</string>
+    <string name="hotspot_wifi_off_adb">Aplikace vypíná a zapíná Wi-Fi pomocí místního ADB.</string>
+    <string name="hotspot_wifi_off_manual">Na tomto autorádiu není root ani místní ADB. Až se hotspot zapne, vypněte Wi-Fi ručně.</string>
+    <string name="hotspot_wifi_off_by_hand">Před spuštěním hotspotu vypněte Wi-Fi ručně.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Tato verze Androidu nedovolí aplikaci vypínat a zapínat Wi-Fi za vás. Před spuštěním hotspotu vypněte Wi-Fi ručně a znovu ji zapněte, až ji budete potřebovat. V nastavení polohy vypněte také „Vyhledávání Wi-Fi“.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">Wi-Fi se vypne, dokud je zapnutý hotspot, a obnoví se po ukončení aplikace nebo změně způsobu připojení. Funkce Wi-Fi Direct přestanou fungovat. Toto autorádio má v nastavení polohy zapnuté „Vyhledávání Wi-Fi“, takže může vyhledávat dál. Vypněte ho také.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">Wi-Fi se vypne, dokud je zapnutý hotspot, a obnoví se po ukončení aplikace nebo změně způsobu připojení. Funkce Wi-Fi Direct přestanou fungovat. „Vyhledávání Wi-Fi“ je v nastavení polohy tohoto autorádia vypnuté, což je správně.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">Wi-Fi se vypne, dokud je zapnutý hotspot, a obnoví se po ukončení aplikace nebo změně způsobu připojení. Funkce Wi-Fi Direct přestanou fungovat. Pokud je v nastavení polohy tohoto autorádia zapnuté „Vyhledávání Wi-Fi“, může vyhledávat dál.</string>
     <string name="use_system_hotspot">Použít systémový hotspot</string>
     <string name="use_system_hotspot_summary">Vypnuto: aplikace spustí vlastní hotspot a nepotřebuje žádné nastavení.</string>
     <string name="use_system_hotspot_help">Vypnuto: v Androidu 8 a novějším aplikace spustí vlastní místní hotspot a nic se nemusí nastavovat. Řádky názvu, hesla, rozhraní a kanálu pak nic nedělají, proto jsou skryté. Vaše hodnoty zůstanou uložené. Zapnuto: aplikace používá hotspot autorádia jako dřív a název, heslo a rozhraní můžete nastavit ručně.</string>

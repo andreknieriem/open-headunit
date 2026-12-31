@@ -1405,6 +1405,16 @@
     <string name="connection_issue_banner_bssid">Telefon nie dowiedział się, z jaką siecią się połączyć, ponieważ to urządzenie nie udostępniło swojego adresu WiFi. Włącz lokalizację lub dotknij, aby wpisać adres ręcznie.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspot tego urządzenia jest wyłączony, więc telefon nie miał sieci do połączenia. Włącz go lub dotknij, aby zrobiła to aplikacja.</string>
     <string name="connection_issue_banner_local_hotspot">Ta stacja nie mogła uruchomić własnego hotspotu, więc telefon nie miał sieci do połączenia. Dotknij, aby włączyć opcję „Użyj hotspotu systemowego”.</string>
+    <string name="hotspot_wifi_off">Wyłączaj Wi-Fi, gdy hotspot jest włączony</string>
+    <string name="hotspot_wifi_off_summary">Zatrzymuje skanowanie Wi-Fi, które może zacinać Android Auto.</string>
+    <string name="hotspot_wifi_off_root">Aplikacja wyłącza i włącza Wi-Fi przez roota.</string>
+    <string name="hotspot_wifi_off_adb">Aplikacja wyłącza i włącza Wi-Fi przez lokalne ADB.</string>
+    <string name="hotspot_wifi_off_manual">Na tej stacji nie ma roota ani lokalnego ADB. Wyłącz Wi-Fi ręcznie, gdy hotspot już działa.</string>
+    <string name="hotspot_wifi_off_by_hand">Wyłącz Wi-Fi ręcznie, zanim hotspot się uruchomi.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Ta wersja Androida nie pozwala aplikacji wyłączać i włączać Wi-Fi za ciebie. Wyłącz Wi-Fi ręcznie, zanim hotspot się uruchomi, i włącz je ponownie, gdy będzie potrzebne. Wyłącz też „Skanowanie Wi-Fi” w ustawieniach lokalizacji.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">Wi-Fi jest wyłączone, gdy hotspot jest włączony, i wraca po zamknięciu aplikacji lub zmianie sposobu połączenia. Funkcje Wi-Fi Direct przestają działać. Na tej stacji opcja „Skanowanie Wi-Fi” jest włączona w ustawieniach lokalizacji, więc skanowanie nadal jest możliwe. Wyłącz też tę opcję.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">Wi-Fi jest wyłączone, gdy hotspot jest włączony, i wraca po zamknięciu aplikacji lub zmianie sposobu połączenia. Funkcje Wi-Fi Direct przestają działać. Opcja „Skanowanie Wi-Fi” jest wyłączona w ustawieniach lokalizacji tej stacji i tak powinno być.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">Wi-Fi jest wyłączone, gdy hotspot jest włączony, i wraca po zamknięciu aplikacji lub zmianie sposobu połączenia. Funkcje Wi-Fi Direct przestają działać. Jeśli opcja „Skanowanie Wi-Fi” jest włączona w ustawieniach lokalizacji tej stacji, skanowanie nadal jest możliwe.</string>
     <string name="use_system_hotspot">Użyj hotspotu systemowego</string>
     <string name="use_system_hotspot_summary">Wył.: aplikacja uruchamia własny hotspot i nie wymaga konfiguracji.</string>
     <string name="use_system_hotspot_help">Wył.: w Androidzie 8 i nowszym aplikacja uruchamia własny lokalny hotspot i nie trzeba nic konfigurować. Wiersze nazwy, hasła, interfejsu i kanału nic wtedy nie robią, więc są ukryte. Twoje wartości pozostają zapisane. Wł.: aplikacja używa hotspotu tej stacji jak dawniej, a nazwę, hasło i interfejs możesz ustawić ręcznie.</string>

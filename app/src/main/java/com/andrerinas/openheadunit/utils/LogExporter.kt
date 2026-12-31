@@ -166,6 +166,7 @@ object LogExporter {
             // otherwise only in lines that rotate out of a head unit's buffer within a minute.
             "band:${band(context)} standDown:${standDown(settings)} autoHotspot:${if (settings.autoEnableHotspot) "on" else "off"} " +
             "localHotspot:${localHotspot(settings)} | " +
+            "hotspotWifiOff:${if (settings.hotspotWifiOff) "on" else "off"} | " +
             // Which Bluetooth this unit will use. A capture that shows the handshake doing nothing
             // reads completely differently once the header says the route was blocked.
             "bt=${bluetoothRoute(context)} | " +

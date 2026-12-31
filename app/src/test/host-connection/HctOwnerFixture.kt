@@ -28,6 +28,7 @@ class AapService {
     }
     // STOP_WIRELESS
 }
+object HotspotWifiOff { fun settle(context: AapService, point: String, userExit: Boolean) = Unit }
 enum class StartTrigger { USER }
 interface CancelRestart { fun cancelPendingSettingsRestart() = Unit }
 class RecordingLauncher { var onStop: () -> Unit = {}; fun stop() = onStop() }

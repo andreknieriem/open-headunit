@@ -1519,6 +1519,16 @@
     <string name="connection_issue_banner_bssid">โทรศัพท์ของคุณไม่ทราบว่าต้องเข้าร่วมเครือข่ายใด เพราะยูนิตนี้ไม่เปิดเผยที่อยู่ Wi-Fi ของตัวเอง เปิดตำแหน่งที่ตั้ง หรือแตะเพื่อป้อนที่อยู่ด้วยตนเอง</string>
     <string name="connection_issue_banner_hotspot_off">ฮอตสปอตของยูนิตนี้ปิดอยู่ โทรศัพท์จึงไม่มีเครือข่ายให้เข้าร่วม เปิดฮอตสปอต หรือแตะเพื่อให้แอปเปิดให้</string>
     <string name="connection_issue_banner_local_hotspot">ยูนิตนี้เริ่มฮอตสปอตของตัวเองไม่ได้ โทรศัพท์จึงไม่มีเครือข่ายให้เข้าร่วม แตะเพื่อเปิด “ใช้ฮอตสปอตของระบบ”</string>
+    <string name="hotspot_wifi_off">ปิด Wi-Fi ขณะเปิดฮอตสปอต</string>
+    <string name="hotspot_wifi_off_summary">หยุดการสแกนหา Wi-Fi ที่อาจทำให้ Android Auto กระตุก</string>
+    <string name="hotspot_wifi_off_root">แอปปิดและเปิด Wi-Fi ด้วยรูท</string>
+    <string name="hotspot_wifi_off_adb">แอปปิดและเปิด Wi-Fi ด้วย ADB ในเครื่อง</string>
+    <string name="hotspot_wifi_off_manual">ยูนิตนี้ไม่มีรูทหรือ ADB ในเครื่อง ปิด Wi-Fi ด้วยตนเองหลังจากฮอตสปอตเปิดแล้ว</string>
+    <string name="hotspot_wifi_off_by_hand">ปิด Wi-Fi ด้วยตนเองก่อนที่ฮอตสปอตจะเริ่มทำงาน</string>
+    <string name="hotspot_wifi_off_help_by_hand">Android เวอร์ชันนี้ไม่ให้แอปปิดและเปิด Wi-Fi แทนคุณ ปิด Wi-Fi ด้วยตนเองก่อนที่ฮอตสปอตจะเริ่มทำงาน แล้วเปิดอีกครั้งเมื่อต้องการใช้ และปิด “การสแกนหา Wi-Fi” ในการตั้งค่าตำแหน่งด้วย</string>
+    <string name="hotspot_wifi_off_help_scanning_on">Wi-Fi จะปิดขณะที่ฮอตสปอตเปิดอยู่ และจะกลับมาเมื่อคุณออกจากแอปหรือเปลี่ยนวิธีการเชื่อมต่อ ฟีเจอร์ของ Wi-Fi Direct จะหยุดทำงาน ยูนิตนี้เปิด “การสแกนหา Wi-Fi” ไว้ในการตั้งค่าตำแหน่ง จึงยังสแกนได้ ให้ปิดตัวเลือกนี้ด้วย</string>
+    <string name="hotspot_wifi_off_help_scanning_off">Wi-Fi จะปิดขณะที่ฮอตสปอตเปิดอยู่ และจะกลับมาเมื่อคุณออกจากแอปหรือเปลี่ยนวิธีการเชื่อมต่อ ฟีเจอร์ของ Wi-Fi Direct จะหยุดทำงาน “การสแกนหา Wi-Fi” ปิดอยู่ในการตั้งค่าตำแหน่งของยูนิตนี้ ซึ่งถูกต้องแล้ว</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">Wi-Fi จะปิดขณะที่ฮอตสปอตเปิดอยู่ และจะกลับมาเมื่อคุณออกจากแอปหรือเปลี่ยนวิธีการเชื่อมต่อ ฟีเจอร์ของ Wi-Fi Direct จะหยุดทำงาน หาก “การสแกนหา Wi-Fi” เปิดอยู่ในการตั้งค่าตำแหน่งของยูนิตนี้ ยูนิตก็ยังสแกนได้</string>
     <string name="use_system_hotspot">ใช้ฮอตสปอตของระบบ</string>
     <string name="use_system_hotspot_summary">ปิด: แอปเริ่มฮอตสปอตของตัวเองและไม่ต้องตั้งค่า</string>
     <string name="use_system_hotspot_help">ปิด: ใน Android 8 ขึ้นไป แอปจะเริ่มฮอตสปอตภายในของตัวเองและไม่ต้องตั้งค่าอะไร แถวชื่อ รหัสผ่าน อินเทอร์เฟซ และช่องสัญญาณจึงไม่มีผลและถูกซ่อนไว้ ค่าที่ตั้งไว้ยังคงถูกบันทึกอยู่ เปิด: แอปใช้ฮอตสปอตของยูนิตนี้เหมือนเดิม และคุณตั้งชื่อ รหัสผ่าน และอินเทอร์เฟซเองได้</string>

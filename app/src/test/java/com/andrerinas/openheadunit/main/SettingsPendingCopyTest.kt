@@ -96,6 +96,22 @@ class SettingsPendingCopyTest {
         assertFalse(copy.differsFrom(settings))
     }
 
+    @Test fun `the hotspot Wi-Fi off switch is off by default and a save writes it only when changed`() {
+        val store = HashMap<String, Any?>()
+        val settings = newSettings(store)
+        val copy = SettingsPendingCopy()
+        copy.loadFrom(settings)
+        assertFalse(settings.hotspotWifiOff)
+        assertEquals(false, copy.hotspotWifiOff)
+        assertFalse(copy.differsFrom(settings))
+        assertFalse(copy.saveHotspotWifiOffTo(settings))
+        assertFalse(store.containsKey("hotspot-wifi-off"))
+        copy.hotspotWifiOff = true
+        assertTrue(copy.differsFrom(settings))
+        assertTrue(copy.saveHotspotWifiOffTo(settings))
+        assertEquals(true, store["hotspot-wifi-off"])
+    }
+
     @Test fun `loading fills every field`() {
         val copy = SettingsPendingCopy()
         copy.loadFrom(newSettings())

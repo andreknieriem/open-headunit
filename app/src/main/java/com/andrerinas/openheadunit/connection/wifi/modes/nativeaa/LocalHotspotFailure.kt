@@ -49,9 +49,9 @@ enum class LocalHotspotFailure {
         private const val SETTING = "turn on \"Use the system hotspot\" in the settings."
         private const val FALLBACK = "If it keeps failing, $SETTING"
 
-        /** [wifiOn] false wins over any callback reason: the radio is the cause. */
-        fun fromReason(reason: Int, wifiOn: Boolean): LocalHotspotFailure = when {
-            !wifiOn -> WIFI_OFF
+        /** [wifiOn] false wins over any callback reason, unless it is off on purpose. */
+        fun fromReason(reason: Int, wifiOn: Boolean, offOnPurpose: Boolean = false): LocalHotspotFailure = when {
+            !wifiOn && !offOnPurpose -> WIFI_OFF
             reason == 1 -> NO_CHANNEL
             reason == 3 -> INCOMPATIBLE_MODE
             reason == 4 -> TETHERING_DISALLOWED

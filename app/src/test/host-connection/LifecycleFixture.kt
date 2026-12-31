@@ -9,6 +9,7 @@ import com.andrerinas.openheadunit.aap.AapAudio
 import com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession
 import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
 import com.andrerinas.openheadunit.connection.wifi.modes.WifiLauncherNative
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOff
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.CarLink
@@ -416,13 +417,17 @@ internal fun audioLifecycleBoundaryRegression() {
     }
     val natural = ConnectionFixture(Settings().apply { killOnDisconnect = true })
     try {
+        HotspotWifiOff.settled.clear()
         natural.publish(); natural.reachSsl(); val quit = natural.quitCallback(); quit(false); quit(false)
         check(natural.disconnected && natural.context.broadcasts.size == 1 && Handler.delayed.size == 1)
+        check(HotspotWifiOff.settled == listOf("close on disconnect")) { "close: ${HotspotWifiOff.settled}" }
     } finally { natural.close(); Handler.reset() }
     val preSsl = ConnectionFixture(Settings().apply { killOnDisconnect = true })
     try {
+        HotspotWifiOff.settled.clear()
         preSsl.publish(); val quit = preSsl.quitCallback(); quit(false)
         check(preSsl.disconnected && preSsl.context.broadcasts.isEmpty() && Handler.delayed.isEmpty())
+        check(HotspotWifiOff.settled.isEmpty()) { "failed attempt moved Wi-Fi: ${HotspotWifiOff.settled}" }
     } finally { preSsl.close(); Handler.reset() }
     com.andrerinas.openheadunit.aap.AapService.killProcessOnDestroy = false
     println("PASS first disconnect owns app-exit policy; duplicate and retired quit callbacks cannot override it")

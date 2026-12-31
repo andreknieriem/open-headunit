@@ -1519,6 +1519,16 @@
     <string name="connection_issue_banner_bssid">Ponsel Anda tidak diberi tahu jaringan mana yang harus diikuti, karena unit ini tidak membagikan alamat Wi-Fi-nya. Aktifkan Lokasi, atau ketuk untuk memasukkan alamat secara manual.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspot unit ini nonaktif, sehingga ponsel Anda tidak punya jaringan untuk diikuti. Aktifkan hotspot, atau ketuk agar aplikasi mengaktifkannya.</string>
     <string name="connection_issue_banner_local_hotspot">Unit ini tidak dapat memulai hotspot sendiri, sehingga ponsel Anda tidak punya jaringan untuk diikuti. Ketuk untuk mengaktifkan ‘Gunakan hotspot sistem’.</string>
+    <string name="hotspot_wifi_off">Matikan Wi-Fi saat hotspot aktif</string>
+    <string name="hotspot_wifi_off_summary">Menghentikan pemindaian Wi-Fi yang bisa membuat Android Auto tersendat.</string>
+    <string name="hotspot_wifi_off_root">Aplikasi mematikan dan menyalakan Wi-Fi dengan root.</string>
+    <string name="hotspot_wifi_off_adb">Aplikasi mematikan dan menyalakan Wi-Fi dengan ADB lokal.</string>
+    <string name="hotspot_wifi_off_manual">Tidak ada root atau ADB lokal di unit ini. Matikan Wi-Fi secara manual setelah hotspot aktif.</string>
+    <string name="hotspot_wifi_off_by_hand">Matikan Wi-Fi secara manual sebelum hotspot dimulai.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Versi Android ini tidak mengizinkan aplikasi mematikan dan menyalakan Wi-Fi untuk Anda. Matikan Wi-Fi secara manual sebelum hotspot dimulai, dan nyalakan lagi saat Anda memerlukannya. Matikan juga “Pemindaian Wi-Fi” di setelan lokasi.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">Wi-Fi mati selama hotspot aktif, dan menyala lagi saat Anda keluar dari aplikasi atau mengganti cara penyambungan. Fitur Wi-Fi Direct berhenti berfungsi. “Pemindaian Wi-Fi” di setelan lokasi unit ini aktif, sehingga unit masih bisa memindai. Matikan juga.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">Wi-Fi mati selama hotspot aktif, dan menyala lagi saat Anda keluar dari aplikasi atau mengganti cara penyambungan. Fitur Wi-Fi Direct berhenti berfungsi. “Pemindaian Wi-Fi” nonaktif di setelan lokasi unit ini, dan itu sudah benar.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">Wi-Fi mati selama hotspot aktif, dan menyala lagi saat Anda keluar dari aplikasi atau mengganti cara penyambungan. Fitur Wi-Fi Direct berhenti berfungsi. Jika “Pemindaian Wi-Fi” aktif di setelan lokasi unit ini, unit masih bisa memindai.</string>
     <string name="use_system_hotspot">Gunakan hotspot sistem</string>
     <string name="use_system_hotspot_summary">Nonaktif: aplikasi memulai hotspot sendiri dan tidak perlu penyiapan.</string>
     <string name="use_system_hotspot_help">Nonaktif: di Android 8 dan yang lebih baru, aplikasi memulai hotspot lokal sendiri dan tidak ada yang perlu disiapkan. Baris nama, kata sandi, antarmuka, dan kanal tidak berfungsi saat itu, jadi disembunyikan. Nilai Anda tetap tersimpan. Aktif: aplikasi memakai hotspot unit ini seperti sebelumnya, dan Anda dapat mengatur nama, kata sandi, dan antarmuka secara manual.</string>

@@ -67,6 +67,7 @@ import com.andrerinas.openheadunit.connection.wifi.UsbSessionQuiescePolicy
 import com.andrerinas.openheadunit.connection.wifi.SettingsScreenPausePolicy
 import com.andrerinas.openheadunit.connection.wifi.WirelessBringUpDeferralPolicy
 import com.andrerinas.openheadunit.connection.wifi.WirelessSleepHold
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOff
 import com.andrerinas.openheadunit.connection.wifi.UserExitHotspotPolicy
 import com.andrerinas.openheadunit.main.MainActivity
 import com.andrerinas.openheadunit.R
@@ -1088,6 +1089,8 @@ class AapService : Service() {
                     )
                     if (state == WifiManager.WIFI_STATE_DISABLING) {
                         maybeTearDownBeforeLinkGoes(LinkLossTrigger.WIFI_STATION_DISABLING) { goAsync() }
+                    } else if (state == WifiManager.WIFI_STATE_ENABLED) {
+                        HotspotWifiOff.onWifiEnabled(context)
                     }
                 }
                 else -> {
@@ -1470,6 +1473,8 @@ class AapService : Service() {
         // that made it. Putting the network back here is what keeps that from stranding the unit off
         // its own WiFi. No-op unless one is standing.
         StationStandDown.restore(this)
+        // The same for a Wi-Fi this app switched off for its hotspot.
+        HotspotWifiOff.onServiceCreated(this)
         setupCarMode()
         setupNightMode()
         commManager.onSessionFailure = { reason ->
@@ -2463,6 +2468,10 @@ class AapService : Service() {
         }
         // A late Exit cannot revoke a lease created by a newer explicit Start.
         if (!superseded && cleanupTicket != null && state.isUserExit) parkRetainedHct(onlyCompleted = true)
+        // Read before the settle, which starts the restore.
+        val wifiWasOffByApp = HotspotWifiOff.isMarked(this)
+        // Before any re-arm below, so that a new bring-up takes Wi-Fi back.
+        if (!superseded && cleanupTicket != null && state.isUserExit) HotspotWifiOff.settle(this, "user exit", userExit = true)
 
         // Armed only by this collector's HandshakeComplete, so it is always the ended session's
         // deadline; left running it would end whichever connection is up when it fires.
@@ -2662,7 +2671,7 @@ class AapService : Service() {
                             val restarted = withContext(Dispatchers.IO) {
                                 HotspotManager.restart(this@AapService)
                             }
-                            if (!restarted) {
+                            if (UserExitHotspotPolicy.restartFailureProvesUnsafe(restarted, wifiWasOffByApp)) {
                                 // The one way to learn that this radio will not host an access point
                                 // again once it has been taken down. Remembered so it costs the user
                                 // one hotspot rather than one per session: from here on this device's
@@ -3791,6 +3800,8 @@ class AapService : Service() {
                 AppLog.i("WakeDetect: the held wireless bring-up is dropped, because $reason")
                 return@launch
             }
+            // Refused while the screen pauses the stack, and stopped by its return when a prompt covers it.
+            if (settingsStillOweRearm()) wirelessRearmPendingForSettings = true
             wifiLauncherManager.setActiveFromSettings(force = force)
         }
     }
@@ -3812,13 +3823,9 @@ class AapService : Service() {
         if (qrHold == true) wirelessRearmPendingForSettings = true
         val foreground = inForeground ?: SettingsActivity.isForeground
 
-        // Connecting counts as live: a phone already on its way in is not torn down for this, and
-        // the raise suppression is what keeps it off the screen when it lands.
-        val sessionLive = commManager.isConnected ||
-            commManager.connectionState.value is CommManager.ConnectionState.Connecting
         val pause = SettingsScreenPausePolicy.pauses(
             settingsForeground = foreground,
-            sessionLive = sessionLive,
+            sessionLive = settingsSessionLive(),
             qrHold = settingsQrHold,
         )
         if (pause == wirelessPausedForSettings) return
@@ -3855,10 +3862,21 @@ class AapService : Service() {
             delay(1500) // Same settle the Native AA reconnect path allows the P2P hardware.
             // Reopened inside the settle: leave the Save pending so the real close still applies it.
             if (wirelessPausedForSettings) return@launch
-            if (!settingsQrHold) wirelessRearmPendingForSettings = false
+            wirelessRearmPendingForSettings = settingsStillOweRearm()
             wifiLauncherManager.setActiveFromSettings(force = true)
         }
     }
+
+    /**
+     * Connecting counts as live: a phone already on its way in is not torn down for the settings
+     * screen, and the raise suppression is what keeps it off the screen when it lands.
+     */
+    private fun settingsSessionLive(): Boolean = commManager.isConnected ||
+        commManager.connectionState.value is CommManager.ConnectionState.Connecting
+
+    /** Whether a stack started now can still be stopped by the screen coming back. */
+    private fun settingsStillOweRearm(): Boolean = SettingsScreenPausePolicy.keepsRequest(
+        settingsQrHold, SettingsActivity.isVisible, settingsSessionLive())
 
     /** A USB auto-connect arrived while the settings screen was on show; its close asks again. */
     @Volatile private var usbCheckPendingForSettings = false
@@ -4250,6 +4268,8 @@ class AapService : Service() {
             AppLog.i("AapService: a wireless setting was saved while the settings screen " +
                 "is open; re-arming when it closes.")
         } else {
+            // A prompt over the screen lifted the pause; the screen's return stops this start.
+            wirelessRearmPendingForSettings = settingsStillOweRearm()
             wifiLauncherManager.setActiveFromSettings()
         }
     }
@@ -4263,6 +4283,8 @@ class AapService : Service() {
         }
         wirelessRearmPendingForSettings = false
         wifiLauncherManager.stop()
+        // A settings refresh is settled by applyWirelessSettings. Any other stop is the user's.
+        if (!fromSettings) HotspotWifiOff.settle(this, "wireless stopped", userExit = true)
     }
 
     /**
@@ -4348,6 +4370,7 @@ class AapService : Service() {
         if (intent?.action == ACTION_STOP_SERVICE) {
             AppLog.i("Stop action received. Broadcasting finish request to activities.")
             destroyIsUserStop = true
+            HotspotWifiOff.settle(this, "service stop", userExit = true)
             sendBroadcast(Intent("com.andrerinas.openheadunit.ACTION_FINISH_ACTIVITIES").apply {
                 setPackage(packageName)
             })
@@ -4790,6 +4813,7 @@ class AapService : Service() {
                     AppLog.i("AapService: Bluetooth auto-start while the settings screen is open; " +
                         "re-arming when it closes.")
                 } else if (actions.forceRearmWireless) {
+                    if (settingsStillOweRearm()) wirelessRearmPendingForSettings = true
                     wifiLauncherManager.setActiveFromSettings(force = true)
                 } else if (networkComingUp == true) {
                     // Nothing to do and nothing safe to do: the network this arrival would rebuild
@@ -4797,6 +4821,7 @@ class AapService : Service() {
                     // create underneath the first.
                     AppLog.i("AapService: Bluetooth auto-start: the Native AA group is still being created, so it is left to answer.")
                 } else if (actions.armWirelessIfIdle) {
+                    if (settingsStillOweRearm()) wirelessRearmPendingForSettings = true
                     wifiLauncherManager.setActiveFromSettings()
                 } else if (settings.wifiConnectionMode == WifiLauncherMode.NATIVE && !sessionUp && attemptInFlight != true) {
                     // Armed with a live group, so the phone dials RFCOMM itself. Re-read the
@@ -5202,7 +5227,9 @@ class AapService : Service() {
 
         /** Apply the wireless part of Save before its caller starts audio retirement/reconnect. */
         @androidx.annotation.MainThread
-        internal fun applyWirelessSettings(context: Context, startWireless: Boolean) {
+        internal fun applyWirelessSettings(context: Context, startWireless: Boolean, turnWifiOffNow: Boolean = false) {
+            // Every change of mode or transport comes through here, so Wi-Fi is settled here.
+            HotspotWifiOff.settle(context, "wireless settings", turnOffNow = turnWifiOffNow)
             val service = instance
             if (service != null) {
                 // A queued service Intent can arrive after legacy Self has reopened its listener.

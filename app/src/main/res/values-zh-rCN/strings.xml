@@ -1400,6 +1400,16 @@
     <string name="connection_issue_banner_bssid">本机不肯提供其 WLAN 地址，因此手机不知道该加入哪个网络。请开启位置信息，或点按手动输入地址。</string>
     <string name="connection_issue_banner_hotspot_off">本机的热点已关闭，手机没有可加入的网络。请开启热点，或点按让应用为您开启。</string>
     <string name="connection_issue_banner_local_hotspot">本机无法启动自己的热点，手机没有可加入的网络。点按即可开启“使用系统热点”。</string>
+    <string name="hotspot_wifi_off">热点开启时关闭 WLAN</string>
+    <string name="hotspot_wifi_off_summary">停止可能导致 Android Auto 卡顿的 WLAN 扫描。</string>
+    <string name="hotspot_wifi_off_root">应用通过 root 关闭和开启 WLAN。</string>
+    <string name="hotspot_wifi_off_adb">应用通过本地 ADB 关闭和开启 WLAN。</string>
+    <string name="hotspot_wifi_off_manual">本机没有 root 或本地 ADB。请在热点开启后手动关闭 WLAN。</string>
+    <string name="hotspot_wifi_off_by_hand">请在热点启动前手动关闭 WLAN。</string>
+    <string name="hotspot_wifi_off_help_by_hand">此 Android 版本不允许应用代您关闭和开启 WLAN。请在热点启动前手动关闭 WLAN，需要时再开启。还请在位置信息设置中关闭“WLAN 扫描”。</string>
+    <string name="hotspot_wifi_off_help_scanning_on">热点开启期间 WLAN 会关闭，退出应用或更改连接方式后恢复。Wi-Fi Direct 功能会停用。本机的位置信息设置中已开启“WLAN 扫描”，因此仍可能进行扫描。请将它一并关闭。</string>
+    <string name="hotspot_wifi_off_help_scanning_off">热点开启期间 WLAN 会关闭，退出应用或更改连接方式后恢复。Wi-Fi Direct 功能会停用。本机的位置信息设置中“WLAN 扫描”已关闭，这样是正确的。</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">热点开启期间 WLAN 会关闭，退出应用或更改连接方式后恢复。Wi-Fi Direct 功能会停用。如果本机的位置信息设置中开启了“WLAN 扫描”，则仍可能进行扫描。</string>
     <string name="use_system_hotspot">使用系统热点</string>
     <string name="use_system_hotspot_summary">已关闭：应用启动自己的热点，无需设置。</string>
     <string name="use_system_hotspot_help">已关闭：在 Android 8 及更高版本上，应用会启动自己的本地热点，无需任何设置。此时名称、密码、接口和信道这几行不起作用，因此已隐藏。您已填的值仍会保留。已开启：应用像以前一样使用本机的热点，您可以手动设置名称、密码和接口。</string>

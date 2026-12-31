@@ -1439,6 +1439,16 @@
     <string name="connection_issue_banner_bssid">Dein Telefon wusste nicht, welchem Netzwerk es beitreten soll, weil dieses Gerät seine WLAN-Adresse nicht mitgeteilt hat. Aktiviere den Standort oder tippe hier, um die Adresse manuell einzugeben.</string>
     <string name="connection_issue_banner_hotspot_off">Der Hotspot dieses Geräts ist ausgeschaltet, sodass dein Telefon kein Netzwerk zum Verbinden hatte. Schalte ihn ein, oder tippe hier, damit die App ihn einschaltet.</string>
     <string name="connection_issue_banner_local_hotspot">Dieses Gerät konnte keinen eigenen Hotspot starten, sodass dein Smartphone kein Netzwerk zum Verbinden hatte. Tippe hier, um „System-Hotspot verwenden“ einzuschalten.</string>
+    <string name="hotspot_wifi_off">WLAN bei aktivem Hotspot ausschalten</string>
+    <string name="hotspot_wifi_off_summary">Verhindert WLAN-Suchen, die Android Auto ins Stocken bringen können.</string>
+    <string name="hotspot_wifi_off_root">Die App schaltet WLAN per Root aus und ein.</string>
+    <string name="hotspot_wifi_off_adb">Die App schaltet WLAN per lokalem ADB aus und ein.</string>
+    <string name="hotspot_wifi_off_manual">Kein Root oder lokales ADB auf diesem Gerät. Schalte WLAN von Hand aus, sobald der Hotspot an ist.</string>
+    <string name="hotspot_wifi_off_by_hand">Schalte WLAN von Hand aus, bevor der Hotspot startet.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Diese Android-Version lässt die App WLAN nicht für dich aus- und einschalten. Schalte WLAN von Hand aus, bevor der Hotspot startet, und wieder ein, wenn du es brauchst. Schalte auch „WLAN-Suche“ in den Standorteinstellungen aus.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">WLAN ist aus, solange der Hotspot an ist, und geht wieder an, wenn du die App beendest oder den Verbindungsweg änderst. WiFi-Direct-Funktionen fallen weg. Auf diesem Gerät ist „WLAN-Suche“ in den Standorteinstellungen an, daher kann es weiterhin suchen. Schalte auch das aus.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">WLAN ist aus, solange der Hotspot an ist, und geht wieder an, wenn du die App beendest oder den Verbindungsweg änderst. WiFi-Direct-Funktionen fallen weg. „WLAN-Suche“ ist in den Standorteinstellungen dieses Geräts aus, und das ist richtig so.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">WLAN ist aus, solange der Hotspot an ist, und geht wieder an, wenn du die App beendest oder den Verbindungsweg änderst. WiFi-Direct-Funktionen fallen weg. Wenn „WLAN-Suche“ in den Standorteinstellungen dieses Geräts an ist, kann es weiterhin suchen.</string>
     <string name="use_system_hotspot">System-Hotspot verwenden</string>
     <string name="use_system_hotspot_summary">Aus: Die App startet einen eigenen Hotspot und braucht keine Einrichtung.</string>
     <string name="use_system_hotspot_help">Aus: Ab Android 8 startet die App einen eigenen lokalen Hotspot, und es ist keine Einrichtung nötig. Die Zeilen für Name, Passwort, Schnittstelle und Kanal haben dann keine Wirkung und sind ausgeblendet. Deine Werte bleiben gespeichert. An: Die App nutzt wie bisher den Hotspot dieses Geräts, und du kannst Name, Passwort und Schnittstelle manuell festlegen.</string>

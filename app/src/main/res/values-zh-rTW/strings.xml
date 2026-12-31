@@ -1400,6 +1400,16 @@
     <string name="connection_issue_banner_bssid">手機不知道要加入哪個網路，因為本機不願分享其 Wi-Fi 位址。請開啟位置功能，或輕觸以手動輸入位址。</string>
     <string name="connection_issue_banner_hotspot_off">本機的無線基地台已關閉，手機沒有可加入的網路。請開啟無線基地台，或輕觸讓應用程式代為開啟。</string>
     <string name="connection_issue_banner_local_hotspot">本機無法啟動自己的無線基地台，手機沒有可加入的網路。輕觸即可開啟「使用系統無線基地台」。</string>
+    <string name="hotspot_wifi_off">無線基地台開啟時關閉 Wi-Fi</string>
+    <string name="hotspot_wifi_off_summary">停止可能造成 Android Auto 卡頓的 Wi-Fi 掃描。</string>
+    <string name="hotspot_wifi_off_root">應用程式透過 root 關閉及開啟 Wi-Fi。</string>
+    <string name="hotspot_wifi_off_adb">應用程式透過本機 ADB 關閉及開啟 Wi-Fi。</string>
+    <string name="hotspot_wifi_off_manual">本機沒有 root 或本機 ADB。請在無線基地台開啟後手動關閉 Wi-Fi。</string>
+    <string name="hotspot_wifi_off_by_hand">請在無線基地台啟動前手動關閉 Wi-Fi。</string>
+    <string name="hotspot_wifi_off_help_by_hand">這個 Android 版本不允許應用程式代您關閉及開啟 Wi-Fi。請在無線基地台啟動前手動關閉 Wi-Fi，需要時再開啟。也請在位置資訊設定中關閉「掃描 Wi-Fi」。</string>
+    <string name="hotspot_wifi_off_help_scanning_on">無線基地台開啟期間 Wi-Fi 會關閉，離開應用程式或變更連線方式後恢復。Wi-Fi Direct 功能會停止運作。本機的位置資訊設定中已開啟「掃描 Wi-Fi」，因此仍可能進行掃描。請一併關閉。</string>
+    <string name="hotspot_wifi_off_help_scanning_off">無線基地台開啟期間 Wi-Fi 會關閉，離開應用程式或變更連線方式後恢復。Wi-Fi Direct 功能會停止運作。本機的位置資訊設定中「掃描 Wi-Fi」已關閉，這樣是正確的。</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">無線基地台開啟期間 Wi-Fi 會關閉，離開應用程式或變更連線方式後恢復。Wi-Fi Direct 功能會停止運作。如果本機的位置資訊設定中開啟了「掃描 Wi-Fi」，仍可能進行掃描。</string>
     <string name="use_system_hotspot">使用系統無線基地台</string>
     <string name="use_system_hotspot_summary">已關閉：應用程式會啟動自己的無線基地台，不需要設定。</string>
     <string name="use_system_hotspot_help">已關閉：在 Android 8 以上版本，應用程式會啟動自己的本機無線基地台，不需要任何設定。這時名稱、密碼、介面和頻道這幾列不會作用，因此已隱藏。您輸入的值仍會保留。已開啟：應用程式會像以前一樣使用本機的無線基地台，您可以手動設定名稱、密碼和介面。</string>

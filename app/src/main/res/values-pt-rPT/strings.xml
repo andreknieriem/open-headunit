@@ -1519,6 +1519,16 @@
     <string name="connection_issue_banner_bssid">Não foi indicado ao telemóvel a que rede se ligar, porque esta unidade não partilhou o seu endereço Wi-Fi. Ative a Localização ou toque para introduzir o endereço manualmente.</string>
     <string name="connection_issue_banner_hotspot_off">A zona Wi-Fi desta unidade está desativada, por isso o telemóvel não tinha nenhuma rede a que se ligar. Ative-a ou toque para a app a ativar.</string>
     <string name="connection_issue_banner_local_hotspot">Esta unidade não conseguiu iniciar a sua própria zona Wi-Fi, por isso o telemóvel não tinha nenhuma rede a que se ligar. Toque para ativar “Usar a zona Wi-Fi do sistema”.</string>
+    <string name="hotspot_wifi_off">Desativar o Wi-Fi com a zona Wi-Fi ativa</string>
+    <string name="hotspot_wifi_off_summary">Impede as procuras de Wi-Fi que podem fazer o Android Auto encravar.</string>
+    <string name="hotspot_wifi_off_root">A app desativa e ativa o Wi-Fi com root.</string>
+    <string name="hotspot_wifi_off_adb">A app desativa e ativa o Wi-Fi com ADB local.</string>
+    <string name="hotspot_wifi_off_manual">Esta unidade não tem root nem ADB local. Desative o Wi-Fi manualmente depois de a zona Wi-Fi estar ativa.</string>
+    <string name="hotspot_wifi_off_by_hand">Desative o Wi-Fi manualmente antes de a zona Wi-Fi iniciar.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Esta versão do Android não deixa a app desativar e ativar o Wi-Fi por si. Desative o Wi-Fi manualmente antes de a zona Wi-Fi iniciar e volte a ativá-lo quando precisar. Desative também “Procura de Wi-Fi” nas definições de localização.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">O Wi-Fi fica desativado enquanto a zona Wi-Fi está ativa e volta quando sair da app ou mudar a forma de ligação. As funcionalidades do Wi-Fi Direct deixam de funcionar. Nesta unidade, “Procura de Wi-Fi” está ativada nas definições de localização, por isso ainda pode fazer procuras. Desative também essa opção.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">O Wi-Fi fica desativado enquanto a zona Wi-Fi está ativa e volta quando sair da app ou mudar a forma de ligação. As funcionalidades do Wi-Fi Direct deixam de funcionar. “Procura de Wi-Fi” está desativada nas definições de localização desta unidade, e é assim que deve ser.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">O Wi-Fi fica desativado enquanto a zona Wi-Fi está ativa e volta quando sair da app ou mudar a forma de ligação. As funcionalidades do Wi-Fi Direct deixam de funcionar. Se “Procura de Wi-Fi” estiver ativada nas definições de localização desta unidade, ainda pode fazer procuras.</string>
     <string name="use_system_hotspot">Usar a zona Wi-Fi do sistema</string>
     <string name="use_system_hotspot_summary">Desativado: a app inicia a sua própria zona Wi-Fi e não precisa de configuração.</string>
     <string name="use_system_hotspot_help">Desativado: no Android 8 e posterior, a app inicia a sua própria zona Wi-Fi local e não é preciso configurar nada. As linhas de nome, palavra-passe, interface e canal ficam então sem efeito, por isso estão ocultas. Os seus valores continuam guardados. Ativado: a app usa a zona Wi-Fi desta unidade, como antes, e pode definir o nome, a palavra-passe e a interface manualmente.</string>

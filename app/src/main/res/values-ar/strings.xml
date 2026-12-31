@@ -1404,6 +1404,16 @@
     <string name="connection_issue_banner_bssid">لم يُخبَر هاتفك بأي شبكة عليه الانضمام إليها، لأن هذه الوحدة رفضت مشاركة عنوان WiFi الخاص بها. شغّل خدمة الموقع، أو انقر لإدخال العنوان يدويًا.</string>
     <string name="connection_issue_banner_hotspot_off">نقطة اتصال هذه الوحدة متوقفة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. شغّلها، أو انقر للسماح للتطبيق بتشغيلها.</string>
     <string name="connection_issue_banner_local_hotspot">تعذّر على هذه الوحدة تشغيل نقطة اتصالها الخاصة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. انقر لتفعيل «استخدام نقطة اتصال النظام».</string>
+    <string name="hotspot_wifi_off">إيقاف Wi-Fi أثناء تشغيل نقطة الاتصال</string>
+    <string name="hotspot_wifi_off_summary">يمنع عمليات البحث عن شبكات Wi-Fi التي قد تقطّع Android Auto.</string>
+    <string name="hotspot_wifi_off_root">يوقف التطبيق Wi-Fi ويشغّله باستخدام صلاحية الجذر.</string>
+    <string name="hotspot_wifi_off_adb">يوقف التطبيق Wi-Fi ويشغّله باستخدام ADB المحلي.</string>
+    <string name="hotspot_wifi_off_manual">لا تتوفر صلاحية الجذر أو ADB المحلي في هذه الوحدة. أوقف Wi-Fi يدويًا بعد تشغيل نقطة الاتصال.</string>
+    <string name="hotspot_wifi_off_by_hand">أوقف Wi-Fi يدويًا قبل تشغيل نقطة الاتصال.</string>
+    <string name="hotspot_wifi_off_help_by_hand">لا يسمح إصدار Android هذا للتطبيق بإيقاف Wi-Fi وتشغيله نيابةً عنك. أوقف Wi-Fi يدويًا قبل تشغيل نقطة الاتصال، ثم شغّله من جديد عندما تحتاج إليه. أوقف أيضًا «البحث عن شبكات Wi-Fi» في إعدادات الموقع الجغرافي.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">يتوقف Wi-Fi أثناء تشغيل نقطة الاتصال، ويعود عند الخروج من التطبيق أو تغيير طريقة الاتصال. تتوقف ميزات Wi-Fi Direct. ميزة «البحث عن شبكات Wi-Fi» مفعَّلة في إعدادات الموقع الجغرافي لهذه الوحدة، لذا يمكنها مواصلة البحث. أوقفها أيضًا.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">يتوقف Wi-Fi أثناء تشغيل نقطة الاتصال، ويعود عند الخروج من التطبيق أو تغيير طريقة الاتصال. تتوقف ميزات Wi-Fi Direct. ميزة «البحث عن شبكات Wi-Fi» متوقفة في إعدادات الموقع الجغرافي لهذه الوحدة، وهذا هو المطلوب.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">يتوقف Wi-Fi أثناء تشغيل نقطة الاتصال، ويعود عند الخروج من التطبيق أو تغيير طريقة الاتصال. تتوقف ميزات Wi-Fi Direct. إذا كانت ميزة «البحث عن شبكات Wi-Fi» مفعَّلة في إعدادات الموقع الجغرافي لهذه الوحدة، فيمكنها مواصلة البحث.</string>
     <string name="use_system_hotspot">استخدام نقطة اتصال النظام</string>
     <string name="use_system_hotspot_summary">متوقف: يشغّل التطبيق نقطة اتصاله الخاصة ولا يحتاج إلى أي إعداد.</string>
     <string name="use_system_hotspot_help">متوقف: في Android 8 والإصدارات الأحدث، يشغّل التطبيق نقطة اتصال محلية خاصة به ولا يلزم أي إعداد. لذلك لا تعمل صفوف الاسم وكلمة المرور والواجهة والقناة، وتكون مخفية. تبقى قيمك محفوظة. مفعَّل: يستخدم التطبيق نقطة اتصال هذه الوحدة كما كان من قبل، ويمكنك ضبط الاسم وكلمة المرور والواجهة يدويًا.</string>

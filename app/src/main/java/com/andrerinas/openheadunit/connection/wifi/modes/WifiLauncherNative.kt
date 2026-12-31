@@ -20,6 +20,7 @@ import com.andrerinas.openheadunit.connection.wifi.direct.StationStandDown
 import com.andrerinas.openheadunit.connection.wifi.direct.StationStandDownSettlePolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiDirectManager
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ExternalBtTransportPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOffPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.LocalHotspotPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaHandshakeManager
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeCredentialsPolicy
@@ -40,8 +41,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 class WifiLauncherNative : WifiLauncher {
 
     private companion object {
-        /** Safety net over the teardown's own settle budget, so a hotspot that will not go never strands a bring-up. */
-        private const val HOTSPOT_TEARDOWN_CEILING_MS = 10_000L
+        /** Safety net over the teardown and the Wi-Fi restore behind it, so a stuck one never strands a bring-up. */
+        private const val HOTSPOT_TEARDOWN_CEILING_MS = 10_000L + HotspotWifiOffPolicy.RESTORE_WAIT_MS
     }
 
     val strategy: NativeStrategy

@@ -24,4 +24,8 @@ object SettingsScreenPausePolicy {
      */
     fun rearmsOnRelease(qrHold: Boolean, wirelessRequestHeld: Boolean): Boolean =
         qrHold || wirelessRequestHeld
+
+    /** A prompt over the screen lifts the pause too. The screen comes back, so its close still owes the re-arm. */
+    fun keepsRequest(qrHold: Boolean, settingsVisible: Boolean, sessionLive: Boolean): Boolean =
+        qrHold || (settingsVisible && !sessionLive)
 }

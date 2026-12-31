@@ -1397,6 +1397,16 @@
     <string name="connection_issue_banner_bssid">Bu ünite Wi-Fi adresini paylaşmadığından telefonunuz hangi ağa katılacağını öğrenemedi. Konumu açın veya adresi elle girmek için dokunun.</string>
     <string name="connection_issue_banner_hotspot_off">Bu ünitenin erişim noktası kapalı olduğundan telefonunuzun katılacağı bir ağ yoktu. Erişim noktasını açın veya uygulamanın açması için dokunun.</string>
     <string name="connection_issue_banner_local_hotspot">Bu ünite kendi erişim noktasını başlatamadığından telefonunuzun katılacağı bir ağ yoktu. ‘Sistem erişim noktasını kullan’ seçeneğini açmak için dokunun.</string>
+    <string name="hotspot_wifi_off">Erişim noktası açıkken Wi-Fi\'ı kapat</string>
+    <string name="hotspot_wifi_off_summary">Android Auto\'yu takıltabilen Wi-Fi taramalarını durdurur.</string>
+    <string name="hotspot_wifi_off_root">Uygulama Wi-Fi\'ı root ile kapatıp açar.</string>
+    <string name="hotspot_wifi_off_adb">Uygulama Wi-Fi\'ı yerel ADB ile kapatıp açar.</string>
+    <string name="hotspot_wifi_off_manual">Bu ünitede root veya yerel ADB yok. Erişim noktası açıldıktan sonra Wi-Fi\'ı elle kapatın.</string>
+    <string name="hotspot_wifi_off_by_hand">Erişim noktası başlamadan önce Wi-Fi\'ı elle kapatın.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Bu Android sürümü, uygulamanın Wi-Fi\'ı sizin yerinize kapatıp açmasına izin vermiyor. Erişim noktası başlamadan önce Wi-Fi\'ı elle kapatın, ihtiyacınız olduğunda yeniden açın. Konum ayarlarındaki “Kablosuz ağ taraması” seçeneğini de kapatın.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">Erişim noktası açıkken Wi-Fi kapanır; uygulamadan çıktığınızda veya bağlantı yöntemini değiştirdiğinizde geri gelir. Wi-Fi Direct özellikleri durur. Bu ünitenin konum ayarlarında “Kablosuz ağ taraması” açık, bu yüzden tarama yapmaya devam edebilir. Onu da kapatın.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">Erişim noktası açıkken Wi-Fi kapanır; uygulamadan çıktığınızda veya bağlantı yöntemini değiştirdiğinizde geri gelir. Wi-Fi Direct özellikleri durur. Bu ünitenin konum ayarlarında “Kablosuz ağ taraması” kapalı; doğrusu da budur.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">Erişim noktası açıkken Wi-Fi kapanır; uygulamadan çıktığınızda veya bağlantı yöntemini değiştirdiğinizde geri gelir. Wi-Fi Direct özellikleri durur. Bu ünitenin konum ayarlarında “Kablosuz ağ taraması” açıksa ünite tarama yapmaya devam edebilir.</string>
     <string name="use_system_hotspot">Sistem erişim noktasını kullan</string>
     <string name="use_system_hotspot_summary">Kapalı: uygulama kendi erişim noktasını başlatır ve kurulum gerektirmez.</string>
     <string name="use_system_hotspot_help">Kapalı: Android 8 ve sonrasında uygulama kendi yerel erişim noktasını başlatır ve hiçbir şeyi kurmanız gerekmez. Ad, şifre, arayüz ve kanal satırları bu durumda işe yaramaz, bu yüzden gizlenir. Değerleriniz kayıtlı kalır. Açık: uygulama bu ünitenin erişim noktasını eskisi gibi kullanır ve adı, şifreyi ve arayüzü elle ayarlayabilirsiniz.</string>

@@ -51,6 +51,10 @@ object LocalHotspotPolicy {
     fun showsUseSystemRow(sdkInt: Int, mode: WifiLauncherMode, transport: NativeStrategy): Boolean =
         sdkInt >= MIN_SDK && mode == WifiLauncherMode.NATIVE && transport == NativeStrategy.HOTSPOT
 
+    /** The Wi-Fi off switch serves both hotspot sources, on the same route as the source row. */
+    fun showsWifiOffRow(sdkInt: Int, mode: WifiLauncherMode, transport: NativeStrategy): Boolean =
+        showsUseSystemRow(sdkInt, mode, transport)
+
     /** Up to Android 9 the platform brings every local-only hotspot up on 2.4 GHz. */
     const val LAST_24GHZ_ONLY_SDK = 28
 
@@ -242,13 +246,13 @@ object LocalHotspotPolicy {
     data class AfterStart(val failure: LocalHotspotFailure, val isStartFailure: Boolean, val invalidates: Boolean)
 
     /** A failure before `onStarted` is a start failure. One after it ends a run that was live. */
-    fun afterStart(event: HostEvent, started: Boolean, wifiOn: Boolean = true): AfterStart = when (event) {
+    fun afterStart(event: HostEvent, started: Boolean, wifiOn: Boolean = true, offOnPurpose: Boolean = false): AfterStart = when (event) {
         HostEvent.Stopped -> AfterStart(LocalHotspotFailure.PLATFORM_STOPPED, isStartFailure = !started, invalidates = true)
         is HostEvent.Failed ->
             if (started && event.reason == REASON_INCOMPATIBLE_MODE) {
                 AfterStart(LocalHotspotFailure.SYSTEM_HOTSPOT_STARTED, isStartFailure = false, invalidates = true)
             } else {
-                AfterStart(LocalHotspotFailure.fromReason(event.reason, wifiOn), isStartFailure = !started, invalidates = true)
+                AfterStart(LocalHotspotFailure.fromReason(event.reason, wifiOn, offOnPurpose), isStartFailure = !started, invalidates = true)
             }
     }
 

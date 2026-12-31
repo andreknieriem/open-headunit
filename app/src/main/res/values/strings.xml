@@ -1681,6 +1681,16 @@
     <string name="connection_issue_banner_bssid">Your phone was not told which network to join, because this unit would not share its WiFi address. Turn on Location, or tap to enter the address by hand.</string>
     <string name="connection_issue_banner_hotspot_off">This unit\'s hotspot is off, so your phone had no network to join. Turn it on, or tap to let the app switch it on.</string>
     <string name="connection_issue_banner_local_hotspot">This unit could not start its own hotspot, so your phone had no network to join. Tap to turn on \'Use the system hotspot\'.</string>
+    <string name="hotspot_wifi_off">Turn Wi-Fi off while the hotspot is on</string>
+    <string name="hotspot_wifi_off_summary">Stops the Wi-Fi scans that can stall Android Auto.</string>
+    <string name="hotspot_wifi_off_root">The app switches Wi-Fi off and on with root.</string>
+    <string name="hotspot_wifi_off_adb">The app switches Wi-Fi off and on with local ADB.</string>
+    <string name="hotspot_wifi_off_manual">No root or local ADB on this unit. Turn Wi-Fi off by hand after the hotspot is up.</string>
+    <string name="hotspot_wifi_off_by_hand">Turn Wi-Fi off by hand before the hotspot starts.</string>
+    <string name="hotspot_wifi_off_help_by_hand">This Android version does not let the app switch Wi-Fi off and on for you. Turn Wi-Fi off by hand before the hotspot starts, and turn it on again when you need it. Turn off \"Wi-Fi scanning\" in the location settings too.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">Wi-Fi goes off while the hotspot is on, and comes back when you exit or change the route. Wi-Fi Direct features stop. This unit has \"Wi-Fi scanning\" on in its location settings, so it can still scan. Turn that off too.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">Wi-Fi goes off while the hotspot is on, and comes back when you exit or change the route. Wi-Fi Direct features stop. \"Wi-Fi scanning\" is off in the location settings of this unit, which is right.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">Wi-Fi goes off while the hotspot is on, and comes back when you exit or change the route. Wi-Fi Direct features stop. If \"Wi-Fi scanning\" is on in the location settings of this unit, it can still scan.</string>
     <string name="use_system_hotspot">Use the system hotspot</string>
     <string name="use_system_hotspot_summary">Off: the app starts its own hotspot and needs no setup.</string>
     <string name="use_system_hotspot_help">Off: on Android 8 and later the app starts its own local hotspot, and nothing needs to be set up. The name, password, interface and channel rows do nothing then, so they are hidden. Your values stay saved. On: the app uses this unit\'s own hotspot as before, and you can set the name, password and interface by hand.</string>

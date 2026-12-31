@@ -217,6 +217,7 @@ class SettingsBackupManagerTest {
             "onboarding-version" to 1,
             "wifi-restart-root-granted" to true,
             "wifi-restart-adb-verified" to true,
+            "hotspot-wifi-off-by-app" to true,
             "connection-issue-bt-silent" to true,
             "home-background-image-path" to "/private/image",
             "loading-screen-media-path" to "/private/video",
@@ -232,6 +233,10 @@ class SettingsBackupManagerTest {
         assertTrue(SettingsBackupManager.parseImportJson(
             SettingsBackupManager.exportFromContext(context)
         ).values.isEmpty())
+    }
+
+    @Test fun `the hotspot Wi-Fi off setting is in the backup`() {
+        assertEquals(SettingsBackupManager.ValueType.BOOLEAN, SettingsBackupManager.backupKeys["hotspot-wifi-off"])
     }
 
     @Test fun `old Preferred Phone and wake list keys are skipped and the Phones list round-trips`() {

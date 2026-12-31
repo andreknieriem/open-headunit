@@ -44,6 +44,9 @@ import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelaySession
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelayStore
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.CredentialField
+import com.andrerinas.openheadunit.connection.wifi.scan.ScanSourceProbe
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOff
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOffPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.LocalHotspotPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaWakeDamagePolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtProbe
@@ -166,7 +169,7 @@ class SettingsFragment : Fragment() {
         // Headunit Server (Auto) only. Which network the two share is the one thing a user on the
         // phone's hotspot has to say for the unit to wait for it, and it decides nothing else.
         "headunitServerNetwork", "headunitServerAutoWifiScan",
-        "nativeApTransport", "useSystemHotspot", "hotspotBand",
+        "nativeApTransport", "useSystemHotspot", "hotspotWifiOff", "hotspotBand",
         // The WiFi Direct band, for the same reason as the hotspot one beside it: it is the first
         // thing to try when a wireless session connects and shows no picture, and a user sent to
         // Advanced to find it is a user who never finds it.
@@ -263,6 +266,7 @@ class SettingsFragment : Fragment() {
     private var pendingHelperConnectionStrategy by pending::helperConnectionStrategy
     private var pendingAutoEnableHotspot by pending::autoEnableHotspot
     private var pendingUseSystemHotspot by pending::useSystemHotspot
+    private var pendingHotspotWifiOff by pending::hotspotWifiOff
     private var pendingHeadunitServerNetwork by pending::headunitServerNetwork
     private var pendingHeadunitServerAutoWifiScan by pending::headunitServerAutoWifiScan
     private var pendingWaitForWifi by pending::waitForWifi
@@ -844,6 +848,7 @@ class SettingsFragment : Fragment() {
         applyPendingEsp32Relay()
         pendingNativeApTransport?.let { if (it != settings.nativeApStrategy) settings.nativeApStrategy = it }
         pendingUseSystemHotspot?.let { if (it != settings.useSystemHotspot) settings.useSystemHotspot = it }
+        val wifiOffChanged = pending.saveHotspotWifiOffTo(settings)
         pendingNativeDriverSelectionMode?.let { if (it != settings.nativeDriverSelectionMode) settings.nativeDriverSelectionMode = it }
         pendingNativeDriverSelectionTimeout?.let { if (it != settings.nativeDriverSelectionTimeoutSec) settings.nativeDriverSelectionTimeoutSec = it }
         pendingNativePhonesList?.let { if (it != settings.nativePhonesList) settings.nativePhonesList = it }
@@ -895,6 +900,11 @@ class SettingsFragment : Fragment() {
         if (WirelessRearmPolicy.requiresRearm(wirelessConfigBefore, wirelessRearmConfig())) {
             AapService.applyWirelessSettings(requireContext(),
                 startWireless = settings.wifiConnectionMode != WifiLauncherMode.MANUAL && settings.showsWifi())
+        }
+
+        // With a session up nothing re-arms, so the row takes effect here.
+        if (wifiOffChanged) {
+            HotspotWifiOff.settle(requireContext(), "settings save", turnOffNow = settings.hotspotWifiOff)
         }
 
         if (requiresServiceRestart) {
@@ -1446,6 +1456,13 @@ class SettingsFragment : Fragment() {
                         runCredentialsPreflight()
                     }
                 ))
+            }
+
+            if (LocalHotspotPolicy.showsWifiOffRow(
+                    Build.VERSION.SDK_INT, pendingWifiConnectionMode ?: settings.wifiConnectionMode, pendingNativeTransport()
+                )
+            ) {
+                addHotspotWifiOffSetting(items)
             }
 
             if (pendingNativeTransport() == NativeTransport.HOTSPOT) {
@@ -5550,6 +5567,56 @@ class SettingsFragment : Fragment() {
                 if (isChecked) probeWifiRestartRoute()
             }
         ))
+    }
+
+    private fun addHotspotWifiOffSetting(items: MutableList<SettingItem>) {
+        val checked = pendingHotspotWifiOff ?: settings.hotspotWifiOff
+        val byHand = Build.VERSION.SDK_INT < HotspotWifiOffPolicy.COMMAND_SDK
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "hotspotWifiOff",
+            nameResId = R.string.hotspot_wifi_off,
+            // SettingsStringLimitsTest reads this line and the next, so the checked keys stay there.
+            descriptionResId = when {
+                !byHand && !checked -> R.string.hotspot_wifi_off_summary
+                byHand -> R.string.hotspot_wifi_off_by_hand
+                settings.wifiRestartRootGranted -> R.string.hotspot_wifi_off_root
+                settings.wifiRestartAdbVerified -> R.string.hotspot_wifi_off_adb
+                else -> R.string.hotspot_wifi_off_manual
+            },
+            // With "Wi-Fi scanning" on, the unit can still scan with Wi-Fi off.
+            helpResId = if (byHand) R.string.hotspot_wifi_off_help_by_hand else when (ScanSourceProbe.read(requireContext()).wifiScanAlwaysAvailable) {
+                true -> R.string.hotspot_wifi_off_help_scanning_on
+                false -> R.string.hotspot_wifi_off_help_scanning_off
+                null -> R.string.hotspot_wifi_off_help_scanning_unknown
+            },
+            isChecked = checked,
+            onCheckedChanged = { isChecked ->
+                pendingHotspotWifiOff = isChecked
+                checkChanges()
+                updateSettingsList()
+                if (isChecked) {
+                    if (Build.VERSION.SDK_INT >= HotspotWifiOffPolicy.COMMAND_SDK) proveWifiOffRoute() else openWifiSettings()
+                }
+            }
+        ))
+    }
+
+    /** The setup moment. With no route the panel opens from this tap, and the user owns Wi-Fi. */
+    private fun proveWifiOffRoute() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ctx = context ?: return@launch
+            val route = WifiStackRecovery.proveRoute(ctx.applicationContext)
+            updateSettingsList()
+            if (route == OemAppManager.ExecutionBackend.NONE) openWifiSettings()
+        }
+    }
+
+    private fun openWifiSettings() {
+        try {
+            startActivity(WifiStackRecovery.wifiPanelIntent())
+        } catch (e: Exception) {
+            AppLog.w("SettingsFragment: could not open the Wi-Fi panel: ${e.message}")
+        }
     }
 
     /** The route is proven now, while the user is at the settings screen. */

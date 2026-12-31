@@ -17,6 +17,7 @@ import java.net.Inet4Address
 import java.net.NetworkInterface
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ApInterfaceCandidate
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotBandPreference
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOff
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApBandPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApNetworkPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApState
@@ -386,7 +387,8 @@ object HotspotManager {
     private fun warnIfRadioLeftDown(context: Context) {
         try {
             val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-            if (!wm.isWifiEnabled) {
+            // Off by our own setting, or by hand as its row asks: nothing to tell the user.
+            if (!wm.isWifiEnabled && !HotspotWifiOff.offOnPurpose(context)) {
                 AppLog.w("HotspotManager: WiFi is off and no access point came up, so this radio is now carrying neither. Nothing here can switch WiFi back on at this target SDK — toggle WiFi on the device before trying WiFi Direct, or it will not form a group.")
             }
         } catch (e: Exception) {

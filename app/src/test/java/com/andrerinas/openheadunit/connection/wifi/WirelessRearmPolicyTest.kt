@@ -25,11 +25,13 @@ class WirelessRearmPolicyTest {
         esp32Relay: Boolean = false,
         autoEnableHotspot: Boolean = false,
         insecureRfcomm: Boolean = false,
+        hotspotWifiOff: Boolean = false,
     ) = WirelessRearmPolicy.Config(
         wifiConnectionMode = mode,
         helperConnectionStrategy = helper,
         nativeApStrategy = native,
         useSystemHotspot = systemHotspot,
+        hotspotWifiOff = hotspotWifiOff,
         bluetoothManagerServiceName = bluetoothService,
         wirelessSelected = wirelessSelected,
         wifiDirectBand = band,
@@ -85,6 +87,14 @@ class WirelessRearmPolicyTest {
         assertTrue(WirelessRearmPolicy.requiresRearm(local, system))
         assertTrue(WirelessRearmPolicy.requiresRearm(system, local))
         assertFalse(WirelessRearmPolicy.requiresRearm(system, config(native = NativeStrategy.HOTSPOT, systemHotspot = true)))
+    }
+
+    @Test
+    fun `the Wi-Fi off row alone re-arms in both directions`() {
+        val on = config(native = NativeStrategy.HOTSPOT, hotspotWifiOff = true)
+        val off = config(native = NativeStrategy.HOTSPOT)
+        assertTrue(WirelessRearmPolicy.requiresRearm(off, on))
+        assertTrue(WirelessRearmPolicy.requiresRearm(on, off))
     }
 
     @Test

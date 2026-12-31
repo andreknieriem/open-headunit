@@ -1400,6 +1400,16 @@
     <string name="connection_issue_banner_bssid">Telefonul nu a aflat la ce rețea să se conecteze, deoarece această unitate nu a partajat adresa sa WiFi. Activați Locația sau atingeți pentru a introduce adresa manual.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspotul acestei unități este oprit, așa că telefonul nu avea la ce rețea să se conecteze. Porniți-l sau atingeți pentru ca aplicația să îl pornească.</string>
     <string name="connection_issue_banner_local_hotspot">Această unitate nu a putut porni propriul hotspot, așa că telefonul nu avea la ce rețea să se conecteze. Atingeți pentru a activa „Folosește hotspotul sistemului”.</string>
+    <string name="hotspot_wifi_off">Oprește Wi-Fi când hotspotul este pornit</string>
+    <string name="hotspot_wifi_off_summary">Oprește căutările Wi-Fi care pot bloca Android Auto.</string>
+    <string name="hotspot_wifi_off_root">Aplicația oprește și pornește Wi-Fi cu root.</string>
+    <string name="hotspot_wifi_off_adb">Aplicația oprește și pornește Wi-Fi cu ADB local.</string>
+    <string name="hotspot_wifi_off_manual">Această unitate nu are root sau ADB local. Opriți manual Wi-Fi după ce pornește hotspotul.</string>
+    <string name="hotspot_wifi_off_by_hand">Opriți manual Wi-Fi înainte să pornească hotspotul.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Această versiune de Android nu permite aplicației să oprească și să pornească Wi-Fi în locul dvs. Opriți manual Wi-Fi înainte să pornească hotspotul și porniți-l din nou când aveți nevoie de el. Dezactivați și „Căutare de rețele Wi-Fi” în setările privind locația.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">Wi-Fi este oprit cât timp hotspotul este pornit și revine când ieșiți din aplicație sau schimbați modul de conectare. Funcțiile WiFi Direct se opresc. Pe această unitate, „Căutare de rețele Wi-Fi” este activată în setările privind locația, deci poate căuta în continuare. Dezactivați și această opțiune.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">Wi-Fi este oprit cât timp hotspotul este pornit și revine când ieșiți din aplicație sau schimbați modul de conectare. Funcțiile WiFi Direct se opresc. „Căutare de rețele Wi-Fi” este dezactivată în setările privind locația ale acestei unități, așa cum trebuie.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">Wi-Fi este oprit cât timp hotspotul este pornit și revine când ieșiți din aplicație sau schimbați modul de conectare. Funcțiile WiFi Direct se opresc. Dacă „Căutare de rețele Wi-Fi” este activată în setările privind locația ale acestei unități, aceasta poate căuta în continuare.</string>
     <string name="use_system_hotspot">Folosește hotspotul sistemului</string>
     <string name="use_system_hotspot_summary">Dezactivat: aplicația pornește propriul hotspot și nu necesită configurare.</string>
     <string name="use_system_hotspot_help">Dezactivat: pe Android 8 și versiuni ulterioare, aplicația pornește propriul hotspot local și nu trebuie configurat nimic. Rândurile pentru nume, parolă, interfață și canal nu au atunci niciun efect, deci sunt ascunse. Valorile dvs. rămân salvate. Activat: aplicația folosește hotspotul acestei unități ca înainte, iar numele, parola și interfața le puteți seta manual.</string>

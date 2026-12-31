@@ -65,11 +65,13 @@ class WifiLauncherHelper : WifiLauncher {
                 val wifiManager = service.getSystemService(Context.WIFI_SERVICE) as WifiManager
                 val wifiDirect = manager.sharedServices.wifiDirectManager!!
 
-                if (wifiManager.isWifiEnabled) {
-                    ConnectionStageTracker.report(ConnectionStage.CREATING_NETWORK)
-                    wifiDirect.makeVisible()
-                } else if (!noInfoToasts) {
-                    ToastUtils.showToast(service, service.getString(R.string.wifi_disabled_info), Toast.LENGTH_SHORT)
+                whenWifiSettled(wifiManager) {
+                    if (wifiManager.isWifiEnabled) {
+                        ConnectionStageTracker.report(ConnectionStage.CREATING_NETWORK)
+                        wifiDirect.makeVisible()
+                    } else if (!noInfoToasts) {
+                        ToastUtils.showToast(service, service.getString(R.string.wifi_disabled_info), Toast.LENGTH_SHORT)
+                    }
                 }
             }
             HelperStrategy.NEARBY_DEVICES -> { // Google Nearby
@@ -86,6 +88,19 @@ class WifiLauncherHelper : WifiLauncher {
                 ConnectionStageTracker.report(ConnectionStage.PREPARING_NETWORK)
                 HotspotManager.setHotspotEnabled(service, true)
             }
+        }
+    }
+
+    /** With Wi-Fi off, a pending teardown job may still be switching it back on, so join it first. */
+    private fun whenWifiSettled(wifiManager: WifiManager, block: () -> Unit) {
+        val job = manager.sharedServices.hotspotTeardown
+        if (wifiManager.isWifiEnabled || job == null || job.isCompleted) {
+            block()
+            return
+        }
+        service.serviceScope.launch {
+            job.join()
+            if (manager.active === this@WifiLauncherHelper) block()
         }
     }
 
@@ -106,8 +121,10 @@ class WifiLauncherHelper : WifiLauncher {
                 val wifiManager = service.getSystemService(Context.WIFI_SERVICE) as WifiManager
                 val wifiDirect = manager.sharedServices.wifiDirectManager
 
-                if (wifiManager.isWifiEnabled) {
-                    wifiDirect?.makeVisible()
+                whenWifiSettled(wifiManager) {
+                    if (wifiManager.isWifiEnabled) {
+                        wifiDirect?.makeVisible()
+                    }
                 }
             }
             else -> {

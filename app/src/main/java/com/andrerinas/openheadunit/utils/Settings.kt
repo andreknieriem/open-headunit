@@ -13,6 +13,7 @@ import android.hardware.usb.UsbDevice
 import android.location.Location
 import android.media.AudioManager
 import android.os.Build
+import android.os.Looper
 import com.andrerinas.openheadunit.aap.DimPolicy
 import com.andrerinas.openheadunit.input.InputAction
 import com.andrerinas.openheadunit.input.InputActionCodec
@@ -709,6 +710,36 @@ class Settings(private val context: Context) {
     var wifiRestartAdbVerified: Boolean
         get() = prefs.getBoolean("wifi-restart-adb-verified", false)
         set(value) = prefs.edit().putBoolean("wifi-restart-adb-verified", value).apply()
+
+    /** Wi-Fi off while our hotspot is up, so no station scan takes the radio off the phone's link. */
+    var hotspotWifiOff: Boolean
+        get() = prefs.getBoolean("hotspot-wifi-off", false)
+        set(value) = prefs.edit().putBoolean("hotspot-wifi-off", value).apply()
+
+    /** The app switched Wi-Fi off and owes it back. commit(), so a killed process still restores. */
+    var hotspotWifiOffByApp: Boolean
+        get() = prefs.getBoolean("hotspot-wifi-off-by-app", false)
+        set(value) { prefs.edit().putBoolean("hotspot-wifi-off-by-app", value).commit() }
+
+    /** A user exit began while Wi-Fi was off by the app. The next start restores it, not holds it. */
+    var hotspotWifiRestoreOwed: Boolean
+        get() = prefs.getBoolean("hotspot-wifi-restore-owed", false)
+        set(value) {
+            val edit = prefs.edit().putBoolean("hotspot-wifi-restore-owed", value)
+            // No disk write on the main thread. The value is in memory at once, and [flush] follows.
+            if (Looper.myLooper() == Looper.getMainLooper()) edit.apply() else edit.commit()
+        }
+
+    /** Writes what [android.content.SharedPreferences.Editor.apply] still holds. Not for the main thread. */
+    fun flush() { prefs.edit().commit() }
+
+    /** Our last Wi-Fi restore as "boot elapsedRealtime joined", so a new process knows its own join. */
+    var hotspotWifiRestoreStamp: String?
+        get() = prefs.getString("hotspot-wifi-restore-stamp", null)
+        set(value) {
+            val edit = prefs.edit().putString("hotspot-wifi-restore-stamp", value)
+            if (Looper.myLooper() == Looper.getMainLooper()) edit.apply() else edit.commit()
+        }
 
     var gestureHintShown: Boolean
         get() = prefs.getBoolean("gesture_hint_shown", false)

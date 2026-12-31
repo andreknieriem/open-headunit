@@ -158,6 +158,7 @@ class SoftApCredentialsProvider(
             AppLog.w("SoftApCredentials: The hotspot went down — the credentials the phone was given are no longer valid.")
             onInvalidated?.invoke()
             apDownAtMs = System.currentTimeMillis()
+            HotspotWifiOff.onHotspotLost(context)
             if (autoEnabled && isRunning && !AccPowerState.isOff) {
                 // An enable at the moment of the drop fails and used to spend the only one; ours gets
                 // a fresh budget, which the resolve loop spaces from the drop.
@@ -183,6 +184,7 @@ class SoftApCredentialsProvider(
             return
         }
         isRunning = true
+        HotspotWifiOff.onBringUp(context)
         runStartedAt = System.currentTimeMillis()
         autoEnableAttempts = 0
         lastAutoEnableAtMs = 0L
@@ -570,6 +572,7 @@ class SoftApCredentialsProvider(
                     "holding the credentials until it is."
             )
         }
+        HotspotWifiOff.onHotspotPublished(context)
         return SoftApCredentialsAttempt.PUBLISHED
     }
 
@@ -702,7 +705,8 @@ class SoftApCredentialsProvider(
             is LocalOnlyHotspotHost.Event.Failed -> failLocal(
                 gen,
                 LocalHotspotPolicy.afterStart(
-                    LocalHotspotPolicy.HostEvent.Failed(first.reason), started = false, wifiOn = wifiIsOn()
+                    LocalHotspotPolicy.HostEvent.Failed(first.reason), started = false, wifiOn = wifiIsOn(),
+                    offOnPurpose = HotspotWifiOff.offOnPurpose(context)
                 ).failure,
                 first.reason, host
             )
@@ -867,6 +871,7 @@ class SoftApCredentialsProvider(
                     "holding the credentials until it is."
             )
         }
+        HotspotWifiOff.onHotspotPublished(context)
         return true
     }
 
@@ -913,12 +918,14 @@ class SoftApCredentialsProvider(
             }
         }
         if (!current) return
+        val offOnPurpose = HotspotWifiOff.offOnPurpose(context)
+        HotspotWifiOff.onHotspotLost(context)
         val sdk = Build.VERSION.SDK_INT
         val hostEvent = when (event) {
             is LocalOnlyHotspotHost.Event.Failed -> LocalHotspotPolicy.HostEvent.Failed(event.reason)
             else -> LocalHotspotPolicy.HostEvent.Stopped
         }
-        val after = LocalHotspotPolicy.afterStart(hostEvent, started = true, wifiOn = wifiIsOn())
+        val after = LocalHotspotPolicy.afterStart(hostEvent, started = true, wifiOn = wifiIsOn(), offOnPurpose = offOnPurpose)
         AppLog.w(
             if (event is LocalOnlyHotspotHost.Event.Failed) {
                 LocalHotspotPolicy.failedLine(event.reason, after.failure, sdk)
@@ -949,6 +956,7 @@ class SoftApCredentialsProvider(
         }
         heldCredentials = null
         WifiBandCapability.reportLocalHotspotNarrow(false)
+        HotspotWifiOff.onHotspotLost(context)
         onInvalidated?.invoke()
     }
 

@@ -14,7 +14,7 @@ object WifiRadioSwitchPolicy {
     /** Whether this Android still lets an app switch the radio on for itself. */
     fun appCanEnable(sdkInt: Int): Boolean = sdkInt < Build.VERSION_CODES.Q
 
-    /** Off, and only the user can change that. */
-    fun isBlockedOff(wifiEnabled: Boolean, sdkInt: Int): Boolean =
-        !wifiEnabled && !appCanEnable(sdkInt)
+    /** Off, and only the user can change that. Not when [offByApp]: the app owes it back. */
+    fun isBlockedOff(wifiEnabled: Boolean, sdkInt: Int, offByApp: Boolean = false): Boolean =
+        !wifiEnabled && !offByApp && !appCanEnable(sdkInt)
 }

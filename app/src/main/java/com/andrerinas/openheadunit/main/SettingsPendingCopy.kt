@@ -73,6 +73,7 @@ class SettingsPendingCopy {
     var helperConnectionStrategy: HelperStrategy? = null
     var autoEnableHotspot: Boolean? = null
     var useSystemHotspot: Boolean? = null
+    var hotspotWifiOff: Boolean? = null
     var headunitServerNetwork: HeadunitServerNetwork? = null
     var headunitServerAutoWifiScan: Boolean? = null
     var waitForWifi: Boolean? = null
@@ -187,6 +188,7 @@ class SettingsPendingCopy {
         helperConnectionStrategy = settings.helperConnectionStrategy
         autoEnableHotspot = settings.autoEnableHotspot
         useSystemHotspot = settings.useSystemHotspot
+        hotspotWifiOff = settings.hotspotWifiOff
         headunitServerNetwork = settings.headunitServerNetwork
         headunitServerAutoWifiScan = settings.headunitServerAutoWifiScan
         waitForWifi = settings.waitForWifiBeforeWifiDirect
@@ -250,6 +252,14 @@ class SettingsPendingCopy {
      * Writes the native CarPlay switch and the wireless link only when the user changed them, so a default stays live
      * (ADR 0001). True when the link changed, so the caller restarts the wireless listener.
      */
+    /** True when the row changed, so the caller settles Wi-Fi. */
+    fun saveHotspotWifiOffTo(settings: Settings): Boolean {
+        val on = hotspotWifiOff ?: return false
+        if (on == settings.hotspotWifiOff) return false
+        settings.hotspotWifiOff = on
+        return true
+    }
+
     fun saveCarPlayNativeTo(settings: Settings): Boolean {
         carPlayNativeEnabled?.let { if (it != settings.carPlayNativeEnabled) settings.carPlayNativeEnabled = it }
         var linkChanged = false
@@ -315,6 +325,7 @@ class SettingsPendingCopy {
         helperConnectionStrategy != settings.helperConnectionStrategy ||
         autoEnableHotspot != settings.autoEnableHotspot ||
         useSystemHotspot != settings.useSystemHotspot ||
+        hotspotWifiOff != settings.hotspotWifiOff ||
         headunitServerNetwork != settings.headunitServerNetwork ||
         headunitServerAutoWifiScan != settings.headunitServerAutoWifiScan ||
         waitForWifi != settings.waitForWifiBeforeWifiDirect ||

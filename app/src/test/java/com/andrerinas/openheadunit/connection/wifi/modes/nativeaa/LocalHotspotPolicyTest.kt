@@ -43,6 +43,17 @@ class LocalHotspotPolicyTest {
     }
 
     @Test
+    fun `the Wi-Fi off row shows for both sources on the hotspot route from API 26`() {
+        assertTrue(LocalHotspotPolicy.showsWifiOffRow(26, WifiLauncherMode.NATIVE, NativeStrategy.HOTSPOT))
+        assertFalse(LocalHotspotPolicy.showsWifiOffRow(25, WifiLauncherMode.NATIVE, NativeStrategy.HOTSPOT))
+        assertFalse(LocalHotspotPolicy.showsWifiOffRow(34, WifiLauncherMode.NATIVE, NativeStrategy.WIFI_DIRECT))
+        assertFalse(LocalHotspotPolicy.showsWifiOffRow(34, WifiLauncherMode.HELPER, NativeStrategy.HOTSPOT))
+        for (source in Source.entries) {
+            assertFalse("hotspotWifiOff" in LocalHotspotPolicy.hiddenNativeRows(source))
+        }
+    }
+
+    @Test
     fun `the local source hides six Native rows and the system source none`() {
         assertEquals(
             setOf(
@@ -651,5 +662,15 @@ class LocalHotspotPolicyTest {
             "LocalHotspot: no live frequency (SecurityException), so the requested band decides the cap",
             LocalHotspotPolicy.noLiveBandLine("SecurityException"),
         )
+    }
+
+    @Test
+    fun `Wi-Fi off on purpose does not hide the real reason`() {
+        assertEquals(LocalHotspotFailure.NO_CHANNEL, LocalHotspotFailure.fromReason(1, wifiOn = false, offOnPurpose = true))
+        assertEquals(LocalHotspotFailure.WIFI_OFF, LocalHotspotFailure.fromReason(1, wifiOn = false, offOnPurpose = false))
+        val after = LocalHotspotPolicy.afterStart(
+            LocalHotspotPolicy.HostEvent.Failed(3), started = false, wifiOn = false, offOnPurpose = true
+        )
+        assertEquals(LocalHotspotFailure.INCOMPATIBLE_MODE, after.failure)
     }
 }

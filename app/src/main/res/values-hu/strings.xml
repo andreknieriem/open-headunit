@@ -1400,6 +1400,16 @@
     <string name="connection_issue_banner_bssid">A telefon nem kapta meg, melyik hálózathoz csatlakozzon, mert az egység nem osztotta meg a Wi-Fi-címét. Kapcsolja be a Tartózkodási helyet, vagy érintse meg a cím kézi megadásához.</string>
     <string name="connection_issue_banner_hotspot_off">Az egység hotspotja ki van kapcsolva, ezért a telefonnak nem volt hálózata, amelyhez csatlakozhatott volna. Kapcsolja be, vagy érintse meg, hogy az alkalmazás bekapcsolja.</string>
     <string name="connection_issue_banner_local_hotspot">Az egység nem tudta elindítani a saját hotspotját, ezért a telefonnak nem volt hálózata, amelyhez csatlakozhatott volna. Érintse meg a „Rendszer-hotspot használata” bekapcsolásához.</string>
+    <string name="hotspot_wifi_off">Wi-Fi kikapcsolása bekapcsolt hotspot mellett</string>
+    <string name="hotspot_wifi_off_summary">Leállítja a Wi-Fi-kereséseket, amelyek akadoztathatják az Android Autót.</string>
+    <string name="hotspot_wifi_off_root">Az alkalmazás roottal kapcsolja ki és be a Wi-Fit.</string>
+    <string name="hotspot_wifi_off_adb">Az alkalmazás helyi ADB-vel kapcsolja ki és be a Wi-Fit.</string>
+    <string name="hotspot_wifi_off_manual">Ezen az egységen nincs root vagy helyi ADB. Kapcsolja ki kézzel a Wi-Fit, miután a hotspot bekapcsolt.</string>
+    <string name="hotspot_wifi_off_by_hand">A hotspot indulása előtt kapcsolja ki kézzel a Wi-Fit.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Ez az Android-verzió nem engedi, hogy az alkalmazás Ön helyett kapcsolja ki és be a Wi-Fit. A hotspot indulása előtt kapcsolja ki kézzel a Wi-Fit, és kapcsolja be újra, amikor szüksége van rá. A helybeállításokban a „Wi-Fi-keresés” funkciót is kapcsolja ki.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">A Wi-Fi kikapcsol, amíg a hotspot be van kapcsolva, és visszakapcsol, amikor kilép az alkalmazásból vagy megváltoztatja a kapcsolódás módját. A Wi-Fi Direct funkciói leállnak. Ezen az egységen a helybeállításokban be van kapcsolva a „Wi-Fi-keresés”, ezért továbbra is kereshet. Ezt is kapcsolja ki.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">A Wi-Fi kikapcsol, amíg a hotspot be van kapcsolva, és visszakapcsol, amikor kilép az alkalmazásból vagy megváltoztatja a kapcsolódás módját. A Wi-Fi Direct funkciói leállnak. A „Wi-Fi-keresés” ki van kapcsolva az egység helybeállításaiban, és ez így helyes.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">A Wi-Fi kikapcsol, amíg a hotspot be van kapcsolva, és visszakapcsol, amikor kilép az alkalmazásból vagy megváltoztatja a kapcsolódás módját. A Wi-Fi Direct funkciói leállnak. Ha az egység helybeállításaiban be van kapcsolva a „Wi-Fi-keresés”, továbbra is kereshet.</string>
     <string name="use_system_hotspot">Rendszer-hotspot használata</string>
     <string name="use_system_hotspot_summary">Ki: az alkalmazás saját hotspotot indít, és nem igényel beállítást.</string>
     <string name="use_system_hotspot_help">Ki: Android 8 és újabb rendszeren az alkalmazás saját helyi hotspotot indít, és semmit sem kell beállítani. A név, a jelszó, a felület és a csatorna sora ekkor hatástalan, ezért rejtett. Az értékei megmaradnak. Be: az alkalmazás az egység saját hotspotját használja, mint korábban, a nevet, a jelszót és a felületet pedig kézzel állíthatja be.</string>

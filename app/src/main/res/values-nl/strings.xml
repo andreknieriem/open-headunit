@@ -1404,6 +1404,16 @@
     <string name="connection_issue_banner_bssid">Je telefoon kreeg niet te horen met welk netwerk hij verbinding moest maken, omdat dit apparaat zijn wifi-adres niet deelde. Zet Locatie aan, of tik om het adres handmatig in te voeren.</string>
     <string name="connection_issue_banner_hotspot_off">De hotspot van dit apparaat staat uit, dus je telefoon had geen netwerk om mee te verbinden. Zet hem aan, of tik om de app hem aan te laten zetten.</string>
     <string name="connection_issue_banner_local_hotspot">Dit apparaat kon geen eigen hotspot starten, dus je telefoon had geen netwerk om mee te verbinden. Tik om \'Systeemhotspot gebruiken\' aan te zetten.</string>
+    <string name="hotspot_wifi_off">Wifi uitzetten als de hotspot aan staat</string>
+    <string name="hotspot_wifi_off_summary">Stopt de wifi-scans die Android Auto kunnen laten haperen.</string>
+    <string name="hotspot_wifi_off_root">De app zet wifi uit en aan met root.</string>
+    <string name="hotspot_wifi_off_adb">De app zet wifi uit en aan met lokale ADB.</string>
+    <string name="hotspot_wifi_off_manual">Geen root of lokale ADB op dit apparaat. Zet wifi zelf uit nadat de hotspot aan staat.</string>
+    <string name="hotspot_wifi_off_by_hand">Zet wifi zelf uit voordat de hotspot start.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Met deze Android-versie kan de app wifi niet voor je uit- en aanzetten. Zet wifi zelf uit voordat de hotspot start en weer aan als je het nodig hebt. Zet ook “Wifi-scannen” uit in de locatie-instellingen.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">Wifi staat uit zolang de hotspot aan staat en komt terug als je de app afsluit of de verbindingsmethode wijzigt. Wi-Fi Direct-functies stoppen. Op dit apparaat staat “Wifi-scannen” aan in de locatie-instellingen, dus het kan nog steeds scannen. Zet dat ook uit.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">Wifi staat uit zolang de hotspot aan staat en komt terug als je de app afsluit of de verbindingsmethode wijzigt. Wi-Fi Direct-functies stoppen. “Wifi-scannen” staat uit in de locatie-instellingen van dit apparaat, en dat is goed.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">Wifi staat uit zolang de hotspot aan staat en komt terug als je de app afsluit of de verbindingsmethode wijzigt. Wi-Fi Direct-functies stoppen. Als “Wifi-scannen” aan staat in de locatie-instellingen van dit apparaat, kan het nog steeds scannen.</string>
     <string name="use_system_hotspot">Systeemhotspot gebruiken</string>
     <string name="use_system_hotspot_summary">Uit: de app start een eigen hotspot en heeft geen instelling nodig.</string>
     <string name="use_system_hotspot_help">Uit: vanaf Android 8 start de app een eigen lokale hotspot en hoef je niets in te stellen. De rijen voor naam, wachtwoord, interface en kanaal doen dan niets en zijn verborgen. Je waarden blijven bewaard. Aan: de app gebruikt de hotspot van dit apparaat zoals voorheen, en je kunt naam, wachtwoord en interface handmatig instellen.</string>

@@ -1406,6 +1406,16 @@
     <string name="connection_issue_banner_bssid">Il telefono non ha saputo a quale rete connettersi, perché questa unità non ha condiviso il suo indirizzo WiFi. Attiva la posizione, o tocca per inserire l\'indirizzo a mano.</string>
     <string name="connection_issue_banner_hotspot_off">L\'hotspot di questa unità è spento, quindi il telefono non aveva rete a cui collegarsi. Attivalo, o tocca per lasciare che l\'app lo attivi.</string>
     <string name="connection_issue_banner_local_hotspot">Questa unità non è riuscita ad avviare un hotspot proprio, quindi il telefono non aveva rete a cui collegarsi. Tocca per attivare «Usa l’hotspot di sistema».</string>
+    <string name="hotspot_wifi_off">Spegni il Wi-Fi quando l\'hotspot è attivo</string>
+    <string name="hotspot_wifi_off_summary">Ferma le ricerche Wi-Fi che possono far scattare Android Auto.</string>
+    <string name="hotspot_wifi_off_root">L\'app spegne e riaccende il Wi-Fi con root.</string>
+    <string name="hotspot_wifi_off_adb">L\'app spegne e riaccende il Wi-Fi con ADB locale.</string>
+    <string name="hotspot_wifi_off_manual">Su questa unità non ci sono root o ADB locale. Spegni il Wi-Fi a mano dopo l\'attivazione dell\'hotspot.</string>
+    <string name="hotspot_wifi_off_by_hand">Spegni il Wi-Fi a mano prima che l\'hotspot si avvii.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Questa versione di Android non permette all\'app di spegnere e riaccendere il Wi-Fi al posto tuo. Spegni il Wi-Fi a mano prima che l\'hotspot si avvii e riaccendilo quando ti serve. Disattiva anche «Ricerca di reti Wi-Fi» nelle impostazioni di localizzazione.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">Il Wi-Fi si spegne mentre l\'hotspot è attivo e si riaccende quando esci dall\'app o cambi tipo di collegamento. Le funzioni WiFi Direct si interrompono. In questa unità «Ricerca di reti Wi-Fi» è attiva nelle impostazioni di localizzazione, quindi le ricerche possono continuare. Disattiva anche quella.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">Il Wi-Fi si spegne mentre l\'hotspot è attivo e si riaccende quando esci dall\'app o cambi tipo di collegamento. Le funzioni WiFi Direct si interrompono. «Ricerca di reti Wi-Fi» è disattivata nelle impostazioni di localizzazione di questa unità, ed è corretto così.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">Il Wi-Fi si spegne mentre l\'hotspot è attivo e si riaccende quando esci dall\'app o cambi tipo di collegamento. Le funzioni WiFi Direct si interrompono. Se «Ricerca di reti Wi-Fi» è attiva nelle impostazioni di localizzazione di questa unità, le ricerche possono continuare.</string>
     <string name="use_system_hotspot">Usa l’hotspot di sistema</string>
     <string name="use_system_hotspot_summary">Off: l’app avvia un hotspot proprio e non richiede alcuna configurazione.</string>
     <string name="use_system_hotspot_help">Off: da Android 8 in poi l’app avvia un proprio hotspot locale e non c’è nulla da configurare. Le righe di nome, password, interfaccia e canale allora non hanno effetto, quindi sono nascoste. I tuoi valori restano salvati. On: l’app usa l’hotspot di questa unità come prima, e puoi impostare a mano nome, password e interfaccia.</string>

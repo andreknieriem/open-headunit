@@ -11,6 +11,7 @@ import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.StartTrigger
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
 import com.andrerinas.openheadunit.connection.wifi.WirelessRearmPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOff
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelaySession
 
 /** Applies restored preferences independently of the screen that imported them. */
@@ -56,6 +57,10 @@ object SettingsRestoreHandler {
         if (WirelessRearmPolicy.requiresRearm(before.wireless, after)) {
             AapService.applyWirelessSettings(context,
                 startWireless = settings.wifiConnectionMode != WifiLauncherMode.MANUAL && settings.showsWifi())
+        }
+        // With a session up nothing re-arms, so a restored row takes effect here.
+        if ("hotspot-wifi-off" in changedKeys) {
+            HotspotWifiOff.settle(context, "settings restore", turnOffNow = settings.hotspotWifiOff)
         }
         context.sendBroadcast(Intent(AapService.ACTION_REQUEST_NIGHT_MODE_UPDATE).setPackage(context.packageName))
         if (SettingsBackupManager.requiresProjectionRestart(changedKeys) && App.provide(context).commManager.isConnected) {

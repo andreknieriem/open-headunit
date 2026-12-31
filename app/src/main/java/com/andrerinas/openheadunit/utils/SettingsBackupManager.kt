@@ -308,6 +308,7 @@ object SettingsBackupManager {
         "relock-idle-seconds" to ValueType.INT,
         "auto-enable-hotspot" to ValueType.BOOLEAN,
         "use-system-hotspot" to ValueType.BOOLEAN,
+        "hotspot-wifi-off" to ValueType.BOOLEAN,
         "headunit-server-network" to ValueType.INT,
         "headunit-server-auto-wifi-scan" to ValueType.BOOLEAN,
         "wait-for-wifi-before-wifi-direct" to ValueType.BOOLEAN,

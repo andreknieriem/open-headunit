@@ -66,4 +66,18 @@ class SettingsScreenPausePolicyTest {
             SettingsScreenPausePolicy.rearmsOnRelease(qrHold = true, wirelessRequestHeld = false)
         )
     }
+
+    /** Hotspot Wi-Fi off, round 3: the ADB prompt over the screen used up the Save's re-arm. */
+    @Test
+    fun `a prompt over the screen leaves the re-arm owed to its close`() {
+        assertTrue(SettingsScreenPausePolicy.keepsRequest(qrHold = false, settingsVisible = true, sessionLive = false))
+        assertFalse(SettingsScreenPausePolicy.keepsRequest(qrHold = false, settingsVisible = false, sessionLive = false))
+    }
+
+    /** A live session is never paused, so a later visit that changed nothing must find nothing held. */
+    @Test
+    fun `a request during a session is not held`() {
+        assertFalse(SettingsScreenPausePolicy.keepsRequest(qrHold = false, settingsVisible = true, sessionLive = true))
+        assertTrue(SettingsScreenPausePolicy.keepsRequest(qrHold = true, settingsVisible = true, sessionLive = true))
+    }
 }

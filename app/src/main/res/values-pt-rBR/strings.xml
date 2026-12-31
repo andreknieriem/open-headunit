@@ -1439,6 +1439,16 @@
     <string name="connection_issue_banner_bssid">O celular não recebeu a informação de qual rede usar, porque esta unidade não compartilhou seu endereço Wi-Fi. Ative a localização ou toque para digitar o endereço manualmente.</string>
     <string name="connection_issue_banner_hotspot_off">O ponto de acesso desta unidade está desligado, então seu celular não tinha rede para se conectar. Ative-o, ou toque para deixar o app ativá-lo.</string>
     <string name="connection_issue_banner_local_hotspot">Esta unidade não conseguiu iniciar o próprio ponto de acesso, então seu celular não tinha rede para se conectar. Toque para ativar “Usar o ponto de acesso do sistema”.</string>
+    <string name="hotspot_wifi_off">Desligar o Wi-Fi com o ponto de acesso ligado</string>
+    <string name="hotspot_wifi_off_summary">Impede as buscas por Wi-Fi que podem travar o Android Auto.</string>
+    <string name="hotspot_wifi_off_root">O app desliga e liga o Wi-Fi com root.</string>
+    <string name="hotspot_wifi_off_adb">O app desliga e liga o Wi-Fi com ADB local.</string>
+    <string name="hotspot_wifi_off_manual">Esta unidade não tem root nem ADB local. Desligue o Wi-Fi manualmente depois que o ponto de acesso estiver ligado.</string>
+    <string name="hotspot_wifi_off_by_hand">Desligue o Wi-Fi manualmente antes de o ponto de acesso iniciar.</string>
+    <string name="hotspot_wifi_off_help_by_hand">Esta versão do Android não deixa o app desligar e ligar o Wi-Fi para você. Desligue o Wi-Fi manualmente antes de o ponto de acesso iniciar e ligue-o de novo quando precisar. Desative também “Busca por Wi-Fi” nas configurações de localização.</string>
+    <string name="hotspot_wifi_off_help_scanning_on">O Wi-Fi fica desligado enquanto o ponto de acesso está ligado e volta quando você sai do app ou muda a forma de conexão. Os recursos do WiFi Direct deixam de funcionar. Nesta unidade, “Busca por Wi-Fi” está ativada nas configurações de localização, então ela ainda pode fazer buscas. Desative essa opção também.</string>
+    <string name="hotspot_wifi_off_help_scanning_off">O Wi-Fi fica desligado enquanto o ponto de acesso está ligado e volta quando você sai do app ou muda a forma de conexão. Os recursos do WiFi Direct deixam de funcionar. “Busca por Wi-Fi” está desativada nas configurações de localização desta unidade, e é assim que deve ser.</string>
+    <string name="hotspot_wifi_off_help_scanning_unknown">O Wi-Fi fica desligado enquanto o ponto de acesso está ligado e volta quando você sai do app ou muda a forma de conexão. Os recursos do WiFi Direct deixam de funcionar. Se “Busca por Wi-Fi” estiver ativada nas configurações de localização desta unidade, ela ainda pode fazer buscas.</string>
     <string name="use_system_hotspot">Usar o ponto de acesso do sistema</string>
     <string name="use_system_hotspot_summary">Desativado: o app inicia o próprio ponto de acesso e não precisa de configuração.</string>
     <string name="use_system_hotspot_help">Desativado: no Android 8 e versões mais recentes, o app inicia o próprio ponto de acesso local e não é preciso configurar nada. As linhas de nome, senha, interface e canal não têm efeito nesse caso, por isso ficam ocultas. Seus valores continuam salvos. Ativado: o app usa o ponto de acesso desta unidade, como antes, e você pode definir nome, senha e interface manualmente.</string>

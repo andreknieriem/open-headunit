@@ -78,7 +78,7 @@ object SessionEndGroupPolicy {
 enum class WifiLauncherMode { NATIVE, AUTO }
 enum class WifiLauncherStopSequence { LAST, BEFORE_HOTSPOT_DISABLE }
 enum class HotspotExitAction { NONE, DISABLE, WARN_LEFT_UP, RELEASE_LOCAL }
-object UserExitHotspotPolicy { fun onUserExit(a: Any,b: Any,c: Any,d: Any,e: Any,f: Boolean) = HotspotExitAction.NONE }
+object UserExitHotspotPolicy { fun onUserExit(a: Any,b: Any,c: Any,d: Any,e: Any,f: Boolean) = HotspotExitAction.NONE; fun restartFailureProvesUnsafe(a: Boolean,b: Boolean) = !a && !b }
 object LocalHotspotPolicy { enum class Source { LOCAL_ONLY, SYSTEM }; fun source(sdkInt: Int, useSystemHotspot: Boolean) = Source.SYSTEM }
 object Build { object VERSION { const val SDK_INT = 0 } }
 enum class WiredRearm { NOW, ON_POWER_BACK, DROP }
@@ -88,6 +88,11 @@ object ExternalPowerDisconnectPolicy {
 }
 object ScreenPower { fun turnOff(s: Service) = true }
 object HotspotManager { fun restart(s: Service) = true }
+object HotspotWifiOff {
+    var userExits = 0
+    fun isMarked(s: Service) = false
+    fun settle(s: Service, point: String, userExit: Boolean = false) { if (userExit) userExits++ }
+}
 object Esp32RelaySession { fun hasSavedEsp32Relay(context: Any) = false; fun notifyProjection(up: Boolean) {} }
 class Settings {
     val wifiConnectionMode=WifiLauncherMode.NATIVE; val helperConnectionStrategy=0; val nativeApStrategy=0
@@ -231,11 +236,13 @@ fun main() {
         val ended=CommManager.ConnectionState.Disconnected()
         commManager.connectionState.value=ended
         exitTeardownState=ended; exitTeardownDone=CompletableDeferred()
+        HotspotWifiOff.userExits=0
         notifyEnd(ended); main.drain()
         check(owedAsks.isEmpty()) { "wireless CarPlay asked before the teardown" }
         commManager.gate.complete(Unit); main.drain()
         check(owedAsks==listOf(1)) { "wireless CarPlay must be asked once, after the launcher stop: $owedAsks" }
         check(wifiLauncherManager.stops==1 && gpsStops==1 && userExitedAA && hctParks==1)
+        check(HotspotWifiOff.userExits==1)
         check(exitTeardownDone!!.isCompleted)
         serviceScope.cancel()
     }

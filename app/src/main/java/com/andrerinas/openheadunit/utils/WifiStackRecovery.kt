@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.connection.wifi.direct.P2pStackWedgePolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOff
 import com.andrerinas.openheadunit.utils.adb.AdbManager
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.CoroutineDispatcher
@@ -188,6 +189,7 @@ object WifiStackRecovery {
             probe.backend() == OemAppManager.ExecutionBackend.ADB &&
             verifyAdb(context)
         settings.wifiRestartAdbVerified = adbVerified
+        if (rootGranted || adbVerified) HotspotWifiOff.onRouteProven(context)
         return when {
             rootGranted -> OemAppManager.ExecutionBackend.ROOT
             adbVerified -> OemAppManager.ExecutionBackend.ADB

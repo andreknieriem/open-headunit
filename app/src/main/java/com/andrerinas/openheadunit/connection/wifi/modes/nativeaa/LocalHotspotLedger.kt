@@ -79,6 +79,9 @@ class LocalHotspotLedger<T : Any> {
         }
     }
 
+    /** The platform answered the live host's request, so its hotspot runs. */
+    fun isUp(): Boolean = synchronized(lock) { live != null && live !== unanswered }
+
     fun hasUnansweredStart(): Boolean = synchronized(lock) { unanswered != null }
 
     fun recentStarts(nowMs: Long): List<Long> = synchronized(lock) { LocalHotspotPolicy.prune(stamps.toList(), nowMs) }

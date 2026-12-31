@@ -1492,10 +1492,9 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                 // Normalised once, here, so every consumer and the cache see the same upper-case
                 // colon form the hotspot route already hands over.
                 bssid = SoftApBssidPolicy.choose(null, bssid, null)
-                // Only an address that could be this group's is cached: a stand-in kept here comes
-                // back on the next callback as a reading, which is how a typed value outranks the
-                // detection it is meant to sit below.
-                if (bssidAnswersIdentity) {
+                // Only a read address is cached: a typed one kept here comes back on the next
+                // callback as a reading, and outranks the detection it is meant to sit below.
+                if (choice.source == P2pBssidSourcePolicy.Source.DETECTED) {
                     lastKnownBssid = bssid
                     lastKnownBssidIface = iface
                 }
@@ -1678,8 +1677,8 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                     else GroupIdentityStability.NOT_MEASURED
                 val deliveryOrigin = SoftApEndpointStabilityPolicy.groupOrigin(
                     nativeGroupWasRead, nativeAdoptDecisionPending)
-                // A stand-in from another interface says nothing about whether the group's repeats.
-                val deliveryBssid = bssid.takeIf { bssidAnswersIdentity && SoftApBssidPolicy.isUsable(it) }
+                // A typed value or a stand-in says nothing about whether the group's address repeats.
+                val deliveryBssid = P2pBssidSourcePolicy.detectedBssid(choice)
                 val ipRetries = GroupIpResolutionPolicy.retriesAfterFirstRead(isOwner)
                 Thread {
                     try {

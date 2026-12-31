@@ -210,27 +210,27 @@ class SoftApEndpointStabilityPolicyTest {
     fun `an endpoint advertised at one group IP and a create at another names the move`() {
         assertEquals(
             "address 192.168.85.190 -> 192.168.52.47",
-            SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-ab-car", psk, "192.168.52.47"),
+            SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-ab-car", psk, "0a:11:22:33:44:55", "192.168.52.47"),
         )
     }
 
     @Test
     fun `the same group IP owes nothing`() {
-        assertNull(SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-ab-car", psk, "192.168.85.190"))
+        assertNull(SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-ab-car", psk, "0a:11:22:33:44:55", "192.168.85.190"))
         assertTrue(SoftApEndpointStabilityPolicy.sameNetwork(groupAd, "DIRECT-ab-car", psk))
     }
 
     @Test
     fun `a rotated name or passphrase is not a move`() {
-        assertNull(SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-cd-car", psk, "192.168.52.47"))
-        assertNull(SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-ab-car", "other-pass-9", "192.168.52.47"))
+        assertNull(SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-cd-car", psk, "0a:11:22:33:44:55", "192.168.52.47"))
+        assertNull(SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-ab-car", "other-pass-9", "0a:11:22:33:44:55", "192.168.52.47"))
         assertFalse(SoftApEndpointStabilityPolicy.sameNetwork(groupAd, "DIRECT-cd-car", psk))
         assertFalse(SoftApEndpointStabilityPolicy.sameNetwork(groupAd, "DIRECT-ab-car", "other-pass-9"))
     }
 
     @Test
     fun `nothing advertised on a group owes nothing`() {
-        assertNull(SoftApEndpointStabilityPolicy.groupAddressMoved(null, "DIRECT-ab-car", psk, "192.168.52.47"))
+        assertNull(SoftApEndpointStabilityPolicy.groupAddressMoved(null, "DIRECT-ab-car", psk, "0a:11:22:33:44:55", "192.168.52.47"))
         assertFalse(SoftApEndpointStabilityPolicy.sameNetwork(null, "DIRECT-ab-car", psk))
     }
 
@@ -289,5 +289,43 @@ class SoftApEndpointStabilityPolicyTest {
             STABLE, "192.168.49.1", psk, 5, adopted.remember, network = groupNet, bssid = "0a:11:22:33:44:55",
         )
         assertEquals(UNPROVEN, again.stability)
+    }
+
+    @Test
+    fun `a group BSSID that moved under the same IP names the move`() {
+        assertEquals(
+            "BSSID 0a:11:22:33:44:55 -> 0e:66:77:88:99:aa",
+            SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-ab-car", psk, "0e:66:77:88:99:aa", "192.168.85.190"),
+        )
+    }
+
+    @Test
+    fun `a group BSSID and IP that both moved are both named`() {
+        assertEquals(
+            "BSSID 0a:11:22:33:44:55 -> 0e:66:77:88:99:aa, address 192.168.85.190 -> 192.168.52.47",
+            SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-ab-car", psk, "0e:66:77:88:99:aa", "192.168.52.47"),
+        )
+    }
+
+    @Test
+    fun `a BSSID in another case or one that cannot be read is not a move`() {
+        listOf("0A:11:22:33:44:55", "02:00:00:00:00:00", "00:00:00:00:00:00", "").forEach {
+            assertNull(it, SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-ab-car", psk, it, "192.168.85.190"))
+        }
+    }
+
+    @Test
+    fun `an advertised BSSID that was forgotten is not a move`() {
+        assertNull(SoftApEndpointStabilityPolicy.groupAddressMoved(
+            groupAd!!.copy(bssid = ""), "DIRECT-ab-car", psk, "0e:66:77:88:99:aa", "192.168.85.190"))
+    }
+
+    @Test
+    fun `a group whose own BSSID was not read is judged on the address alone`() {
+        assertNull(SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-ab-car", psk, null, "192.168.85.190"))
+        assertEquals(
+            "address 192.168.85.190 -> 192.168.52.47",
+            SoftApEndpointStabilityPolicy.groupAddressMoved(groupAd, "DIRECT-ab-car", psk, null, "192.168.52.47"),
+        )
     }
 }

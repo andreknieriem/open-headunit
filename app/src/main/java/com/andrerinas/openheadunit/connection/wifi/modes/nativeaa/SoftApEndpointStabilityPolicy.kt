@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
 
+import com.andrerinas.openheadunit.connection.wifi.MacAddressPolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.GroupIdentityStability
 import java.security.MessageDigest
 
@@ -156,10 +157,20 @@ object SoftApEndpointStabilityPolicy {
         return moved.takeIf { it.isNotEmpty() }?.joinToString(", ")
     }
 
-    /** The move of a group's IP under the network an endpoint went out on, or null if it did not move. */
-    fun groupAddressMoved(advertised: SoftApAdvertisedEndpoint?, ssid: String, passphrase: String, ip: String): String? {
-        if (advertised == null || !sameNetwork(advertised, ssid, passphrase) || advertised.ip == ip) return null
-        return "address ${advertised.ip} -> $ip"
+    /** What moved under the group an endpoint went out on, or null. A masked BSSID is not a move. */
+    fun groupAddressMoved(
+        advertised: SoftApAdvertisedEndpoint?, ssid: String, passphrase: String, bssid: String?, ip: String,
+    ): String? {
+        if (advertised == null || !sameNetwork(advertised, ssid, passphrase)) return null
+        val moved = buildList {
+            if (bssid != null && MacAddressPolicy.isUsable(bssid) && MacAddressPolicy.isUsable(advertised.bssid) &&
+                !advertised.bssid.equals(bssid, ignoreCase = true)
+            ) {
+                add("BSSID ${advertised.bssid} -> $bssid")
+            }
+            if (advertised.ip != ip) add("address ${advertised.ip} -> $ip")
+        }
+        return moved.takeIf { it.isNotEmpty() }?.joinToString(", ")
     }
 
     /** Whether [ssid] and [passphrase] are the network the endpoint went out on; a rotation is not. */

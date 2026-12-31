@@ -12,6 +12,11 @@ import android.net.wifi.p2p.WifiP2pManager
 import android.os.Looper
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.AppComponent
+import com.andrerinas.openheadunit.aap.AapService
+import com.andrerinas.openheadunit.connection.CommManager
+import com.andrerinas.openheadunit.connection.wifi.WifiLauncherManager
+import com.andrerinas.openheadunit.connection.wifi.modes.WifiLauncherNative
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAddressRecord
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApEndpointStabilityPolicy
@@ -264,6 +269,87 @@ class WifiDirectManagerColdStartTest {
         f.owner.stop()
     }
 
+    @Test
+    fun `an access point stand-in is not reported as a moved group`() {
+        val f = GradedGroup()
+        f.wireLauncher()
+        f.settings.staticBSSID = BSSID_B
+        f.advertise(BSSID_A)
+        f.deliver(MASKED)
+        assertEquals(BSSID_A, f.settings.wifiDirectAdvertisedEndpoint?.bssid)
+        f.owner.stop()
+    }
+
+    @Test
+    fun `a moved group is reported through the launcher`() {
+        val f = GradedGroup()
+        f.wireLauncher()
+        f.advertise(BSSID_A)
+        f.deliver(BSSID_B)
+        assertEquals(null, f.settings.wifiDirectAdvertisedEndpoint)
+        f.owner.stop()
+    }
+
+    @Test
+    fun `a typed address that is announced is not compared with a detected one`() {
+        val f = GradedGroup()
+        f.wireLauncher()
+        f.settings.staticP2pBSSID = BSSID_B
+        f.advertise(BSSID_A)
+        f.deliver(MASKED)
+        assertEquals(BSSID_A, f.settings.wifiDirectAdvertisedEndpoint?.bssid)
+        f.owner.stop()
+    }
+
+    @Test
+    fun `a typed advertised address is not compared with a detected one while it is set`() {
+        val f = GradedGroup()
+        f.wireLauncher()
+        f.settings.staticP2pBSSID = BSSID_B
+        f.advertise(BSSID_B)
+        f.deliver(BSSID_A)
+        assertEquals(BSSID_B, f.settings.wifiDirectAdvertisedEndpoint?.bssid)
+        f.owner.stop()
+    }
+
+    @Test
+    fun `a typed advertised address is not compared with a detected one after it is cleared`() {
+        listOf<(Settings, String) -> Unit>({ s, v -> s.staticP2pBSSID = v }, { s, v -> s.staticBSSID = v }).forEach { type ->
+            val f = GradedGroup()
+            f.wireLauncher()
+            type(f.settings, BSSID_B)
+            f.advertise(BSSID_B)
+            type(f.settings, "0")
+            f.deliver(BSSID_A)
+            assertEquals("192.168.49.1", f.settings.wifiDirectAdvertisedEndpoint?.ip)
+            f.owner.stop()
+        }
+    }
+
+    @Test
+    fun `a moved group address is still reported while an address is typed`() {
+        val f = GradedGroup()
+        f.wireLauncher()
+        f.settings.staticP2pBSSID = BSSID_B
+        f.advertise(BSSID_B, ip = "192.168.85.190")
+        f.deliver(MASKED)
+        assertEquals(null, f.settings.wifiDirectAdvertisedEndpoint)
+        f.owner.stop()
+    }
+
+    @Test
+    fun `a typed address does not start the address proof again`() {
+        val f = GradedGroup()
+        f.storeRecord(BSSID_A)
+        f.boot(6)
+        f.settings.staticP2pBSSID = BSSID_B
+        // Twice: the second delivery reads whatever the first one cached.
+        repeat(2) { f.deliver(MASKED) }
+        assertEquals(BSSID_A, f.settings.wifiDirectAddressRecord?.bssid)
+        assertEquals(true, f.settings.wifiDirectAddressRecord?.spannedBoot)
+        f.owner.stop()
+    }
+
     /** A Native owner group delivered through the real callback, on real stored settings. */
     private class GradedGroup {
         private val app: Application = RuntimeEnvironment.getApplication()
@@ -276,13 +362,46 @@ class WifiDirectManagerColdStartTest {
         val owner: WifiDirectManager = fixture.owner
         var invalidations = 0
             private set
-
         init {
             boot(5)
             owner.readGroupIp = { "192.168.49.1" }
             owner.setNativeGroupInvalidatedListener { invalidations++ }
             owner.setCredentialsListener { _, _, _, _, identity -> delivered.add(identity) }
             field("nativeAdoptDecisionPending").set(owner, false)
+        }
+
+        /** Puts the real Native launcher behind the listener, on a session that stops it before any poke. */
+        @Suppress("UNCHECKED_CAST")
+        fun wireLauncher() {
+            val context = fixture.context
+            val application = context.applicationContext
+            val component = App.provide(context)
+            val service = mock(AapService::class.java)
+            `when`(service.applicationContext).thenReturn(application)
+            val commManager = mock(CommManager::class.java)
+            `when`(commManager.isConnected).thenReturn(true)
+            `when`(component.commManager).thenReturn(commManager)
+            val manager = mock(WifiLauncherManager::class.java)
+            `when`(manager.service).thenReturn(service)
+            val launcher = WifiLauncherNative(manager, NativeStrategy.DEFAULT)
+            WifiLauncherNative::class.java.getDeclaredMethod("setupWifiDirect", WifiDirectManager::class.java)
+                .apply { isAccessible = true }.invoke(launcher, owner)
+            val real = field("onCredentialsReady").get(owner)
+                as (String, String, String, String, GroupIdentityStability) -> Unit
+            owner.setCredentialsListener { ssid, psk, ip, bssid, identity ->
+                real(ssid, psk, ip, bssid, identity)
+                delivered.add(identity)
+            }
+        }
+
+        fun advertise(bssid: String, ip: String = "192.168.49.1") {
+            settings.wifiDirectAdvertisedEndpoint =
+                SoftApEndpointStabilityPolicy.advertisement("DIRECT-AB-Car", "abcdefgh1234", bssid, ip)
+        }
+
+        fun storeRecord(bssid: String) {
+            settings.wifiDirectAddressRecord = SoftApAddressRecord(
+                "192.168.49.1", SoftApEndpointStabilityPolicy.passphraseDigest("abcdefgh1234"), 5, true, bssid)
         }
 
         fun boot(count: Int) {

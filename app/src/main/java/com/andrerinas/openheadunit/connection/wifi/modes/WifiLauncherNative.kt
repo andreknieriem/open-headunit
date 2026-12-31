@@ -321,15 +321,15 @@ class WifiLauncherNative : WifiLauncher {
         ConnectionIssues.raiseOnce(service, ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT)
     }
 
-    /** A phone given an endpoint at a group IP that has since moved dials the old one forever. */
+    /** A phone given an endpoint at a group IP or BSSID that has since moved dials the old one forever. */
     @Synchronized
-    private fun noteAdvertisedGroupAddressMoved(ssid: String, psk: String, ip: String) {
+    private fun noteAdvertisedGroupAddressMoved(ssid: String, psk: String, bssid: String?, ip: String) {
         val advertised = settings.wifiDirectAdvertisedEndpoint ?: return
         if (!SoftApEndpointStabilityPolicy.sameNetwork(advertised, ssid, psk)) {
             settings.wifiDirectAdvertisedEndpoint = null
             return
         }
-        val moved = SoftApEndpointStabilityPolicy.groupAddressMoved(advertised, ssid, psk, ip) ?: return
+        val moved = SoftApEndpointStabilityPolicy.groupAddressMoved(advertised, ssid, psk, bssid, ip) ?: return
         settings.wifiDirectAdvertisedEndpoint = null
         AppLog.w(
             "NativeAA: the WPP endpoint advertised on the WiFi Direct group at ${advertised.ip} no longer " +
@@ -356,7 +356,9 @@ class WifiLauncherNative : WifiLauncher {
         val commManager = App.provide(service).commManager
 
         wifiDirectManager.setCredentialsListener { ssid, psk, ip, bssid, identity ->
-            noteAdvertisedGroupAddressMoved(ssid, psk, ip)
+            // A typed address may be announced or already recorded, and it is never evidence of a move.
+            val typed = listOf(settings.staticP2pBSSID, settings.staticBSSID).any { MacAddressPolicy.parse(it) != null }
+            noteAdvertisedGroupAddressMoved(ssid, psk, bssid.takeUnless { typed }, ip)
             onNativeCredentials(ssid, psk, ip, bssid, identity)
         }
 

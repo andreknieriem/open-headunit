@@ -671,8 +671,14 @@ class Settings(private val context: Context) {
     var staticBSSID: String?
         get() = try { prefs.getString("static-bssid", "0") } catch (e: Exception) { "0" } // Default 0 for Auto
         set(value) {
+            if (value != staticBSSID) forgetAdvertisedGroupBssid()
             prefs.edit().putString("static-bssid", value).apply()
         }
+
+    /** The recorded group address may be the typed one, so a change to that must not read as a move. */
+    private fun forgetAdvertisedGroupBssid() {
+        wifiDirectAdvertisedEndpoint?.let { wifiDirectAdvertisedEndpoint = it.copy(bssid = "") }
+    }
 
     /**
      * The WiFi Direct group's address, typed by hand, and deliberately not [staticBSSID].
@@ -683,6 +689,7 @@ class Settings(private val context: Context) {
     var staticP2pBSSID: String?
         get() = try { prefs.getString("static-p2p-bssid", "0") } catch (e: Exception) { "0" } // Default 0 for Auto
         set(value) {
+            if (value != staticP2pBSSID) forgetAdvertisedGroupBssid()
             prefs.edit().putString("static-p2p-bssid", value).apply()
         }
 

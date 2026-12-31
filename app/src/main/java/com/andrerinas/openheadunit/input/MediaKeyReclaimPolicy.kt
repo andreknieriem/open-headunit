@@ -14,8 +14,10 @@ object MediaKeyReclaimPolicy {
     fun remainingMs(sinceMs: Long, nowMs: Long, waitMs: Long): Long =
         (waitMs - (nowMs - sinceMs)).coerceIn(0L, waitMs)
 
-    fun shouldReclaim(sdk: Int, sinkEnabled: Boolean, outputCount: Int, selfMode: Boolean): Boolean =
-        sdk >= 26 && sinkEnabled && outputCount > 0 && !selfMode
+    /** [keepAlive]: HCN firmware closes the other player when we restart an output. */
+    fun shouldReclaim(sdk: Int, sinkEnabled: Boolean, outputCount: Int, selfMode: Boolean,
+                      keepAlive: Boolean): Boolean =
+        sdk >= 26 && sinkEnabled && outputCount > 0 && !selfMode && !keepAlive
 
     /** The platform returns "" for an absent or denied property. */
     fun appIdLabel(raw: String?): String = if (raw.isNullOrEmpty()) UNREADABLE else raw

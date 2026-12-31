@@ -382,10 +382,15 @@ internal class AapAudio(
     }
 
     /** Returns how many outputs were asked to reclaim the media keys. */
-    fun requestMediaKeyReclaim(): Int =
-        if (MediaKeyReclaimPolicy.shouldReclaim(Build.VERSION.SDK_INT, sessionConfig.enabled,
-                audioDecoder.liveOutputCount(decoderSession), isLoopbackSession()))
-            audioDecoder.requestMediaKeyReclaim(decoderSession) else 0
+    fun requestMediaKeyReclaim(): Int {
+        if (!MediaKeyReclaimPolicy.shouldReclaim(Build.VERSION.SDK_INT, sessionConfig.enabled,
+                audioDecoder.liveOutputCount(decoderSession), isLoopbackSession(), keepAlive)) {
+            if (keepAlive) AppLog.i("AapAudio: media key reclaim skipped: on this firmware " +
+                    "restarting an output closes the other player")
+            return 0
+        }
+        return audioDecoder.requestMediaKeyReclaim(decoderSession)
+    }
 
     /** AapControl replies synchronously; system focus, including static startup, runs on main. */
     fun postProtocolFocusChange(stream: Int, focusRequest: Int, callback: AudioManager.OnAudioFocusChangeListener) {

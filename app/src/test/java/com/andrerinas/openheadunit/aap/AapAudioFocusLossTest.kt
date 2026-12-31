@@ -264,6 +264,17 @@ class AapAudioFocusLossTest {
     }
 
     @Test
+    fun `media key reclaim reaches the decoder without keep-alive only`() {
+        for (keepAlive in listOf(false, true)) {
+            val f = Fixture(keepAlive = keepAlive)
+            whenever(f.decoder.liveOutputCount(f.session)).thenReturn(1)
+            whenever(f.decoder.requestMediaKeyReclaim(f.session)).thenReturn(1)
+            assertEquals("keepAlive=$keepAlive", if (keepAlive) 0 else 1, f.audio.requestMediaKeyReclaim())
+            verify(f.decoder, times(if (keepAlive) 0 else 1)).requestMediaKeyReclaim(f.session)
+        }
+    }
+
+    @Test
     fun `the transport hands AapAudio the keep-alive state`() {
         // Defaulted for the many test callers, so a dropped argument would compile.
         val source = java.io.File("src/main/java/com/andrerinas/openheadunit/aap/AapTransport.kt").readText()

@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">应用将不再是设备所有者。固件可以再次关闭它。关闭屏幕的权限也会一并移除。</string>
     <string name="device_specific_hcn_keep_alive_release_failed">系统拒绝移除设备所有者。</string>
     <string name="external_power_grant_is_device_owner">本应用是设备所有者，因此系统会保留此授权。请先在“设备专用设置”中关闭“阻止固件关闭应用”。</string>
+    <string name="duck_for_prompts">播报时降低其他应用音量</string>
+    <string name="duck_for_prompts_summary">导航播报时，其他应用会降低音量播放，而不是停止。</string>
+    <string name="duck_for_prompts_help">仅在只有导航播报时适用。手机上的音乐仍会停止其他应用。部分车机会忽略降低音量的请求，导致播报期间收音机仍保持原音量。出现这种情况时，请关闭此选项。</string>
 </resources>

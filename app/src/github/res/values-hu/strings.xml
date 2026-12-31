@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">Az alkalmazás megszűnik eszköztulajdonos lenni. A firmware újra bezárhatja. A képernyő kikapcsolásának engedélye is megszűnik.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">A rendszer elutasította az eszköztulajdonos eltávolítását.</string>
     <string name="external_power_grant_is_device_owner">Az alkalmazás az eszköztulajdonos, ezért a rendszer megtartja ezt az engedélyt. Előbb kapcsold ki a(z) „A firmware ne zárja be az alkalmazást” beállítást itt: Eszközspecifikus beállítások.</string>
+    <string name="duck_for_prompts">Más alkalmazások halkítása utasításoknál</string>
+    <string name="duck_for_prompts_summary">Navigációs utasítás alatt a többi alkalmazás halkabban szól, nem áll le.</string>
+    <string name="duck_for_prompts_help">Akkor érvényes, ha csak navigációs utasítás szól. A telefon zenéje továbbra is leállítja a többi alkalmazást. Egyes fejegységek figyelmen kívül hagyják a halkítási kérést, így a rádió teljes hangerőn szól az utasítás alatt. Ha ez történik, kapcsolja ki.</string>
 </resources>

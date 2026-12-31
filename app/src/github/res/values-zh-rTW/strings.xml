@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">應用程式將不再是裝置擁有者。韌體可以再次關閉它。關閉螢幕的權限也會一併移除。</string>
     <string name="device_specific_hcn_keep_alive_release_failed">系統拒絕移除裝置擁有者。</string>
     <string name="external_power_grant_is_device_owner">本應用程式是裝置擁有者，因此系統會保留這項授權。請先在「裝置專用設定」中關閉「防止韌體關閉應用程式」。</string>
+    <string name="duck_for_prompts">語音提示時降低其他應用程式音量</string>
+    <string name="duck_for_prompts_summary">導航語音提示時，其他應用程式會降低音量播放，不會停止。</string>
+    <string name="duck_for_prompts_help">僅在只有導航語音提示播放時適用。手機的音樂仍會停止其他應用程式。部分車機會忽略降低音量的要求，導致提示期間收音機仍維持原音量。發生這種情況時，請關閉此選項。</string>
 </resources>

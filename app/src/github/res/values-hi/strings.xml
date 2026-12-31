@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">ऐप अब डिवाइस ओनर नहीं रहता। फ़र्मवेयर इसे फिर बंद कर सकता है। स्क्रीन बंद करने की अनुमति भी हट जाती है।</string>
     <string name="device_specific_hcn_keep_alive_release_failed">सिस्टम ने डिवाइस ओनर हटाने से मना कर दिया।</string>
     <string name="external_power_grant_is_device_owner">यह ऐप डिवाइस ओनर है, इसलिए सिस्टम यह अनुमति बनाए रखता है। पहले \"डिवाइस-विशिष्ट सेटिंग्स\" में \"फ़र्मवेयर को ऐप बंद करने से रोकें\" बंद करें।</string>
+    <string name="duck_for_prompts">निर्देशों के दौरान अन्य ऐप्स धीमे करें</string>
+    <string name="duck_for_prompts_summary">नेविगेशन निर्देश के दौरान अन्य ऐप्स रुकने के बजाय धीमी आवाज़ में चलते हैं।</string>
+    <string name="duck_for_prompts_help">यह तब लागू होता है, जब सिर्फ़ नेविगेशन निर्देश चल रहा हो। फ़ोन का संगीत अब भी अन्य ऐप्स को रोकता है। कुछ हेडयूनिट धीमा चलाने के अनुरोध को अनदेखा करते हैं, इसलिए निर्देश के दौरान रेडियो पूरी आवाज़ में चलता रहता है। ऐसा हो तो इसे बंद करें।</string>
 </resources>

@@ -39,6 +39,8 @@ data class DeviceHackDefinition(
     val externalState: ((Context) -> Boolean)? = null,
     /** With [externalState]: the user asked to change it. The callback takes an error string, or 0. */
     val onExternalToggle: ((Context, Boolean, (Int) -> Unit) -> Unit)? = null,
+    /** Runs after the user changes this switch, or picks a model with or without it. */
+    val onChanged: (Context) -> Unit = {},
     val create: (Context, ProjectionVideoControl) -> DeviceHack
 )
 
@@ -49,6 +51,13 @@ data class DeviceProfile(
     /** Whether the model list shows this profile on this unit. */
     val isOffered: (Context) -> Boolean = { true }
 )
+
+/** True once per change of an external switch. The first look and a plain resume are no change. */
+class ExternalSwitchWatch {
+    private val seen = mutableMapOf<String, Boolean>()
+
+    fun changed(id: String, on: Boolean): Boolean = seen.put(id, on).let { it != null && it != on }
+}
 
 object DeviceProfiles {
     val all = listOf(

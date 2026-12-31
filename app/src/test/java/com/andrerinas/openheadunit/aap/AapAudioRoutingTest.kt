@@ -71,7 +71,7 @@ class AapAudioRoutingTest {
                 null
             }.whenever(decoder).start(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
                 any(), any(), eq(session), any(), anyOrNull())
-            audio = AapAudio(decoder, audioManager, settings, keepAlive = keepAlive)
+            audio = AapAudio(decoder, audioManager, settings, keepAlive = { keepAlive })
         }
 
         fun buildAll() = listOf(Channel.ID_AUD, Channel.ID_AU1, Channel.ID_AU2).forEach { audio.precreateAudioTrack(it) }

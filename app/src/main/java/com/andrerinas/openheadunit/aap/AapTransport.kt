@@ -863,7 +863,8 @@ class AapTransport(
         aapAudio = AapAudio(audioDecoder, audioManager, settings,
             isLoopbackSession = { App.provide(context).commManager.isLoopbackSession },
             onSystemAudioFocusLost = { sendUnsolicitedAudioFocusLoss() },
-            keepAlive = HcnKeepAlive.isActive(context))
+            keepAlive = { HcnKeepAlive.isActive(context) },
+            duckForPrompts = { HcnKeepAlive.duckForPrompts(context) })
         // A corrupt access unit is the one fault the phone cannot heal for us inside a GOP, and
         // hasRenderedThisSession is the gate that keeps this clear of the warm-up window
         // [WarmRelaunchKeyframePolicy] owns - the same gate VideoDecoder.notifyFrameDropped uses.

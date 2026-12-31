@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.decoder.audio
 
+import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy.Mode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -397,6 +398,21 @@ class PlaybackFocusPolicyTest {
         for (request in 1..4) {
             assertEquals(request, PlaybackFocusPolicy.protocolSystemGain(request, keepAlive = false))
             if (request > 1) assertEquals(request, PlaybackFocusPolicy.protocolSystemGain(request, keepAlive = true))
+        }
+    }
+
+    @Test
+    fun `only a lone prompt with the flag on asks to duck`() {
+        val transient = android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+        assertEquals(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
+            PlaybackFocusPolicy.playbackGain(true, setOf(Channel.ID_AU1)))
+        assertEquals(transient, PlaybackFocusPolicy.playbackGain(false, setOf(Channel.ID_AU1)))
+        val others = listOf(
+            emptySet(), setOf(Channel.ID_AUD), setOf(Channel.ID_AU2),
+            setOf(Channel.ID_AU1, Channel.ID_AUD), setOf(Channel.ID_AU1, Channel.ID_AU2)
+        )
+        for (flag in listOf(false, true)) for (set in others) {
+            assertEquals("flag=$flag set=$set", transient, PlaybackFocusPolicy.playbackGain(flag, set))
         }
     }
 }

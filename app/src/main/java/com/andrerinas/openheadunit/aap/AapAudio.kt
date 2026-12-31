@@ -33,10 +33,14 @@ internal class AapAudio(
         private val isLoopbackSession: () -> Boolean = { false },
         /** Notifies the phone when an external source (e.g. car FM radio) takes permanent focus. */
         private val onSystemAudioFocusLost: () -> Unit = {},
-        /** HCN firmware with this app as device owner; see HcnKeepAlive. Fixed for the session. */
-        private val keepAlive: Boolean = false) {
+        /** HCN firmware with this app as device owner; see HcnKeepAlive. The session keeps the
+         *  value read at construction; [needsSessionRestart] reads it again. */
+        private val keepAlive: () -> Boolean = { false },
+        /** The HCN device setting. Read at construction and by [needsSessionRestart]. */
+        private val duckForPrompts: () -> Boolean = { false }) {
 
-    internal val sessionConfig = AudioSessionConfig.from(settings, keepAlive)
+    private val sessionKeepAlive = keepAlive()
+    internal val sessionConfig = AudioSessionConfig.from(settings, sessionKeepAlive, duckForPrompts())
     private val staticAudioFocus = sessionConfig.staticFocus
     init {
         if (settings.staticAudioFocus && !staticAudioFocus) AppLog.i("AapAudio: static audio focus " +
@@ -221,6 +225,8 @@ internal class AapAudio(
             AppLog.i("AapAudio: playback audio focus changed: $change (audioMode=${currentAudioMode()})")
             when (change) {
                 AudioManager.AUDIOFOCUS_LOSS -> {
+                    // Another app took focus for good: a queued upgrade must not take it back.
+                    heldPlaybackGain = 0
                     postExternalAudioFocusLoss(change, fromProtocolListener = false)
                 }
                 AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
@@ -324,6 +330,22 @@ internal class AapAudio(
 
     @Volatile
     private var holdingPlaybackFocus = false
+        // A lost client takes its self-loss mark with it: no later client may consume it.
+        set(value) {
+            field = value
+            if (!value) {
+                heldPlaybackGain = 0
+                playbackUpgradeTried = false
+                protocolTransientSelfLossPending.set(false)
+            }
+        }
+    // The gain the held playback focus was granted with; 0 when none is held.
+    @Volatile
+    private var heldPlaybackGain = 0
+    // One attempt per quiet grant: a denied request must not repeat for every media block.
+    @Volatile
+    private var playbackUpgradeTried = false
+    private val playbackUpgradeQueued = java.util.concurrent.atomic.AtomicBoolean()
     @Volatile
     private var focusAcquiredAtMs = 0L
     @Volatile
@@ -384,8 +406,8 @@ internal class AapAudio(
     /** Returns how many outputs were asked to reclaim the media keys. */
     fun requestMediaKeyReclaim(): Int {
         if (!MediaKeyReclaimPolicy.shouldReclaim(Build.VERSION.SDK_INT, sessionConfig.enabled,
-                audioDecoder.liveOutputCount(decoderSession), isLoopbackSession(), keepAlive)) {
-            if (keepAlive) AppLog.i("AapAudio: media key reclaim skipped: on this firmware " +
+                audioDecoder.liveOutputCount(decoderSession), isLoopbackSession(), sessionKeepAlive)) {
+            if (sessionKeepAlive) AppLog.i("AapAudio: media key reclaim skipped: on this firmware " +
                     "restarting an output closes the other player")
             return 0
         }
@@ -407,7 +429,7 @@ internal class AapAudio(
     private fun requestFocusChange(stream: Int, focusRequest: Int, callback: AudioManager.OnAudioFocusChangeListener): Int {
         val isRelease = focusRequest == Control.AudioFocusRequestNotification.AudioFocusRequestType.RELEASE_VALUE
         // What the system is asked for; the usage below still follows what the phone asked.
-        val systemGain = PlaybackFocusPolicy.protocolSystemGain(focusRequest, keepAlive)
+        val systemGain = PlaybackFocusPolicy.protocolSystemGain(focusRequest, sessionKeepAlive)
         // The request names a gain but no channel; with car usages the gain decides the usage.
         val carFocus = if (carAudioUsages && !isRelease) AudioRoutingPolicy.carProtocolFocus(focusRequest) else null
         AppLog.i("Audio Focus Request: stream=$stream, type=$focusRequest" +
@@ -538,7 +560,9 @@ internal class AapAudio(
     ): Boolean {
         val carUsage = if (carAudioUsages) AudioRoutingPolicy.carOutput(channel) else null
         val gain = if (carUsage != null) AudioRoutingPolicy.carPlaybackFocusGain(channel)
-                else AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+                else neededPlaybackGain()
+        // The car gain is never recorded: the prompt-duck upgrade is for the stream path only.
+        val notedGain = if (carUsage != null) 0 else gain
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val audioAttributes = AudioAttributes.Builder()
                     .setUsage(carUsage?.usage ?: AudioAttributes.USAGE_MEDIA)
@@ -558,7 +582,8 @@ internal class AapAudio(
             if (!granted && preserveExistingOnFailure && previousRequest != null) {
                 playbackFocusRequest = previousRequest
             }
-            AppLog.i("AapAudio: Playback transient focus request result: ${if (granted) "GRANTED" else "FAILED ($result)"}")
+            if (granted) noteHeldGain(notedGain)
+            AppLog.i("AapAudio: Playback transient focus request result: ${if (granted) "GRANTED" else "FAILED ($result)"} gain=$gain")
             return granted
         } else {
             @Suppress("DEPRECATION")
@@ -571,9 +596,16 @@ internal class AapAudio(
             if (!granted && preserveExistingOnFailure && previousListener != null) {
                 legacyPlaybackFocusListener = previousListener
             }
-            AppLog.i("AapAudio: Playback transient focus request result (legacy): ${if (granted) "GRANTED" else "FAILED"}")
+            if (granted) noteHeldGain(notedGain)
+            AppLog.i("AapAudio: Playback transient focus request result (legacy): ${if (granted) "GRANTED" else "FAILED"} gain=$gain")
             return granted
         }
+    }
+
+    /** A new quiet grant may be upgraded again, also when the lease never ended. */
+    private fun noteHeldGain(gain: Int) {
+        heldPlaybackGain = gain
+        if (gain == AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK) playbackUpgradeTried = false
     }
 
     private fun releasePlaybackFocus(
@@ -774,7 +806,10 @@ internal class AapAudio(
         )
         // An open input cannot drain; until a Stop, the slow poll is only a safety net.
         if (audioDecoder.mayDrain(channel, owner)) scheduleDrainPoll() else scheduleOpenInputPoll()
-        if (request == null) return
+        if (request == null) {
+            requestPlaybackUpgrade(channel)
+            return
+        }
         mainHandler.post {
             if (!playbackLease.accepts(request)) return@post
             val suspendedRecovery = playbackLease.isTransientlySuspended()
@@ -817,12 +852,47 @@ internal class AapAudio(
                     }
                 } else {
                     holdingPlaybackFocus = granted
+                    // Media may share the lease, or have started while the request was in flight.
+                    if (granted) upgradePlaybackFocusOnMain()
                 }
             } else {
                 // Teardown, quiet drain or timeout invalidated an in-flight Binder request.
                 holdingPlaybackFocus = false
                 releasePlaybackFocus()
             }
+        }
+    }
+
+    private fun neededPlaybackGain() = PlaybackFocusPolicy.playbackGain(
+        sessionConfig.duckForPrompts, playbackLease.snapshot().keys)
+
+    /** Receive-path check: two volatile reads, and one queued Binder call at most. */
+    private fun requestPlaybackUpgrade(channel: Int) {
+        if (channel == Channel.ID_AU1 ||
+            heldPlaybackGain != AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK ||
+            playbackUpgradeTried) return
+        if (!playbackUpgradeQueued.compareAndSet(false, true)) return
+        mainHandler.post {
+            playbackUpgradeQueued.set(false)
+            upgradePlaybackFocusOnMain()
+        }
+    }
+
+    /** A held quiet request must not serve media. Never asks during a transient interruption. */
+    private fun upgradePlaybackFocusOnMain() {
+        if (!playbackLease.isOpen() || !holdingPlaybackFocus || playbackLease.isTransientlySuspended() ||
+            heldPlaybackGain != AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK ||
+            playbackUpgradeTried || neededPlaybackGain() == heldPlaybackGain) return
+        playbackUpgradeTried = true
+        // Taken before the Binder call; a refusal keeps the acquisition time of the held focus.
+        val requestedAtMs = SystemClock.elapsedRealtime()
+        try {
+            if (requestPlaybackFocus(Channel.ID_AUD, preserveExistingOnFailure = true))
+                focusAcquiredAtMs = requestedAtMs
+        } catch (e: Exception) { AppLog.e("AapAudio: playback focus upgrade failed", e) }
+        if (!playbackLease.isOpen() || playbackLease.snapshot().isEmpty()) {
+            holdingPlaybackFocus = false
+            releasePlaybackFocus()
         }
     }
 
@@ -1015,7 +1085,8 @@ internal class AapAudio(
         else -> AudioRoutingPolicy.carOutput(channel)
     }
 
-    internal fun needsSessionRestart(): Boolean = sessionConfig != AudioSessionConfig.from(settings, keepAlive)
+    internal fun needsSessionRestart(): Boolean = keepAlive() != sessionKeepAlive ||
+        sessionConfig != AudioSessionConfig.from(settings, sessionKeepAlive, duckForPrompts())
 
     fun restartAudio() {
         AppLog.i("AapAudio: Restarting all audio tracks")

@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">Aplikasi tidak lagi menjadi pemilik perangkat. Firmware dapat menutupnya lagi. Izin untuk mematikan layar juga dihapus.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">Sistem menolak menghapus pemilik perangkat.</string>
     <string name="external_power_grant_is_device_owner">Aplikasi ini adalah pemilik perangkat, jadi sistem mempertahankan izin ini. Nonaktifkan dulu \"Cegah firmware menutup aplikasi\" di \"Setelan Khusus Perangkat\".</string>
+    <string name="duck_for_prompts">Pelankan Aplikasi Lain saat Panduan</string>
+    <string name="duck_for_prompts_summary">Saat panduan navigasi, aplikasi lain diputar pelan, bukan berhenti.</string>
+    <string name="duck_for_prompts_help">Berlaku jika hanya panduan navigasi yang diputar. Musik dari ponsel tetap menghentikan aplikasi lain. Beberapa headunit mengabaikan permintaan untuk memutar pelan, sehingga radio tetap berbunyi keras saat panduan. Matikan opsi ini jika itu terjadi.</string>
 </resources>

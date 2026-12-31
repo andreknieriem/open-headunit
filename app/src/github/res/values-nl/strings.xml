@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">De app is niet langer apparaateigenaar. De firmware kan de app weer sluiten. De toestemming om het scherm uit te schakelen wordt ook ingetrokken.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">Het systeem weigerde de apparaateigenaar te verwijderen.</string>
     <string name="external_power_grant_is_device_owner">De app is apparaateigenaar, dus het systeem behoudt deze machtiging. Zet eerst \"Voorkom dat de firmware de app sluit\" uit bij \"Apparaatspecifieke instellingen\".</string>
+    <string name="duck_for_prompts">Andere apps zachter zetten bij aanwijzingen</string>
+    <string name="duck_for_prompts_summary">Bij een navigatieaanwijzing spelen andere apps zachter door.</string>
+    <string name="duck_for_prompts_help">Geldt als alleen een navigatieaanwijzing speelt. Muziek van de telefoon stopt andere apps nog steeds. Sommige headunits negeren het verzoek om zachter te spelen, waardoor de radio tijdens de aanwijzing op volle sterkte blijft. Zet dit uit als dat gebeurt.</string>
 </resources>

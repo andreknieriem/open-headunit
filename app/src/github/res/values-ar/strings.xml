@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">لن يبقى التطبيق مالك الجهاز. يمكن للبرنامج الثابت إغلاقه مرة أخرى. كما ستتم إزالة إذن إطفاء الشاشة.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">رفض النظام إزالة مالك الجهاز.</string>
     <string name="external_power_grant_is_device_owner">التطبيق هو مالك الجهاز، لذا يحتفظ النظام بهذا الإذن. أوقف \"منع البرنامج الثابت من إغلاق التطبيق\" في إعدادات خاصة بالجهاز أولًا.</string>
+    <string name="duck_for_prompts">خفض التطبيقات الأخرى عند التوجيهات</string>
+    <string name="duck_for_prompts_summary">أثناء توجيه الملاحة، تعمل التطبيقات الأخرى بصوت منخفض بدل أن تتوقف.</string>
+    <string name="duck_for_prompts_help">ينطبق عندما يُشغَّل توجيه ملاحة فقط. تظل موسيقى الهاتف توقف التطبيقات الأخرى. تتجاهل بعض وحدات الرأس طلب خفض الصوت، فيبقى الراديو بأعلى مستوى أثناء التوجيه. أوقف هذا الخيار إذا حدث ذلك.</string>
 </resources>

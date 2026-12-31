@@ -109,6 +109,7 @@ class SettingsBackupManagerTest {
             "dpi-auto-layout" to "ONE_APP",
             "hide-battery-level" to true,
             "use-aaudio-output" to true,
+            "duck-for-prompts" to true,
             "native-driver-selection-timeout" to 20,
             "external-bt-zbt-transport" to true,
             "device-specific-head-unit-model" to "adayo_haval",
@@ -138,6 +139,9 @@ class SettingsBackupManagerTest {
         // Reading the legacy Bluetooth auto-start preference materializes its empty default.
         assertEquals(setOf("auto-start-bt-macs"), exported.values.keys - values.keys)
         assertTrue(Settings(context).showHomeClock)
+        assertTrue(context.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean("duck-for-prompts", false))
+        assertTrue(SettingsBackupManager.requiresProjectionRestart(setOf("duck-for-prompts")))
         assertEquals(51.123456789, Settings(context).fixedSunriseLatitude, 0.0)
         assertEquals(-122.123456789, Settings(context).fixedSunriseLongitude, 0.0)
     }

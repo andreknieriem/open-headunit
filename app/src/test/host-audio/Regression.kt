@@ -46,6 +46,9 @@ fun main() {
     drainPollRegression()
     protocolFocusHandoffClosureRegression()
     protocolPlaybackFocusRegression()
+    duckForPromptsRegression()
+    duckUpgradeAfterLossRegression()
+    duckUpgradeLatchAndDenialRegression()
     staticSessionFocusRegression()
     protocolFocusIdentityRegression()
     externalFocusLossRegression()
@@ -1223,6 +1226,90 @@ private fun protocolPlaybackFocusRegression() {
         }
     }
     android.os.Build.VERSION.SDK_INT = 33
+}
+
+private fun duckForPromptsRegression() {
+    val handler = android.os.Handler
+    val mayDuck = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+    val full = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+    for (api in listOf(16, 33)) for (mode in listOf(PlaybackFocusPolicy.Mode.AUTO, PlaybackFocusPolicy.Mode.ALWAYS))
+        for (duck in listOf(false, true)) {
+            android.os.Build.VERSION.SDK_INT = api; handler.reset()
+            val decoder = AudioDecoder(); val manager = AudioManager()
+            val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
+                com.andrerinas.openheadunit.utils.Settings().apply { playbackFocusMode = mode }, duckForPrompts = { duck })
+            try {
+                decoder.start(4, 3, 48000, 16, 2); decoder.start(6, 3, 48000, 16, 2)
+                audio.preparePlayback(4); handler.runAll()
+                check(manager.gains.toList() == listOf(if (duck) mayDuck else full)) { "prompt gain ${manager.gains}" }
+                repeat(5) { audio.preparePlayback(6) }
+                handler.runAll()
+                check(manager.gains.toList() == if (duck) listOf(mayDuck, full) else listOf(full)) {
+                    "media upgrade ${manager.gains} duck=$duck mode=$mode api=$api"
+                }
+                decoder.stop(6); handler.runAll()
+                check(manager.gains.size == (if (duck) 2 else 1) && manager.focus.size == 1) { "downgrade or early release" }
+                decoder.stop(4); handler.runAll()
+                waitFor("focus released after the drain") {
+                    handler.delayed.poll()?.run(); handler.runAll(); manager.focus.isEmpty()
+                }
+            } finally {
+                audio.releaseAllFocus(); handler.runAll(); decoder.stop(); handler.reset()
+            }
+            println("PASS duckForPrompts=$duck upgrades once and releases on $mode API $api")
+        }
+    android.os.Build.VERSION.SDK_INT = 33
+}
+
+private fun duckUpgradeAfterLossRegression() {
+    val handler = android.os.Handler
+    android.os.Build.VERSION.SDK_INT = 33; handler.reset()
+    val decoder = AudioDecoder(); val manager = AudioManager()
+    val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
+        com.andrerinas.openheadunit.utils.Settings().apply {
+            playbackFocusMode = PlaybackFocusPolicy.Mode.ALWAYS }, duckForPrompts = { true })
+    try {
+        decoder.start(4, 3, 48000, 16, 2); decoder.start(6, 3, 48000, 16, 2)
+        audio.preparePlayback(4); handler.runAll()
+        audio.preparePlayback(6) // queues the upgrade
+        (field(audio, "playbackFocusListener") as AudioManager.OnAudioFocusChangeListener)
+            .onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS)
+        handler.runAll()
+        check(manager.gains.toList() == listOf(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)) {
+            "upgrade after loss: ${manager.gains}"
+        }
+    } finally { audio.releaseAllFocus(); handler.runAll(); decoder.stop(); handler.reset() }
+    println("PASS a queued upgrade does nothing after AUDIOFOCUS_LOSS")
+}
+
+private fun duckUpgradeLatchAndDenialRegression() {
+    val handler = android.os.Handler
+    val originalClock = SystemClock.offsetMs
+    android.os.Build.VERSION.SDK_INT = 33
+    for (denied in listOf(false, true)) {
+        handler.reset()
+        val decoder = AudioDecoder(); val manager = AudioManager()
+        val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
+            com.andrerinas.openheadunit.utils.Settings().apply {
+                playbackFocusMode = PlaybackFocusPolicy.Mode.AUTO }, duckForPrompts = { true })
+        try {
+            if (denied) manager.denyGain = { it == AudioManager.AUDIOFOCUS_GAIN_TRANSIENT }
+            decoder.start(4, 3, 48000, 16, 2); decoder.start(6, 3, 48000, 16, 2)
+            audio.preparePlayback(4); handler.runAll()
+            SystemClock.offsetMs = originalClock + 10_000 // the prompt began long before the media
+            repeat(20) { audio.preparePlayback(6); handler.runAll() }
+            check(manager.gains.toList() == listOf(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)) { "upgrade attempts ${manager.gains} denied=$denied" }
+            audio.stopAudio(6)
+            check(field(audio, "selfDefeatingStops") == (if (denied) 0 else 1)) {
+                "stop count ${field(audio, "selfDefeatingStops")} denied=$denied"
+            }
+        } finally {
+            manager.denyGain = null; SystemClock.offsetMs = originalClock
+            audio.releaseAllFocus(); handler.runAll(); decoder.stop(); handler.reset()
+        }
+        println("PASS late upgrade denied=$denied: one attempt per lease, stop counted when granted")
+    }
 }
 
 private fun staticSessionFocusRegression() {

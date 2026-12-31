@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">Aplicația nu mai este proprietarul dispozitivului. Firmware-ul o poate închide din nou. Se elimină și permisiunea de a opri ecranul.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">Sistemul a refuzat eliminarea proprietarului dispozitivului.</string>
     <string name="external_power_grant_is_device_owner">Aplicația este proprietarul dispozitivului, deci sistemul păstrează această permisiune. Dezactivați mai întâi „Împiedicați firmware-ul să închidă aplicația” în „Setări specifice dispozitivului”.</string>
+    <string name="duck_for_prompts">Scade volumul altor aplicații la indicații</string>
+    <string name="duck_for_prompts_summary">La o indicație de navigare, alte aplicații se aud mai încet, nu se opresc.</string>
+    <string name="duck_for_prompts_help">Se aplică doar când se aude numai o indicație de navigare. Muzica de pe telefon tot oprește alte aplicații. Unele unități auto ignoră cererea de a reda mai încet, așa că radioul rămâne la volum maxim în timpul indicației. Dezactivează această opțiune dacă se întâmplă asta.</string>
 </resources>

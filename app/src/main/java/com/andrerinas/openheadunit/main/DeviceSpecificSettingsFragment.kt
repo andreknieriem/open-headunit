@@ -13,6 +13,7 @@ import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.device.DeviceHackDefinition
 import com.andrerinas.openheadunit.device.DeviceProfiles
 import com.andrerinas.openheadunit.device.DeviceSpecificHeadUnitSettings
+import com.andrerinas.openheadunit.device.ExternalSwitchWatch
 import com.andrerinas.openheadunit.main.settings.SettingItem
 import com.andrerinas.openheadunit.main.settings.SettingsAdapter
 import com.google.android.material.appbar.MaterialToolbar
@@ -28,6 +29,7 @@ class DeviceSpecificSettingsFragment : Fragment() {
     private val checking = mutableSetOf<String>()
     private var checkGeneration = 0
     private val toggleErrors = mutableMapOf<String, Int>()
+    private val externalSwitches = ExternalSwitchWatch()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_device_specific_settings, container, false)
@@ -65,6 +67,9 @@ class DeviceSpecificSettingsFragment : Fragment() {
                     .setTitle(R.string.device_specific_head_unit_model)
                     .setSingleChoiceItems(labels, profiles.indexOf(currentProfile)) { dialog, which ->
                         deviceSettings.modelKey = profiles[which].id
+                        if (profiles[which].id != currentProfile.id) {
+                            (currentProfile.hacks + profiles[which].hacks).forEach { it.onChanged(requireContext()) }
+                        }
                         checkGeneration++
                         availability.clear()
                         checking.clear()
@@ -77,13 +82,16 @@ class DeviceSpecificSettingsFragment : Fragment() {
         ))
 
         currentProfile.hacks.forEach { hack ->
+            val on = isOn(hack)
+            // A release, or an adb command seen on resume: the running session must hear of it.
+            if (hack.externalState != null && externalSwitches.changed(hack.id, on)) hack.onChanged(requireContext())
             items.add(SettingItem.ToggleSettingEntry(
                 stableId = hack.id,
                 nameResId = hack.titleResId,
                 descriptionResId = hack.descriptionResId,
                 helpResId = hack.helpResId,
-                isChecked = isOn(hack),
-                isEnabled = availability[hack.id] == true || isOn(hack),
+                isChecked = on,
+                isEnabled = availability[hack.id] == true || on,
                 descriptionOverride = if (hack.id in checking) {
                     getString(hack.checkingResId)
                 } else {
@@ -91,7 +99,10 @@ class DeviceSpecificSettingsFragment : Fragment() {
                 },
                 onCheckedChanged = { enabled ->
                     if (hack.externalState != null) onExternalToggle(hack, enabled)
-                    else deviceSettings.setEnabled(hack, enabled)
+                    else {
+                        deviceSettings.setEnabled(hack, enabled)
+                        hack.onChanged(requireContext())
+                    }
                 }
             ))
             toggleErrors[hack.id]?.let {

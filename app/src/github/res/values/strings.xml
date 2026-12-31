@@ -35,4 +35,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">The app stops being the device owner. The firmware can close it again. The permission to turn the screen off goes too.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">The system refused to remove the device owner.</string>
     <string name="external_power_grant_is_device_owner">This app is the device owner, so the system keeps this grant. Switch off \"Stop the firmware closing the app\" in Device-Specific Settings first.</string>
+    <string name="duck_for_prompts">Lower Other Apps for Prompts</string>
+    <string name="duck_for_prompts_summary">During a navigation prompt, other apps play quietly instead of stopping.</string>
+    <string name="duck_for_prompts_help">Applies when only a navigation prompt plays. Music from the phone still stops other apps. Some headunits ignore the request to play quietly, so the radio stays at full volume during the prompt. Turn this off if that happens.</string>
 </resources>

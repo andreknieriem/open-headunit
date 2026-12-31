@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">L\'app non è più proprietaria del dispositivo. Il firmware può chiuderla di nuovo. Viene rimossa anche l\'autorizzazione a spegnere lo schermo.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">Il sistema ha rifiutato di rimuovere il proprietario del dispositivo.</string>
     <string name="external_power_grant_is_device_owner">L\'app è proprietaria del dispositivo, quindi il sistema mantiene questa autorizzazione. Disattiva prima \"Impedisci al firmware di chiudere l\'app\" in \"Impostazioni specifiche del dispositivo\".</string>
+    <string name="duck_for_prompts">Abbassa le altre app durante le indicazioni</string>
+    <string name="duck_for_prompts_summary">Durante un\'indicazione di navigazione, le altre app abbassano il volume.</string>
+    <string name="duck_for_prompts_help">Vale quando suona solo un\'indicazione di navigazione. La musica dal telefono ferma comunque le altre app. Alcune autoradio ignorano la richiesta di abbassare il volume, quindi la radio resta al massimo durante l\'indicazione. Disattiva questa opzione se succede.</string>
 </resources>

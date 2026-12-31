@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">Aplikace přestane být vlastníkem zařízení. Firmware ji může znovu zavřít. Odebere se i oprávnění vypínat obrazovku.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">Systém odmítl odebrat vlastníka zařízení.</string>
     <string name="external_power_grant_is_device_owner">Aplikace je vlastníkem zařízení, proto systém toto oprávnění ponechává. Nejdřív vypněte „Zabránit firmwaru v zavírání aplikace“ v části Nastavení konkrétního zařízení.</string>
+    <string name="duck_for_prompts">Ztišit ostatní aplikace při pokynech</string>
+    <string name="duck_for_prompts_summary">Při navigačním pokynu hrají ostatní aplikace tišeji, místo aby se zastavily.</string>
+    <string name="duck_for_prompts_help">Platí, když zní jen navigační pokyn. Hudba z telefonu ostatní aplikace stále zastaví. Některá autorádia žádost o tišší přehrávání ignorují, takže rádio hraje během pokynu naplno. Pokud se to stane, tuto možnost vypněte.</string>
 </resources>

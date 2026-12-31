@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">แอปจะไม่เป็นเจ้าของอุปกรณ์อีกต่อไป เฟิร์มแวร์ปิดแอปได้อีกครั้ง สิทธิ์การปิดหน้าจอจะถูกลบด้วย</string>
     <string name="device_specific_hcn_keep_alive_release_failed">ระบบปฏิเสธการนำเจ้าของอุปกรณ์ออก</string>
     <string name="external_power_grant_is_device_owner">แอปนี้เป็นเจ้าของอุปกรณ์ ระบบจึงคงสิทธิ์นี้ไว้ ปิด \"ไม่ให้เฟิร์มแวร์ปิดแอป\" ใน \"การตั้งค่าเฉพาะอุปกรณ์\" ก่อน</string>
+    <string name="duck_for_prompts">ลดเสียงแอปอื่นเมื่อมีคำแนะนำ</string>
+    <string name="duck_for_prompts_summary">ขณะมีคำแนะนำนำทาง แอปอื่นจะเล่นเสียงเบาลงแทนที่จะหยุด</string>
+    <string name="duck_for_prompts_help">ใช้เมื่อมีเฉพาะคำแนะนำนำทางที่เล่นอยู่ เพลงจากโทรศัพท์ยังคงหยุดแอปอื่น เฮดยูนิตบางรุ่นไม่สนใจคำขอให้เล่นเบาลง วิทยุจึงยังดังเต็มระดับขณะมีคำแนะนำ ให้ปิดตัวเลือกนี้หากเกิดเหตุการณ์นี้</string>
 </resources>

@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
+import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.app.ScreenOffAdminReceiver
 import com.andrerinas.openheadunit.utils.AppLog
@@ -14,6 +15,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 object HcnKeepAlive {
     private const val TAG = "HcnKeepAlive"
     private const val KEEP_ALIVE_HACK_ID = "hcn.keep_alive"
+    private const val DUCK_HACK_ID = "hcn.duck_for_prompts"
+
+    // Declared before [profiles], which reads it.
+    private val applyAudioSettings: (Context) -> Unit = { App.provide(it).commManager.applyAudioSettings() }
 
     val profiles: List<DeviceProfile> = listOf(
         DeviceProfile(
@@ -31,7 +36,20 @@ object HcnKeepAlive {
                 scope = DeviceHackScope.SERVICE,
                 externalState = ::isDeviceOwner,
                 onExternalToggle = ::onToggle,
+                onChanged = applyAudioSettings,
                 create = { context, _ -> LogStateHack(context) }
+            ), DeviceHackDefinition(
+                id = DUCK_HACK_ID,
+                titleResId = R.string.duck_for_prompts,
+                descriptionResId = R.string.duck_for_prompts_summary,
+                helpResId = R.string.duck_for_prompts_help,
+                preferenceKey = "duck-for-prompts",
+                checkingResId = R.string.device_specific_mcu_checking,
+                unavailableResId = R.string.device_specific_mcu_unavailable,
+                isAvailable = { true },
+                scope = DeviceHackScope.SERVICE,
+                onChanged = applyAudioSettings,
+                create = { _, _ -> AudioSessionHack() }
             )),
             isOffered = { HcnKeepAlivePolicy.offered(isSourceServicePresent(), isDeviceOwner(it)) }
         )
@@ -39,6 +57,9 @@ object HcnKeepAlive {
 
     fun isActive(context: Context): Boolean =
         HcnKeepAlivePolicy.active(isSourceServicePresent(), isDeviceOwner(context))
+
+    fun duckForPrompts(context: Context): Boolean =
+        DeviceProfiles.isHackOn(DeviceSpecificHeadUnitSettings(context), DUCK_HACK_ID)
 
     /** The device owner admin cannot be removed: removeActiveAdmin throws. 0 when it can be. */
     fun screenOffGrantBlockedRes(context: Context): Int =
@@ -102,6 +123,15 @@ object HcnKeepAlive {
                 }
         }
         dialog.show()
+    }
+
+    /** The audio session reads the duck setting itself. */
+    private class AudioSessionHack : DeviceHack {
+        override val id = DUCK_HACK_ID
+
+        override fun start() {}
+
+        override fun stop() {}
     }
 
     /** Puts the keep-alive state in a reporter's log when the service starts. */

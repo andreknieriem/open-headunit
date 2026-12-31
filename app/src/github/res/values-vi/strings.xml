@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">Ứng dụng không còn là chủ sở hữu thiết bị. Firmware có thể đóng ứng dụng lại. Quyền tắt màn hình cũng bị xoá.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">Hệ thống từ chối gỡ chủ sở hữu thiết bị.</string>
     <string name="external_power_grant_is_device_owner">Ứng dụng là chủ sở hữu thiết bị nên hệ thống giữ quyền này. Hãy tắt \"Ngăn firmware đóng ứng dụng\" trong \"Cài đặt riêng cho thiết bị\" trước.</string>
+    <string name="duck_for_prompts">Hạ âm ứng dụng khác khi có hướng dẫn</string>
+    <string name="duck_for_prompts_summary">Khi có hướng dẫn dẫn đường, ứng dụng khác phát nhỏ lại thay vì dừng.</string>
+    <string name="duck_for_prompts_help">Áp dụng khi chỉ có hướng dẫn dẫn đường đang phát. Nhạc từ điện thoại vẫn dừng các ứng dụng khác. Một số đầu máy bỏ qua yêu cầu phát nhỏ, nên radio vẫn to hết cỡ trong lúc có hướng dẫn. Hãy tắt tùy chọn này nếu điều đó xảy ra.</string>
 </resources>

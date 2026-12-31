@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">La app deja de ser propietaria del dispositivo. El firmware puede volver a cerrarla. También se quita el permiso para apagar la pantalla.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">El sistema rechazó quitar al propietario del dispositivo.</string>
     <string name="external_power_grant_is_device_owner">La app es la propietaria del dispositivo, por eso el sistema mantiene este permiso. Primero desactiva \"Evitar que el firmware cierre la app\" en \"Ajustes específicos del dispositivo\".</string>
+    <string name="duck_for_prompts">Bajar el volumen de otras apps en avisos</string>
+    <string name="duck_for_prompts_summary">En un aviso de navegación, otras apps suenan más bajo en lugar de detenerse.</string>
+    <string name="duck_for_prompts_help">Se aplica cuando solo suena un aviso de navegación. La música del teléfono sigue deteniendo otras apps. Algunas unidades centrales ignoran la petición de sonar más bajo, y la radio queda a todo volumen durante el aviso. Desactiva esta opción si ocurre.</string>
 </resources>

@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">Aplikacja przestaje być właścicielem urządzenia. Firmware może ją znów zamknąć. Usuwane jest też uprawnienie do wyłączania ekranu.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">System odmówił usunięcia właściciela urządzenia.</string>
     <string name="external_power_grant_is_device_owner">Aplikacja jest właścicielem urządzenia, więc system zachowuje to uprawnienie. Najpierw wyłącz „Nie pozwalaj firmware zamykać aplikacji” w sekcji „Ustawienia konkretnego urządzenia”.</string>
+    <string name="duck_for_prompts">Ścisz inne aplikacje podczas komunikatów</string>
+    <string name="duck_for_prompts_summary">Podczas komunikatu nawigacji inne aplikacje grają ciszej zamiast się zatrzymać.</string>
+    <string name="duck_for_prompts_help">Działa, gdy odtwarzany jest tylko komunikat nawigacji. Muzyka z telefonu nadal zatrzymuje inne aplikacje. Niektóre stacje multimedialne ignorują prośbę o cichsze granie, więc radio gra na pełnej głośności podczas komunikatu. Wyłącz tę opcję, jeśli tak się dzieje.</string>
 </resources>

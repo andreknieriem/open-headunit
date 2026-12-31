@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">O app deixa de ser o proprietário do dispositivo. O firmware pode fechá-lo de novo. A permissão para desligar a tela também é removida.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">O sistema recusou remover o proprietário do dispositivo.</string>
     <string name="external_power_grant_is_device_owner">O app é o proprietário do dispositivo, então o sistema mantém esta concessão. Desative primeiro \"Impedir o firmware de fechar o app\" em \"Configurações específicas do dispositivo\".</string>
+    <string name="duck_for_prompts">Baixar outros apps nos avisos</string>
+    <string name="duck_for_prompts_summary">Em um aviso de navegação, outros apps tocam mais baixo em vez de parar.</string>
+    <string name="duck_for_prompts_help">Vale quando só um aviso de navegação toca. A música do smartphone ainda para os outros apps. Algumas centrais ignoram o pedido para tocar mais baixo, e o rádio fica em volume total durante o aviso. Desative esta opção se isso acontecer.</string>
 </resources>

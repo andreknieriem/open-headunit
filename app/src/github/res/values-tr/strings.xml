@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">Uygulama artık cihaz sahibi olmaz. Bellenim onu yeniden kapatabilir. Ekranı kapatma izni de kaldırılır.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">Sistem cihaz sahibinin kaldırılmasını reddetti.</string>
     <string name="external_power_grant_is_device_owner">Uygulama cihaz sahibi olduğu için sistem bu izni korur. Önce \"Cihaza Özel Ayarlar\" bölümünde \"Bellenimin uygulamayı kapatmasını engelle\" seçeneğini kapatın.</string>
+    <string name="duck_for_prompts">Yönlendirmelerde diğer uygulamaları kıs</string>
+    <string name="duck_for_prompts_summary">Navigasyon yönlendirmesinde diğer uygulamalar durmak yerine kısık sesle çalar.</string>
+    <string name="duck_for_prompts_help">Yalnızca bir navigasyon yönlendirmesi çalarken geçerlidir. Telefondaki müzik diğer uygulamaları yine durdurur. Bazı ana üniteler kısık çalma isteğini yok sayar, bu yüzden radyo yönlendirme sırasında tam sesle çalmaya devam eder. Bu olursa bu seçeneği kapatın.</string>
 </resources>

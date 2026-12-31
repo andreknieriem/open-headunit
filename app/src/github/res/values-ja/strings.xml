@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">アプリはデバイス所有者ではなくなります。ファームウェアが再びアプリを終了できます。画面をオフにする権限も削除されます。</string>
     <string name="device_specific_hcn_keep_alive_release_failed">システムがデバイス所有者の解除を拒否しました。</string>
     <string name="external_power_grant_is_device_owner">このアプリはデバイス所有者のため、システムはこの許可を維持します。先に「機種固有の設定」で「ファームウェアによるアプリの終了を防ぐ」をオフにしてください。</string>
+    <string name="duck_for_prompts">案内中は他のアプリの音量を下げる</string>
+    <string name="duck_for_prompts_summary">ナビの案内中、他のアプリは停止せずに小さい音量で再生されます。</string>
+    <string name="duck_for_prompts_help">ナビの案内音声だけが再生されるときに適用されます。スマートフォンの音楽は、引き続き他のアプリを停止します。ヘッドユニットによっては音量を下げる要求を無視し、案内中もラジオが通常の音量で流れます。その場合は、この設定をオフにしてください。</string>
 </resources>

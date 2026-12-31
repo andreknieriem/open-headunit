@@ -6,6 +6,7 @@ import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.TsMainUiAudioChannel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -134,6 +135,25 @@ class DeviceProfilesTest {
     }
 
     @Test
+    fun `an external switch reports a change once, never a plain resume`() {
+        val watch = ExternalSwitchWatch()
+        assertFalse(watch.changed("a", false))
+        assertFalse(watch.changed("a", false))
+        assertTrue(watch.changed("a", true))
+        assertFalse(watch.changed("a", true))
+        assertFalse(watch.changed("b", true))
+        assertTrue(watch.changed("a", false))
+    }
+
+    @Test
+    fun `a keep-alive change applies the audio settings like the duck switch`() {
+        val (keepAlive, duck) = DeviceProfiles.all.single { it.id == "hcn" }.hacks
+        assertSame(duck.onChanged, keepAlive.onChanged)
+        val source = java.io.File("src/main/java/com/andrerinas/openheadunit/main/DeviceSpecificSettingsFragment.kt").readText()
+        assertTrue(source.contains("externalSwitches.changed(hack.id, on)) hack.onChanged(requireContext())"))
+    }
+
+    @Test
     fun `external state wins over the preference in both directions`() {
         val settings = settings(mutableMapOf())
         val on = hackWith(externalState = { true })
@@ -155,6 +175,18 @@ class DeviceProfilesTest {
     )
 
     @Test
+    fun `prompt ducking is on only while the HCN model is selected`() {
+        val store = mutableMapOf<String, Any>("duck-for-prompts" to true)
+        val context = context(store)
+        for (model in DeviceProfiles.all.map { it.id }) {
+            store["device-specific-head-unit-model"] = model
+            assertEquals(model, model == "hcn", HcnKeepAlive.duckForPrompts(context))
+        }
+        store["duck-for-prompts"] = false
+        assertFalse(HcnKeepAlive.duckForPrompts(context))
+    }
+
+    @Test
     fun `registry has unique stable model hack and preference identifiers`() {
         val profiles = DeviceProfiles.all
         assertEquals(profiles.size, profiles.map { it.id }.distinct().size)
@@ -163,7 +195,9 @@ class DeviceProfilesTest {
         assertEquals(hacks.size, hacks.map { it.preferenceKey }.distinct().size)
     }
 
-    private fun settings(store: MutableMap<String, Any>): DeviceSpecificHeadUnitSettings {
+    private fun settings(store: MutableMap<String, Any>) = DeviceSpecificHeadUnitSettings(context(store))
+
+    private fun context(store: MutableMap<String, Any>): Context {
         val preferences = mock<SharedPreferences>()
         val editor = mock<SharedPreferences.Editor>()
         whenever(preferences.getString(any(), anyOrNull())).thenAnswer {
@@ -184,6 +218,6 @@ class DeviceProfilesTest {
         val context = mock<Context>()
         whenever(context.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE))
             .thenReturn(preferences)
-        return DeviceSpecificHeadUnitSettings(context)
+        return context
     }
 }

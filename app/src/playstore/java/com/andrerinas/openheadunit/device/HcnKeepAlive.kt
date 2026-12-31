@@ -8,5 +8,7 @@ object HcnKeepAlive {
 
     fun isActive(context: Context): Boolean = false
 
+    fun duckForPrompts(context: Context): Boolean = false
+
     fun screenOffGrantBlockedRes(context: Context): Int = 0
 }

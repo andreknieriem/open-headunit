@@ -36,7 +36,9 @@ class AapAudioFocusLossTest {
         staticFocus: Boolean = false,
         focusMode: PlaybackFocusPolicy.Mode = PlaybackFocusPolicy.Mode.AUTO,
         loopback: Boolean = false,
-        keepAlive: Boolean = false
+        keepAlive: Boolean = false,
+        duckForPrompts: () -> Boolean = { false },
+        keepAliveState: () -> Boolean = { keepAlive }
     ) {
         val session = AudioDecoder.PlaybackSession(AudioDecoder.PlaybackCallbacks())
         val decoder = mock<AudioDecoder>()
@@ -81,7 +83,8 @@ class AapAudioFocusLossTest {
                 settings = settings,
                 isLoopbackSession = { loopback },
                 onSystemAudioFocusLost = { focusLossNotifications++ },
-                keepAlive = keepAlive
+                keepAlive = keepAliveState,
+                duckForPrompts = duckForPrompts
             )
         }
 
@@ -275,12 +278,96 @@ class AapAudioFocusLossTest {
     }
 
     @Test
-    fun `the transport hands AapAudio the keep-alive state`() {
+    fun `the transport hands AapAudio the keep-alive and duck state`() {
         // Defaulted for the many test callers, so a dropped argument would compile.
         val source = java.io.File("src/main/java/com/andrerinas/openheadunit/aap/AapTransport.kt").readText()
         val box = java.io.File("src/main/java/com/andrerinas/openheadunit/connection/carplaybox/CarPlayBoxSinks.kt").readText()
         assertEquals(true, box.contains("keepAlive: () -> Boolean = { HcnKeepAlive.isActive(context.applicationContext) }"))
-        assertEquals(true, source.contains("keepAlive = HcnKeepAlive.isActive(context)"))
+        assertEquals(true, source.contains("keepAlive = { HcnKeepAlive.isActive(context) }"))
+        assertEquals(true, source.contains("duckForPrompts = { HcnKeepAlive.duckForPrompts(context) }"))
+    }
+
+    @Test
+    fun `changing the duck setting mid-session asks for a session restart`() {
+        var duck = false
+        val f = Fixture(duckForPrompts = { duck })
+        assertEquals(false, f.audio.needsSessionRestart())
+        duck = true
+        assertEquals(true, f.audio.needsSessionRestart())
+    }
+
+    @Test
+    fun `changing the device owner mid-session asks for a session restart`() {
+        for (before in listOf(false, true)) {
+            var keepAlive = before
+            val f = Fixture(keepAliveState = { keepAlive })
+            assertEquals(false, f.audio.needsSessionRestart())
+            keepAlive = !before
+            assertEquals("before=$before", true, f.audio.needsSessionRestart())
+        }
+    }
+
+    @Test
+    fun `media does not upgrade a quiet request during a transient interruption`() {
+        val f = Fixture(duckForPrompts = { true })
+        f.startPlayback(Channel.ID_AU1)
+        assertEquals(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK, f.requested.single().focusGain)
+        f.dispatchFocusChange(f.requested.single(), AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        f.startPlayback(Channel.ID_AU2)
+        assertEquals(1, f.requested.size)
+    }
+
+    @Test
+    fun `a self-loss mark does not outlive the playback focus it was set for`() {
+        val f = Fixture(keepAlive = true)
+        whenever(f.decoder.mayDrain(any(), any())).thenReturn(true)
+        val owner = f.startPlayback(Channel.ID_AUD)
+        val playback = f.requested.last()
+        f.protocolGain()
+        f.dispatchFocusChange(playback, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        // The client is already buried: this second grab brings no callback to take the mark.
+        f.protocolGain()
+        whenever(f.decoder.isQuiescent(eq(Channel.ID_AUD), eq(owner), any())).thenReturn(true)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        verify(f.audioManager).abandonAudioFocusRequest(eq(playback))
+
+        f.startPlayback(Channel.ID_AUD)
+        f.dispatchFocusChange(f.requested.last(), AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertFalse(f.callbacks!!.canRenderChannel!!(Channel.ID_AUD))
+    }
+
+    @Test
+    fun `music resumed after a release asked again for a lone prompt is upgraded again`() {
+        val f = Fixture(duckForPrompts = { true })
+        whenever(f.decoder.mayDrain(any(), any())).thenReturn(true)
+        f.startPlayback(Channel.ID_AU1)
+        val music = f.startPlayback(Channel.ID_AUD)
+        whenever(f.decoder.isQuiescent(eq(Channel.ID_AUD), eq(music), any())).thenReturn(true)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        f.audio.postProtocolFocusChange(
+            AudioManager.STREAM_MUSIC,
+            Control.AudioFocusRequestNotification.AudioFocusRequestType.RELEASE_VALUE,
+            AudioManager.OnAudioFocusChangeListener { }
+        )
+        shadowOf(Looper.getMainLooper()).idle()
+        whenever(f.decoder.isQuiescent(eq(Channel.ID_AUD), eq(music), any())).thenReturn(false)
+        f.callbacks!!.activity(Channel.ID_AUD, music)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val quiet = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+        val pause = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+        assertEquals(listOf(quiet, pause, quiet, pause), f.requested.map { it.focusGain })
+    }
+
+    @Test
+    fun `a refused upgrade is not asked again for the next media block`() {
+        val f = Fixture(duckForPrompts = { true })
+        f.startPlayback(Channel.ID_AU1)
+        f.focusRequestResult = AudioManager.AUDIOFOCUS_REQUEST_FAILED
+        val music = f.startPlayback(Channel.ID_AUD)
+        f.callbacks!!.activity(Channel.ID_AUD, music)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(2, f.requested.size)
     }
 
     @Test
@@ -626,7 +713,7 @@ class AapAudioLegacyFocusLossTest {
                 on { audioMatchingMode } doReturn AudioTimeCorrectionMode.OHU
                 on { enableAudioSink } doReturn true
             }
-            AapAudio(decoder, audioManager, settings, keepAlive = keepAlive).postProtocolFocusChange(
+            AapAudio(decoder, audioManager, settings, keepAlive = { keepAlive }).postProtocolFocusChange(
                 AudioManager.STREAM_MUSIC,
                 Control.AudioFocusRequestNotification.AudioFocusRequestType.GAIN_VALUE,
                 AudioManager.OnAudioFocusChangeListener { }

@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">L\'appli n\'est plus le propriétaire de l\'appareil. Le firmware peut de nouveau la fermer. L\'autorisation d\'éteindre l\'écran est aussi retirée.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">Le système a refusé de retirer le propriétaire de l\'appareil.</string>
     <string name="external_power_grant_is_device_owner">L\'appli est le propriétaire de l\'appareil, donc le système conserve cette autorisation. Désactivez d\'abord « Empêcher le firmware de fermer l\'appli » dans « Paramètres propres à l\'appareil ».</string>
+    <string name="duck_for_prompts">Baisser les autres applis pour les consignes</string>
+    <string name="duck_for_prompts_summary">Pendant une consigne de navigation, les autres applis jouent plus bas.</string>
+    <string name="duck_for_prompts_help">S\'applique quand seule une consigne de navigation est diffusée. La musique du téléphone arrête toujours les autres applis. Certains autoradios ignorent la demande de jouer plus bas, et la radio reste à plein volume pendant la consigne. Désactivez cette option dans ce cas.</string>
 </resources>

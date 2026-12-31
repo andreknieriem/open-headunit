@@ -23,4 +23,7 @@
     <string name="device_specific_hcn_keep_alive_release_message">Die App ist nicht mehr Geräteeigentümer. Die Firmware kann sie wieder beenden. Die Berechtigung zum Ausschalten des Bildschirms wird ebenfalls entfernt.</string>
     <string name="device_specific_hcn_keep_alive_release_failed">Das System hat das Entfernen des Geräteeigentümers abgelehnt.</string>
     <string name="external_power_grant_is_device_owner">Die App ist Geräteeigentümer, daher behält das System diese Berechtigung. Schalte zuerst „Firmware am Schließen der App hindern“ unter „Gerätespezifische Einstellungen“ aus.</string>
+    <string name="duck_for_prompts">Andere Apps bei Ansagen leiser stellen</string>
+    <string name="duck_for_prompts_summary">Bei einer Navigationsansage spielen andere Apps leiser, statt zu stoppen.</string>
+    <string name="duck_for_prompts_help">Gilt nur, wenn allein eine Navigationsansage läuft. Musik vom Smartphone stoppt andere Apps weiterhin. Manche Headunits ignorieren die Bitte um leiseres Abspielen, daher bleibt das Radio während der Ansage in voller Lautstärke. Schalte dies aus, wenn das passiert.</string>
 </resources>

@@ -277,4 +277,17 @@ class SoftApEndpointStabilityPolicyTest {
         val first = SoftApAddressRecord("192.168.43.1", digest, 7, spannedBoot = true, bssid = "9E:00:00:EA:B0:10")
         assertEquals(STABLE, SoftApEndpointStabilityPolicy.grade(STABLE, "192.168.43.1", psk, 8, first, bssid = "9e:00:00:ea:b0:10").stability)
     }
+
+    @Test
+    fun `an old group record with no boot count adopts this boot whatever the identity`() {
+        val old = record(ip = "192.168.49.1", boot = null, spanned = true)
+        val adopted = SoftApEndpointStabilityPolicy.grade(
+            CHANGED, "192.168.49.1", psk, 5, old, network = groupNet, bssid = "0a:11:22:33:44:55",
+        )
+        assertEquals(5, adopted.remember!!.bootCount)
+        val again = SoftApEndpointStabilityPolicy.grade(
+            STABLE, "192.168.49.1", psk, 5, adopted.remember, network = groupNet, bssid = "0a:11:22:33:44:55",
+        )
+        assertEquals(UNPROVEN, again.stability)
+    }
 }

@@ -44,6 +44,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApBssidPol
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApEndpointStabilityPolicy
 import com.andrerinas.openheadunit.main.MainActivity
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.BootCount
 import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.utils.ConnectionIssue
 import com.andrerinas.openheadunit.utils.ConnectionIssues
@@ -539,9 +540,13 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
     @Volatile
     private var nativeIdentityStability = GroupIdentityStability.UNPROVEN
 
+    /** Reads the group interface's own IP; a test has no P2P interface to read. */
+    internal var readGroupIp: (String?) -> String? = ::getWifiDirectIp
+
     /** The group whose IP was graded, and the stored record it was graded against, per group. */
     private var groupAddressGradeKey: String? = null
     private var groupAddressBaseline: SoftApAddressRecord? = null
+    private var groupAddressHasBssid = false
 
     /** Whether the group now up was adopted as found rather than created by this bring-up. */
     @Volatile private var nativeGroupWasRead = false
@@ -614,8 +619,8 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
     private var lastNativeGroupStatusMessage: String? = null
 
     /**
-     * Grades the IP the group's interface answered, which a name and BSSID do not cover. Only the
-     * first decided call with an address writes the record, so repeat deliveries cannot prove it alone.
+     * Grades the IP and BSSID the group came back with against a restart. Only the first decided call
+     * with an address writes the record, and one more if the BSSID was read late.
      */
     @Synchronized
     private fun gradeGroupAddress(
@@ -625,6 +630,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
         epoch: Int,
         identity: GroupIdentityStability,
         origin: SoftApEndpointStabilityPolicy.GroupOrigin,
+        bssid: String?,
     ): GroupIdentityStability {
         val appSettings = App.provide(context).settings
         val key = "$ssid#$epoch"
@@ -633,13 +639,18 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
         if (first) {
             groupAddressGradeKey = key
             groupAddressBaseline = appSettings.wifiDirectAddressRecord
+            groupAddressHasBssid = false
         }
+        // A BSSID masked on the first delivery must still reach the record, or it never gets one.
+        val write = first || (records && bssid != null && !groupAddressHasBssid)
+        if (write && bssid != null) groupAddressHasBssid = true
         val baseline = if (groupAddressGradeKey == key) groupAddressBaseline else appSettings.wifiDirectAddressRecord
         val verdict = SoftApEndpointStabilityPolicy.grade(
-            identity, readIp.orEmpty(), psk, null, baseline,
+            identity, readIp.orEmpty(), psk, BootCount.read(context), baseline,
             readNotCreated = SoftApEndpointStabilityPolicy.gradesAsRead(origin), network = "WiFi Direct group",
+            bssid = bssid,
         )
-        if (first) {
+        if (write) {
             verdict.remember?.let { appSettings.wifiDirectAddressRecord = it }
             AppLog.i(
                 "WifiDirectManager: group address ip=${readIp ?: "unread"} " +
@@ -1628,15 +1639,17 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                     else GroupIdentityStability.NOT_MEASURED
                 val deliveryOrigin = SoftApEndpointStabilityPolicy.groupOrigin(
                     nativeGroupWasRead, nativeAdoptDecisionPending)
+                // A stand-in from another interface says nothing about whether the group's repeats.
+                val deliveryBssid = bssid.takeIf { bssidAnswersIdentity && SoftApBssidPolicy.isUsable(it) }
                 val ipRetries = GroupIpResolutionPolicy.retriesAfterFirstRead(isOwner)
                 Thread {
                     try {
-                        var ip = getWifiDirectIp(iface)
+                        var ip = readGroupIp(iface)
                         var retries = 0
                         while (ip == null && retries < ipRetries) {
                             AppLog.d("WifiDirectManager: Waiting for IP on interface ${iface ?: "any p2p"} (Attempt ${retries + 1}/$ipRetries)...")
                             Thread.sleep(1000)
-                            ip = getWifiDirectIp(iface)
+                            ip = readGroupIp(iface)
                             retries++
                         }
 
@@ -1652,7 +1665,8 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                         } else if (finalIp != null) {
                             val deliveredStability =
                                 if (isNativeAaMode() && isOwner) {
-                                    gradeGroupAddress(ssid, psk, ip, deliveryEpoch, deliveryStability, deliveryOrigin)
+                                    gradeGroupAddress(
+                                        ssid, psk, ip, deliveryEpoch, deliveryStability, deliveryOrigin, deliveryBssid)
                                 } else deliveryStability
                             AppLog.i("WifiDirectManager: SUCCESS - Providing credentials to listener. SSID=$ssid, IP=$finalIp, BSSID=$bssid, identity stable=${GroupIdentityStabilityPolicy.label(deliveredStability)}")
                             // Our own listener, not the phone, and it fires three or four times

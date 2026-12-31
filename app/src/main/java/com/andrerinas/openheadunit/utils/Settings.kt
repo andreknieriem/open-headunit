@@ -1249,15 +1249,21 @@ class Settings(private val context: Context) {
                 .apply()
         }
 
-    /** The WiFi Direct group's IP as last read on a create, graded by SoftApEndpointStabilityPolicy. */
+    /** The WiFi Direct group's IP and BSSID as last read on a create, graded by SoftApEndpointStabilityPolicy. */
     var wifiDirectAddressRecord: SoftApAddressRecord?
         get() {
             val ip = prefs.getString("wifi-direct-last-ip", null) ?: return null
             val digest = prefs.getString("wifi-direct-last-ip-psk-digest", null) ?: return null
-            return SoftApAddressRecord(ip, digest, null, prefs.getBoolean("wifi-direct-ip-repeated", false))
+            val boot = prefs.getInt("wifi-direct-ip-boot", -1).takeIf { it >= 0 }
+            return SoftApAddressRecord(
+                ip, digest, boot, prefs.getBoolean("wifi-direct-ip-repeated", false),
+                bssid = prefs.getString("wifi-direct-ip-bssid", null),
+            )
         }
         set(value) {
             prefs.edit()
+                .putString("wifi-direct-ip-bssid", value?.bssid)
+                .putInt("wifi-direct-ip-boot", value?.bootCount ?: -1)
                 .putString("wifi-direct-last-ip", value?.ip)
                 .putString("wifi-direct-last-ip-psk-digest", value?.passphraseDigest)
                 .putBoolean("wifi-direct-ip-repeated", value?.spannedBoot ?: false)

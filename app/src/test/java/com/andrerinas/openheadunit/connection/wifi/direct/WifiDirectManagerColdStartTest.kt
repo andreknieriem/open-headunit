@@ -4,11 +4,15 @@ import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.wifi.WifiManager
+import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pGroup
 import android.net.wifi.p2p.WifiP2pManager
 import android.os.Looper
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.AppComponent
+import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAddressRecord
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApEndpointStabilityPolicy
 import com.andrerinas.openheadunit.utils.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -19,16 +23,25 @@ import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 import org.mockito.stubbing.Answer
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
 import java.time.Duration
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [30])
 // No TLS here. Robolectric's Conscrypt provider is process-wide and breaks later plain-JVM TLS tests.
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class WifiDirectManagerColdStartTest {
+
+    private companion object {
+        const val BSSID_A = "0A:11:22:33:44:55"
+        const val BSSID_B = "0E:66:77:88:99:AA"
+        const val MASKED = "02:00:00:00:00:00"
+    }
 
     @Test
     fun `cold start with no existing group skips removeGroup and the 500 ms wait`() {
@@ -105,9 +118,117 @@ class WifiDirectManagerColdStartTest {
         f.owner.stop()
     }
 
+    @Test
+    fun `a group graded again in the same boot is not stable`() {
+        val f = GradedGroup()
+        f.deliver(BSSID_A)
+        f.forgetGroup()
+        assertEquals(GroupIdentityStability.UNPROVEN, f.deliver(BSSID_A))
+        f.owner.stop()
+    }
+
+    @Test
+    fun `the same BSSID in the next boot is stable`() {
+        val f = GradedGroup()
+        f.deliver(BSSID_A)
+        f.forgetGroup()
+        f.boot(6)
+        assertEquals(GroupIdentityStability.STABLE, f.deliver(BSSID_A))
+        assertEquals(BSSID_A, f.settings.wifiDirectAddressRecord?.bssid)
+        f.owner.stop()
+    }
+
+    @Test
+    fun `a create with a new BSSID starts the address proof again`() {
+        val f = GradedGroup()
+        f.deliver(BSSID_A)
+        f.forgetGroup()
+        f.boot(6)
+        f.deliver(BSSID_A)
+        f.forgetGroup()
+        assertEquals(GroupIdentityStability.CHANGED, f.deliver(BSSID_B))
+        assertEquals(false, f.settings.wifiDirectAddressRecord?.spannedBoot)
+        assertEquals(BSSID_B, f.settings.wifiDirectAddressRecord?.bssid)
+        f.owner.stop()
+    }
+
+    @Test
+    fun `an old record without a BSSID earns its proof again`() {
+        val f = GradedGroup()
+        f.storeOldRecord(lastBssid = BSSID_A)
+        assertEquals(GroupIdentityStability.UNPROVEN, f.deliver(BSSID_A))
+        f.forgetGroup()
+        assertEquals(GroupIdentityStability.UNPROVEN, f.deliver(BSSID_A))
+        f.owner.stop()
+    }
+
+    @Test
+    fun `an old record adopted on a moved BSSID is not proven by a second grade`() {
+        val f = GradedGroup()
+        f.storeOldRecord(lastBssid = BSSID_A)
+        f.deliver(BSSID_B)
+        f.forgetGroup()
+        assertEquals(GroupIdentityStability.UNPROVEN, f.deliver(BSSID_B))
+        f.owner.stop()
+    }
+
+    @Test
+    fun `a BSSID read after the first delivery is still stored`() {
+        val f = GradedGroup()
+        f.deliver(MASKED)
+        assertEquals(null, f.settings.wifiDirectAddressRecord?.bssid)
+        f.deliver(BSSID_A)
+        assertEquals(BSSID_A, f.settings.wifiDirectAddressRecord?.bssid)
+        f.owner.stop()
+    }
+
+    /** A Native owner group delivered through the real callback, on real stored settings. */
+    private class GradedGroup {
+        private val app: Application = RuntimeEnvironment.getApplication()
+        val settings = Settings(app).apply {
+            wifiConnectionMode = WifiLauncherMode.NATIVE
+            wifiDirectStableIdentity = true
+        }
+        private val delivered = LinkedBlockingQueue<GroupIdentityStability>()
+        val owner: WifiDirectManager = Fixture(existingGroup = null, realSettings = settings).owner
+
+        init {
+            boot(5)
+            owner.readGroupIp = { "192.168.49.1" }
+            owner.setCredentialsListener { _, _, _, _, identity -> delivered.add(identity) }
+            field("nativeAdoptDecisionPending").set(owner, false)
+        }
+
+        fun boot(count: Int) {
+            android.provider.Settings.Global.putInt(app.contentResolver, android.provider.Settings.Global.BOOT_COUNT, count)
+        }
+
+        fun deliver(bssid: String): GroupIdentityStability {
+            owner.onGroupInfoAvailable(Fixture.mockGroup(name = "DIRECT-AB-Car", freq = 5765, ownerAddress = bssid))
+            return requireNotNull(delivered.poll(10, TimeUnit.SECONDS)) { "no credentials delivered" }
+        }
+
+        fun forgetGroup() {
+            WifiDirectManager::class.java
+                .getDeclaredMethod("invalidateNativeGroupCredentials", String::class.java, Boolean::class.javaPrimitiveType)
+                .apply { isAccessible = true }
+                .invoke(owner, "test", true)
+        }
+
+        fun storeOldRecord(lastBssid: String) {
+            settings.wifiDirectAddressRecord = SoftApAddressRecord(
+                "192.168.49.1", SoftApEndpointStabilityPolicy.passphraseDigest("abcdefgh1234"), null, true)
+            settings.wifiDirectLastGroup = ObservedP2pGroup("DIRECT-AB-Car", lastBssid)
+        }
+
+        private fun field(name: String) =
+            WifiDirectManager::class.java.getDeclaredField(name).apply { isAccessible = true }
+    }
+
     private class Fixture(
         private val existingGroup: WifiP2pGroup?,
         rotationPending: Boolean = false,
+        realSettings: Settings? = null,
     ) {
         var creates = 0
         var removals = 0
@@ -157,11 +278,12 @@ class WifiDirectManagerColdStartTest {
         init {
             val app = mock(App::class.java)
             val component = mock(AppComponent::class.java)
-            val settings = mock(Settings::class.java)
+            val settings = realSettings ?: mock(Settings::class.java)
             val context = mock(Context::class.java)
             `when`(context.applicationContext).thenReturn(app)
             `when`(context.packageManager).thenReturn(mock(PackageManager::class.java))
             `when`(context.getSystemService(Context.WIFI_P2P_SERVICE)).thenReturn(platform)
+            `when`(context.contentResolver).thenReturn(RuntimeEnvironment.getApplication().contentResolver)
             val wifi = mock(WifiManager::class.java)
             `when`(wifi.isWifiEnabled).thenReturn(true)
             `when`(wifi.is5GHzBandSupported).thenReturn(true)
@@ -169,10 +291,12 @@ class WifiDirectManagerColdStartTest {
             App::class.java.getDeclaredField("component\$delegate").apply { isAccessible = true }
                 .set(app, lazyOf(component))
             `when`(component.settings).thenReturn(settings)
-            `when`(settings.wifiDirectStableIdentity).thenReturn(true)
-            `when`(settings.wifiDirectRotationPending).thenReturn(rotationPending)
-            `when`(settings.wifiDirectGroupIdentity).thenReturn(kept)
-            `when`(settings.wifiDirectBand).thenReturn(0)
+            if (realSettings == null) {
+                `when`(settings.wifiDirectStableIdentity).thenReturn(true)
+                `when`(settings.wifiDirectRotationPending).thenReturn(rotationPending)
+                `when`(settings.wifiDirectGroupIdentity).thenReturn(kept)
+                `when`(settings.wifiDirectBand).thenReturn(0)
+            }
             owner = WifiDirectManager(context)
             WifiDirectManager::class.java.getDeclaredField("channel").apply { isAccessible = true }
                 .set(owner, mock(WifiP2pManager.Channel::class.java))
@@ -186,9 +310,11 @@ class WifiDirectManagerColdStartTest {
         }
 
         companion object {
-            fun mockGroup(name: String, freq: Int): WifiP2pGroup =
+            fun mockGroup(name: String, freq: Int, ownerAddress: String? = null): WifiP2pGroup =
                 mock(WifiP2pGroup::class.java, Answer { call ->
                     when (call.method.name) {
+                        "getInterface" -> ownerAddress?.let { "p2p-test0" }
+                        "getOwner" -> ownerAddress?.let { address -> WifiP2pDevice().apply { deviceAddress = address } }
                         "isGroupOwner" -> true
                         "getNetworkName" -> name
                         "getPassphrase" -> "abcdefgh1234"

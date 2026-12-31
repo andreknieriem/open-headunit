@@ -30,8 +30,10 @@ internal data class AudioSessionConfig(
     val carAudioUsages: Boolean = false
 ) {
     companion object {
-        fun from(settings: Settings) = AudioSessionConfig(
-            settings.enableAudioSink, settings.staticAudioFocus, settings.playbackFocusMode,
+        fun from(settings: Settings, keepAlive: Boolean = false) = AudioSessionConfig(
+            settings.enableAudioSink,
+            PlaybackFocusPolicy.sessionStaticFocus(settings.staticAudioFocus, keepAlive),
+            settings.playbackFocusMode,
             settings.separateAudioStreams, settings.mediaAudioStream, settings.guidanceAudioStream,
             settings.systemAudioStream, settings.useAacAudio, settings.attachHwDspEqualizer, settings.audioMatchingMode,
             settings.mapsAudioOnly, settings.usesCarAudioUsages

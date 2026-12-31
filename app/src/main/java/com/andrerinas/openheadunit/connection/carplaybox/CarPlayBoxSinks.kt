@@ -10,7 +10,9 @@ import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.decoder.audio.AudioDecoder
 import com.andrerinas.openheadunit.decoder.audio.AudioRoutingPolicy
 import com.andrerinas.openheadunit.decoder.audio.MicRecorder
+import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy
 import com.andrerinas.openheadunit.decoder.video.VideoDecoder
+import com.andrerinas.openheadunit.device.HcnKeepAlive
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.TsMainUiAudioChannel
@@ -86,7 +88,11 @@ object NoOpBoxAudioFocus : BoxAudioFocus {
  * Acquires Android Audio Focus for CarPlay audio playback so OEM head units (e.g. Geely/Neusoft,
  * Topway, FYT) route amplifier output to Android's audio stream, and releases it on session end.
  */
-class AndroidBoxAudioFocus(context: Context) : BoxAudioFocus {
+class AndroidBoxAudioFocus(
+    context: Context,
+    /** Asked at each request, so a device owner set while the service runs counts. */
+    private val keepAlive: () -> Boolean = { HcnKeepAlive.isActive(context.applicationContext) },
+) : BoxAudioFocus {
     private val appContext = context.applicationContext
     private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private val lock = Any()
@@ -105,6 +111,7 @@ class AndroidBoxAudioFocus(context: Context) : BoxAudioFocus {
                 return
             }
             abandonLocked(am)
+            val systemGain = PlaybackFocusPolicy.protocolSystemGain(focusGain, keepAlive())
             val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val usage = carUsage?.usage ?: AudioRoutingPolicy.streamUsage(stream)
                 val contentType = carUsage?.contentType ?: AudioRoutingPolicy.streamContentType(usage)
@@ -112,7 +119,7 @@ class AndroidBoxAudioFocus(context: Context) : BoxAudioFocus {
                     .setUsage(usage)
                     .setContentType(contentType)
                     .build()
-                val req = AudioFocusRequest.Builder(focusGain)
+                val req = AudioFocusRequest.Builder(systemGain)
                     .setAudioAttributes(attrs)
                     .setWillPauseWhenDucked(false)
                     .setOnAudioFocusChangeListener(focusListener)
@@ -121,11 +128,11 @@ class AndroidBoxAudioFocus(context: Context) : BoxAudioFocus {
                 am.requestAudioFocus(req)
             } else {
                 @Suppress("DEPRECATION")
-                am.requestAudioFocus(focusListener, stream, focusGain)
+                am.requestAudioFocus(focusListener, stream, systemGain)
             }
             activeStream = stream
             activeGain = focusGain
-            AppLog.i("CarPlayAudioFocus: request stream=$stream${carUsage?.let { " usage=${it.usage}" } ?: ""} gain=$focusGain -> ${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "GRANTED" else "FAILED ($result)"}")
+            AppLog.i("CarPlayAudioFocus: request stream=$stream${carUsage?.let { " usage=${it.usage}" } ?: ""} gain=$systemGain -> ${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "GRANTED" else "FAILED ($result)"}")
             TsMainUiAudioChannel.restore(appContext, "CarPlay audio", true)
         }
     }

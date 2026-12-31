@@ -36,7 +36,8 @@ class AapAudioRoutingTest {
         separate: Boolean = false,
         carUsages: Boolean = false,
         staticFocus: Boolean = false,
-        mediaStream: Int = AudioManager.STREAM_MUSIC
+        mediaStream: Int = AudioManager.STREAM_MUSIC,
+        keepAlive: Boolean = false
     ) {
         val session = AudioDecoder.PlaybackSession(AudioDecoder.PlaybackCallbacks())
         val decoder = mock<AudioDecoder>()
@@ -70,7 +71,7 @@ class AapAudioRoutingTest {
                 null
             }.whenever(decoder).start(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
                 any(), any(), eq(session), any(), anyOrNull())
-            audio = AapAudio(decoder, audioManager, settings)
+            audio = AapAudio(decoder, audioManager, settings, keepAlive = keepAlive)
         }
 
         fun buildAll() = listOf(Channel.ID_AUD, Channel.ID_AU1, Channel.ID_AU2).forEach { audio.precreateAudioTrack(it) }
@@ -184,6 +185,12 @@ class AapAudioRoutingTest {
         assertEquals(Triple(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE, AudioAttributes.CONTENT_TYPE_SPEECH,
             AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK),
             Fixture(carUsages = true).protocolFocus(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).summary())
+    }
+
+    @Test fun `car protocol focus with keep-alive keeps the media usage with transient gain`() {
+        assertEquals(Triple(AudioAttributes.USAGE_MEDIA, AudioAttributes.CONTENT_TYPE_MUSIC,
+            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT),
+            Fixture(carUsages = true, keepAlive = true).protocolFocus(AudioManager.AUDIOFOCUS_GAIN).summary())
     }
 
     @Test fun `car static focus is still a permanent media grab`() {

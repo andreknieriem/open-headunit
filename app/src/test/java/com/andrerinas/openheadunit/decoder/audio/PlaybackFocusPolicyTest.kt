@@ -380,4 +380,23 @@ class PlaybackFocusPolicyTest {
             )
         )
     }
+
+    @Test
+    fun `only keep-alive drops the static focus setting`() {
+        for (setting in listOf(false, true)) for (keepAlive in listOf(false, true)) {
+            assertEquals("setting=$setting keepAlive=$keepAlive", setting && !keepAlive,
+                PlaybackFocusPolicy.sessionStaticFocus(setting, keepAlive))
+        }
+    }
+
+    @Test
+    fun `keep-alive asks transient in place of permanent gain and changes nothing else`() {
+        assertEquals(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT,
+            PlaybackFocusPolicy.protocolSystemGain(android.media.AudioManager.AUDIOFOCUS_GAIN, keepAlive = true))
+        // 1 to 4 are GAIN, GAIN_TRANSIENT, GAIN_TRANSIENT_MAY_DUCK and RELEASE on the wire.
+        for (request in 1..4) {
+            assertEquals(request, PlaybackFocusPolicy.protocolSystemGain(request, keepAlive = false))
+            if (request > 1) assertEquals(request, PlaybackFocusPolicy.protocolSystemGain(request, keepAlive = true))
+        }
+    }
 }

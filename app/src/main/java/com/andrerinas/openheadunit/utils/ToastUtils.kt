@@ -1,6 +1,8 @@
 package com.andrerinas.openheadunit.utils
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import com.andrerinas.openheadunit.App
 
@@ -15,7 +17,7 @@ object ToastUtils {
     fun showToast(context: Context?, text: String, duration: Int = Toast.LENGTH_SHORT, force: Boolean = false) {
         if (context == null) return
         if (force || isToastEnabled(context)) {
-            Toast.makeText(context, text, duration).show()
+            onMain { Toast.makeText(context, text, duration).show() }
         }
     }
 
@@ -23,8 +25,13 @@ object ToastUtils {
     fun showToast(context: Context?, resId: Int, duration: Int = Toast.LENGTH_SHORT, force: Boolean = false) {
         if (context == null) return
         if (force || isToastEnabled(context)) {
-            Toast.makeText(context, resId, duration).show()
+            onMain { Toast.makeText(context, resId, duration).show() }
         }
+    }
+
+    /** A toast made on a thread with no looper throws, and the wake loop calls from a worker. */
+    private fun onMain(show: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) show() else Handler(Looper.getMainLooper()).post(show)
     }
 
     private fun isToastEnabled(context: Context): Boolean {

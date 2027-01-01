@@ -91,6 +91,10 @@ class UsbDeviceCompat(val wrappedDevice: UsbDevice) {
             false
         }
 
+        /** [blacklistKey] names the device by maker and product, so it holds across a mode change. */
+        internal fun entry(device: UsbDevice) =
+            DeadUsbEntryPolicy.Entry(device.deviceName, isInAccessoryMode(device), blacklistKey(device))
+
         fun isAndroidDevice(device: UsbDevice): Boolean = evaluate(device).accepted
 
         /**

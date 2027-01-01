@@ -50,6 +50,8 @@ import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapProjectionActivity
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.NearbyManager
+import com.andrerinas.openheadunit.connection.usb.DeadUsbEntries
+import com.andrerinas.openheadunit.connection.usb.DeadUsbEntryPolicy
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceDiagnostics
 import android.content.res.Configuration
@@ -1874,7 +1876,9 @@ class HomeFragment : Fragment() {
         // promise that a phone is there. With nothing plugged in it sat black over the home for
         // its whole 30 s on every launch (#1147).
         val usbManager = UsbDeviceCompat.usbManager(ctx)
-        val connectable = usbManager?.deviceList?.values?.count { UsbDeviceCompat.isConnectable(ctx, it) } ?: 0
+        val entries = usbManager?.deviceList?.values?.filter { UsbDeviceCompat.isConnectable(ctx, it) }
+            ?.map(UsbDeviceCompat::entry).orEmpty()
+        val connectable = DeadUsbEntryPolicy.liveOrAll(entries, DeadUsbEntries.snapshot()).size
         val showsOverlay = AutoConnectAttemptPolicy.singleUsbShowsOverlay(connectable)
         if (!showsOverlay) {
             AppLog.i("HomeFragment: single-USB auto-connect found $connectable connectable devices, so no loading screen")

@@ -904,8 +904,12 @@ class UsbLauncherManager(val service: AapService) {
         // Check for devices already in accessory mode first.
         // After AOA switch the device re-enumerates and appears as a new USB device — we must
         // request permission for this new device before openDevice(), or SecurityException occurs.
+        val dead = DeadUsbEntries.snapshot()
+        val picked = DeadUsbEntryPolicy.pickAccessory(usbEntries(deviceList), dead)
+        deviceList.filter { it.deviceName in dead && it.deviceName != picked?.path }
+            .forEach { AppLog.i("UsbLauncher: passing over the dead entry ${it.deviceName}") }
         for (device in deviceList) {
-            if (UsbDeviceCompat.isInAccessoryMode(device)) {
+            if (device.deviceName == picked?.path) {
                 val deviceName = UsbDeviceCompat(device).uniqueName
                 AppLog.i("Found device already in accessory mode: $deviceName")
                 if (!beginAttempt(tier, "USB $deviceName", settingsRestart)) return
@@ -1036,13 +1040,46 @@ class UsbLauncherManager(val service: AapService) {
                 service.uncleanSessionEndAgoMs())) return false
         val devices = UsbDeviceCompat.usbManager(service)?.deviceList?.values
             ?.filter { UsbDeviceCompat.isConnectable(service, it) } ?: return true
-        if (devices.any { UsbDeviceCompat.isInAccessoryMode(it) }) return false
+        if (DeadUsbEntryPolicy.pickAccessory(usbEntries(devices), DeadUsbEntries.snapshot()) != null) return false
         val reason = if (settings.listenForUsbDevices) "Connect when plugged in is off"
             else "Detect plugged-in phones/AA dongles is off"
         for (device in devices) {
             AppLog.i("UsbLauncher: not switching ${UsbDeviceCompat(device).uniqueName} on a plug-in: $reason")
         }
         return true
+    }
+
+    /** A seam: a JVM test has no device names below API 21. */
+    internal var describeEntry: (UsbDevice) -> DeadUsbEntryPolicy.Entry = UsbDeviceCompat::entry
+
+    private fun usbEntries(devices: Collection<UsbDevice>) = devices.map(describeEntry)
+
+    /** The accessory a retry opens next. Null when the round ends here. */
+    private fun retryTarget(usbManager: UsbManager, device: UsbDevice,
+        settingsRestart: CommManager.ConnectionState.Disconnected?): UsbDevice? {
+        val connectable = usbManager.deviceList.values.filter { UsbDeviceCompat.isConnectable(service, it) }
+        val matches = connectable.filter {
+            UsbDeviceCompat.isInAccessoryMode(it) &&
+                UsbDeviceCompat.getUniqueName(it) == UsbDeviceCompat.getUniqueName(device)
+        }
+        val dead = DeadUsbEntries.snapshot()
+        val entries = usbEntries(matches)
+        if (DeadUsbEntryPolicy.standsDown(entries, usbEntries(connectable), dead)) {
+            AppLog.i("UsbLauncher: stopping USB retry, ${device.deviceName} is a dead entry and the device is " +
+                "listed in normal mode; scanning again")
+            // Queued behind this attempt and replayed when it ends.
+            checkAlreadyConnected(force = true, settingsRestart = settingsRestart,
+                trigger = UsbPlugInPolicy.Trigger.RECONNECT)
+            return null
+        }
+        val usable = DeadUsbEntryPolicy.liveOrAll(entries, dead).map { it.path }.toSet()
+        val candidates = matches.filter { it.deviceName in usable }
+        return candidates.firstOrNull { it.deviceName == device.deviceName }
+            ?: candidates.singleOrNull()
+            ?: run {
+                AppLog.i("UsbLauncher: stopping USB retry — ${UsbDeviceCompat.getUniqueName(device)} is no longer in accessory mode")
+                null
+            }
     }
 
     /** Bind before dispatch so revoking Save also cancels a queued permission wait or retry. */
@@ -1174,20 +1211,10 @@ class UsbLauncherManager(val service: AapService) {
             val currentDevice = if (settingsRestart == null) {
                 if (retryCount == 0) device else {
                     val usbManager = UsbDeviceCompat.usbManager(service)
-                    val list = usbManager?.deviceList
-                    if (list == null) {
+                    if (usbManager?.deviceList == null) {
                         device
                     } else {
-                        val matches = list.values.filter {
-                            UsbDeviceCompat.isInAccessoryMode(it) && UsbDeviceCompat.isConnectable(service, it) &&
-                                UsbDeviceCompat.getUniqueName(it) == UsbDeviceCompat.getUniqueName(device)
-                        }
-                        val fresh = matches.firstOrNull { it.deviceName == device.deviceName }
-                            ?: matches.singleOrNull()
-                            ?: run {
-                                AppLog.i("UsbLauncher: stopping USB retry — ${UsbDeviceCompat.getUniqueName(device)} is no longer in accessory mode")
-                                return
-                            }
+                        val fresh = retryTarget(usbManager, device, null) ?: return
                         if (fresh !== device && !usbManager.hasPermission(fresh)) {
                             AppLog.i("UsbLauncher: stopping USB retry — re-enumerated ${fresh.deviceName} awaits permission")
                             return
@@ -1201,12 +1228,7 @@ class UsbLauncherManager(val service: AapService) {
                 // AOA re-enumeration changes UsbDevice and permission even for the same phone.
                 // Prefer the same bus entry; accept a unique identity match, never guess between
                 // two identical devices. If it vanished, the next attach owns the retry.
-                val matches = usbManager.deviceList.values.filter {
-                    UsbDeviceCompat.isInAccessoryMode(it) && UsbDeviceCompat.isConnectable(service, it) &&
-                        UsbDeviceCompat.getUniqueName(it) == UsbDeviceCompat.getUniqueName(device)
-                }
-                val fresh = matches.firstOrNull { it.deviceName == device.deviceName }
-                    ?: matches.singleOrNull() ?: return
+                val fresh = retryTarget(usbManager, device, settingsRestart) ?: return
                 if (!awaitAccessoryPermission(usbManager, fresh, UsbDeviceCompat.getUniqueName(fresh), settingsRestart, tier)) return
                 if (SystemClock.elapsedRealtime() >= settingsRestart.settingsRestartUntilMs ||
                     !settingsRestart.acceptsSettingsRestart(commManager.connectionState.value)) return

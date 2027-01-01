@@ -961,6 +961,7 @@ object Control{
 ''')
 # Full, byte-for-byte production connection files; Android APIs only are doubled.
 meta={}
+(OUT/'DeadUsbEntryPolicy.kt').write_text((base/'connection/usb/DeadUsbEntryPolicy.kt').read_text())
 for name in ['ProjectionConnection.kt','AbstractUsbProjectionConnection.kt','StandardUsbProjectionConnection.kt','UsbReadFaultPolicy.kt']:
  p=ROOT/'app/src/main/java/com/andrerinas/openheadunit/connection/projection'/name
  shutil.copy2(p,OUT/name);meta[str(p.relative_to(ROOT))]=hashlib.sha256(p.read_bytes()).hexdigest()

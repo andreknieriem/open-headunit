@@ -6,6 +6,7 @@ import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
 import android.os.SystemClock
+import com.andrerinas.openheadunit.connection.usb.DeadUsbEntries
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
 import com.andrerinas.openheadunit.utils.AppLog
 import kotlinx.coroutines.Dispatchers
@@ -81,6 +82,8 @@ class StandardUsbProjectionConnection(
     private fun usbOpen(device: UsbDevice) {
         var connection: UsbDeviceConnection? = null
         var lastError: Throwable? = null
+        var nullOpens = 0
+        val disconnectsAtStart = disconnects
 
         for (i in 0 until 3) {
             try {
@@ -91,6 +94,7 @@ class StandardUsbProjectionConnection(
                 } else {
                     connection = usbMgr.openDevice(device)
                     if (connection != null) break
+                    nullOpens++
                     val present = try { usbMgr.deviceList?.containsKey(device.deviceName) } catch (_: Throwable) { null }
                     if (present == false) {
                         AppLog.w("USB device ${device.deviceName} detached during openDevice; aborting retries")
@@ -104,7 +108,12 @@ class StandardUsbProjectionConnection(
             if (i < 2) try { Thread.sleep(1000) } catch (_: Exception) {}
         }
 
-        usbDeviceConnection = connection ?: throw UsbOpenException(lastError ?: Throwable("openDevice: connection is null (Permission missing?)"))
+        if (connection != null) DeadUsbEntries.clear(device.deviceName)
+        else if (nullOpens == 3 && disconnects == disconnectsAtStart) noteDeadEntry()
+
+        usbDeviceConnection = connection ?: throw UsbOpenException(lastError ?: Throwable(
+            if (nullOpens > 0) "openDevice: connection is null, Android returned none although permission is granted"
+            else "openDevice: connection is null (no permission)"))
 
         AppLog.i("Established connection: " + usbDeviceConnection!!)
 
@@ -164,7 +173,11 @@ class StandardUsbProjectionConnection(
         }
     }
 
+    // An open that a disconnect ran into says nothing about the entry.
+    @Volatile private var disconnects = 0
+
     override fun disconnect() {
+        disconnects++
         // close() is thread-safe and immediately aborts any in-flight bulkTransfer(),
         // so both sendBlocking and recvBlocking unblock within milliseconds.
         val earlyClosed = usbDeviceConnection

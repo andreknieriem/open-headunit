@@ -56,6 +56,15 @@ internal object UsbDeviceFixtures {
         interfaces = listOf(vendorClass("MTP")),
     )
 
+    /** A phone whose USB default is MIDI, debugging off, `18D1:4EE8`, as its log printed it. */
+    val phoneMidi = Device(
+        vendorId = 0x18D1, productId = 0x4EE8, deviceClass = 0x00,
+        interfaces = listOf(
+            Interface(0x01, 0x01, 0x00),
+            Interface(0x01, 0x03, 0x00, hasBulkIn = true, hasBulkOut = true),
+        ),
+    )
+
     /** motorola edge 30 neo, USB debugging on, file transfer off. */
     val phoneAdb = Device(
         vendorId = 0x22B8, productId = 0x2E81, deviceClass = 0x00,

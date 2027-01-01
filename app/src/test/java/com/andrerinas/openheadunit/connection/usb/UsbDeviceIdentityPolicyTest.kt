@@ -196,6 +196,31 @@ class UsbDeviceIdentityPolicyTest {
     }
 
     @Test
+    fun `a phone whose USB default is MIDI is accepted`() {
+        assertEquals("accepted: MIDI", evaluate(UsbDeviceFixtures.phoneMidi).toString())
+    }
+
+    @Test
+    fun `a MIDI keyboard with the same interfaces is not a phone`() {
+        val keyboard = UsbDeviceFixtures.phoneMidi.copy(vendorId = 0x0582)
+        assertEquals("rejected: no Android interface", evaluate(keyboard).toString())
+    }
+
+    @Test
+    fun `the phone's MIDI id without a MIDI bulk pair is rejected`() {
+        val midi = UsbDeviceFixtures.phoneMidi
+        val (control, streaming) = midi.interfaces
+        for (interfaces in listOf(
+            listOf(control),
+            listOf(control, streaming.copy(hasBulkIn = false)),
+            listOf(control, streaming.copy(hasBulkOut = false)),
+        )) {
+            val device = midi.copy(interfaces = interfaces)
+            assertEquals("rejected: no Android interface", evaluate(device).toString())
+        }
+    }
+
+    @Test
     fun `the two devices round 1 rejected are still rejected, for the same stated reason`() {
         val flashDisk = Device(
             0x090C, 0x1000, 0x00,

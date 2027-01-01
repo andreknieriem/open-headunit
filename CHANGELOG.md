@@ -1,4 +1,9 @@
 # Changelog
+### 4.3.0-beta2
+- Sensors (GitHub build — Test Mode): add a one-connection "Report vehicle stopped" toggle in Settings (all 26 locales, GitHub flavor only, excluded from backups) that announces and reports speed 0, Park gear, and parking brake engaged to Android Auto for the next connection and resets automatically (#1561, refs #1214), thanks to @homeo26
+- Audio (Microphone): add two new Android 12+ Bluetooth headset input options — **Bluetooth headset (phone call link)** (`MODE_CALL_SCREENING`) and **Bluetooth headset (voice assistant link)** (`startVoiceRecognition`) — across all 26 locales so Gemini and voice assistants can capture from the car's hands-free mic in Self Mode, plus richer Bluetooth audio-mode logging and CarPlay box mic cleanup (#1556, fixes #1492), thanks to @o-jcardenass
+- Connection / Lifecycle: keep the app open when "Close app on disconnect" is enabled if a USB connection attempt failed before reaching SSL or was cancelled from the status pill, and stop `FloatingButtonService` cleanly via `stopService` so `System.exit` cannot trigger a process restart (#1500, refs #1150), thanks to @o-jcardenass
+
 ### 4.3.0-beta1
 - Apple CarPlay (Native — Hardware MFi Chip): detect and sign Native CarPlay challenges directly with an Apple MFi coprocessor built into the head unit over I2C (`/dev/i2c-*`, no bundled certificates/keys and no root requests in-app; imported identity files continue to work as fallback), add chip search in Settings and the Setup Wizard across all 26 locales, and reload the wireless CarPlay listener live without restarting the app (#1535, refs #1513), thanks to @o-jcardenass
 - Native AA (Android 4.2 Hotspot): skip taking the Wi-Fi lock while the device hosts its own hotspot on Android 4.2 so the hotspot is not torn down ~0.1 s after a phone connects (#1558), thanks to @o-jcardenass

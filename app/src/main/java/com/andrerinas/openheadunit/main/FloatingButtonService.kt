@@ -47,12 +47,6 @@ class FloatingButtonService : Service() {
         }
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
-            removeOverlay()
-            stopSelf()
-            return START_NOT_STICKY
-        }
-
         val settings = App.provide(this).settings
         val enabled = settings.enableFloatingButton
         val permissionGranted = FloatingButtonManager.hasOverlayPermission(this)
@@ -220,8 +214,6 @@ class FloatingButtonService : Service() {
     }
 
     companion object {
-        const val ACTION_STOP = "com.andrerinas.openheadunit.ACTION_STOP_FLOATING_BUTTON"
-
         @Volatile
         @SuppressLint("StaticFieldLeak")
         private var activeOverlayView: View? = null
@@ -248,14 +240,11 @@ class FloatingButtonService : Service() {
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, FloatingButtonService::class.java).apply {
-                action = ACTION_STOP
-            }
+            // A start command still pending at System.exit makes Android restart the process.
+            // stopService on a stopped service is a no-op and leaves nothing pending.
             try {
-                context.startService(intent)
-            } catch (_: Exception) {
-                try { context.stopService(intent) } catch (_: Exception) {}
-            }
+                context.stopService(Intent(context, FloatingButtonService::class.java))
+            } catch (_: Exception) {}
         }
     }
 }

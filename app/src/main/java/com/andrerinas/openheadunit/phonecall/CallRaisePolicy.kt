@@ -85,9 +85,9 @@ object CallRaisePolicy {
         if (selfMode) return CallState.isCallActive(audioMode, appHoldsCommunicationMode)
         return when (audioMode) {
             AudioManager.MODE_IN_CALL,
-            MODE_CALL_SCREENING,
             MODE_CALL_REDIRECT -> true
             AudioManager.MODE_IN_COMMUNICATION,
+            MODE_CALL_SCREENING,
             MODE_COMMUNICATION_REDIRECT -> !appHoldsCommunicationMode
             else -> false
         }

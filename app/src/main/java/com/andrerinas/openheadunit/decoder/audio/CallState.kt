@@ -13,7 +13,7 @@ object CallState {
 
     /**
      * @param appHoldsCommunicationMode whether our own microphone path is the one holding
-     *   `MODE_IN_COMMUNICATION`, in which case the mode says nothing about a call.
+     *   [audioMode], in which case the mode says nothing about a call.
      */
     fun isCallActive(audioMode: Int, appHoldsCommunicationMode: Boolean): Boolean = when (audioMode) {
         AudioManager.MODE_IN_CALL -> true

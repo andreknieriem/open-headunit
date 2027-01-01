@@ -298,14 +298,14 @@ class MicRecorderSessionTest {
             next.open(2); f.workAll()
             f.state(AudioManager.SCO_AUDIO_STATE_CONNECTED)
             val current = f.records.constructed().single()
-            assertTrue(MicRecorder.holdsCommunicationMode)
+            assertTrue(MicRecorder.holdsAudioMode(AudioManager.MODE_IN_COMMUNICATION))
             clearInvocations(f.audio)
             f.recorder.stop()
             f.state(AudioManager.SCO_AUDIO_STATE_CONNECTED, old)
             verify(current, never()).stop()
             verify(f.audio, never()).mode = AudioManager.MODE_NORMAL
             verify(f.claim, times(1)).release()
-            assertTrue(MicRecorder.holdsCommunicationMode)
+            assertTrue(MicRecorder.holdsAudioMode(AudioManager.MODE_IN_COMMUNICATION))
         } finally { next.close(shutdown = true); f.workAll() }
     }
 

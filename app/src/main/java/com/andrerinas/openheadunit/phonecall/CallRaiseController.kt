@@ -1,6 +1,5 @@
 package com.andrerinas.openheadunit.phonecall
 
-import android.media.AudioManager
 import com.andrerinas.openheadunit.app.ProjectionCoverPolicy
 import com.andrerinas.openheadunit.decoder.audio.CallState
 import com.andrerinas.openheadunit.phonecall.fyt.FytCallScreenPolicy
@@ -17,7 +16,7 @@ class CallRaiseController(private val host: Host) {
         fun post(delayMs: Long, task: Runnable)
         fun cancel(task: Runnable)
         fun audioMode(): Int
-        fun holdsCommunicationMode(): Boolean
+        fun holdsAudioMode(mode: Int): Boolean
         fun selfMode(): Boolean
         fun sessionConnected(): Boolean
         fun pipActive(): Boolean
@@ -93,7 +92,7 @@ class CallRaiseController(private val host: Host) {
         }
 
         val audioMode = host.audioMode()
-        val callActive = CallRaisePolicy.isCallMode(audioMode, host.holdsCommunicationMode(), host.selfMode())
+        val callActive = CallRaisePolicy.isCallMode(audioMode, host.holdsAudioMode(audioMode), host.selfMode())
         val nowMs = host.nowMs()
         val carried = CallRaisePolicy.carriedAttempts(lastAttempts, lastAttemptAtMs, nowMs)
         val ringUsed = CallRaisePolicy.ringRaiseCarried(ringRaiseAtMs, nowMs)
@@ -116,10 +115,11 @@ class CallRaiseController(private val host: Host) {
     /** The second way into an episode: a call that only registers after the cover. */
     fun onAudioModeChanged(mode: Int) {
         // A mode that is not a ring ends that ring, even while the projection is in front.
-        if (!CallState.isCallStarting(mode) && !(mode == AudioManager.MODE_IN_COMMUNICATION && host.holdsCommunicationMode())) {
+        val ownMode = host.holdsAudioMode(mode)
+        if (!CallState.isCallStarting(mode) && !ownMode) {
             ringRaiseAtMs = 0L
         }
-        val callish = CallRaisePolicy.isCallish(mode, host.holdsCommunicationMode(), host.selfMode())
+        val callish = CallRaisePolicy.isCallish(mode, ownMode, host.selfMode())
         if (!host.isForeground() && callish) onCovered(fromModeChange = true)
     }
 
@@ -150,7 +150,7 @@ class CallRaiseController(private val host: Host) {
         val selfMode = host.selfMode()
         val sessionConnected = host.sessionConnected()
         val audioMode = host.audioMode()
-        val callActive = CallRaisePolicy.isCallMode(audioMode, host.holdsCommunicationMode(), selfMode)
+        val callActive = CallRaisePolicy.isCallMode(audioMode, host.holdsAudioMode(audioMode), selfMode)
         val ringing = CallState.isCallStarting(audioMode)
         val observed = CallRaisePolicy.observe(current, nowMs, callActive, ringing)
         val foreground = host.isForeground()

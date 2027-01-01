@@ -476,6 +476,8 @@
         <item>الاتصال الصوتي</item>
         <item>سماعة بلوتوث (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">سماعة بلوتوث (اتصال المساعد الصوتي)</string>
+    <string name="mic_input_source_call_link">سماعة بلوتوث (اتصال المكالمات الهاتفية)</string>
 
     <!-- Info Settings -->
     <string name="category_info">المعلومات</string>

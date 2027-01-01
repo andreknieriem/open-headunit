@@ -477,6 +477,8 @@
         <item>Comunicación de voz</item>
         <item>Auriculares Bluetooth (SCO)</item>
     </string-array>
+    <string name="mic_input_source_voice_link">Auriculares Bluetooth (conexión del asistente de voz)</string>
+    <string name="mic_input_source_call_link">Auriculares Bluetooth (conexión de llamadas telefónicas)</string>
 
     <!-- Info Settings -->
     <string name="category_info">Información</string>

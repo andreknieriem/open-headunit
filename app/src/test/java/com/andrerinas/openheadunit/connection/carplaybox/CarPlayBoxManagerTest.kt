@@ -81,8 +81,15 @@ class CarPlayBoxManagerTest {
 
     private class FakeMic : BoxMic {
         var onData: ((ByteArray, Int) -> Unit)? = null
-        var running = false
-        override fun start(onData: (ByteArray, Int) -> Unit) { this.onData = onData; running = true }
+        @Volatile var running = false
+        @Volatile var starts = 0
+        var duringStart: () -> Unit = {}
+        override fun start(onData: (ByteArray, Int) -> Unit) {
+            this.onData = onData
+            duringStart()
+            running = true
+            starts++
+        }
         override fun stop() { running = false }
     }
 
@@ -193,6 +200,14 @@ class CarPlayBoxManagerTest {
         box.push(audioFrame(5, 0, ByteArray(960)))
         waitFor("second write") { audio.writes.size == 2 }
         assertEquals(1, audio.configured.size)
+    }
+
+    @Test
+    fun `a session that ends while the microphone starts leaves no capture running`() {
+        val box = begin()
+        mic.duringStart = { manager.stop("user exit") }
+        box.push(boxCommand(7))
+        waitFor("capture stopped") { mic.starts == 1 && !mic.running }
     }
 
     @Test

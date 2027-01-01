@@ -46,7 +46,7 @@ class CarPlayBoxManager(
     private var decoder = CarPlayBoxFrameCodec.Decoder()
     private val commandCounts = HashMap<Int, Int>()
     private val audioDecodeTypes = HashMap<Int, Int>()
-    private var micOn = false
+    @Volatile private var micOn = false
     private var encryptedLogged = false
     private var lastVideoSize: Pair<Int, Int>? = null
     @Volatile private var touchFlags = 2
@@ -320,6 +320,8 @@ class CarPlayBoxManager(
                 micOn = true
                 AppLog.i("CarPlayBox: microphone on")
                 mic.start { buf, len -> send(CarPlayBoxMessages.micAudio(buf, len)) }
+                // A stop() on another thread can miss this start. The lock queues ours before a new session.
+                synchronized(lifecycleLock) { if (!live) mic.stop() }
             }
             Action.MicOff -> if (micOn) {
                 micOn = false

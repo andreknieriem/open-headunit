@@ -63,8 +63,6 @@ import com.andrerinas.openheadunit.app.FrameworkRestartWatch
 import com.andrerinas.openheadunit.connection.ConnectionArbiter
 import com.andrerinas.openheadunit.connection.ConnectionPriorityPolicy
 import com.andrerinas.openheadunit.connection.CommManager
-import com.andrerinas.openheadunit.decoder.audio.CallState
-import com.andrerinas.openheadunit.decoder.audio.MicRecorder
 import com.andrerinas.openheadunit.connection.ConnectionStage
 import com.andrerinas.openheadunit.connection.ConnectionStageTracker
 import com.andrerinas.openheadunit.connection.wifi.modes.WifiLauncherNative
@@ -2344,7 +2342,7 @@ class NativeAaHandshakeManager(
         verdict = BluetoothRadioCyclePolicy.Verdict.of(settings.nativeAaRadioCycleVerdict),
         reason = reason,
         pairingHasRunAaHere = pairingMayBeWoken(device),
-        callActive = isCallActiveNow(),
+        callActive = commManager.isCallUpNow(),
         sessionInProgress = commManager.isConnected || isHandshakeInFlight() || isHandoffSettling(),
         standDownSinceMs = standDownSince,
         lastCycleMs = lastRadioCycleAt,
@@ -2353,15 +2351,6 @@ class NativeAaHandshakeManager(
         waitMs = waitMs,
         vendorCallStack = com.andrerinas.openheadunit.phonecall.hzbhd.HzbhdBtService(context).isHzbhdUnit(),
     )
-
-    /** A call rides on the link a cycle would drop, and the audio mode is the read that needs no permission. */
-    private fun isCallActiveNow(): Boolean = try {
-        val mode = (context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager).mode
-        CallState.isCallActive(mode, MicRecorder.holdsAudioMode(mode)) || CallState.isCallStarting(mode)
-    } catch (e: Exception) {
-        // Unreadable is not a licence to drop somebody's call.
-        true
-    }
 
     /**
      * Drops and re-raises this unit's own Bluetooth, so the phone sees a fresh `ACL_CONNECTED` and
@@ -4431,6 +4420,7 @@ class NativeAaHandshakeManager(
                         phoneClosedChannel = action.peerClosed
                         if (action.peerClosed) {
                             AppLog.w("NativeAA: the phone closed the held Bluetooth channel after ${heldS}s and $pingsWhileHolding lease-handled pings; the Android Auto listeners reopen when this session ends.")
+                            commManager.endSessionIfPhoneLeft("the phone closed its Bluetooth channel")
                         } else {
                             AppLog.i("NativeAA: the session ended; releasing the held Bluetooth channel after ${heldS}s and $pingsWhileHolding lease-handled pings.")
                         }

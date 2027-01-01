@@ -2,6 +2,8 @@ package com.andrerinas.openheadunit.utils
 
 import com.andrerinas.openheadunit.utils.HotspotRestartPolicy.Outcome
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HotspotRestartPolicyTest {
@@ -43,5 +45,11 @@ class HotspotRestartPolicyTest {
     fun `a missing address does not change the down cases`() {
         assertEquals(Outcome.ASK_AGAIN, HotspotRestartPolicy.afterHold(true, false, false, addressed = false))
         assertEquals(Outcome.GIVE_UP, HotspotRestartPolicy.afterHold(false, true, false, addressed = false))
+    }
+
+    @Test
+    fun `a restart leaves a hotspot alone only when the app cannot start tethering`() {
+        assertTrue(HotspotRestartPolicy.leavesAlone(HotspotDispatchPolicy.StartAbility.CANNOT))
+        assertFalse(HotspotRestartPolicy.leavesAlone(HotspotDispatchPolicy.StartAbility.NOT_KNOWN))
     }
 }

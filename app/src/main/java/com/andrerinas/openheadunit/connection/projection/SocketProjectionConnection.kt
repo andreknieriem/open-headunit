@@ -6,12 +6,15 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
+import android.os.SystemClock
 import com.andrerinas.openheadunit.aap.GalVersionPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.NearbySocket
 import com.andrerinas.openheadunit.utils.AppLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.DataInputStream
+import java.io.FilterInputStream
+import java.io.InputStream
 import java.io.IOException
 import java.io.OutputStream
 import java.net.InetAddress
@@ -54,12 +57,26 @@ class SocketProjectionConnection(
         // because connect() might not be called or might be bypassed.
         if (socket.isConnected) {
             try {
-                this.input = DataInputStream(socket.getInputStream())
+                this.input = DataInputStream(StampingStream(socket.getInputStream()))
                 this.output = socket.getOutputStream()
             } catch (e: IOException) {
                 AppLog.e("Failed to get streams from pre-connected socket", e)
             }
         }
+    }
+
+    /** When a byte last arrived, 0 before any. A slow body keeps this moving. */
+    @Volatile internal var lastByteAtMs = 0L
+        private set
+
+    /** When the phone last started over while this link was still open, 0 if never. */
+    @Volatile internal var phoneStartedOverAtMs = 0L
+
+    private inner class StampingStream(inner: InputStream) : FilterInputStream(inner) {
+        override fun read(): Int = super.read().also { if (it >= 0) lastByteAtMs = SystemClock.elapsedRealtime() }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int =
+            `in`.read(b, off, len).also { if (it > 0) lastByteAtMs = SystemClock.elapsedRealtime() }
     }
 
     override val type = ProjectionConnection.Type.WIFI
@@ -218,7 +235,7 @@ class SocketProjectionConnection(
             applyLowLatencySocketOptions(beforeConnect = false)
             // Raw DataInputStream — no BufferedInputStream wrapper.
             // BufferedInputStream + readFully + timeout = internal buffer state corruption.
-            input = DataInputStream(transport.getInputStream())
+            input = DataInputStream(StampingStream(transport.getInputStream()))
             output = transport.getOutputStream()
             return@withContext true
         } catch (e: IOException) {

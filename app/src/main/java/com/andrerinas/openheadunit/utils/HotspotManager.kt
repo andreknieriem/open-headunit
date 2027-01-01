@@ -64,7 +64,7 @@ object HotspotManager {
      * overlapping sweeps race each other's bands and end with a log claiming the access point came
      * up twice, on both of them.
      */
-    @Volatile private var startInFlight = false
+    @Volatile internal var startInFlight = false
 
     /**
      * Bumped by every disable. A start captures it on entry and abandons if it moves, because a
@@ -73,7 +73,27 @@ object HotspotManager {
      * Measured on #907: `AapService.onDestroy` posted `stopTethering` 3.7 s into a start's confirm
      * window, and the start then spent nine more seconds concluding the device would not do it.
      */
-    @Volatile private var stopGeneration = 0
+    @Volatile internal var stopGeneration = 0
+        private set
+
+    /** Set when this unit cannot start tethering and its fallback left an access point with no address. */
+    @Volatile internal var startBlocked = false
+
+    /** The platform reads and requests the start logic rests on. Tests replace them. */
+    internal class Platform(
+        val startOnBand: (Context, Boolean, ApBand) -> BandOutcome,
+        val isApUp: (Context) -> Boolean,
+        val apAddressed: (Context) -> Boolean?,
+        val startAbility: (Context) -> HotspotDispatchPolicy.StartAbility,
+    )
+
+    internal var platform = Platform(::startOnBandReal, ::isApUpReal, ::apAddressedReal, ::startAbilityReal)
+
+    internal fun resetForTest() {
+        startBlocked = false
+        startInFlight = false
+        everBroughtApUp = false
+    }
 
     /** Whether any start has brought an access point up in this process. */
     @Volatile private var everBroughtApUp = false
@@ -109,7 +129,11 @@ object HotspotManager {
      * [RESTART_SETTLE_MS] narrows the window; nothing removes it.
      * An access point read down within [RESTART_HOLD_CONFIRM_MS] of coming up is asked for once more.
      */
-    fun restart(context: Context): Boolean {
+    fun restart(context: Context): HotspotRestartPolicy.Result {
+        if (HotspotRestartPolicy.leavesAlone(platform.startAbility(context))) {
+            AppLog.w("HotspotManager: Not restarting the hotspot: this unit does not let an app start tethering, so a hotspot taken down here stays off. It is left as it is.")
+            return HotspotRestartPolicy.Result.SKIPPED
+        }
         AppLog.i("HotspotManager: Restarting the hotspot so any joined client is put off it.")
         setHotspotEnabled(context, false)
         try {
@@ -128,13 +152,15 @@ object HotspotManager {
             AppLog.w("HotspotManager: Interrupted while the hotspot was down; bringing it back before giving up.")
             val restored = setHotspotEnabled(context, true)
             Thread.currentThread().interrupt()
-            return restored
+            return if (restored) HotspotRestartPolicy.Result.RESTARTED else HotspotRestartPolicy.Result.FAILED
         }
 
-        if (setHotspotEnabled(context, true)) return confirmRestartHeld(context)
+        if (setHotspotEnabled(context, true)) {
+            return if (confirmRestartHeld(context)) HotspotRestartPolicy.Result.RESTARTED else HotspotRestartPolicy.Result.FAILED
+        }
 
         AppLog.e("HotspotManager: The hotspot was taken down to put the phone off the network and would not come back up. It is off now, and this app cannot force it: switch it on in system settings, or just connect again — the app switches it back on itself at the start of a connection.")
-        return false
+        return HotspotRestartPolicy.Result.FAILED
     }
 
     /** Reads the restarted access point back after a hold; true when it is up at the end. */
@@ -182,7 +208,26 @@ object HotspotManager {
         if (!enabled) {
             // Before the request, so a start already inside its confirm window sees it.
             stopGeneration++
-            return startOnBand(context, enabled = false, band = ApBand.BAND_5GHZ).attempted
+            return platform.startOnBand(context, false, ApBand.BAND_5GHZ).attempted
+        }
+
+        // Every judgement below applies only where the platform refuses an app's start; any other
+        // unit takes the paths it always took.
+        val ability = platform.startAbility(context)
+        val cannot = ability == HotspotDispatchPolicy.StartAbility.CANNOT
+        if (cannot) {
+            val plan = HotspotDispatchPolicy.beforeStart(ability, startBlocked, isApUp(context), apAddressed(context))
+            when (plan) {
+                HotspotDispatchPolicy.StartPlan.ALREADY_UP -> {
+                    AppLog.i("HotspotManager: This unit does not let an app start tethering, and an access point is up; leaving it as it is.")
+                    return true
+                }
+                HotspotDispatchPolicy.StartPlan.REFUSE -> {
+                    AppLog.w("HotspotManager: Not starting the hotspot: this unit does not let an app start tethering and its last attempt left an access point with no address. Switch it on in the system hotspot settings.")
+                    return false
+                }
+                HotspotDispatchPolicy.StartPlan.TRY -> {}
+            }
         }
 
         // Claimed before anything slow runs, or the WiFi-disable wait below is long enough for a
@@ -190,7 +235,7 @@ object HotspotManager {
         synchronized(this) {
             if (startInFlight) {
                 AppLog.i("HotspotManager: A hotspot start is already running; letting it finish rather than starting a second one.")
-                return isApUp(context)
+                return isApUp(context) && (!cannot || apAddressed(context) != false)
             }
             startInFlight = true
         }
@@ -201,10 +246,12 @@ object HotspotManager {
         // framework drops the station itself when it needs the radio. Announcing the attempt as if
         // it worked is how the radio state ends up being read as ours.
         val startedAtGeneration = stopGeneration
+        var askedWifiOff = false
         try {
             try {
                 val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
                 if (wm.isWifiEnabled) {
+                    askedWifiOff = true
                     @Suppress("DEPRECATION")
                     wm.isWifiEnabled = false
                     // Wait for the state, not for a stopwatch. Asking a radio that is still on its
@@ -232,17 +279,17 @@ object HotspotManager {
                 if (index > 0) {
                     AppLog.w("HotspotManager: no access point on ${SoftApBandPolicy.describe(order[index - 1])}; retrying on ${SoftApBandPolicy.describe(band)}. Measured on 2.4 GHz: a 1080p/60 session connects, opens the video channel and then dies having sent no frame at all, while the same access point carries 800x480/30 indefinitely. If the projection dies shortly after connecting, this line is why, and a lower resolution and frame rate is the other way out.")
                 }
-                val outcome = startOnBand(context, enabled = true, band = band)
+                // The WiFi wait above takes seconds. A start posted after a stop takes back the radio the stop freed.
+                if (stoppedSince(startedAtGeneration)) return false
+                val outcome = platform.startOnBand(context, true, band)
                 attemptedAny = attemptedAny || outcome.attempted
                 if (outcome.up) {
+                    if (cannot) return addressedOrBlocked(context, startedAtGeneration, askedWifiOff)
                     everBroughtApUp = true
                     AppLog.i(describeApUp(outcome.configured, band))
                     return true
                 }
-                if (stopGeneration != startedAtGeneration) {
-                    AppLog.i("HotspotManager: The hotspot was switched off while this start was still running, so it is giving up rather than reporting a failure that was not one.")
-                    return false
-                }
+                if (stoppedSince(startedAtGeneration)) return false
                 if (!outcome.configured) {
                     // The band never reached the framework, so the next one would post the same
                     // request against the same stored configuration and start the same access
@@ -263,6 +310,7 @@ object HotspotManager {
             // it belonged to has been written off. Look once more before reporting failure: saying
             // no here is what makes a caller start a second, overlapping sweep.
             if (attemptedAny && awaitApUp(context)) {
+                if (cannot) return addressedOrBlocked(context, startedAtGeneration, askedWifiOff)
                 everBroughtApUp = true
                 AppLog.i("HotspotManager: An access point came up after its band's window had expired; taking it. Which band it chose is not something this app can read.")
                 return true
@@ -292,6 +340,55 @@ object HotspotManager {
         }
     }
 
+    /** Whether somebody switched the hotspot off since [generation], which ends the start that captured it. */
+    private fun stoppedSince(generation: Int): Boolean {
+        if (stopGeneration == generation) return false
+        AppLog.i("HotspotManager: The hotspot was switched off while this start was still running, so it is giving up rather than reporting a failure that was not one.")
+        return true
+    }
+
+    /**
+     * For a unit that cannot start tethering, whether the access point that is up holds an address.
+     * One that stays up without is switched off and not asked for again; one that fell, or was
+     * stopped by somebody, is a plain failure.
+     */
+    private fun addressedOrBlocked(context: Context, generation: Int, askedWifiOff: Boolean): Boolean {
+        val addressed = awaitApAddressed(context)
+        if (stoppedSince(generation)) return false
+        return when (HotspotDispatchPolicy.afterUp(HotspotDispatchPolicy.StartAbility.CANNOT, addressed, isApUp(context))) {
+            HotspotDispatchPolicy.UpVerdict.ACCEPT -> {
+                everBroughtApUp = true
+                AppLog.i("HotspotManager: Hotspot is up with a private address.")
+                true
+            }
+            HotspotDispatchPolicy.UpVerdict.FAIL -> {
+                AppLog.w("HotspotManager: The access point fell while its address was awaited; that is a failed start, not a verdict on this unit.")
+                false
+            }
+            HotspotDispatchPolicy.UpVerdict.SWITCH_OFF_AND_BLOCK -> {
+                startBlocked = true
+                AppLog.e("HotspotManager: The access point is up but has no private address, and this unit does not let an app start tethering. Switching it off, and not asking again in this process: switch the hotspot on in the system hotspot settings and leave it on.")
+                setHotspotEnabled(context, false)
+                awaitApDown(context)
+                if (askedWifiOff) bringWifiBack(context)
+                false
+            }
+        }
+    }
+
+    /** This start asked WiFi off; after a switch-off, ask it on where the platform allows it, else say so. */
+    private fun bringWifiBack(context: Context) {
+        try {
+            val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+            // WiFi comes up seconds after this call, so its answer is the verdict and the state is not.
+            @Suppress("DEPRECATION")
+            if (!wm.isWifiEnabled && !wm.setWifiEnabled(true)) warnIfRadioLeftDown(context)
+        } catch (e: Exception) {
+            AppLog.w("HotspotManager: Could not switch WiFi back on: ${e.message}")
+            warnIfRadioLeftDown(context)
+        }
+    }
+
     /**
      * The user's band choice, or [HotspotBandPreference.AUTO] if it cannot be read.
      *
@@ -311,7 +408,7 @@ object HotspotManager {
      * What one band's worth of start attempts achieved: whether anything was tried, whether an
      * access point actually came up, and whether the band we asked for ever reached the framework.
      */
-    private data class BandOutcome(val attempted: Boolean, val up: Boolean, val configured: Boolean)
+    internal data class BandOutcome(val attempted: Boolean, val up: Boolean, val configured: Boolean)
 
     /**
      * What to say about an access point that is up, given whether the band request was accepted.
@@ -330,7 +427,7 @@ object HotspotManager {
             "HotspotManager: Hotspot is up, but this device refused the request for ${SoftApBandPolicy.describe(band)} — the band is whatever it already had configured, which this app cannot read. If the projection dies seconds after connecting with no picture, check the hotspot's channel: on 2.4 GHz a full-resolution stream was measured to do exactly that, while a lower resolution and frame rate held."
         }
 
-    private fun startOnBand(context: Context, enabled: Boolean, band: ApBand): BandOutcome {
+    private fun startOnBandReal(context: Context, enabled: Boolean, band: ApBand): BandOutcome {
         // [BUG_FIX] Must fall through, not return. enableHotspot() only calls
         // setSoftApConfiguration() — it configures an access point, it does not start one — yet
         // its `true` used to short-circuit the whole function, so on API 30+ we wrote the SSID and
@@ -457,7 +554,9 @@ object HotspotManager {
     }
 
     /** Whether a soft AP is running right now, by framework state or, failing that, by interface. */
-    fun isApUp(context: Context): Boolean = when (SoftApStateReader.read(context)) {
+    fun isApUp(context: Context): Boolean = platform.isApUp(context)
+
+    private fun isApUpReal(context: Context): Boolean = when (SoftApStateReader.read(context)) {
         SoftApState.ENABLED -> true
         SoftApState.NOT_ENABLED -> false
         // Nothing was learned, so fall back to what an access point looks like from outside.
@@ -482,7 +581,9 @@ object HotspotManager {
     }
 
     /** Whether an access point interface holds a private IPv4; null when interfaces cannot be read. */
-    private fun apAddressed(context: Context): Boolean? = try {
+    private fun apAddressed(context: Context): Boolean? = platform.apAddressed(context)
+
+    private fun apAddressedReal(context: Context): Boolean? = try {
         val stationIpv4 = NetworkAddresses.stationIpv4(context)
         NetworkInterface.getNetworkInterfaces().toList().any { nif ->
             SoftApNetworkPolicy.isApHost(
@@ -500,6 +601,31 @@ object HotspotManager {
         }
     } catch (e: Exception) {
         null
+    }
+
+    /** Whether this app cannot start tethering here, which changes what the hotspot banner should say. */
+    fun cannotStartTethering(context: Context): Boolean =
+        platform.startAbility(context) == HotspotDispatchPolicy.StartAbility.CANNOT
+
+    /**
+     * `ConnectivityManager.isTetheringSupported()` runs the permission check `startTethering` fails
+     * on and changes nothing. A SecurityException means this app cannot start tethering.
+     */
+    private fun startAbilityReal(context: Context): HotspotDispatchPolicy.StartAbility {
+        if (!HotspotDispatchPolicy.probeApplies(Build.VERSION.SDK_INT, AppPermissions.isWriteSettingsGranted(context))) {
+            return HotspotDispatchPolicy.StartAbility.NOT_KNOWN
+        }
+        return try {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            cm.javaClass.getMethod("isTetheringSupported").invoke(cm)
+            HotspotDispatchPolicy.StartAbility.NOT_KNOWN
+        } catch (e: Exception) {
+            val ability = HotspotDispatchPolicy.startAbility(e)
+            if (ability == HotspotDispatchPolicy.StartAbility.CANNOT) {
+                AppLog.i("HotspotManager: isTetheringSupported was refused (${e.cause?.message ?: e.message}), so this app cannot start tethering here.")
+            }
+            ability
+        }
     }
 
     // The try* paths below return "the request was posted without throwing", not "the hotspot

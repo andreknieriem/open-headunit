@@ -51,4 +51,52 @@ object HotspotDispatchPolicy {
      * it must NOT be followed by another method call.
      */
     fun shouldStopAfterAttempt(attemptSucceeded: Boolean): Boolean = attemptSucceeded
+
+    /** Whether this app can start tethering at all; [NOT_KNOWN] keeps today's behaviour. */
+    enum class StartAbility { CANNOT, NOT_KNOWN }
+
+    enum class StartPlan { ALREADY_UP, REFUSE, TRY }
+
+    enum class UpVerdict { ACCEPT, FAIL, SWITCH_OFF_AND_BLOCK }
+
+    /**
+     * The probe is `ConnectivityManager.isTetheringSupported()`, the check `startTethering` fails
+     * on. Only Android 7 refuses an app there, so a refusal on any other version is no verdict.
+     */
+    fun probeApplies(sdkInt: Int, hasWriteSettings: Boolean): Boolean =
+        hasWriteSettings && sdkInt in 24..25 /* Build.VERSION_CODES.N and N_MR1 */
+
+    /** A SecurityException, bare or wrapped by reflection, is "cannot". Anything else is not known. */
+    fun startAbility(failure: Throwable?): StartAbility {
+        var cause = failure
+        var depth = 0
+        while (cause != null && depth++ < 5) {
+            if (cause is SecurityException) return StartAbility.CANNOT
+            cause = cause.cause
+        }
+        return StartAbility.NOT_KNOWN
+    }
+
+    /**
+     * What a start request does first. A unit that cannot start tethering keeps a good access
+     * point as it is, and after one failed fallback ([blocked]) is not asked again.
+     */
+    fun beforeStart(ability: StartAbility, blocked: Boolean, apUp: Boolean, addressed: Boolean?): StartPlan = when {
+        ability != StartAbility.CANNOT -> StartPlan.TRY
+        apUp && addressed != false -> StartPlan.ALREADY_UP
+        blocked -> StartPlan.REFUSE
+        else -> StartPlan.TRY
+    }
+
+    /**
+     * What to make of an access point that is up. Only a unit that cannot start tethering is judged
+     * by its address; every other unit accepts it, as before. [addressed] is null when the
+     * interfaces could not be read, which is not a failure. [stillUp] is read after the address
+     * wait: an access point that fell meanwhile is a plain failure and proves nothing about the unit.
+     */
+    fun afterUp(ability: StartAbility, addressed: Boolean?, stillUp: Boolean): UpVerdict = when {
+        ability != StartAbility.CANNOT || addressed != false -> UpVerdict.ACCEPT
+        !stillUp -> UpVerdict.FAIL
+        else -> UpVerdict.SWITCH_OFF_AND_BLOCK
+    }
 }

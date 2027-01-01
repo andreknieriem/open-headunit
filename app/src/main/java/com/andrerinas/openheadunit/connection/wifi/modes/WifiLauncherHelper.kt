@@ -81,7 +81,8 @@ class WifiLauncherHelper : WifiLauncher {
 
         // Hotspot logic for Helper mode if enabled (only for Strategy 4: Headunit Hotspot)
         if (settings.autoEnableHotspot && strategy == HelperStrategy.HEADUNIT_HOTSPOT) {
-            service.serviceScope.launch {
+            // setHotspotEnabled blocks for seconds, so it runs off the main thread.
+            service.serviceScope.launch(Dispatchers.IO) {
                 AppLog.i("AapService: Auto-enabling hotspot for Helper mode...")
                 ConnectionStageTracker.report(ConnectionStage.PREPARING_NETWORK)
                 HotspotManager.setHotspotEnabled(service, true)

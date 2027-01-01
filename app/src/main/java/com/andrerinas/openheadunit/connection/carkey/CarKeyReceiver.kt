@@ -65,6 +65,12 @@ interface CarKeyReceiver {
     @Throws(Exception::class)
     fun unregister()
 
+    /** The projection came to the front, or left it with null. */
+    fun onProjectionFront(front: ProjectionFront?) {}
+
+    /** The projection ran its media key reclaim past the sink and Self Mode checks. */
+    fun onReclaimRan() {}
+
 
     /** Whether this unit runs the vendor this receiver serves. Absent, the receiver is never registered. */
     fun isSupportedOn(context: Context): Boolean = isSupported

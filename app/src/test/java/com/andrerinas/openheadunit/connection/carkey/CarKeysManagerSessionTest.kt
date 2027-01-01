@@ -1,13 +1,16 @@
 package com.andrerinas.openheadunit.connection.carkey
 
 import android.app.Application
+import android.content.Context
 import com.andrerinas.openheadunit.connection.carkey.fyt.CarFYTReceiver
 import com.andrerinas.openheadunit.connection.carkey.ola.OlaVolumeReceiver
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -54,6 +57,33 @@ class CarKeysManagerSessionTest {
     fun `the Ola volume receiver declares that it does not serve CarPlay`() {
         assertFalse(OlaVolumeReceiver().servesCarPlay)
         assertTrue(CarFYTReceiver().servesCarPlay)
+    }
+
+    private class FakeReceiver : CarKeyReceiver {
+        val fronts = mutableListOf<ProjectionFront?>()
+        var reclaims = 0
+        override val isSupported = true
+        override val isSUNeeded = false
+        override val isSessionScoped = true
+        override fun register(context: Context) {}
+        override fun unregister() {}
+        override fun onProjectionFront(front: ProjectionFront?) { fronts.add(front) }
+        override fun onReclaimRan() { reclaims++ }
+    }
+
+    @Test
+    fun `a receiver of a new session gets the same front`() {
+        val receiver = FakeReceiver()
+        val manager = CarKeysManager(arrayOf(receiver))
+        val context = RuntimeEnvironment.getApplication()
+        val front = ProjectionFront {}
+        manager.onSessionStarted(context, carPlay = false)
+        manager.setProjectionFront(front)
+        manager.reclaimRan()
+        manager.onSessionEnded()
+        manager.onSessionStarted(context, carPlay = false)
+        assertEquals(listOf(front, front), receiver.fronts)
+        assertEquals(1, receiver.reclaims)
     }
 
     private fun wants(

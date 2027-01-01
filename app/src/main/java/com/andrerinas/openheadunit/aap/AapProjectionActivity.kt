@@ -39,6 +39,7 @@ import com.andrerinas.openheadunit.contract.KeyIntent
 import com.andrerinas.openheadunit.decoder.video.WarmRelaunchKeyframePolicy
 import com.andrerinas.openheadunit.input.GestureOutcomePolicy
 import com.andrerinas.openheadunit.input.MediaKeyReclaimPolicy
+import com.andrerinas.openheadunit.connection.carkey.ProjectionFront
 import com.andrerinas.openheadunit.utils.SystemProperties
 import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
 import com.andrerinas.openheadunit.input.RemoteTouchPolicy
@@ -490,7 +491,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                 MediaKeyReclaimPolicy.APP_ID_READBACK_MS)
             if (left > 0) { watchdogHandler.postDelayed(this, left); return }
             AppLog.i("AapProjectionActivity: media key reclaim sys.app_id after=" +
-                MediaKeyReclaimPolicy.appIdLabel(SystemProperties.get("sys.app_id")))
+                MediaKeyReclaimPolicy.appIdLabel(SystemProperties.get(MediaKeyReclaimPolicy.APP_ID_PROPERTY)))
         }
     }
     // One request per return, after the front has settled; the mixers do the work on their threads.
@@ -499,15 +500,38 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             val now = SystemClock.elapsedRealtime()
             val left = MediaKeyReclaimPolicy.remainingMs(resumedAtMs, now, MediaKeyReclaimPolicy.FRONT_SETTLE_MS)
             if (left > 0) { watchdogHandler.postDelayed(this, left); return }
-            if (!isForeground) return
-            val before = MediaKeyReclaimPolicy.appIdLabel(SystemProperties.get("sys.app_id"))
-            val outputs = commManager.requestMediaKeyReclaim()
-            if (outputs <= 0) return
-            AppLog.i("AapProjectionActivity: media key reclaim outputs=$outputs sys.app_id=$before")
+            val callEnd = callEndReclaim
+            callEndReclaim = false
+            val tag = if (callEnd) " call-end=true" else ""
+            val raw = SystemProperties.get(MediaKeyReclaimPolicy.APP_ID_PROPERTY)
+            val before = MediaKeyReclaimPolicy.appIdLabel(raw)
+            val skip = when {
+                !isForeground -> MediaKeyReclaimPolicy.Skip.NOT_IN_FRONT
+                MediaKeyReclaimPolicy.leavesDriverSource(projectionFront?.keysMet == true, raw) ->
+                    MediaKeyReclaimPolicy.Skip.DRIVER_SOURCE
+                else -> null
+            }
+            val outcome = if (skip == null) commManager.requestMediaKeyReclaim(raw, callEnd) else MediaKeyReclaimPolicy.Outcome(0, skip)
+            if (MediaKeyReclaimPolicy.mayRequestAppId(outcome.skip)) App.provide(this@AapProjectionActivity).carKeysManager.reclaimRan()
+            outcome.skip?.let {
+                AppLog.i("AapProjectionActivity: media key reclaim$tag skipped reason=${it.label} sys.app_id=$before")
+                return
+            }
+            AppLog.i("AapProjectionActivity: media key reclaim$tag outputs=${outcome.outputs} sys.app_id=$before")
             reclaimAtMs = now
             watchdogHandler.removeCallbacks(appIdReadbackRunnable)
             watchdogHandler.postDelayed(appIdReadbackRunnable, MediaKeyReclaimPolicy.APP_ID_READBACK_MS)
         }
+    }
+    private var projectionFront: ProjectionFront? = null
+    private var callEndReclaim = false
+    private val holdReclaimRunnable = Runnable {
+        watchdogHandler.removeCallbacks(mediaKeyReclaimRunnable)
+        mediaKeyReclaimRunnable.run()
+    }
+    private val callEndReclaimRunnable = Runnable {
+        callEndReclaim = true
+        holdReclaimRunnable.run()
     }
     private val returnRearmRunnable = Runnable {
         // A kept TextureView can return without a surface callback. Consume the same stop
@@ -1529,6 +1553,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         watchdogHandler.removeCallbacks(reconnectingWatchdog)
         watchdogHandler.removeCallbacks(exitRunnable)
         callRaise.stopFytRepeat()
+        App.provide(this).carKeysManager.setProjectionFront(null)
+        watchdogHandler.removeCallbacks(callEndReclaimRunnable)
+        watchdogHandler.removeCallbacks(holdReclaimRunnable)
         watchdogHandler.removeCallbacks(mediaKeyReclaimRunnable)
         watchdogHandler.removeCallbacks(appIdReadbackRunnable)
         callRaise.restoreFytCallScreen()
@@ -1569,6 +1596,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     override fun onStop() {
         super.onStop()
         AppLog.i("AapProjectionActivity: onStop")
+        projectionFront = null
         if (com.andrerinas.openheadunit.main.LauncherProjectionResumePolicy.shouldMarkCoveredOnStop(
                 isFinishing = isFinishing,
                 isChangingConfigurations = isChangingConfigurations,
@@ -1631,6 +1659,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         resumedAtMs = SystemClock.elapsedRealtime()
         watchdogHandler.removeCallbacks(mediaKeyReclaimRunnable)
         watchdogHandler.postDelayed(mediaKeyReclaimRunnable, MediaKeyReclaimPolicy.FRONT_SETTLE_MS)
+        callEndReclaim = false
+        val front = projectionFront
+            ?: ProjectionFront { callEnd ->
+                watchdogHandler.post(if (callEnd) callEndReclaimRunnable else holdReclaimRunnable)
+            }.also { projectionFront = it }
+        App.provide(this).carKeysManager.setProjectionFront(front)
         watchdogHandler.removeCallbacks(returnRearmRunnable)
         watchdogHandler.postDelayed(returnRearmRunnable, RETURN_REARM_DELAY_MS)
         watchdogHandler.postDelayed(watchdogRunnable, 2000)
@@ -2517,6 +2551,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         App.isPiPActive = isInPictureInPictureMode
         if (isInPictureInPictureMode) {
+            projectionFront = null
             // Hide UI elements during PiP (like FPS counter, loading overlay)
             findViewById<View>(R.id.loading_overlay)?.visibility = View.GONE
             stopCustomLoadingMedia()

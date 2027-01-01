@@ -4,4 +4,7 @@
     <string name="keep_dummy_vpn_description">Mantém a VPN offline desta app ativa enquanto um telemóvel estiver ligado. Destina-se a unidades em 2,4 GHz ou com falhas periódicas de áudio e vídeo, para que o chip Wi-Fi da unidade deixe de procurar outras redes. Enquanto estiver ativada, as outras apps desta unidade não têm internet. Aplica-se na próxima ligação.</string>
     <string name="keep_dummy_vpn_summary">Mantém a VPN offline ativa enquanto um telemóvel está ligado. As outras aplicações ficam sem internet.</string>
     <string name="keep_dummy_vpn_denied">Permissão de VPN recusada. Não é possível ativar a VPN offline automaticamente.</string>
+    <string name="report_stopped_next_connection">Modo de teste: indicar o carro como parado</string>
+    <string name="report_stopped_next_connection_description">Apenas a próxima ligação: indica ao Android Auto que o carro está parado e estacionado.</string>
+    <string name="report_stopped_next_connection_help">Apenas para bancos de ensaio e pistas de teste fechadas. Ative antes de ligar. Nessa ligação, a app indica velocidade 0, mudança em P e travão de estacionamento acionado, pelo que o Android Auto pode permitir apps que só permite com o carro estacionado. A posição do carro continua a vir do telemóvel ou desta unidade, como habitualmente. O interruptor desliga-se sozinho quando a ligação começa, pelo que a ligação seguinte volta ao normal. Nunca utilize na via pública.</string>
 </resources>

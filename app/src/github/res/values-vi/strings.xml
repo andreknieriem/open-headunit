@@ -4,4 +4,7 @@
     <string name="keep_dummy_vpn_description">Giữ VPN ngoại tuyến của ứng dụng hoạt động khi có điện thoại kết nối. Dành cho thiết bị dùng Wi-Fi 2.4 GHz hoặc thỉnh thoảng bị giật âm thanh và video, để chip Wi-Fi của head unit không tìm các mạng khác. Khi bật, các ứng dụng khác trên head unit sẽ không có internet. Có hiệu lực ở lần kết nối tiếp theo.</string>
     <string name="keep_dummy_vpn_summary">Giữ VPN ngoại tuyến luôn bật khi điện thoại đang kết nối. Các ứng dụng khác sẽ mất internet.</string>
     <string name="keep_dummy_vpn_denied">Quyền VPN bị từ chối. Không thể tự động khởi động VPN ngoại tuyến.</string>
+    <string name="report_stopped_next_connection">Chế độ thử: báo xe đang dừng</string>
+    <string name="report_stopped_next_connection_description">Chỉ lần kết nối tiếp theo: báo cho Android Auto rằng xe đang dừng và đỗ.</string>
+    <string name="report_stopped_next_connection_help">Chỉ dành cho băng thử và đường thử khép kín. Bật trước khi kết nối. Trong lần kết nối đó, ứng dụng báo tốc độ xe là 0, cần số ở P và phanh tay đang kéo, nên Android Auto có thể cho phép những ứng dụng chỉ được phép khi đỗ xe. Vị trí của xe vẫn lấy từ điện thoại hoặc từ thiết bị này như bình thường. Công tắc tự tắt khi kết nối bắt đầu, nên lần kết nối sau lại bình thường. Không bao giờ dùng trên đường công cộng.</string>
 </resources>

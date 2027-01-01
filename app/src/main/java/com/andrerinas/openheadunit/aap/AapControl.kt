@@ -3,11 +3,14 @@ package com.andrerinas.openheadunit.aap
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.aap.protocol.messages.DrivingStatusEvent
 import com.andrerinas.openheadunit.aap.protocol.messages.LocationSourceAnnouncementPolicy
 import com.andrerinas.openheadunit.aap.protocol.messages.LocationUpdateEvent
 import com.andrerinas.openheadunit.aap.protocol.messages.ServiceDiscoveryResponse
+import com.andrerinas.openheadunit.aap.protocol.messages.StoppedCarSensors
 import com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent
 import com.andrerinas.openheadunit.aap.protocol.proto.Common
 import com.andrerinas.openheadunit.aap.protocol.proto.Control
@@ -396,6 +399,12 @@ internal class AapControlSensor(
             aapTransport.send(DrivingStatusEvent(Sensors.SensorBatch.DrivingStatusData.Status.UNRESTRICTED))
         }
 
+        // Only announced in report-stopped test mode, so a request means this session uses it.
+        if (StoppedCarSensors.eventFor(request.type.number) != null) {
+            AppLog.i("Report-stopped test mode: sending stopped state for %s", request.type.name)
+            repeatWhileSubscribed(request.type.number)
+        }
+
         if (request.type == Sensors.SensorType.NIGHT) {
             AppLog.i("Night sensor requested. Triggering immediate update.")
             val intent = Intent(AapService.ACTION_REQUEST_NIGHT_MODE_UPDATE)
@@ -423,6 +432,28 @@ internal class AapControlSensor(
             }
         }
         return 0
+    }
+
+    private val repeatHandler by lazy { Handler(Looper.getMainLooper()) }
+    private val repeating = mutableSetOf<Int>() // touched on the main looper only
+
+    /** The phone reads these as the car's current state, so resend each one while it is subscribed. */
+    private fun repeatWhileSubscribed(type: Int) {
+        val tick = object : Runnable {
+            override fun run() {
+                if (!aapTransport.isAlive || type !in aapTransport.sensorSubscriptions.activeTypes()) {
+                    repeating.remove(type)
+                    return
+                }
+                StoppedCarSensors.eventFor(type)?.let { aapTransport.send(it) }
+                repeatHandler.postDelayed(this, STOPPED_STATE_REPEAT_MS)
+            }
+        }
+        repeatHandler.post { if (repeating.add(type)) tick.run() }
+    }
+
+    private companion object {
+        const val STOPPED_STATE_REPEAT_MS = 500L
     }
 }
 

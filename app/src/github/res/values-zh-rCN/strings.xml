@@ -4,4 +4,7 @@
     <string name="keep_dummy_vpn_description">手机连接期间保持本应用的离线 VPN 开启。适用于使用 2.4 GHz 频段，或音视频周期性卡顿的车机，可使车机的 Wi-Fi 芯片不再搜索其他网络。开启后，此车机上的其他应用将无法上网。下次连接时生效。</string>
     <string name="keep_dummy_vpn_summary">手机连接期间保持离线 VPN 开启。其他应用将无法上网。</string>
     <string name="keep_dummy_vpn_denied">VPN 权限已被拒绝。无法自动开启离线 VPN。</string>
+    <string name="report_stopped_next_connection">测试模式：报告车辆已停止</string>
+    <string name="report_stopped_next_connection_description">仅限下一次连接：告知 Android Auto 车辆已停止并处于驻车状态。</string>
+    <string name="report_stopped_next_connection_help">仅用于测试台和封闭测试场地。请在连接前开启。在这一次连接中，本应用会报告车速为 0、挡位为 P 且驻车制动已拉起，因此 Android Auto 可能会允许仅在驻车时才允许的应用。车辆位置仍照常来自手机或本设备。连接开始时开关会自动关闭，因此下一次连接会恢复正常。切勿在公共道路上使用。</string>
 </resources>

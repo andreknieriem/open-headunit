@@ -4,4 +4,7 @@
     <string name="keep_dummy_vpn_description">Houdt de offline-VPN van deze app actief zolang er een telefoon verbonden is. Bedoeld voor units op 2,4 GHz of met regelmatige haperingen in audio en video, zodat de wifichip van de headunit niet meer naar andere netwerken zoekt. Zolang dit aan staat, hebben andere apps op deze headunit geen internet. Geldt vanaf de volgende verbinding.</string>
     <string name="keep_dummy_vpn_summary">Houd de offline-VPN actief zolang een telefoon verbonden is. Andere apps hebben dan geen internet.</string>
     <string name="keep_dummy_vpn_denied">VPN-toestemming geweigerd. De offline-VPN kan niet automatisch worden gestart.</string>
+    <string name="report_stopped_next_connection">Testmodus: auto als stilstaand melden</string>
+    <string name="report_stopped_next_connection_description">Alleen volgende verbinding: meldt Android Auto dat de auto stilstaat en geparkeerd is.</string>
+    <string name="report_stopped_next_connection_help">Alleen voor testbanken en afgesloten testcircuits. Zet dit aan vóór het verbinden. Voor die ene verbinding meldt de app een snelheid van 0, de versnelling in P en de handrem aan, zodat Android Auto apps kan toestaan die het alleen toestaat als de auto geparkeerd staat. De positie van de auto komt nog steeds zoals gewoonlijk van de telefoon of van dit apparaat. De schakelaar gaat vanzelf uit zodra de verbinding start, dus de volgende verbinding is weer normaal. Gebruik dit nooit op de openbare weg.</string>
 </resources>

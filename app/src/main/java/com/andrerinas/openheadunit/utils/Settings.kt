@@ -278,6 +278,18 @@ class Settings(private val context: Context) {
             prefs.edit().putBoolean("gps-navigation", value).apply()
         }
 
+    /**
+     * Test mode: report a stopped, parked car for the next connection only, then switch off.
+     *
+     * Not in SettingsPendingCopy or SettingsBackupManager on purpose: the row writes it at once
+     * because it arms the next connection, and restoring a backup must never arm it.
+     */
+    var reportStoppedNextConnection: Boolean
+        get() = prefs.getBoolean(KEY_REPORT_STOPPED_NEXT_CONNECTION, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_REPORT_STOPPED_NEXT_CONNECTION, value).apply()
+        }
+
     var showNavigationNotifications: Boolean
         get() = prefs.getBoolean("show-navigation-notifications", false)
         set(value) {
@@ -2548,6 +2560,7 @@ class Settings(private val context: Context) {
         const val KEY_LOG_LEVEL = "log-level"
         const val KEY_ALLOW_EXTERNAL_CONFIGURATION = "allow-external-configuration"
         const val KEY_NAVIGATION_UPDATE_SHARE_PACKAGES = "navigation-update-share-packages"
+        const val KEY_REPORT_STOPPED_NEXT_CONNECTION = "report-stopped-next-connection"
         const val KEY_CARPLAY_NETWORK_PASSWORD = "carplay-network-password"
         const val KEY_LOG_SOURCE = "log-source"
         const val KEY_LOG_LOCATION = "log-location"

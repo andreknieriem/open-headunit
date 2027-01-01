@@ -9,6 +9,11 @@
     height="200">
 </p>
 
+<p align="center">
+    <a href="https://github.com/andreknieriem/open-headunit/releases"><img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/andreknieriem/open-headunit/total?style=for-the-badge&logo=github&label=GitHub%20Downloads"></a>
+    <a href="https://github.com/andreknieriem/open-headunit/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/andreknieriem/open-headunit?style=for-the-badge&label=Latest%20Release"></a>
+</p>
+
 Open Headunit is an Android app that allows you to turn your Android tablet or phone into an Android Auto and Apple CarPlay (experimental) receiver. This project is a revived version of the original headunit project by the great Michael Reid. The original project can be found here:
 https://github.com/mikereidis/headunit
 

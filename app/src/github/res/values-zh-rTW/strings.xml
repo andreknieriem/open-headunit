@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">測試模式：回報車輛已停止</string>
     <string name="report_stopped_next_connection_description">僅限下一次連線：告知 Android Auto 車輛已停止並處於駐車狀態。</string>
     <string name="report_stopped_next_connection_help">僅供測試台與封閉測試場地使用。請在連線前開啟。在這一次連線中，本應用程式會回報車速為 0、排檔在 P 且手煞車已拉起，因此 Android Auto 可能會允許僅在駐車時才允許的應用程式。車輛位置仍照常來自手機或本裝置。連線開始時開關會自動關閉，因此下一次連線會恢復正常。切勿在公共道路上使用。</string>
+    <string name="navigation_share_apps">向應用程式分享導航資訊</string>
+    <string name="navigation_share_apps_summary">所選應用程式會從 Android Auto 取得道路名稱、距離與 ETA。</string>
+    <string name="navigation_share_apps_help">將 Android Auto 導航的逐步指引更新傳送給您在此選取的應用程式，例如本機上的狀態列或儀表板。每個所選應用程式都會收到目前道路與下一條道路、距離下一個轉向的距離與時間、轉向動作本身、距離目的地的剩餘距離與時間以及 ETA。它不會取得您的位置或目的地。只有您選取的應用程式才會收到，未選取任何應用程式時不會分享任何資訊。</string>
+    <string name="navigation_share_apps_off">關閉</string>
+    <string name="navigation_share_apps_none_installed">沒有可供選擇的應用程式。</string>
 </resources>

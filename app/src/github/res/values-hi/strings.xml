@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">टेस्ट मोड: कार को रुकी हुई बताएँ</string>
     <string name="report_stopped_next_connection_description">केवल अगला कनेक्शन: Android Auto को बताता है कि कार रुकी हुई और पार्क है।</string>
     <string name="report_stopped_next_connection_help">केवल टेस्ट बेंच और बंद टेस्ट ट्रैक के लिए। कनेक्ट करने से पहले इसे चालू करें। उस एक कनेक्शन के लिए यह ऐप कार की गति 0, गियर पार्क में और पार्किंग ब्रेक लगा हुआ बताता है, ताकि Android Auto वे ऐप चलने दे जिन्हें वह केवल पार्क होने पर चलने देता है। कार की लोकेशन पहले की तरह फ़ोन या इस यूनिट से ही आती है। कनेक्शन शुरू होते ही स्विच अपने आप बंद हो जाता है, इसलिए अगला कनेक्शन फिर से सामान्य होता है। इसे कभी भी सार्वजनिक सड़क पर इस्तेमाल न करें।</string>
+    <string name="navigation_share_apps">ऐप्स के साथ नेविगेशन साझा करें</string>
+    <string name="navigation_share_apps_summary">चुने गए ऐप्स को Android Auto से सड़क नाम, दूरी और ETA मिलते हैं।</string>
+    <string name="navigation_share_apps_help">Android Auto नेविगेशन के टर्न-बाय-टर्न अपडेट यहाँ चुने गए ऐप्स को भेजता है, जैसे इस यूनिट का स्टेटस बार या डैशबोर्ड। प्रत्येक चुने गए ऐप को वर्तमान और अगली सड़क, अगले मोड़ की दूरी व समय, मोड़ का निर्देश, गंतव्य तक बची दूरी व समय, और ETA मिलता है। उसे आपकी लोकेशन या गंतव्य नहीं मिलता। केवल चुने गए ऐप्स को ही यह जानकारी मिलती है, और जब कोई ऐप नहीं चुना हो तो कुछ भी साझा नहीं होता।</string>
+    <string name="navigation_share_apps_off">बंद</string>
+    <string name="navigation_share_apps_none_installed">चुनने के लिए कोई ऐप नहीं।</string>
 </resources>

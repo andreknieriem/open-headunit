@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Modalità test: segnala l\'auto come ferma</string>
     <string name="report_stopped_next_connection_description">Solo la prossima connessione: comunica ad Android Auto che l\'auto è ferma e parcheggiata.</string>
     <string name="report_stopped_next_connection_help">Solo per banchi prova e circuiti chiusi. Attivala prima di connetterti. Per quella connessione l\'app segnala una velocità di 0, la marcia in P e il freno di stazionamento inserito, così Android Auto può consentire le app che permette solo a veicolo parcheggiato. La posizione dell\'auto continua ad arrivare dal telefono o da questa unità come di consueto. L\'interruttore si spegne da solo all\'avvio della connessione, quindi la connessione successiva torna normale. Non usarla mai su strade pubbliche.</string>
+    <string name="navigation_share_apps">Condividi navigazione con le app</string>
+    <string name="navigation_share_apps_summary">Le app scelte ricevono vie, distanze e l\'ETA da Android Auto.</string>
+    <string name="navigation_share_apps_help">Invia gli aggiornamenti svolta dopo svolta della navigazione Android Auto alle app scelte qui, ad esempio una barra di stato o un cruscotto su questa unità. Ogni app scelta riceve la strada attuale e quella successiva, la distanza e il tempo alla prossima manovra, la manovra stessa, la distanza e il tempo rimanenti alla destinazione e l\'ETA. Non riceve la tua posizione né la destinazione. Solo le app scelte ricevono i dati e non viene condiviso nulla se nessuna app è selezionata.</string>
+    <string name="navigation_share_apps_off">Disattivato</string>
+    <string name="navigation_share_apps_none_installed">Nessuna app tra cui scegliere.</string>
 </resources>

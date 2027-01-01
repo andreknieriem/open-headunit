@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Testmodus: Fahrzeug als stehend melden</string>
     <string name="report_stopped_next_connection_description">Nur nächste Verbindung: meldet Android Auto, dass das Fahrzeug steht und geparkt ist.</string>
     <string name="report_stopped_next_connection_help">Nur für Prüfstände und abgesperrte Teststrecken. Vor dem Verbinden einschalten. Für diese eine Verbindung meldet die App eine Fahrzeuggeschwindigkeit von 0, die Fahrstufe P und eine angezogene Feststellbremse, sodass Android Auto Apps erlauben kann, die es sonst nur im Stand erlaubt. Die Fahrzeugposition kommt weiterhin wie gewohnt vom Telefon oder von diesem Gerät. Der Schalter schaltet sich beim Start der Verbindung selbst aus, sodass die nächste Verbindung wieder normal ist. Niemals im öffentlichen Straßenverkehr verwenden.</string>
+    <string name="navigation_share_apps">Navigation mit Apps teilen</string>
+    <string name="navigation_share_apps_summary">Gewählte Apps erhalten Straßennamen, Entfernungen und die ETA von Android Auto.</string>
+    <string name="navigation_share_apps_help">Sendet die Abbiegehinweise der Android-Auto-Navigation an die hier ausgewählten Apps, zum Beispiel an eine Statusleiste oder ein Dashboard auf diesem Gerät. Jede gewählte App erhält die aktuelle und die nächste Straße, Entfernung und Zeit bis zum nächsten Manöver, das Manöver selbst, die verbleibende Entfernung und Zeit bis zum Ziel sowie die ETA. Deinen Standort oder dein Ziel erhält sie nicht. Nur die ausgewählten Apps bekommen diese Daten; solange keine App gewählt ist, wird nichts geteilt.</string>
+    <string name="navigation_share_apps_off">Aus</string>
+    <string name="navigation_share_apps_none_installed">Keine Apps zur Auswahl.</string>
 </resources>

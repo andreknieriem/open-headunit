@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Testovací režim: hlásit vůz jako stojící</string>
     <string name="report_stopped_next_connection_description">Jen pro příští připojení: sdělí Android Auto, že vůz stojí a je zaparkovaný.</string>
     <string name="report_stopped_next_connection_help">Jen pro zkušební stavy a uzavřené testovací dráhy. Zapněte před připojením. Pro toto jedno připojení aplikace hlásí rychlost vozu 0, převodovku v poloze P a zataženou parkovací brzdu, takže Android Auto může povolit aplikace, které jinak povoluje jen při parkování. Poloha vozu se dál bere z telefonu nebo z této jednotky jako obvykle. Přepínač se při zahájení připojení sám vypne, takže další připojení je opět normální. Nikdy nepoužívejte na veřejné komunikaci.</string>
+    <string name="navigation_share_apps">Sdílet navigaci s aplikacemi</string>
+    <string name="navigation_share_apps_summary">Vybrané aplikace dostávají názvy cest, vzdálenosti a ETA z Android Auto.</string>
+    <string name="navigation_share_apps_help">Odesílá podrobné navigační pokyny z navigace Android Auto aplikacím, které zde vyberete, například stavové liště nebo palubnímu panelu v této jednotce. Každá vybraná aplikace dostane aktuální a příští silnici, vzdálenost a čas k dalšímu manévru, samotný manévr, zbývající vzdálenost a čas do cíle a ETA. Nedostane vaši polohu ani cíl. Získají je pouze vybrané aplikace, a pokud není vybrána žádná, nic se nesdílí.</string>
+    <string name="navigation_share_apps_off">Vypnuto</string>
+    <string name="navigation_share_apps_none_installed">Žádné aplikace k výběru.</string>
 </resources>

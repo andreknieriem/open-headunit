@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Chế độ thử: báo xe đang dừng</string>
     <string name="report_stopped_next_connection_description">Chỉ lần kết nối tiếp theo: báo cho Android Auto rằng xe đang dừng và đỗ.</string>
     <string name="report_stopped_next_connection_help">Chỉ dành cho băng thử và đường thử khép kín. Bật trước khi kết nối. Trong lần kết nối đó, ứng dụng báo tốc độ xe là 0, cần số ở P và phanh tay đang kéo, nên Android Auto có thể cho phép những ứng dụng chỉ được phép khi đỗ xe. Vị trí của xe vẫn lấy từ điện thoại hoặc từ thiết bị này như bình thường. Công tắc tự tắt khi kết nối bắt đầu, nên lần kết nối sau lại bình thường. Không bao giờ dùng trên đường công cộng.</string>
+    <string name="navigation_share_apps">Chia sẻ dẫn đường với ứng dụng</string>
+    <string name="navigation_share_apps_summary">Ứng dụng đã chọn nhận tên đường, khoảng cách và ETA từ Android Auto.</string>
+    <string name="navigation_share_apps_help">Gửi thông tin dẫn đường từng chặng từ Android Auto đến các ứng dụng bạn chọn ở đây, ví dụ thanh trạng thái hoặc bảng đồng hồ trên thiết bị này. Mỗi ứng dụng được chọn sẽ nhận tên đường hiện tại và đường tiếp theo, khoảng cách và thời gian đến thao tác tiếp theo, chính thao tác đó, khoảng cách và thời gian còn lại tới đích và ETA. Ứng dụng không nhận vị trí hay điểm đến của bạn. Chỉ các ứng dụng bạn chọn mới nhận được, và không có gì được chia sẻ khi chưa chọn ứng dụng nào.</string>
+    <string name="navigation_share_apps_off">Tắt</string>
+    <string name="navigation_share_apps_none_installed">Không có ứng dụng nào để chọn.</string>
 </resources>

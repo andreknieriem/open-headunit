@@ -2163,4 +2163,27 @@ Open Headunit предоставляется «как есть» без каки
     <string name="gesture_action_exit_app">Выйти из приложения</string>
     <string name="overlay_text_size">Размер текста</string>
     <string name="overlay_text_size_help">Размер текста оверлея производительности на экране проекции (по умолчанию 12 sp). Увеличьте на экранах высокого разрешения.</string>
+    <string name="aux_rtp_refresh_fraction">0,%1$d с</string>
+    <string name="maps_audio_only">Только звук карт</string>
+    <string name="vehicle_car_bt_label">Bluetooth автомобиля</string>
+    <string name="vehicle_car_bt_pick">Выберите собственный Bluetooth автомобиля (магнитолу, не телефон)</string>
+    <string name="vehicle_car_bt_note">Пока подключён Bluetooth автомобиля, Android Auto определяет машину независимо от выбранного выше типа. Без него используется тип выше, поэтому одно устройство может работать и в машине, и на двухколёсном транспорте. Если машина подключится после начала сеанса, сеанс перезапустится как автомобильный.</string>
+    <string name="vehicle_car_bt_unavailable">Включите Bluetooth и разрешите к нему доступ для этого приложения, чтобы выбрать устройство.</string>
+    <string name="connection_issue_banner_phone_refused_hands_free">Телефон отклонил Bluetooth-подключение этого устройства, которое необходимо для Android Auto. Телефоны поддерживают не более двух Bluetooth-аудиоустройств одновременно, и штатный Bluetooth автомобиля вместе с наушниками или гарнитурой занимают оба слота. Отключите одно из них, и это устройство подключится само.</string>
+    <string name="native_aa_enable_bluetooth">Включать выбранный адаптер Bluetooth для встроенного AA</string>
+    <string name="native_aa_enable_bluetooth_description">Включает выбранный адаптер Android перед рукопожатием. По умолчанию выключено.</string>
+    <string name="external_bt_suding_transport_description">Для устройств Suding и Carlinkit Tbox, чей внешний демон Bluetooth (sdsdk816) сообщает о состоянии подключения через /dev/rf_serial и передаёт поток RFCOMM беспроводного Android Auto через /dev/socket/goc_rfcom. Приложение использует этот канал автоматически, когда сокет принимает подключение. Остановите или отключите SpeedPlay/AutoKit, если оба одновременно читают /dev/rf_serial.</string>
+    <string name="bt_link_suding">Bluetooth-модуль автомобиля (Suding)</string>
+    <string name="wifi_scan_section_location">Фоновая геолокация и сканирование Wi-Fi</string>
+    <string name="wifi_scan_location_help">Сетевая геолокация (Google Location Accuracy) и фоновое сканирование Wi-Fi в Android могут продолжать запускать периодический поиск даже при активном управлении сканированием через Shizuku. Отключение Google Location Accuracy при включённом GPS / местоположении прекращает эти сканирования, не нарушая работу Wi-Fi Direct и навигации.</string>
+    <string name="wifi_scan_detail_network_location_on">Сетевая геолокация (Google Location Accuracy): вкл.</string>
+    <string name="wifi_scan_detail_network_location_off">Сетевая геолокация (Google Location Accuracy): выкл.</string>
+    <string name="wifi_scan_detail_network_location_unknown">Сетевая геолокация (Google Location Accuracy): неизвестно</string>
+    <string name="wifi_scan_detail_scan_always_on">Фоновое сканирование Wi-Fi: вкл.</string>
+    <string name="wifi_scan_detail_scan_always_off">Фоновое сканирование Wi-Fi: выкл.</string>
+    <string name="wifi_scan_detail_scan_always_unknown">Фоновое сканирование Wi-Fi: неизвестно</string>
+    <string name="wifi_scan_location_guidance_network_on">Сетевая геолокация включена и всё ещё может вызывать периодические прерывания звука или видео.</string>
+    <string name="wifi_scan_location_guidance_scan_always_only">Фоновое сканирование Wi-Fi всё ещё включено в настройках местоположения Android.</string>
+    <string name="wifi_scan_location_guidance_quiet">Оба отслеживаемых источника фонового сканирования отключены.</string>
+    <string name="wifi_scan_location_settings">Открыть настройки местоположения</string>
 </resources>

@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Mode test : signaler la voiture à l\'arrêt</string>
     <string name="report_stopped_next_connection_description">Prochaine connexion uniquement : indique à Android Auto que la voiture est à l\'arrêt et stationnée.</string>
     <string name="report_stopped_next_connection_help">Uniquement pour les bancs d\'essai et les circuits fermés. Activez-le avant de vous connecter. Pendant cette connexion, l\'application signale une vitesse de 0, le rapport sur P et le frein de stationnement serré, si bien qu\'Android Auto peut autoriser les applis qu\'il n\'autorise qu\'à l\'arrêt. La position de la voiture vient toujours du téléphone ou de cet appareil, comme d\'habitude. L\'interrupteur se désactive tout seul au début de la connexion, donc la connexion suivante redevient normale. Ne l\'utilisez jamais sur la voie publique.</string>
+    <string name="navigation_share_apps">Partager la navigation avec des applis</string>
+    <string name="navigation_share_apps_summary">Les applis choisies reçoivent rues, distances et ETA depuis Android Auto.</string>
+    <string name="navigation_share_apps_help">Envoie les instructions étape par étape de la navigation Android Auto aux applications que vous choisissez ici, par exemple une barre d\'état ou un tableau de bord sur cet appareil. Chaque application choisie reçoit la route actuelle et la suivante, la distance et le temps jusqu\'à la prochaine manœuvre, la manœuvre elle-même, la distance et le temps restants jusqu\'à destination ainsi que l\'ETA. Elle ne reçoit ni votre position ni votre destination. Seules les applications choisies les reçoivent, et rien n\'est partagé tant qu\'aucune application n\'est sélectionnée.</string>
+    <string name="navigation_share_apps_off">Désactivé</string>
+    <string name="navigation_share_apps_none_installed">Aucune application disponible.</string>
 </resources>

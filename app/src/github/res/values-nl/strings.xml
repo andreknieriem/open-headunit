@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Testmodus: auto als stilstaand melden</string>
     <string name="report_stopped_next_connection_description">Alleen volgende verbinding: meldt Android Auto dat de auto stilstaat en geparkeerd is.</string>
     <string name="report_stopped_next_connection_help">Alleen voor testbanken en afgesloten testcircuits. Zet dit aan vóór het verbinden. Voor die ene verbinding meldt de app een snelheid van 0, de versnelling in P en de handrem aan, zodat Android Auto apps kan toestaan die het alleen toestaat als de auto geparkeerd staat. De positie van de auto komt nog steeds zoals gewoonlijk van de telefoon of van dit apparaat. De schakelaar gaat vanzelf uit zodra de verbinding start, dus de volgende verbinding is weer normaal. Gebruik dit nooit op de openbare weg.</string>
+    <string name="navigation_share_apps">Navigatie delen met apps</string>
+    <string name="navigation_share_apps_summary">Gekozen apps ontvangen straatnamen, afstanden en de ETA van Android Auto.</string>
+    <string name="navigation_share_apps_help">Stuurt de turn-by-turn-updates van Android Auto-navigatie naar de apps die je hier kiest, bijvoorbeeld een statusbalk of dashboard op deze unit. Elke gekozen app ontvangt de huidige en de volgende weg, de afstand en tijd tot de volgende manoeuvre, de manoeuvre zelf, de resterende afstand en tijd tot de bestemming en de ETA. Je positie en bestemming worden niet meegestuurd. Alleen de gekozen apps ontvangen dit en er wordt niets gedeeld zolang er geen app is gekozen.</string>
+    <string name="navigation_share_apps_off">Uit</string>
+    <string name="navigation_share_apps_none_installed">Geen apps om uit te kiezen.</string>
 </resources>

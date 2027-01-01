@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Test modu: aracı duruyor olarak bildir</string>
     <string name="report_stopped_next_connection_description">Yalnızca sonraki bağlantı: Android Auto\'ya aracın durduğunu ve park hâlinde olduğunu bildirir.</string>
     <string name="report_stopped_next_connection_help">Yalnızca test tezgâhları ve kapalı test pistleri için. Bağlanmadan önce açın. O tek bağlantı boyunca uygulama araç hızını 0, vitesi P ve el frenini çekili olarak bildirir; böylece Android Auto yalnızca park hâlindeyken izin verdiği uygulamalara izin verebilir. Aracın konumu her zamanki gibi telefondan veya bu üniteden gelmeye devam eder. Anahtar bağlantı başladığında kendiliğinden kapanır, bu yüzden sonraki bağlantı yeniden normaldir. Asla genel yolda kullanmayın.</string>
+    <string name="navigation_share_apps">Navigasyonu uygulamalarla paylaş</string>
+    <string name="navigation_share_apps_summary">Seçilen uygulamalar Android Auto\'dan yol adlarını, mesafeleri ve ETA\'yı alır.</string>
+    <string name="navigation_share_apps_help">Android Auto navigasyonundaki adım adım yönlendirme güncellemelerini burada seçtiğiniz uygulamalara, örneğin bu ünitedeki bir durum çubuğuna veya gösterge paneline gönderir. Seçilen her uygulama mevcut ve sonraki yolu, sonraki manevraya olan mesafeyi ve süreyi, manevranın kendisini, hedefe kalan mesafeyi ve süreyi ve ETA\'yı alır. Konumunuzu veya hedefinizi almaz. Yalnızca seçtiğiniz uygulamalar alır ve hiçbir uygulama seçili değilken hiçbir şey paylaşılmaz.</string>
+    <string name="navigation_share_apps_off">Kapalı</string>
+    <string name="navigation_share_apps_none_installed">Seçilecek uygulama yok.</string>
 </resources>

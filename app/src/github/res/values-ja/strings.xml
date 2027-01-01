@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">テストモード：車を停車中として報告</string>
     <string name="report_stopped_next_connection_description">次回の接続のみ：車が停車・駐車中であることを Android Auto に伝えます。</string>
     <string name="report_stopped_next_connection_help">テストベンチと閉鎖されたテストコース専用です。接続する前にオンにしてください。その 1 回の接続では、このアプリは車速 0、ギアを P、パーキングブレーキ作動中として報告するため、Android Auto は駐車中にのみ許可するアプリを許可する場合があります。車の位置は通常どおりスマートフォンまたはこのユニットから取得されます。スイッチは接続の開始時に自動的にオフになるため、次の接続は通常どおりに戻ります。公道では絶対に使用しないでください。</string>
+    <string name="navigation_share_apps">ナビ情報をアプリと共有</string>
+    <string name="navigation_share_apps_summary">選択したアプリは Android Auto から道路名・距離・ETA を取得します。</string>
+    <string name="navigation_share_apps_help">Android Auto ナビのターンバイターン案内を、ここで選択したアプリ（このユニット上のステータスバーやダッシュボードなど）に送信します。選択した各アプリは、現在の道路と次の道路、次の案内までの距離と時間、案内内容そのもの、目的地までの残り距離と時間、および ETA を受け取ります。現在地や目的地は送信されません。選択したアプリのみが受け取り、アプリが選択されていない場合は何も共有されません。</string>
+    <string name="navigation_share_apps_off">オフ</string>
+    <string name="navigation_share_apps_none_installed">選択できるアプリがありません。</string>
 </resources>

@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Tesztmód: az autó álló helyzetének jelzése</string>
     <string name="report_stopped_next_connection_description">Csak a következő kapcsolatnál: közli az Android Autóval, hogy az autó áll és parkol.</string>
     <string name="report_stopped_next_connection_help">Csak próbapadra és lezárt tesztpályára. Kapcsolódás előtt kapcsolja be. Erre az egy kapcsolatra az alkalmazás 0 sebességet, P fokozatot és behúzott rögzítőféket jelez, így az Android Auto engedélyezheti azokat az alkalmazásokat, amelyeket csak parkoláskor enged. Az autó helyzete továbbra is a telefonról vagy erről az egységről érkezik, a megszokott módon. A kapcsoló a kapcsolat indulásakor magától kikapcsol, így a következő kapcsolat ismét normál. Soha ne használja közúton.</string>
+    <string name="navigation_share_apps">Navigáció megosztása alkalmazásokkal</string>
+    <string name="navigation_share_apps_summary">A kiválasztott appok megkapják az utcaneveket, távolságokat és az ETA-t.</string>
+    <string name="navigation_share_apps_help">Elküldi az Android Auto navigáció lépésről lépésre frissítéseit az itt kiválasztott alkalmazásoknak, például ezen az egységen egy állapotsornak vagy műszerfalnak. Minden kiválasztott alkalmazás megkapja az aktuális és a következő utat, a következő manőver távolságát és idejét, magát a manővert, a célig hátralévő távolságot és időt, valamint az ETA-t. A tartózkodási helyedet és az úti célodat nem kapja meg. Csak a kiválasztott alkalmazások kapják meg, és ha nincs kiválasztva alkalmazás, semmi sem kerül megosztásra.</string>
+    <string name="navigation_share_apps_off">Ki</string>
+    <string name="navigation_share_apps_none_installed">Nincs választható alkalmazás.</string>
 </resources>

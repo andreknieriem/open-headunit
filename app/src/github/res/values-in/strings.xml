@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Mode uji: laporkan mobil dalam keadaan berhenti</string>
     <string name="report_stopped_next_connection_description">Hanya koneksi berikutnya: memberi tahu Android Auto bahwa mobil berhenti dan diparkir.</string>
     <string name="report_stopped_next_connection_help">Hanya untuk bangku uji dan lintasan uji tertutup. Nyalakan sebelum menghubungkan. Untuk satu koneksi itu, aplikasi ini melaporkan kecepatan mobil 0, gigi di posisi P, dan rem parkir aktif, sehingga Android Auto dapat mengizinkan aplikasi yang hanya diizinkan saat parkir. Posisi mobil tetap berasal dari ponsel atau dari unit ini seperti biasa. Sakelar mati dengan sendirinya saat koneksi dimulai, sehingga koneksi berikutnya kembali normal. Jangan pernah menggunakannya di jalan umum.</string>
+    <string name="navigation_share_apps">Bagikan navigasi dengan aplikasi</string>
+    <string name="navigation_share_apps_summary">Aplikasi terpilih menerima nama jalan, jarak, dan ETA dari Android Auto.</string>
+    <string name="navigation_share_apps_help">Mengirim pembaruan belokan demi belokan dari navigasi Android Auto ke aplikasi yang Anda pilih di sini, misalnya bilah status atau dasbor di unit ini. Setiap aplikasi yang dipilih menerima nama jalan saat ini dan jalan berikutnya, jarak dan waktu ke manuver berikutnya, manuver itu sendiri, sisa jarak dan waktu ke tujuan, serta ETA. Aplikasi tidak menerima posisi atau tujuan Anda. Hanya aplikasi yang Anda pilih yang menerimanya, dan tidak ada yang dibagikan jika tidak ada aplikasi yang dipilih.</string>
+    <string name="navigation_share_apps_off">Nonaktif</string>
+    <string name="navigation_share_apps_none_installed">Tidak ada aplikasi untuk dipilih.</string>
 </resources>

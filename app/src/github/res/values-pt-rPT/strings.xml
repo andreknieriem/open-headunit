@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Modo de teste: indicar o carro como parado</string>
     <string name="report_stopped_next_connection_description">Apenas a próxima ligação: indica ao Android Auto que o carro está parado e estacionado.</string>
     <string name="report_stopped_next_connection_help">Apenas para bancos de ensaio e pistas de teste fechadas. Ative antes de ligar. Nessa ligação, a app indica velocidade 0, mudança em P e travão de estacionamento acionado, pelo que o Android Auto pode permitir apps que só permite com o carro estacionado. A posição do carro continua a vir do telemóvel ou desta unidade, como habitualmente. O interruptor desliga-se sozinho quando a ligação começa, pelo que a ligação seguinte volta ao normal. Nunca utilize na via pública.</string>
+    <string name="navigation_share_apps">Partilhar navegação com aplicações</string>
+    <string name="navigation_share_apps_summary">As apps escolhidas recebem vias, distâncias e o ETA do Android Auto.</string>
+    <string name="navigation_share_apps_help">Envia as atualizações passo a passo da navegação do Android Auto para as aplicações que escolher aqui, por exemplo uma barra de estado ou um painel nesta unidade. Cada aplicação escolhida recebe a via atual e a seguinte, a distância e o tempo até à próxima manobra, a própria manobra, a distância e o tempo restantes até ao destino e o ETA. Não recebe a sua posição nem o seu destino. Apenas as aplicações que escolher recebem estes dados, e nada é partilhado enquanto nenhuma aplicação for escolhida.</string>
+    <string name="navigation_share_apps_off">Desativado</string>
+    <string name="navigation_share_apps_none_installed">Sem aplicações para escolher.</string>
 </resources>

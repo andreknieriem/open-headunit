@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Mod de test: raportează mașina ca oprită</string>
     <string name="report_stopped_next_connection_description">Doar următoarea conexiune: îi spune lui Android Auto că mașina este oprită și parcată.</string>
     <string name="report_stopped_next_connection_help">Doar pentru standuri de test și piste de test închise. Activați înainte de conectare. Pentru acea conexiune, aplicația raportează o viteză de 0, treapta în P și frâna de parcare trasă, astfel încât Android Auto poate permite aplicații pe care le permite doar când mașina este parcată. Poziția mașinii vine în continuare de la telefon sau de la această unitate, ca de obicei. Comutatorul se oprește singur când începe conexiunea, așa că următoarea conexiune este din nou normală. Nu folosiți niciodată pe drumuri publice.</string>
+    <string name="navigation_share_apps">Partajați navigarea cu aplicații</string>
+    <string name="navigation_share_apps_summary">Aplicațiile alese primesc drumuri, distanțe și ETA din Android Auto.</string>
+    <string name="navigation_share_apps_help">Trimite actualizările pas cu pas din navigarea Android Auto către aplicațiile pe care le alegeți aici, de exemplu o bară de stare sau un panou de bord pe această unitate. Fiecare aplicație aleasă primește drumul curent și următorul drum, distanța și timpul până la următoarea manevră, manevra în sine, distanța și timpul rămase până la destinație și ETA. Nu primește poziția sau destinația dvs. Doar aplicațiile pe care le alegeți primesc aceste date și nimic nu este partajat cât timp nu este aleasă nicio aplicație.</string>
+    <string name="navigation_share_apps_off">Dezactivat</string>
+    <string name="navigation_share_apps_none_installed">Nicio aplicație din care să alegeți.</string>
 </resources>

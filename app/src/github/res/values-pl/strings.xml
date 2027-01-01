@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">Tryb testowy: zgłaszaj samochód jako zatrzymany</string>
     <string name="report_stopped_next_connection_description">Tylko następne połączenie: informuje Android Auto, że samochód stoi i jest zaparkowany.</string>
     <string name="report_stopped_next_connection_help">Tylko do hamowni i zamkniętych torów testowych. Włącz przed połączeniem. Podczas tego jednego połączenia aplikacja zgłasza prędkość 0, bieg w pozycji P i zaciągnięty hamulec postojowy, więc Android Auto może zezwolić na aplikacje, na które pozwala tylko podczas postoju. Położenie samochodu nadal pochodzi z telefonu lub z tego urządzenia, jak zwykle. Przełącznik wyłącza się sam po rozpoczęciu połączenia, więc następne połączenie jest znów normalne. Nigdy nie używaj na drodze publicznej.</string>
+    <string name="navigation_share_apps">Udostępniaj nawigację aplikacjom</string>
+    <string name="navigation_share_apps_summary">Wybrane aplikacje otrzymują nazwy dróg, dystanse i ETA z Android Auto.</string>
+    <string name="navigation_share_apps_help">Wysyła wskazówki zakręt po zakręcie z nawigacji Android Auto do wybranych tutaj aplikacji, np. paska stanu lub kokpitu w tym urządzeniu. Każda wybrana aplikacja otrzymuje bieżącą i następną drogę, odległość i czas do następnego manewru, sam manewr, pozostałą odległość i czas do celu oraz ETA. Nie otrzymuje Twojej pozycji ani celu podróży. Dane trafiają tylko do wybranych aplikacji, a gdy żadna nie jest wybrana, nic nie jest udostępniane.</string>
+    <string name="navigation_share_apps_off">Wył.</string>
+    <string name="navigation_share_apps_none_installed">Brak aplikacji do wyboru.</string>
 </resources>

@@ -7,4 +7,9 @@
     <string name="report_stopped_next_connection">테스트 모드: 차량을 정차 상태로 보고</string>
     <string name="report_stopped_next_connection_description">다음 연결에만 적용: Android Auto에 차량이 정차 및 주차 중이라고 알립니다.</string>
     <string name="report_stopped_next_connection_help">테스트 벤치와 폐쇄된 테스트 트랙 전용입니다. 연결하기 전에 켜세요. 그 한 번의 연결 동안 이 앱은 차량 속도 0, 기어 P, 주차 브레이크 체결로 보고하므로 Android Auto가 주차 중에만 허용하는 앱을 허용할 수 있습니다. 차량 위치는 평소처럼 휴대전화나 이 장치에서 계속 가져옵니다. 스위치는 연결이 시작되면 자동으로 꺼지므로 다음 연결은 다시 정상입니다. 절대 공공 도로에서 사용하지 마세요.</string>
+    <string name="navigation_share_apps">앱과 내비게이션 공유</string>
+    <string name="navigation_share_apps_summary">선택한 앱에 Android Auto의 도로명, 거리, ETA를 전달합니다.</string>
+    <string name="navigation_share_apps_help">Android Auto 내비게이션의 턴바이턴 안내 업데이트를 여기에서 선택한 앱(예: 이 기기의 상태 표시줄 또는 대시보드)으로 보냅니다. 선택한 각 앱은 현재 도로와 다음 도로, 다음 기동까지의 거리와 시간, 기동 자체, 목적지까지 남은 거리와 시간, 그리고 ETA를 받습니다. 현재 위치나 목적지는 전달되지 않습니다. 선택한 앱에만 전달되며, 선택한 앱이 없으면 아무것도 공유되지 않습니다.</string>
+    <string name="navigation_share_apps_off">사용 안 함</string>
+    <string name="navigation_share_apps_none_installed">선택할 수 있는 앱이 없습니다.</string>
 </resources>

@@ -2120,4 +2120,7 @@
     <string name="mic_device_type_wired">سماعة سلكية</string>
     <string name="mic_device_type_builtin">مدمج</string>
     <string name="native_aa_wake_stuck_hint">لا يمكن للهاتف الاتصال، وهذا الإصدار من Android لا يسمح للتطبيق بإعادة تشغيل البلوتوث تلقائيًا. لإيقاظ الهاتف، أوقف تشغيل البلوتوث على الهاتف ثم أعد تشغيله، أو أعد تشغيل Open Headunit.</string>
+    <string name="gesture_action_exit_app">إنهاء التطبيق</string>
+    <string name="overlay_text_size">حجم النص</string>
+    <string name="overlay_text_size_help">حجم نص طبقة الأداء على شاشة العرض (الافتراضي 12 sp). قم بزيادته على الشاشات عالية الدقة.</string>
 </resources>

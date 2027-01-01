@@ -2115,4 +2115,7 @@
     <string name="mic_device_type_wired">Vezetékes headset</string>
     <string name="mic_device_type_builtin">Beépített</string>
     <string name="native_aa_wake_stuck_hint">A telefon nem csatlakozik, és ez az Android-verzió nem engedi, hogy az alkalmazás önállóan újraindítsa a Bluetooth-t. A telefon felébresztéséhez kapcsold ki, majd vissza a telefon Bluetooth-ját, vagy indítsd újra az Open Headunit alkalmazást.</string>
+    <string name="gesture_action_exit_app">Kilépés az alkalmazásból</string>
+    <string name="overlay_text_size">Szövegméret</string>
+    <string name="overlay_text_size_help">A teljesítmény-átfedés szövegének mérete a kivetítő képernyőn (alapértelmezett: 12 sp). Nagy felbontású kijelzőkön növeld.</string>
 </resources>

@@ -2790,6 +2790,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             showExitDialog()
             true
         }
+        GestureOutcomePolicy.Outcome.ExitApp -> {
+            if (LockedInputPolicy.engaged) return true
+            requestProjectionStop()
+            finish()
+            true
+        }
         GestureOutcomePolicy.Outcome.ToggleDimmer -> {
             commManager.dimState.toggle()
             true

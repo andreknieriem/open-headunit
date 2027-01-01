@@ -288,6 +288,7 @@ object SettingsBackupManager {
         "overlay-position" to ValueType.INT,
         "overlay-x-percent" to ValueType.INT,
         "overlay-y-percent" to ValueType.INT,
+        "overlay-text-size-sp" to ValueType.INT,
         "overlay-fields" to ValueType.INT,
         "overlay-order" to ValueType.STRING,
         "monochrome-icons" to ValueType.BOOLEAN,

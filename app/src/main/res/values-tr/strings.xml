@@ -2114,4 +2114,7 @@
     <string name="mic_device_type_wired">Kablolu Kulaklık</string>
     <string name="mic_device_type_builtin">Dahili</string>
     <string name="native_aa_wake_stuck_hint">Telefon bağlanamıyor ve bu Android sürümü uygulamanın Bluetooth\'u kendi başına yeniden başlatmasına izin vermiyor. Telefonu uyandırmak için telefonun Bluetooth\'unu kapatıp yeniden açın veya Open Headunit\'i yeniden başlatın.</string>
+    <string name="gesture_action_exit_app">Uygulamadan çık</string>
+    <string name="overlay_text_size">Metin boyutu</string>
+    <string name="overlay_text_size_help">Yansıtma ekranındaki performans katmanı metin boyutu (varsayılan 12 sp). Yüksek çözünürlüklü ekranlarda büyütün.</string>
 </resources>

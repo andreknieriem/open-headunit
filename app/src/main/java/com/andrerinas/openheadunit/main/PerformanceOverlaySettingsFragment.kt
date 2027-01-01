@@ -24,6 +24,7 @@ import com.andrerinas.openheadunit.view.PerformanceOverlayPolicy
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlin.math.roundToInt
 
 class PerformanceOverlaySettingsFragment : Fragment() {
     private lateinit var settings: Settings
@@ -36,11 +37,13 @@ class PerformanceOverlaySettingsFragment : Fragment() {
     private var pendingShow = false
     private var pendingFields = emptySet<PerformanceOverlayField>()
     private var pendingOrder = PerformanceOverlayPolicy.DEFAULT_ORDER
+    private var pendingTextSizeSp = PerformanceOverlayPolicy.DEFAULT_TEXT_SIZE_SP
 
     private val hasChanges: Boolean
         get() = pendingShow != settings.showPerformanceOverlay ||
             pendingFields != settings.overlayFields ||
-            pendingOrder != settings.overlayOrder
+            pendingOrder != settings.overlayOrder ||
+            pendingTextSizeSp != settings.overlayTextSizeSp
 
     // Loaded here, not with the view: unsaved changes outlive the trip to the position screen.
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +54,8 @@ class PerformanceOverlaySettingsFragment : Fragment() {
             ?: settings.overlayFields
         pendingOrder = savedInstanceState?.getString(STATE_ORDER)?.let { PerformanceOverlayPolicy.normalizeOrder(it) }
             ?: settings.overlayOrder
+        pendingTextSizeSp = savedInstanceState?.getInt(STATE_TEXT_SIZE)?.let { PerformanceOverlayPolicy.clampTextSizeSp(it) }
+            ?: settings.overlayTextSizeSp
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -58,6 +63,7 @@ class PerformanceOverlaySettingsFragment : Fragment() {
         outState.putBoolean(STATE_SHOW, pendingShow)
         outState.putInt(STATE_FIELDS, PerformanceOverlayPolicy.toBits(pendingFields))
         outState.putString(STATE_ORDER, pendingOrder.joinToString(",") { it.name })
+        outState.putInt(STATE_TEXT_SIZE, pendingTextSizeSp)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -137,6 +143,7 @@ class PerformanceOverlaySettingsFragment : Fragment() {
         if (pendingShow != settings.showPerformanceOverlay) settings.showPerformanceOverlay = pendingShow
         if (pendingFields != settings.overlayFields) settings.overlayFields = pendingFields
         PerformanceOverlayPolicy.orderToSave(pendingOrder, settings.overlayOrder)?.let { settings.overlayOrder = it }
+        if (pendingTextSizeSp != settings.overlayTextSizeSp) settings.overlayTextSizeSp = pendingTextSizeSp
         navigateBack()
     }
 
@@ -184,6 +191,28 @@ class PerformanceOverlaySettingsFragment : Fragment() {
             onClick = { _ -> openPosition() }
         ))
 
+        items.add(SettingItem.SliderSettingEntry(
+            stableId = "overlayTextSize",
+            nameResId = R.string.overlay_text_size,
+            helpResId = R.string.overlay_text_size_help,
+            value = "$pendingTextSizeSp sp",
+            sliderValue = pendingTextSizeSp.toFloat(),
+            valueFrom = PerformanceOverlayPolicy.MIN_TEXT_SIZE_SP.toFloat(),
+            valueTo = PerformanceOverlayPolicy.MAX_TEXT_SIZE_SP.toFloat(),
+            stepSize = 1f,
+            isEnabled = pendingShow,
+            onValueChanged = { value ->
+                val picked = PerformanceOverlayPolicy.clampTextSizeSp(value.roundToInt())
+                settingsAdapter.currentList.filterIsInstance<SettingItem.SliderSettingEntry>()
+                    .firstOrNull { it.stableId == "overlayTextSize" }?.let {
+                        it.sliderValue = picked.toFloat()
+                        it.value = "$picked sp"
+                    }
+                pendingTextSizeSp = picked
+                updateSaveButtonState()
+            }
+        ))
+
         settingsAdapter.submitList(items)
     }
 
@@ -195,6 +224,7 @@ class PerformanceOverlaySettingsFragment : Fragment() {
             Bundle().apply {
                 putInt(OverlayPositionFragment.ARG_FIELDS, PerformanceOverlayPolicy.toBits(pendingFields))
                 putString(OverlayPositionFragment.ARG_ORDER, pendingOrder.joinToString(",") { it.name })
+                putInt(OverlayPositionFragment.ARG_TEXT_SIZE, pendingTextSizeSp)
             }
         )
     }
@@ -203,6 +233,7 @@ class PerformanceOverlaySettingsFragment : Fragment() {
         const val STATE_SHOW = "show"
         const val STATE_FIELDS = "fields"
         const val STATE_ORDER = "order"
+        const val STATE_TEXT_SIZE = "textSize"
         const val SAVE_ITEM_ID = 1001
     }
 }

@@ -2166,4 +2166,7 @@
     <string name="mic_device_type_wired">Headset Kabel</string>
     <string name="mic_device_type_builtin">Bawaan</string>
     <string name="native_aa_wake_stuck_hint">Ponsel tidak mau terhubung, dan versi Android ini tidak mengizinkan aplikasi memulai ulang Bluetooth sendiri. Untuk membangunkan ponsel, matikan lalu nyalakan lagi Bluetooth ponsel, atau mulai ulang Open Headunit.</string>
+    <string name="gesture_action_exit_app">Keluar dari aplikasi</string>
+    <string name="overlay_text_size">Ukuran teks</string>
+    <string name="overlay_text_size_help">Ukuran teks overlay performa pada layar proyeksi (default 12 sp). Perbesar pada layar beresolusi tinggi.</string>
 </resources>

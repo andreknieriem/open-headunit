@@ -2121,4 +2121,7 @@
     <string name="mic_device_type_wired">Auricolare con cavo</string>
     <string name="mic_device_type_builtin">Integrato</string>
     <string name="native_aa_wake_stuck_hint">Il telefono non si connette e questa versione di Android non consente all\'app di riavviare il Bluetooth autonomamente. Per risvegliare il telefono, spegni e riaccendi il Bluetooth del telefono o riavvia Open Headunit.</string>
+    <string name="gesture_action_exit_app">Esci dall\'app</string>
+    <string name="overlay_text_size">Dimensione testo</string>
+    <string name="overlay_text_size_help">Dimensione del testo dell\'overlay prestazioni sullo schermo di proiezione (predefinito 12 sp). Aumentala sugli schermi ad alta risoluzione.</string>
 </resources>

@@ -2165,4 +2165,7 @@
     <string name="mic_device_type_wired">वायर्ड हेडसेट</string>
     <string name="mic_device_type_builtin">बिल्ट-इन</string>
     <string name="native_aa_wake_stuck_hint">फ़ोन कनेक्ट नहीं हो रहा है, और Android का यह संस्करण ऐप को अपने आप Bluetooth रीस्टार्ट करने की अनुमति नहीं देता। फ़ोन को जगाने के लिए, फ़ोन का Bluetooth बंद करके फिर से चालू करें, या Open Headunit को रीस्टार्ट करें।</string>
+    <string name="gesture_action_exit_app">ऐप बंद करें</string>
+    <string name="overlay_text_size">टेक्स्ट का आकार</string>
+    <string name="overlay_text_size_help">प्रोजेक्शन स्क्रीन पर परफॉर्मेंस ओवरले टेक्स्ट का आकार (डिफ़ॉल्ट 12 sp)। हाई-रेज़ोल्यूशन डिस्प्ले पर इसे बढ़ाएँ।</string>
 </resources>

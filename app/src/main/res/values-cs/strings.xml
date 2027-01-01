@@ -2119,4 +2119,7 @@
     <string name="mic_device_type_wired">Drátová sluchátka</string>
     <string name="mic_device_type_builtin">Vestavěný</string>
     <string name="native_aa_wake_stuck_hint">Telefon se nemůže připojit a tato verze Androidu aplikaci nedovolí sama restartovat Bluetooth. Pro probuzení telefonu vypněte a znovu zapněte Bluetooth v telefonu, nebo restartujte Open Headunit.</string>
+    <string name="gesture_action_exit_app">Ukončit aplikaci</string>
+    <string name="overlay_text_size">Velikost textu</string>
+    <string name="overlay_text_size_help">Velikost textu překryvu výkonu na projekční obrazovce (výchozí 12 sp). Zvětšete ji na displejích s vysokým rozlišením.</string>
 </resources>

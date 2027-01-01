@@ -2150,4 +2150,7 @@
     <string name="mic_device_type_wired">Дротова гарнітура</string>
     <string name="mic_device_type_builtin">Вбудований</string>
     <string name="native_aa_wake_stuck_hint">Телефон не підключається, а ця версія Android не дозволяє додатку самостійно перезапустити Bluetooth. Щоб розбудити телефон, вимкніть і знову увімкніть Bluetooth на телефоні або перезапустіть Open Headunit.</string>
+    <string name="gesture_action_exit_app">Вийти з додатка</string>
+    <string name="overlay_text_size">Розмір тексту</string>
+    <string name="overlay_text_size_help">Розмір тексту оверлею продуктивності на екрані проєкції (типово 12 sp). Збільште на дисплеях високої роздільності.</string>
 </resources>

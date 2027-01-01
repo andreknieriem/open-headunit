@@ -15,6 +15,7 @@ object ActionCatalog {
 
     val localActions = listOf(
         Entry(R.string.gesture_action_exit_dialog, InputAction.Local(LocalAction.EXIT_DIALOG)),
+        Entry(R.string.gesture_action_exit_app, InputAction.Local(LocalAction.EXIT_APP)),
         Entry(R.string.gesture_action_toggle_fullscreen, InputAction.Local(LocalAction.TOGGLE_FULLSCREEN)),
         Entry(R.string.gesture_action_night_overlay, InputAction.Local(LocalAction.NIGHT_OVERLAY)),
         Entry(R.string.gesture_action_dim_screen, InputAction.Local(LocalAction.DIM_SCREEN)),

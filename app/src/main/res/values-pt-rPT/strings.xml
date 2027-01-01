@@ -2167,4 +2167,7 @@
     <string name="mic_device_type_wired">Auricular com fio</string>
     <string name="mic_device_type_builtin">Integrado</string>
     <string name="native_aa_wake_stuck_hint">O telemóvel não estabelece ligação e esta versão do Android não permite que a aplicação reinicie o Bluetooth sozinha. Para acordar o telemóvel, desligue e volte a ligar o Bluetooth do telemóvel ou reinicie o Open Headunit.</string>
+    <string name="gesture_action_exit_app">Sair da aplicação</string>
+    <string name="overlay_text_size">Tamanho do texto</string>
+    <string name="overlay_text_size_help">Tamanho do texto da sobreposição de desempenho no ecrã de projeção (predefinição 12 sp). Aumente em ecrãs de alta resolução.</string>
 </resources>

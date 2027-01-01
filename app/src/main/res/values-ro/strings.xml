@@ -2117,4 +2117,7 @@
     <string name="mic_device_type_wired">Căști cu fir</string>
     <string name="mic_device_type_builtin">Încorporat</string>
     <string name="native_aa_wake_stuck_hint">Telefonul nu se conectează, iar această versiune de Android nu permite aplicației să repornească singură Bluetooth. Pentru a trezi telefonul, oprește și repornește Bluetooth pe telefon sau repornește Open Headunit.</string>
+    <string name="gesture_action_exit_app">Ieșire din aplicație</string>
+    <string name="overlay_text_size">Dimensiune text</string>
+    <string name="overlay_text_size_help">Dimensiunea textului suprapunerii de performanță pe ecranul de proiecție (implicit 12 sp). Mărește-o pe ecranele de înaltă rezoluție.</string>
 </resources>

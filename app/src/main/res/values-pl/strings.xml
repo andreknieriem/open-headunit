@@ -2120,4 +2120,7 @@
     <string name="mic_device_type_wired">Zestaw przewodowy</string>
     <string name="mic_device_type_builtin">Wbudowany</string>
     <string name="native_aa_wake_stuck_hint">Telefon nie może się połączyć, a ta wersja Androida nie pozwala aplikacji samodzielnie zrestartować Bluetooth. Aby wybudzić telefon, wyłącz i ponownie włącz Bluetooth w telefonie lub uruchom ponownie Open Headunit.</string>
+    <string name="gesture_action_exit_app">Zamknij aplikację</string>
+    <string name="overlay_text_size">Rozmiar tekstu</string>
+    <string name="overlay_text_size_help">Rozmiar tekstu nakładki wydajności na ekranie projekcji (domyślnie 12 sp). Zwiększ go na ekranach o wysokiej rozdzielczości.</string>
 </resources>

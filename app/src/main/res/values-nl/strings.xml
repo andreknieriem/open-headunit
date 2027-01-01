@@ -2119,4 +2119,7 @@
     <string name="mic_device_type_wired">Bedrade headset</string>
     <string name="mic_device_type_builtin">Ingebouwd</string>
     <string name="native_aa_wake_stuck_hint">De telefoon maakt geen verbinding en deze Android-versie staat niet toe dat de app Bluetooth zelf herstart. Schakel Bluetooth op de telefoon even uit en weer in, of herstart Open Headunit om de telefoon te wekken.</string>
+    <string name="gesture_action_exit_app">App afsluiten</string>
+    <string name="overlay_text_size">Tekstgrootte</string>
+    <string name="overlay_text_size_help">Tekstgrootte van de prestatie-overlay op het projectiescherm (standaard 12 sp). Vergroot dit op schermen met hoge resolutie.</string>
 </resources>

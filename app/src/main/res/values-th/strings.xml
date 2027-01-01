@@ -2168,4 +2168,7 @@
     <string name="mic_device_type_wired">หูฟังแบบมีสาย</string>
     <string name="mic_device_type_builtin">ในตัว</string>
     <string name="native_aa_wake_stuck_hint">โทรศัพท์ไม่เชื่อมต่อ และ Android เวอร์ชันนี้ไม่อนุญาตให้แอปรีสตาร์ต Bluetooth เอง หากต้องการปลุกโทรศัพท์ ให้ปิดแล้วเปิด Bluetooth บนโทรศัพท์อีกครั้ง หรือรีสตาร์ต Open Headunit</string>
+    <string name="gesture_action_exit_app">ออกจากแอป</string>
+    <string name="overlay_text_size">ขนาดข้อความ</string>
+    <string name="overlay_text_size_help">ขนาดข้อความของโอเวอร์เลย์ประสิทธิภาพบนหน้าจอฉายภาพ (ค่าเริ่มต้น 12 sp) เพิ่มขนาดได้สำหรับหน้าจอความละเอียดสูง</string>
 </resources>

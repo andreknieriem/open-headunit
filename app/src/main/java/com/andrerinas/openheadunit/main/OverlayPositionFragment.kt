@@ -119,8 +119,10 @@ class OverlayPositionFragment : Fragment() {
         )
         val order = arguments?.getString(ARG_ORDER)?.let { PerformanceOverlayPolicy.normalizeOrder(it) }
             ?: settings.overlayOrder
+        val textSizeSp = arguments?.getInt(ARG_TEXT_SIZE, -1)?.takeIf { it > 0 }
+            ?: settings.overlayTextSizeSp
         val view = PerformanceOverlay.newView(projectionContext(), settings.hudMirroring)
-        PerformanceOverlay.applyStyle(view, fields, order)
+        PerformanceOverlay.applyStyle(view, fields, order, textSizeSp)
         view.text = sampleText(fields, order)
         screen.addView(view, PerformanceOverlay.layoutParamsFor(pendingPosition))
         overlay = view
@@ -317,6 +319,7 @@ class OverlayPositionFragment : Fragment() {
     companion object {
         const val ARG_FIELDS = "overlayFields"
         const val ARG_ORDER = "overlayOrder"
+        const val ARG_TEXT_SIZE = "overlayTextSize"
         private const val STATE_POSITION = "position"
         private const val STATE_X = "x"
         private const val STATE_Y = "y"

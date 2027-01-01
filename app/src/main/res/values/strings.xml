@@ -2259,4 +2259,7 @@
     <string name="mic_device_type_usb">USB</string>
     <string name="mic_device_type_wired">Wired Headset</string>
     <string name="mic_device_type_builtin">Built-in</string>
+    <string name="gesture_action_exit_app">Exit app</string>
+    <string name="overlay_text_size">Text size</string>
+    <string name="overlay_text_size_help">Size of the performance overlay text on the projection screen (default 12 sp). Increase it on high-resolution displays.</string>
 </resources>

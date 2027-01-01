@@ -2121,4 +2121,7 @@
     <string name="mic_device_type_wired">有線ヘッドセット</string>
     <string name="mic_device_type_builtin">内蔵</string>
     <string name="native_aa_wake_stuck_hint">スマートフォンが接続できず、このAndroidバージョンではアプリからBluetoothを自動で再起動できません。接続を復帰するには、スマートフォンのBluetoothを一度オフにして再度オンにするか、Open Headunitを再起動してください。</string>
+    <string name="gesture_action_exit_app">アプリを終了</string>
+    <string name="overlay_text_size">テキストサイズ</string>
+    <string name="overlay_text_size_help">投影画面のパフォーマンスオーバーレイの文字サイズ（既定 12 sp）。高解像度ディスプレイでは大きくしてください。</string>
 </resources>

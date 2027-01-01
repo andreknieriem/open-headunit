@@ -2117,4 +2117,7 @@
     <string name="mic_device_type_wired">有线耳机</string>
     <string name="mic_device_type_builtin">内置</string>
     <string name="native_aa_wake_stuck_hint">手机无法连接，且此 Android 版本不允许应用自行重启蓝牙。要唤醒手机，请将手机蓝牙关闭后再重新打开，或重启 Open Headunit。</string>
+    <string name="gesture_action_exit_app">退出应用</string>
+    <string name="overlay_text_size">文字大小</string>
+    <string name="overlay_text_size_help">投屏画面上性能浮层的文字大小（默认 12 sp）。在高分辨率屏幕上可适当调大。</string>
 </resources>

@@ -2121,4 +2121,7 @@
     <string name="mic_device_type_wired">Tai nghe có dây</string>
     <string name="mic_device_type_builtin">Tích hợp</string>
     <string name="native_aa_wake_stuck_hint">Điện thoại không kết nối và phiên bản Android này không cho phép ứng dụng tự khởi động lại Bluetooth. Để đánh thức điện thoại, hãy tắt rồi bật lại Bluetooth trên điện thoại hoặc khởi động lại Open Headunit.</string>
+    <string name="gesture_action_exit_app">Thoát ứng dụng</string>
+    <string name="overlay_text_size">Cỡ chữ</string>
+    <string name="overlay_text_size_help">Cỡ chữ của lớp phủ hiệu năng trên màn hình chiếu (mặc định 12 sp). Tăng lên trên màn hình độ phân giải cao.</string>
 </resources>

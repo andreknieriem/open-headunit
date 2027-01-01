@@ -2511,6 +2511,14 @@ class Settings(private val context: Context) {
         get() = prefs.getInt("overlay-y-percent", 0).coerceIn(0, 100)
         set(value) { prefs.edit().putInt("overlay-y-percent", value.coerceIn(0, 100)).apply() }
 
+    var overlayTextSizeSp: Int
+        get() = PerformanceOverlayPolicy.clampTextSizeSp(
+            prefs.getInt("overlay-text-size-sp", PerformanceOverlayPolicy.DEFAULT_TEXT_SIZE_SP)
+        )
+        set(value) {
+            prefs.edit().putInt("overlay-text-size-sp", PerformanceOverlayPolicy.clampTextSizeSp(value)).apply()
+        }
+
     val hasOverlayXPercent: Boolean
         get() = prefs.contains("overlay-x-percent")
 

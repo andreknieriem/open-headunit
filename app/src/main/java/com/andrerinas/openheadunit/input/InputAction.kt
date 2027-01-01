@@ -7,6 +7,7 @@ import com.andrerinas.openheadunit.utils.Settings
 /** What the projection screen does on its own, without asking Android Auto. */
 enum class LocalAction(val id: String) {
     EXIT_DIALOG("exit"),
+    EXIT_APP("exit_app"),
     TOGGLE_FULLSCREEN("fullscreen"),
     NIGHT_OVERLAY("overlay"),
     DIM_SCREEN("dim");

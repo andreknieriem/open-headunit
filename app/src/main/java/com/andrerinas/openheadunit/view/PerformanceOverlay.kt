@@ -25,6 +25,7 @@ import java.io.FileNotFoundException
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.roundToInt
 
 /**
  * The FPS / CPU / temperature / device HUD drawn over the projection. It owns its view, its one-second
@@ -78,7 +79,7 @@ class PerformanceOverlay(
         sampler.appContext = container.context.applicationContext
         logConfig()
         val view = newView(container.context, settings.hudMirroring)
-        applyStyle(view, fields, order)
+        applyStyle(view, fields, order, config.textSizeSp)
         textView = view
         container.addView(view, layoutParamsFor(config.position))
         // The text width changes each second and the container can resize, so place on each layout.
@@ -89,13 +90,13 @@ class PerformanceOverlay(
 
     private fun storedConfig() = OverlayConfig(
         settings.overlayFields, settings.overlayPosition, settings.overlayOrder,
-        settings.overlayXPercent, settings.overlayYPercent
+        settings.overlayXPercent, settings.overlayYPercent, settings.overlayTextSizeSp
     )
 
     private fun logConfig() {
         AppLog.i(
             "PerformanceOverlay: " + PerformanceOverlayPolicy.describe(
-                config.fields, config.position, config.order, config.xPercent, config.yPercent
+                config.fields, config.position, config.order, config.xPercent, config.yPercent, config.textSizeSp
             )
         )
     }
@@ -110,7 +111,7 @@ class PerformanceOverlay(
         order = stored.order
         sources = PerformanceOverlayPolicy.sampling(fields)
         logConfig()
-        applyStyle(view, fields, order)
+        applyStyle(view, fields, order, stored.textSizeSp)
         // Requests a layout, which places a custom box.
         view.layoutParams = layoutParamsFor(stored.position)
         if (PerformanceOverlayPolicy.tickWanted(fields, view.visibility == View.VISIBLE)) start() else stop()
@@ -236,9 +237,18 @@ class PerformanceOverlay(
             }
         }
 
-        fun applyStyle(view: TextView, fields: Set<PerformanceOverlayField>, order: List<PerformanceOverlayField>) {
+        fun applyStyle(
+            view: TextView,
+            fields: Set<PerformanceOverlayField>,
+            order: List<PerformanceOverlayField>,
+            textSizeSp: Int = PerformanceOverlayPolicy.DEFAULT_TEXT_SIZE_SP
+        ) {
+            val size = PerformanceOverlayPolicy.clampTextSizeSp(textSizeSp)
+            view.textSize = size.toFloat()
+            val padH = (10f * size / PerformanceOverlayPolicy.DEFAULT_TEXT_SIZE_SP).roundToInt()
+            val padV = (5f * size / PerformanceOverlayPolicy.DEFAULT_TEXT_SIZE_SP).roundToInt()
             view.setBackgroundColor(Color.parseColor("#80000000"))
-            view.setPadding(10, 5, 10, 5)
+            view.setPadding(padH, padV, padH, padV)
             view.text = PerformanceOverlayPolicy.format(fields, null, null, null, null, null, null, order = order)
             // An empty text view still draws its padding and background, so strip both.
             if (PerformanceOverlayPolicy.isEmpty(fields)) {

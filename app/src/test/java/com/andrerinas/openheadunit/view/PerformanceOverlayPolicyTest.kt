@@ -871,6 +871,36 @@ class PerformanceOverlayPolicyTest {
         }
     }
 
+    @Test
+    fun `overlay text size defaults to 12 sp, clamps to bounds, and triggers reload`() {
+        val stored = mutableMapOf<String, Int>()
+        val settings = Settings(prefsContext(stored))
+        assertEquals(PerformanceOverlayPolicy.DEFAULT_TEXT_SIZE_SP, settings.overlayTextSizeSp)
+
+        settings.overlayTextSizeSp = 100
+        assertEquals(PerformanceOverlayPolicy.MAX_TEXT_SIZE_SP, stored["overlay-text-size-sp"])
+        assertEquals(PerformanceOverlayPolicy.MAX_TEXT_SIZE_SP, settings.overlayTextSizeSp)
+
+        settings.overlayTextSizeSp = 2
+        assertEquals(PerformanceOverlayPolicy.MIN_TEXT_SIZE_SP, stored["overlay-text-size-sp"])
+        assertEquals(PerformanceOverlayPolicy.MIN_TEXT_SIZE_SP, settings.overlayTextSizeSp)
+
+        assertEquals(SettingsBackupManager.ValueType.INT, SettingsBackupManager.backupKeys["overlay-text-size-sp"])
+
+        val base = OverlayConfig(setOf(PerformanceOverlayField.FPS), Settings.OverlayPosition.LEFT, textSizeSp = 12)
+        val larger = base.copy(textSizeSp = 20)
+        assertTrue(PerformanceOverlayPolicy.needsReload(base, larger))
+        assertFalse(PerformanceOverlayPolicy.needsReload(larger, larger))
+        assertTrue(
+            PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS), textSizeSp = 20)
+                .contains("size=20sp")
+        )
+        assertFalse(
+            PerformanceOverlayPolicy.describe(setOf(PerformanceOverlayField.FPS), textSizeSp = 12)
+                .contains("size=")
+        )
+    }
+
     private fun prefsContext(stored: MutableMap<String, Int>): Context {
         val context = mock(Context::class.java)
         val prefs = mock(SharedPreferences::class.java)

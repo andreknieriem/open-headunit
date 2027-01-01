@@ -109,7 +109,8 @@ data class OverlayConfig(
     val position: Settings.OverlayPosition,
     val order: List<PerformanceOverlayField> = PerformanceOverlayPolicy.DEFAULT_ORDER,
     val xPercent: Int = 0,
-    val yPercent: Int = 0
+    val yPercent: Int = 0,
+    val textSizeSp: Int = PerformanceOverlayPolicy.DEFAULT_TEXT_SIZE_SP
 )
 
 /**
@@ -119,6 +120,11 @@ data class OverlayConfig(
 object PerformanceOverlayPolicy {
 
     const val DEFAULT_BITS = 0b1111
+    const val DEFAULT_TEXT_SIZE_SP = 12
+    const val MIN_TEXT_SIZE_SP = 8
+    const val MAX_TEXT_SIZE_SP = 28
+
+    fun clampTextSizeSp(sp: Int): Int = sp.coerceIn(MIN_TEXT_SIZE_SP, MAX_TEXT_SIZE_SP)
 
     val DEFAULT_ORDER: List<PerformanceOverlayField> = PerformanceOverlayField.values().toList()
 
@@ -267,14 +273,17 @@ object PerformanceOverlayPolicy {
         position: Settings.OverlayPosition = Settings.OverlayPosition.LEFT,
         order: List<PerformanceOverlayField> = DEFAULT_ORDER,
         xPercent: Int = 0,
-        yPercent: Int = 0
+        yPercent: Int = 0,
+        textSizeSp: Int = DEFAULT_TEXT_SIZE_SP
     ): String {
         val names = order.filter { it in fields }.joinToString(",") { it.name }
         val sources = PerformanceOverlaySource.values().filter { it in sampling(fields) }
             .joinToString(",") { it.name.lowercase(Locale.US) }
+        val sizePart = if (textSizeSp != DEFAULT_TEXT_SIZE_SP) " size=${textSizeSp}sp" else ""
         return "fields=${names.ifEmpty { "none" }} sources=${sources.ifEmpty { "none" }} " +
             "side=${position.name.lowercase(Locale.US)}" +
-            if (position == Settings.OverlayPosition.CUSTOM) " x=$xPercent% y=$yPercent%" else ""
+            (if (position == Settings.OverlayPosition.CUSTOM) " x=$xPercent% y=$yPercent%" else "") +
+            sizePart
     }
 
     /** The offset of a custom place: a share of the room left beside the box, never below 0. */

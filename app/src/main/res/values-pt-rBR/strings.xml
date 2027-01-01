@@ -2184,4 +2184,7 @@
     <string name="mic_device_type_wired">Fone com fio</string>
     <string name="mic_device_type_builtin">Integrado</string>
     <string name="native_aa_wake_stuck_hint">O telefone não está conectando e esta versão do Android não permite que o app reinicie o Bluetooth sozinho. Para acordar o telefone, desligue e ligue o Bluetooth do telefone novamente ou reinicie o Open Headunit.</string>
+    <string name="gesture_action_exit_app">Sair do app</string>
+    <string name="overlay_text_size">Tamanho do texto</string>
+    <string name="overlay_text_size_help">Tamanho do texto da sobreposição de desempenho na tela de projeção (padrão 12 sp). Aumente em telas de alta resolução.</string>
 </resources>

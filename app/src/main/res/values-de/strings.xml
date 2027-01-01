@@ -2122,4 +2122,7 @@
     <string name="mic_device_type_wired">Kabel-Headset</string>
     <string name="mic_device_type_builtin">Intern</string>
     <string name="native_aa_wake_stuck_hint">Das Telefon verbindet sich nicht und diese Android-Version erlaubt es der App nicht, Bluetooth selbst neu zu starten. Schalte zum Aufwecken Bluetooth am Telefon kurz aus und wieder ein oder starte Open Headunit neu.</string>
+    <string name="gesture_action_exit_app">App beenden</string>
+    <string name="overlay_text_size">Textgröße</string>
+    <string name="overlay_text_size_help">Schriftgröße des Performance-Overlays auf dem Projektionsbildschirm (Standard 12 sp). Auf hochauflösenden Displays vergrößern.</string>
 </resources>

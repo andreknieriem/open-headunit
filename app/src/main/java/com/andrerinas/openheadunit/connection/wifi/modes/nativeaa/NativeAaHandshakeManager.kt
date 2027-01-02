@@ -3451,6 +3451,7 @@ class NativeAaHandshakeManager(
                 var handsOverToWakePlan = false
                 var explicitWake = false
                 var heldHandsFree = false
+                var answered = false
                 var refusalHandsOver = false
                 try {
                     // Pre-flight: Ensure WiFi credentials (SSID/IP) are ready before connecting RFCOMM to phone.
@@ -3582,6 +3583,7 @@ class NativeAaHandshakeManager(
                     }
                     explicitWake = explicitPick
                     heldHandsFree = outcome == BluetoothWakePolicy.WakeOutcome.HELD_LINK
+                    answered = outcome == BluetoothWakePolicy.WakeOutcome.ANSWERED
                     // A refusal handover stands on the reading that chose it: a second read could end both wakes.
                     handsOverToWakePlan = (refusalHandsOver && selectionTargetSetAt == pickStamp && isActive) ||
                         (NativeDriverSelectionPolicy.handsOverToWakePlan(outcome, explicitPick, fromPlan) && planCanStart())
@@ -3595,6 +3597,9 @@ class NativeAaHandshakeManager(
                         } else if (heldHandsFree) {
                             AppLog.i("NativeAA: ${deviceLabel(device.address)} " +
                                 "held its hands-free link through the requested wake, so the wake plan takes over.")
+                        } else if (answered) {
+                            AppLog.i("NativeAA: ${deviceLabel(device.address)} took the wake but " +
+                                "started no session, so the wake plan takes over.")
                         } else {
                             AppLog.i("NativeAA: ${deviceLabel(device.address)} did not answer the " +
                                 "${if (explicitWake) "requested" else "automatic pick's"} wake, so the wake plan takes over.")

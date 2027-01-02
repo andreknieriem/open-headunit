@@ -1185,16 +1185,20 @@ class NativeDriverSelectionPolicyTest {
     }
 
     @Test
-    fun `an answered or unpaired wake never hands over`() {
-        val outcomes = listOf(
-            BluetoothWakePolicy.WakeOutcome.ANSWERED,
-            BluetoothWakePolicy.WakeOutcome.NOT_PAIRED,
-        )
-        for (outcome in outcomes) {
-            assertFalse(NativeDriverSelectionPolicy.handsOverToWakePlan(outcome, explicit = false, fromPlan = false))
-            assertFalse(NativeDriverSelectionPolicy.handsOverToWakePlan(outcome, explicit = true, fromPlan = true))
-            assertFalse(NativeDriverSelectionPolicy.handsOverToWakePlan(outcome, explicit = true, fromPlan = false))
-        }
+    fun `an answered wake that brought no session hands over unless the driver named the phone`() {
+        // Answered means only that the Bluetooth socket opened. Without the handover nothing wakes the phone again.
+        val answered = BluetoothWakePolicy.WakeOutcome.ANSWERED
+        assertTrue(NativeDriverSelectionPolicy.handsOverToWakePlan(answered, explicit = false, fromPlan = false))
+        assertTrue(NativeDriverSelectionPolicy.handsOverToWakePlan(answered, explicit = true, fromPlan = true))
+        assertFalse(NativeDriverSelectionPolicy.handsOverToWakePlan(answered, explicit = true, fromPlan = false))
+    }
+
+    @Test
+    fun `an unpaired wake never hands over`() {
+        val outcome = BluetoothWakePolicy.WakeOutcome.NOT_PAIRED
+        assertFalse(NativeDriverSelectionPolicy.handsOverToWakePlan(outcome, explicit = false, fromPlan = false))
+        assertFalse(NativeDriverSelectionPolicy.handsOverToWakePlan(outcome, explicit = true, fromPlan = true))
+        assertFalse(NativeDriverSelectionPolicy.handsOverToWakePlan(outcome, explicit = true, fromPlan = false))
     }
 
     @Test

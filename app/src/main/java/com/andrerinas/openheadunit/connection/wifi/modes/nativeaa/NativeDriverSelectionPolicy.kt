@@ -80,12 +80,13 @@ object NativeDriverSelectionPolicy {
             elapsedMs < CHOSEN_EXCLUSIVE_MAX_MS
 
     /**
-     * Whether an unanswered chosen wake starts the wake plan: an automatic pick after one round,
-     * a pick the selector did not name after its whole budget or at the floor when its phone holds
-     * a hands-free link, and a phone the driver named never. A wake with no round run (null) never does.
+     * Whether a chosen wake that brought no session starts the wake plan. A phone the driver named
+     * never does, nor a wake with no round run (null). An answer counts too: it means only that the
+     * Bluetooth socket opened, and without the plan nothing wakes that phone again.
      */
     fun handsOverToWakePlan(outcome: BluetoothWakePolicy.WakeOutcome?, explicit: Boolean, fromPlan: Boolean): Boolean =
-        (outcome == BluetoothWakePolicy.WakeOutcome.DIALLED && (!explicit || fromPlan)) ||
+        ((outcome == BluetoothWakePolicy.WakeOutcome.DIALLED ||
+            outcome == BluetoothWakePolicy.WakeOutcome.ANSWERED) && (!explicit || fromPlan)) ||
             ((outcome == BluetoothWakePolicy.WakeOutcome.STOOD_DOWN ||
                 outcome == BluetoothWakePolicy.WakeOutcome.HELD_LINK) && fromPlan)
 

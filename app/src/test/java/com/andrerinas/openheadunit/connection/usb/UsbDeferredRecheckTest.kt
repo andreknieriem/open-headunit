@@ -220,6 +220,19 @@ class UsbDeferredRecheckTest {
         verifyRaiseArgument(f, true)
     }
 
+    @Test fun anAttachOrADetachClearsTheDeadMarkOfThatPathOnly() = fixture { f ->
+        val device = accessoryMock()
+        val listener = UsbLauncherListener(f.launcher)
+        try {
+            for (event in listOf(listener::onUsbAttach, listener::onUsbDetach)) {
+                DeadUsbEntries.mark(device.deviceName)
+                DeadUsbEntries.mark("other")
+                event(device)
+                assertEquals(event.name, setOf("other"), DeadUsbEntries.snapshot())
+            }
+        } finally { DeadUsbEntries.reset() }
+    }
+
     @Test fun aNormalModeAttachUnderWifiOnlyDoesNotRaiseTheHome() = fixture { f ->
         UsbUserAsk.resetForTest()
         `when`(f.settings.showsUsb()).thenReturn(false)

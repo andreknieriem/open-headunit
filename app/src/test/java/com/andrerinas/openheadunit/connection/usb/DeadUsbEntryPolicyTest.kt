@@ -21,6 +21,11 @@ class DeadUsbEntryPolicyTest {
     @Test fun `a dead accessory entry alone is still tried`() =
         assertEquals(ghost, DeadUsbEntryPolicy.pickAccessory(listOf(ghost), setOf("ghost")))
 
+    @Test fun `the home counts a dead entry only when nothing live is listed`() {
+        assertEquals(listOf(live), DeadUsbEntryPolicy.liveOrAll(listOf(ghost, live), setOf("ghost")))
+        assertEquals(listOf(ghost), DeadUsbEntryPolicy.liveOrAll(listOf(ghost), setOf("ghost")))
+    }
+
     @Test fun `a clean list gives the first accessory entry`() =
         assertEquals(ghost, DeadUsbEntryPolicy.pickAccessory(listOf(idle, ghost, live), emptySet()))
 

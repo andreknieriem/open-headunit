@@ -43,6 +43,17 @@ class LocalHotspotPolicyTest {
     }
 
     @Test
+    fun `the Wi-Fi off row shows for both sources on the hotspot route from API 26`() {
+        assertTrue(LocalHotspotPolicy.showsWifiOffRow(26, WifiLauncherMode.NATIVE, NativeStrategy.HOTSPOT))
+        assertFalse(LocalHotspotPolicy.showsWifiOffRow(25, WifiLauncherMode.NATIVE, NativeStrategy.HOTSPOT))
+        assertFalse(LocalHotspotPolicy.showsWifiOffRow(34, WifiLauncherMode.NATIVE, NativeStrategy.WIFI_DIRECT))
+        assertFalse(LocalHotspotPolicy.showsWifiOffRow(34, WifiLauncherMode.HELPER, NativeStrategy.HOTSPOT))
+        for (source in Source.entries) {
+            assertFalse("hotspotWifiOff" in LocalHotspotPolicy.hiddenNativeRows(source))
+        }
+    }
+
+    @Test
     fun `the local source hides six Native rows and the system source none`() {
         assertEquals(
             setOf(
@@ -56,9 +67,38 @@ class LocalHotspotPolicyTest {
 
     @Test
     fun `5 GHz moves to the system hotspot, which is the only one whose band can be set`() {
-        for (sdk in listOf(26, 28, 29, 36)) {
+        for (sdk in listOf(26, 28, 29)) {
             assertTrue(LocalHotspotPolicy.useSystemAfterBandChoice(sdk, HotspotBandPreference.FORCE_5GHZ, false))
         }
+    }
+
+    @Test
+    fun `5 GHz is asked first only from API 36`() {
+        fun asks(sdk: Int, band: HotspotBandPreference, supports: Boolean = true, seen: Boolean = false, refused: Boolean = false) =
+            LocalHotspotPolicy.asks5GhzFirst(sdk, band, supports, seen, refused)
+        assertTrue(asks(36, HotspotBandPreference.AUTO))
+        assertTrue(asks(36, HotspotBandPreference.FORCE_5GHZ))
+        assertTrue(asks(36, HotspotBandPreference.AUTO, supports = false, seen = true))
+        assertFalse(asks(35, HotspotBandPreference.AUTO))
+        assertFalse(asks(36, HotspotBandPreference.FORCE_2_4GHZ))
+        assertFalse(asks(36, HotspotBandPreference.AUTO, supports = false))
+    }
+
+    @Test
+    fun `a refusal lasts for this boot`() {
+        assertFalse(LocalHotspotPolicy.asks5GhzFirst(36, HotspotBandPreference.AUTO, true, false, refusedThisBoot = true))
+        assertTrue(LocalHotspotPolicy.refusedThisBoot(refusedBoot = 7, boot = 7))
+        assertFalse(LocalHotspotPolicy.refusedThisBoot(refusedBoot = 7, boot = 8))
+        assertFalse(LocalHotspotPolicy.refusedThisBoot(refusedBoot = -1, boot = null))
+    }
+
+    @Test
+    fun `a 5 GHz choice keeps the local hotspot from API 36`() {
+        val five = HotspotBandPreference.FORCE_5GHZ
+        assertFalse(LocalHotspotPolicy.useSystemAfterBandChoice(36, five, false))
+        assertTrue(LocalHotspotPolicy.useSystemAfterBandChoice(36, five, true))
+        assertEquals(five, LocalHotspotPolicy.shownBand(36, Source.LOCAL_ONLY, five))
+        assertEquals(HotspotBandPreference.AUTO, LocalHotspotPolicy.shownBand(35, Source.LOCAL_ONLY, five))
     }
 
     @Test
@@ -651,5 +691,15 @@ class LocalHotspotPolicyTest {
             "LocalHotspot: no live frequency (SecurityException), so the requested band decides the cap",
             LocalHotspotPolicy.noLiveBandLine("SecurityException"),
         )
+    }
+
+    @Test
+    fun `Wi-Fi off on purpose does not hide the real reason`() {
+        assertEquals(LocalHotspotFailure.NO_CHANNEL, LocalHotspotFailure.fromReason(1, wifiOn = false, offOnPurpose = true))
+        assertEquals(LocalHotspotFailure.WIFI_OFF, LocalHotspotFailure.fromReason(1, wifiOn = false, offOnPurpose = false))
+        val after = LocalHotspotPolicy.afterStart(
+            LocalHotspotPolicy.HostEvent.Failed(3), started = false, wifiOn = false, offOnPurpose = true
+        )
+        assertEquals(LocalHotspotFailure.INCOMPATIBLE_MODE, after.failure)
     }
 }

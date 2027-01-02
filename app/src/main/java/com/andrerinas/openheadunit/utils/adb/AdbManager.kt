@@ -13,6 +13,8 @@ import java.net.Socket
 
 object AdbManager {
 
+    const val CONNECT_WAIT_MS = 8_000L
+    const val DEFAULT_PORT = 5555
     private const val ADB_TRAFFIC_STATS_TAG = 0xADB0
 
     private fun setupCrypto(filesDir: File): AdbCrypto {
@@ -32,7 +34,7 @@ object AdbManager {
         return crypto
     }
 
-    suspend fun isAdbPortOpen(port: Int = 5555, timeoutMs: Int = 1000): Boolean = withContext(Dispatchers.IO) {
+    suspend fun isAdbPortOpen(port: Int = DEFAULT_PORT, timeoutMs: Int = 1000): Boolean = withContext(Dispatchers.IO) {
         try {
             Socket().useSocket { s ->
                 s.connect(InetSocketAddress("127.0.0.1", port), timeoutMs)
@@ -43,7 +45,7 @@ object AdbManager {
         }
     }
 
-    suspend fun exec(context: Context, command: String, port: Int = 5555): Pair<Int, String> = withContext(Dispatchers.IO) {
+    suspend fun exec(context: Context, command: String, port: Int = DEFAULT_PORT, approvalMs: Long = CONNECT_WAIT_MS): Pair<Int, String> = withContext(Dispatchers.IO) {
         var socket: Socket? = null
         var adbConnection: AdbConnection? = null
         var stream: AdbStream? = null
@@ -56,7 +58,7 @@ object AdbManager {
             socket.connect(InetSocketAddress("127.0.0.1", port), 4000)
 
             adbConnection = AdbConnection.create(socket, crypto)
-            adbConnection.connect()
+            adbConnection.connect(approvalMs)
 
             // Try exec: first (clean execution without PTY echo)
             var usedShell = false

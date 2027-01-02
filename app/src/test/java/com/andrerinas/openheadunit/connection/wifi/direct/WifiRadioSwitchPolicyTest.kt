@@ -29,4 +29,10 @@ class WifiRadioSwitchPolicyTest {
         assertTrue(WifiRadioSwitchPolicy.isBlockedOff(wifiEnabled = false, sdkInt = 29))
         assertTrue(WifiRadioSwitchPolicy.isBlockedOff(wifiEnabled = false, sdkInt = 33))
     }
+
+    @Test
+    fun `a radio the app switched off is not blocked`() {
+        assertFalse(WifiRadioSwitchPolicy.isBlockedOff(wifiEnabled = false, sdkInt = 34, offByApp = true))
+        assertTrue(WifiRadioSwitchPolicy.isBlockedOff(wifiEnabled = false, sdkInt = 34, offByApp = false))
+    }
 }

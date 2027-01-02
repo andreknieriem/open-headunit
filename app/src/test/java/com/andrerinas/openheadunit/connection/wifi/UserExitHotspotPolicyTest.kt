@@ -242,4 +242,11 @@ class UserExitHotspotPolicyTest {
             }
         }
     }
+
+    @Test
+    fun `a failed restart proves nothing when the app had Wi-Fi off as the exit began`() {
+        assertTrue(UserExitHotspotPolicy.restartFailureProvesUnsafe(restarted = false, wifiWasOffByApp = false))
+        assertFalse(UserExitHotspotPolicy.restartFailureProvesUnsafe(restarted = false, wifiWasOffByApp = true))
+        assertFalse(UserExitHotspotPolicy.restartFailureProvesUnsafe(restarted = true, wifiWasOffByApp = false))
+    }
 }

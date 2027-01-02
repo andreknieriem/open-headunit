@@ -5,6 +5,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApBssidPol
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApCredentials
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApCredentialsAttempt
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApCredentialsPolicy
+import com.andrerinas.openheadunit.connection.wifi.direct.ScanStallPolicy
 import com.andrerinas.openheadunit.utils.ConnectionIssue
 import com.andrerinas.openheadunit.utils.StandingIssue
 import org.junit.Assert.assertEquals
@@ -469,6 +470,36 @@ class ConnectionIssueBannerPolicyTest {
             .flatMap { t -> listOf(false, true).flatMap { ConnectionIssueBannerPolicy.relevantNow(3, t, true, localHotspot = it) } }
             .toSet()
         for (issue in ConnectionIssue.values()) assertTrue(issue.name, issue in everRelevant)
+    }
+
+    @Test
+    fun `scans that stall the link show on the hotspot only while Wi-Fi is on`() {
+        val issue = ConnectionIssue.STATION_SCANS_STALL_LINK
+        fun relevant(transport: NativeTransport, wifiOn: Boolean, sdk: Int = 34) =
+            issue in ConnectionIssueBannerPolicy.relevantNow(3, transport, true, wifiOn = wifiOn, sdkInt = sdk)
+        assertTrue(relevant(NativeTransport.HOTSPOT, wifiOn = true))
+        assertFalse(relevant(NativeTransport.HOTSPOT, wifiOn = false))
+        assertTrue(relevant(NativeTransport.WIFI_DIRECT, wifiOn = true))
+        assertTrue(relevant(NativeTransport.WIFI_DIRECT, wifiOn = false))
+        assertFalse(relevant(NativeTransport.WIFI_DIRECT, wifiOn = true, sdk = 25))
+    }
+
+    @Test
+    fun `a scan record that cannot be disproved is either still true or already hidden`() {
+        // With Wi-Fi off nothing scans, so no window can retire the record: it must be hidden there.
+        val off = ScanStallPolicy.onWindow(
+            ScanStallPolicy.State(cleanRun = 19), emptyList(), nowMs = 30_000L, quiet = false, music = true)
+        assertEquals(ScanStallPolicy.Step.NONE, off.step)
+        assertFalse(
+            ConnectionIssue.STATION_SCANS_STALL_LINK in
+                ConnectionIssueBannerPolicy.relevantNow(3, NativeTransport.HOTSPOT, true, wifiOn = false)
+        )
+        // Where it shows, no typed value hides it.
+        assertFalse(
+            ConnectionIssue.STATION_SCANS_STALL_LINK in ConnectionIssueBannerPolicy.remedyApplied(
+                "OHU-TEST", "testtest1234", "AA:BB:CC:DD:EE:FF"
+            )
+        )
     }
 
     // Which conditions the user has already fixed.

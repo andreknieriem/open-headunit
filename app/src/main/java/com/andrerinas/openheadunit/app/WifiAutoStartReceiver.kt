@@ -14,6 +14,7 @@ import android.app.PendingIntent
 import androidx.core.app.NotificationCompat
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapService
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOff
 import com.andrerinas.openheadunit.main.MainActivity
 import com.andrerinas.openheadunit.main.SettingsActivity
 import com.andrerinas.openheadunit.utils.AppLog
@@ -33,9 +34,11 @@ class WifiAutoStartReceiver : BroadcastReceiver() {
             intent.getParcelableExtra(WifiManager.EXTRA_NETWORK_INFO)
         }
 
-        if (networkInfo != null && networkInfo.isConnected) {
-            checkAndStart(context)
-        }
+        if (networkInfo == null) return
+        val connected = networkInfo.isConnected
+        if (!connected && networkInfo.state != NetworkInfo.State.DISCONNECTED) return
+        if (Settings.isAutoStartOnWifiEnabled(context)) HotspotWifiOff.onWifiLink(context, connected)
+        if (connected) checkAndStart(context)
     }
 
     companion object {
@@ -68,6 +71,12 @@ class WifiAutoStartReceiver : BroadcastReceiver() {
             AppLog.d("WifiAutoStartReceiver: Checking WiFi: $currentSsid (Target: $targetSsid)")
 
             if (currentSsid.equals(targetSsid, ignoreCase = true)) {
+                // The restore after a user exit must not reopen the app.
+                if (HotspotWifiOff.ignoresJoin(context)) {
+                    AppLog.i("WifiAutoStartReceiver: this join follows our own Wi-Fi restore. Ignoring event.")
+                    return
+                }
+
                 AppLog.i("WifiAutoStartReceiver: MATCH! Starting AapService via WiFi Auto-start...")
 
                 // Don't trigger if already connected

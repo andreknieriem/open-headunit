@@ -32,6 +32,7 @@ import com.andrerinas.openheadunit.input.LockedInputPolicy
 import com.andrerinas.openheadunit.aap.protocol.proto.Input
 import com.andrerinas.openheadunit.utils.AuditReportPolicy
 import com.andrerinas.openheadunit.utils.LegacyOptimizer
+import com.andrerinas.openheadunit.connection.wifi.direct.ScanStallWatch
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
 import com.andrerinas.openheadunit.connection.projection.AbstractUsbProjectionConnection
 import com.andrerinas.openheadunit.connection.projection.SocketProjectionConnection
@@ -383,6 +384,8 @@ class AapTransport(
      * [lastMessageReceivedMs], because "the phone said something" is exactly the event it measures.
      */
     private val linkGapMonitor = LinkGapMonitor()
+    /** A transport lives for one session, so this does too. */
+    private val scanStallWatch = ScanStallWatch()
 
     /**
      * The same measurement again, per media channel.
@@ -483,10 +486,17 @@ class AapTransport(
     internal fun noteMessageReceived(channel: Int, bytes: Int) {
         val now = SystemClock.elapsedRealtime()
         lastMessageReceivedMs = now
-        linkGapMonitor.onMessage(now)?.let { AppLog.i("AapTransport: %s", it) }
+        // Read before the monitor takes this message.
+        scanStallWatch.noteMessage(now, linkGapMonitor.quietMs(now), channel == Channel.ID_AUD)
+        linkGapMonitor.onMessage(now)?.let {
+            AppLog.i("AapTransport: %s", it)
+            scanStallWatch.noteQuiet()
+        }
         inboundRateMonitor.onMessage(channel, bytes, now)?.let {
             AppLog.i("AapTransport: %s", it)
             bluetoothLinkMonitor.onWindow()
+            val wireless = (connection as? SocketProjectionConnection)?.isLoopbackPeer == false
+            scanStallWatch.onLinkWindow(context, settings, wireless, now)
         }
         val quiet = when {
             channel == Channel.ID_VID -> videoGapMonitor.onMessage(now)
@@ -861,7 +871,8 @@ class AapTransport(
         // isLoopbackSession is not readable yet.
         aapAudio = AapAudio(audioDecoder, audioManager, settings,
             isLoopbackSession = { App.provide(context).commManager.isLoopbackSession },
-            onSystemAudioFocusLost = { sendUnsolicitedAudioFocusLoss() })
+            onSystemAudioFocusLost = { sendUnsolicitedAudioFocusLoss() },
+            onAudioDropout = scanStallWatch::noteDropout)
         // A corrupt access unit is the one fault the phone cannot heal for us inside a GOP, and
         // hasRenderedThisSession is the gate that keeps this clear of the warm-up window
         // [WarmRelaunchKeyframePolicy] owns - the same gate VideoDecoder.notifyFrameDropped uses.

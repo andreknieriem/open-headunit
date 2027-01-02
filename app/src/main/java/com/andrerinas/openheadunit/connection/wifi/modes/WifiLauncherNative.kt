@@ -20,6 +20,7 @@ import com.andrerinas.openheadunit.connection.wifi.direct.StationStandDown
 import com.andrerinas.openheadunit.connection.wifi.direct.StationStandDownSettlePolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiDirectManager
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ExternalBtTransportPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOffPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.LocalHotspotPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaHandshakeManager
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeCredentialsPolicy
@@ -32,6 +33,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtDiscove
 import com.andrerinas.openheadunit.main.SettingsActivity
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.BluetoothHelper
+import com.andrerinas.openheadunit.utils.BootCount
 import com.andrerinas.openheadunit.utils.ConnectionIssue
 import com.andrerinas.openheadunit.utils.ConnectionIssues
 import kotlinx.coroutines.launch
@@ -40,8 +42,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 class WifiLauncherNative : WifiLauncher {
 
     private companion object {
-        /** Safety net over the teardown's own settle budget, so a hotspot that will not go never strands a bring-up. */
-        private const val HOTSPOT_TEARDOWN_CEILING_MS = 10_000L
+        /** Safety net over the teardown and the Wi-Fi restore behind it, so a stuck one never strands a bring-up. */
+        private const val HOTSPOT_TEARDOWN_CEILING_MS = 10_000L + HotspotWifiOffPolicy.RESTORE_WAIT_MS
     }
 
     val strategy: NativeStrategy
@@ -291,7 +293,7 @@ class WifiLauncherNative : WifiLauncher {
         )
         verdict.remember?.let { settings.softApLastGroup = it }
         val address = SoftApEndpointStabilityPolicy.grade(
-            verdict.stability, ip, psk, bootCount(), settings.softApAddressRecord,
+            verdict.stability, ip, psk, BootCount.read(service), settings.softApAddressRecord,
             bssid = bssid.takeIf { MacAddressPolicy.isUsable(it) },
         )
         address.remember?.let { settings.softApAddressRecord = it }
@@ -335,17 +337,6 @@ class WifiLauncherNative : WifiLauncher {
                 "matches ($moved); a phone holding it needs this head unit forgotten in Android Auto."
         )
         ConnectionIssues.raiseOnce(service, ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT)
-    }
-
-    /** Null below API 24, where the platform does not count boots and tethering used a fixed address. */
-    private fun bootCount(): Int? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
-        return try {
-            android.provider.Settings.Global.getInt(service.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1)
-                .takeIf { it >= 0 }
-        } catch (e: Exception) {
-            null
-        }
     }
 
     private fun setupSoftAp() {

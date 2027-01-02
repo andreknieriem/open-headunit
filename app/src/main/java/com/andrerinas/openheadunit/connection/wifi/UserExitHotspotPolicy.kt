@@ -75,6 +75,10 @@ object UserExitHotspotPolicy {
         else -> HotspotExitAction.WARN_LEFT_UP
     }
 
+    /** A restart that ran while our own restore brought Wi-Fi up says nothing lasting about the radio. */
+    fun restartFailureProvesUnsafe(restarted: Boolean, wifiWasOffByApp: Boolean): Boolean =
+        !restarted && !wifiWasOffByApp
+
     /** Whether this combination puts the phone on an access point this device is hosting. */
     fun usesHeadUnitHotspot(mode: WifiLauncherMode, helperStrategy: HelperStrategy, nativeStrategy: NativeStrategy): Boolean =
         (mode == WifiLauncherMode.NATIVE && nativeStrategy == NativeStrategy.HOTSPOT) ||

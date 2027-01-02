@@ -24,6 +24,8 @@ object WirelessRearmPolicy {
         val nativeApStrategy: NativeStrategy,
         /** Which hotspot the Native Hotspot transport runs on, fixed when its launcher is built. */
         val useSystemHotspot: Boolean,
+        /** The open settings screen closed the hotspot, so this row needs it started again. */
+        val hotspotWifiOff: Boolean,
         val bluetoothManagerServiceName: String,
         /** Whether WiFi is one of the chosen connection modes; unchecking it stops the stack. */
         val wirelessSelected: Boolean,
@@ -52,6 +54,7 @@ object WirelessRearmPolicy {
         helperConnectionStrategy = settings.helperConnectionStrategy,
         nativeApStrategy = settings.nativeApStrategy,
         useSystemHotspot = settings.useSystemHotspot,
+        hotspotWifiOff = settings.hotspotWifiOff,
         bluetoothManagerServiceName = settings.bluetoothManagerServiceName,
         wirelessSelected = settings.showsWifi(),
         wifiDirectBand = settings.wifiDirectBand,

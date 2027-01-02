@@ -44,6 +44,9 @@ class LocalHotspotLedger<T : Any> {
         call
     }
 
+    /** An unanswered 5 GHz request gives its stamp back: the plain call that follows pays one. */
+    fun forgive() = synchronized(lock) { if (stamps.isNotEmpty()) stamps.removeAt(stamps.lastIndex) }
+
     /** The call returned: a refusal is forgiven. */
     fun accepted() = synchronized(lock) { refusedAtMs = null }
 
@@ -78,6 +81,9 @@ class LocalHotspotLedger<T : Any> {
             end = cause
         }
     }
+
+    /** The platform answered the live host's request, so its hotspot runs. */
+    fun isUp(): Boolean = synchronized(lock) { live != null && live !== unanswered }
 
     fun hasUnansweredStart(): Boolean = synchronized(lock) { unanswered != null }
 

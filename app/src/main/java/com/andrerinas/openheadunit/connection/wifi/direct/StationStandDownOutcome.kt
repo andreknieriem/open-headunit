@@ -22,7 +22,7 @@ enum class StationStandDownOutcome(
     STILL_JOINED("still-joined", "The station was asked to stand down and was still joined afterwards."),
 
     /** Left joined on purpose: the mode said so, or the network could not be named. */
-    JOINED("joined", "The station stayed joined to its own network."),
+    JOINED("joined", "At bring-up the station stayed joined to its own network."),
 
     NOT_JOINED("not-joined", "The station was not joined to a network."),
 

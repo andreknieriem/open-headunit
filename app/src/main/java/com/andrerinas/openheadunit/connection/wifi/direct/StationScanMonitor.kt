@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.andrerinas.openheadunit.connection.wifi.scan.ScanSourceProbe
 import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
@@ -28,6 +29,7 @@ class StationScanMonitor {
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action != WifiManager.SCAN_RESULTS_AVAILABLE_ACTION) return
+            ScanStallWatch.noteScan(SystemClock.elapsedRealtime())
             record(System.currentTimeMillis())
         }
     }
@@ -79,7 +81,8 @@ class StationScanMonitor {
         val sources = appContext?.let(::readScanSourceContext)
             ?: StationScanCadencePolicy.ScanSourceContext()
         StationScanCadencePolicy.summarise(
-            scanTimes.toList(), elapsed, StationStandDown.lastOutcome, sources
+            scanTimes.toList(), elapsed, StationStandDown.lastOutcome, sources,
+            joinedNow = appContext?.let(WifiBandCapability::stationAssociated)
         )?.let { AppLog.i("StationScanMonitor: $it") }
         scanTimes.clear()
         windowStartMs = nowMs

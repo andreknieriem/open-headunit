@@ -37,6 +37,7 @@ class UsbManifestFilterTest {
         val fixtures = listOf(
             UsbDeviceFixtures.phoneMtp, UsbDeviceFixtures.phoneAdb, UsbDeviceFixtures.phoneAccessory,
             UsbDeviceFixtures.phoneAccessoryPlain, UsbDeviceFixtures.samsungFileTransfer,
+            UsbDeviceFixtures.phoneMidi,
         )
         for (device in fixtures) {
             assertTrue(UsbDeviceIdentityPolicy.evaluate(device).accepted)

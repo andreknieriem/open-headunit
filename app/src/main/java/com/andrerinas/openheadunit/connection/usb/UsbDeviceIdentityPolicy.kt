@@ -52,6 +52,7 @@ object UsbDeviceIdentityPolicy {
     private const val CARLINKIT_OWN_PROTOCOL_PID = 0x1520
     private const val CARLINKIT_BOX_ALT_PID = 0x1521
     private const val GOOGLE_VID = 0x18D1
+    private const val PHONE_MIDI_PID = 0x4EE8
 
     internal fun isMagicAutoBoxNames(manufacturerName: String?, productName: String?): Boolean =
         manufacturerName?.trim().equals("Magic Communication Tec.", ignoreCase = true) &&
@@ -129,6 +130,8 @@ object UsbDeviceIdentityPolicy {
             unambiguousMatch(iface)?.let { return Verdict(true, it) }
         }
 
+        if (isPhoneInMidiMode(device)) return Verdict(true, "MIDI")
+
         for (iface in device.interfaces) {
             if (isVendorClass(iface) && iface.hasBulkIn && iface.hasBulkOut) {
                 return accessoryVerdict(device, iface)
@@ -167,6 +170,14 @@ object UsbDeviceIdentityPolicy {
         return device.deviceClass == 0x00 && isVendorClass(only) &&
             only.hasBulkIn && only.hasBulkOut && only.extraEndpoints == 0
     }
+
+    /** Matched on the phone's own ids too, because a MIDI keyboard has the same interface. */
+    private fun isPhoneInMidiMode(device: Device): Boolean =
+        device.vendorId == GOOGLE_VID && device.productId == PHONE_MIDI_PID &&
+            device.interfaces.any {
+                it.ifaceClass == 0x01 && it.subclass == 0x03 && it.protocol == 0x00 &&
+                    it.hasBulkIn && it.hasBulkOut
+            }
 
     private fun unambiguousMatch(iface: Interface): String? = when {
         // ADB.

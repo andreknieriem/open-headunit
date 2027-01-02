@@ -33,6 +33,8 @@ class CarPlayBoxManager(
     private val densityDpi: () -> Int,
     private val clock: () -> Long = { SystemClock.elapsedRealtime() },
     private val tickMs: Long = 250L,
+    private val rightHandDrive: () -> Boolean = { false },
+    private val wallClockMs: () -> Long = { System.currentTimeMillis() },
 ) : CommManager.BoxKeyTarget {
 
     private val lifecycleLock = Any()
@@ -45,6 +47,7 @@ class CarPlayBoxManager(
     private var linkState = CarPlayBoxLinkSession.State()
     private var decoder = CarPlayBoxFrameCodec.Decoder()
     private val commandCounts = HashMap<Int, Int>()
+    private val unknownTypes = HashSet<Int>()
     private val audioDecodeTypes = HashMap<Int, Int>()
     @Volatile private var micOn = false
     private var encryptedLogged = false
@@ -70,9 +73,11 @@ class CarPlayBoxManager(
 
     override val isLive: Boolean get() = live
 
-    /** Set by a user exit; only [onBoxDetached] clears it, so the box is not reopened until it leaves the bus. */
+    /** Set by a user exit, so the app does not reopen the box by itself; a tap or a real unplug clears it. */
     @Volatile var boxUserExited = false
         private set
+    private var exitHadPhone = false
+    private var exitDetachedAt: Long? = null
 
     /**
      * False, with nothing written, while a session is live or the arbiter refuses. [raiseOnPhone]
@@ -87,10 +92,12 @@ class CarPlayBoxManager(
             if (!ConnectionArbiter.beginBoxSession("CarPlay box $label", aaSessionLive())) return false
             live = true
             exitedWithNoPhoneAt = null
+            forgetUserExit()
             this.connection = connection
             synchronized(reducerLock) { linkState = CarPlayBoxLinkSession.State(raiseOnPhone = raiseOnPhone) }
             decoder = CarPlayBoxFrameCodec.Decoder()
             commandCounts.clear()
+            unknownTypes.clear()
             audioDecodeTypes.clear()
             micOn = false
             encryptedLogged = false
@@ -126,11 +133,12 @@ class CarPlayBoxManager(
             live = false
             closing = connection
             connection = null
-            if (reason == "user exit") {
+            if (reason == "user exit" || reason == "oem exit") {
                 boxUserExited = true
                 // Read before the phase turns to Ended below.
                 val phase = synchronized(reducerLock) { linkState.phase }
-                if ((phase as? Phase.Linked)?.phoneConnected != true) exitedWithNoPhoneAt = clock()
+                exitHadPhone = (phase as? Phase.Linked)?.phoneConnected == true
+                if (!exitHadPhone) exitedWithNoPhoneAt = clock()
             }
         }
         synchronized(reducerLock) {
@@ -156,9 +164,28 @@ class CarPlayBoxManager(
 
     fun userExitAgeMs(): Long? = exitedWithNoPhoneAt?.let { clock() - it }
 
-    /** The box left the bus; it may be opened again when it returns. */
+    /** The box left the bus. With a phone connected it may be resetting itself, so the exit is kept and timed. */
     fun onBoxDetached() {
-        boxUserExited = false
+        synchronized(lifecycleLock) {
+            if (boxUserExited && exitHadPhone) exitDetachedAt = clock() else forgetUserExit()
+        }
+    }
+
+    /** The box is on the bus. The gap is read once, so a later scan does not see an old one. */
+    fun onBoxPresent() {
+        synchronized(lifecycleLock) {
+            val detachedAt = exitDetachedAt ?: return
+            exitDetachedAt = null
+            if (!CarPlayBoxPolicy.exitHolds(clock() - detachedAt)) boxUserExited = false
+        }
+    }
+
+    /** The user asked for the box again. */
+    fun forgetUserExit() {
+        synchronized(lifecycleLock) {
+            boxUserExited = false
+            exitDetachedAt = null
+        }
     }
 
     fun onSurfaceReady(width: Int, height: Int) {
@@ -232,7 +259,11 @@ class CarPlayBoxManager(
             CarPlayBoxMessages.TYPE_VIDEO -> handleVideo(frame.payload)
             CarPlayBoxMessages.TYPE_AUDIO -> handleAudio(frame.payload)
             CarPlayBoxMessages.TYPE_OPEN -> feed(Event.OpenEchoed)
-            CarPlayBoxMessages.TYPE_PLUGGED -> feed(Event.PhoneConnected)
+            CarPlayBoxMessages.TYPE_PLUGGED -> {
+                AppLog.i("CarPlayBox: box plug ${hex(frame.payload)}")
+                feed(Event.PhoneConnected)
+            }
+            CarPlayBoxMessages.TYPE_PHASE -> AppLog.i("CarPlayBox: box phase ${hex(frame.payload)}")
             CarPlayBoxMessages.TYPE_UNPLUGGED -> feed(Event.PhoneGone)
             CarPlayBoxMessages.TYPE_SOFTWARE_VERSION ->
                 feed(Event.VersionSeen(CarPlayBoxMessages.parseSoftwareVersion(frame.payload)))
@@ -243,15 +274,20 @@ class CarPlayBoxManager(
             }
             CarPlayBoxMessages.TYPE_COMMAND -> {
                 val n = CarPlayBoxMessages.parseCommand(frame.payload) ?: return
-                if (n != CarPlayBoxLinkSession.BOX_CMD_MIC_ON && n != CarPlayBoxLinkSession.BOX_CMD_MIC_OFF) {
-                    val k = (commandCounts[n] ?: 0) + 1
-                    commandCounts[n] = k
-                    AppLog.i("CarPlayBox: box command $n (#$k)")
-                }
+                val k = (commandCounts[n] ?: 0) + 1
+                commandCounts[n] = k
+                AppLog.i("CarPlayBox: box command $n (#$k)")
                 feed(Event.BoxCommand(n))
+            }
+            // Type and length only: some payloads carry Bluetooth addresses.
+            else -> if (unknownTypes.add(frame.type)) {
+                AppLog.i("CarPlayBox: box message type 0x${"%02x".format(frame.type)} (${frame.payload.size} bytes)")
             }
         }
     }
+
+    /** The phone type and phase words as sent; the box gives no other reason for a phone it drops. */
+    private fun hex(payload: ByteArray): String = payload.take(8).joinToString("") { "%02x".format(it) }
 
     private fun handleVideo(payload: ByteArray) {
         val header = CarPlayBoxMessages.parseVideo(payload) ?: return
@@ -311,6 +347,16 @@ class CarPlayBoxManager(
             Action.SendOpen -> {
                 val (w, h) = CarPlayBoxMessages.openSize(displaySize().first, displaySize().second)
                 send(CarPlayBoxMessages.open(w, h, 30, 5, 49152, 2))
+            }
+            Action.SendConfig -> {
+                send(CarPlayBoxMessages.sendFileInt("/tmp/night_mode", 2))
+                send(CarPlayBoxMessages.sendFileInt("/tmp/hand_drive_mode", if (rightHandDrive()) 1 else 0))
+                send(CarPlayBoxMessages.sendFileInt("/tmp/charge_mode", 0))
+                send(CarPlayBoxMessages.command(CarPlayBoxMessages.CMD_MIC_CAR))
+                send(CarPlayBoxMessages.command(CarPlayBoxMessages.CMD_WIFI_5G))
+                send(CarPlayBoxMessages.command(CarPlayBoxMessages.CMD_AUDIO_OVER_USB))
+                send(CarPlayBoxMessages.boxSettingsTime(wallClockMs() / 1000))
+                AppLog.i("CarPlayBox: set-up sent")
             }
             Action.SendKeyframeRequest -> {
                 AppLog.i("CarPlayBox: keyframe requested ($keyframeReason)")

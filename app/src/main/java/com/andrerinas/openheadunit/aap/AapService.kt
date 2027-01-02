@@ -230,7 +230,9 @@ class AapService : Service() {
     private val stationScanMonitor = StationScanMonitor()
     private val usbLauncherManager = UsbLauncherManager(this)
 
+    /** The CarPlay USB button. Only the box hears a user ask; the Android Auto selection rules stay. */
     fun checkAlreadyConnectedUsb() {
+        usbLauncherManager.openCarPlayBoxes(userRequested = true)
         usbLauncherManager.checkAlreadyConnected(force = true)
     }
     private val carPlayBoxLazy = lazy {
@@ -244,6 +246,7 @@ class AapService : Service() {
                 commManager.isConnected || commManager.connectionState.value is CommManager.ConnectionState.Connecting
             },
             displaySize = { com.andrerinas.openheadunit.utils.CarPlayScreenSize.display(this@AapService, app.settings) },
+            rightHandDrive = { app.settings.rightHandDrive },
             densityDpi = {
                 // The size the box is asked for, as the native path sends it, so the DPI follows the picture.
                 val (w, h) = com.andrerinas.openheadunit.utils.CarPlayScreenSize.display(this@AapService, app.settings)

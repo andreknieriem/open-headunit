@@ -737,6 +737,14 @@ class UsbLauncherManager(val service: AapService) {
      *                [UsbPlugInPolicy] allows it; an accessory identity is always connected.
      *                The connection type selection is asked first, for every trigger.
      */
+    /** Handles each box on the bus. A tap also forgets an exit while the box is off the bus in a reset. */
+    internal fun openCarPlayBoxes(userRequested: Boolean) {
+        if (userRequested) service.carPlayBoxManagerIfMade?.forgetUserExit()
+        UsbDeviceCompat.usbManager(service)?.deviceList?.values
+            ?.filter { CarPlayBoxPolicy.isBox(UsbDeviceCompat.describe(it)) }
+            ?.forEach { handleCarPlayBox(it, userRequested) }
+    }
+
     /**
      * Opens, asks for or refuses a CarPlay box. False when [device] is not a box, or the setting
      * is off and the device falls through to the Android Auto rules.
@@ -748,6 +756,7 @@ class UsbLauncherManager(val service: AapService) {
         AppLog.i("CarPlayBox: box $id attached; setting ${if (settings.carPlayBoxEnabled) "on" else "off"}")
         val usbManager = UsbDeviceCompat.usbManager(service) ?: return false
         val box = service.carPlayBoxManager
+        if (userRequested) box.forgetUserExit() else box.onBoxPresent()
         val commManager = App.provide(service).commManager
         val verdict = CarPlayBoxPolicy.attach(
             isBox = true,
@@ -765,7 +774,7 @@ class UsbLauncherManager(val service: AapService) {
                 AppLog.i("CarPlayBox: box $id not opened ($verdict)")
             CarPlayBoxPolicy.Attach.RefusedAaLive ->
                 AppLog.i("CarPlayBox: refused, an Android Auto session is live")
-            CarPlayBoxPolicy.Attach.AskPermission -> askUsbPermission(device, "CarPlayBox")
+            CarPlayBoxPolicy.Attach.AskPermission -> askUsbPermission(device, "CarPlayBox", userRequested)
             CarPlayBoxPolicy.Attach.Open -> {
                 val background = CarPlayBoxPolicy.startsInBackground(
                     backgroundBox, device.deviceName, userRequested, box.userExitAgeMs(),
@@ -807,12 +816,13 @@ class UsbLauncherManager(val service: AapService) {
         service.carPlayNativeManagerIfMade?.onDetach(AndroidIphoneDevice(device))
     }
 
-    /** One ask for the box and the native session, deduplicated by [UsbPermissionAsks]. [who] prefixes the log. */
-    internal fun askUsbPermission(device: UsbDevice, who: String) {
+    /** One ask for the box and the native session, deduplicated by [UsbPermissionAsks]. A tap asks again after a denial. [who] prefixes the log. */
+    internal fun askUsbPermission(device: UsbDevice, who: String, userRequested: Boolean = false) {
         val usbManager = UsbDeviceCompat.usbManager(service) ?: return
         val present = usbManager.deviceList.values.map { it.deviceName }
         val token = UsbPermissionAsks.newToken()
-        if (!UsbPermissionAsks.tryMark(device.deviceName, present, token)) {
+        val source = if (userRequested) UsbPermissionAskPolicy.Source.USER else UsbPermissionAskPolicy.Source.AUTOMATIC
+        if (!UsbPermissionAsks.claim(device.deviceName, present, source, token)) {
             AppLog.i("$who: permission for ${device.deviceName} already asked")
             return
         }
@@ -836,9 +846,7 @@ class UsbLauncherManager(val service: AapService) {
         if (settingsRestart != null && !settingsRestart.acceptsSettingsRestart(commManager.connectionState.value)) return
         // A box is asked for before the AA gates: they would all reject it.
         if (settings.carPlayBoxEnabled) {
-            UsbDeviceCompat.usbManager(service)?.deviceList?.values
-                ?.filter { CarPlayBoxPolicy.isBox(UsbDeviceCompat.describe(it)) }
-                ?.forEach { handleCarPlayBox(it) }
+            openCarPlayBoxes(userRequested)
             if (service.carPlayBoxManager.isLive) return
         }
         // An iPhone too: some firmware sends its attach to its own app only, so the list is scanned as well.

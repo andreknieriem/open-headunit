@@ -8,6 +8,8 @@ object CarPlayBoxPolicy {
 
     /** A box with no app session resets itself and is back within 18 s; a later attach is a real plug-in. */
     const val REATTACH_AFTER_EXIT_MS = 30_000L
+    /** A box that resets itself is off the bus about 3 s; a longer absence is a real unplug. */
+    const val RESET_ABSENT_MS = 10_000L
     private const val CARLINKIT_VID = 0x1314
     private const val PID_1520 = 0x1520
     private const val PID_1521 = 0x1521
@@ -54,6 +56,9 @@ object CarPlayBoxPolicy {
         !hasPermission -> Attach.AskPermission
         else -> Attach.Open
     }
+
+    /** Whether a user exit still holds for a box that was off the bus this long. */
+    fun exitHolds(absentMs: Long): Boolean = absentMs <= RESET_ABSENT_MS
 
     enum class HandOff { NotABox, Locked, SettingOff, ConnectOnPlugInOff, ExitStopsEverything, Blacklisted, ServiceRunning, PhoneLeftPlugged, Start }
 

@@ -94,6 +94,13 @@ class CarPlayBoxPolicyTest {
     }
 
     @Test
+    fun `an exit holds through an absence as short as the box's own reset`() {
+        assertTrue(CarPlayBoxPolicy.exitHolds(0))
+        assertTrue(CarPlayBoxPolicy.exitHolds(CarPlayBoxPolicy.RESET_ABSENT_MS))
+        assertFalse(CarPlayBoxPolicy.exitHolds(CarPlayBoxPolicy.RESET_ABSENT_MS + 1))
+    }
+
+    @Test
     fun `the box label is bare lowercase hex`() {
         assertEquals("1314:1520", CarPlayBoxPolicy.label(0x1314, 0x1520))
         assertEquals("1314:1521", CarPlayBoxPolicy.label(0x1314, 0x1521))

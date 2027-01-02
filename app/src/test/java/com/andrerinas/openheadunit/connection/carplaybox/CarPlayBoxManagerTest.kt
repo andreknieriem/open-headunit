@@ -89,8 +89,11 @@ class CarPlayBoxManagerTest {
             duringStart()
             running = true
             starts++
+            speak()
         }
         override fun stop() { running = false }
+        /** A block of sound, which only a running mic delivers. */
+        fun speak() { if (running) onData?.invoke(ByteArray(640) { 1 }, 640) }
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -125,6 +128,7 @@ class CarPlayBoxManagerTest {
             scope, video, audio, mic,
             aaSessionLive = { aaLive }, displaySize = { 1025 to 601 }, densityDpi = { 240 },
             clock = { now }, tickMs = 3_600_000L,
+            rightHandDrive = { true }, wallClockMs = { 1_700_000_000_123L },
         )
     }
 
@@ -179,6 +183,24 @@ class CarPlayBoxManagerTest {
     }
 
     @Test
+    fun `the open echo sends the set-up in AutoKit's order`() {
+        val box = begin()
+        waitFor("open frame") { box.written.size == 6 }
+        box.push(CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_OPEN, ByteArray(28)))
+        waitFor("set-up") { logs.any { it.contains("CarPlayBox: set-up sent") } }
+        val expected = listOf(
+            CarPlayBoxMessages.sendFileInt("/tmp/night_mode", 2),
+            CarPlayBoxMessages.sendFileInt("/tmp/hand_drive_mode", 1),
+            CarPlayBoxMessages.sendFileInt("/tmp/charge_mode", 0),
+            boxCommand(7),
+            boxCommand(25),
+            boxCommand(23),
+            CarPlayBoxFrameCodec.encode(0x19, """{"syncTime":1700000000,"mediaDelay":300}""".toByteArray()),
+        )
+        assertEquals(expected.map { it.toList() }, box.written.drop(6).map { it.toList() })
+    }
+
+    @Test
     fun `a video frame split over three reads reaches the sink once`() {
         val box = begin()
         val frame = videoFrame(byteArrayOf(0, 0, 0, 1, 0x67, 1, 2, 3, 4, 5, 6, 7, 8))
@@ -202,27 +224,38 @@ class CarPlayBoxManagerTest {
         assertEquals(1, audio.configured.size)
     }
 
+    private fun FakeBox.micFrames() = written.filter {
+        ByteBuffer.wrap(it).order(ByteOrder.LITTLE_ENDIAN).getInt(8) == CarPlayBoxMessages.TYPE_AUDIO
+    }
+
     @Test
     fun `a session that ends while the microphone starts leaves no capture running`() {
         val box = begin()
         mic.duringStart = { manager.stop("user exit") }
-        box.push(boxCommand(7))
+        box.push(plugged() + boxCommand(1))
         waitFor("capture stopped") { mic.starts == 1 && !mic.running }
     }
 
     @Test
-    fun `box commands 7 and 8 start and stop the microphone`() {
+    fun `microphone audio goes to the box only between commands 1 and 2`() {
         val box = begin()
-        box.push(boxCommand(7))
-        waitFor("mic on") { mic.running }
-        mic.onData!!.invoke(ByteArray(640) { 1 }, 640)
-        val last = box.written.last()
-        val b = ByteBuffer.wrap(last).order(ByteOrder.LITTLE_ENDIAN)
-        assertEquals(7, b.getInt(8))
-        assertEquals(3, b.getInt(24))
-        assertEquals(16 + 12 + 640, last.size)
-        box.push(boxCommand(8))
+        box.push(plugged() + boxCommand(7) + boxCommand(12))
+        waitFor("both read") { logs.any { it.contains("box command 12 (#1)") } }
+        mic.speak()
+        assertEquals(0, box.micFrames().size)
+
+        box.push(boxCommand(1))
+        waitFor("first frame") { box.micFrames().size == 1 }
+        val frame = box.micFrames().single()
+        assertEquals(3, ByteBuffer.wrap(frame).order(ByteOrder.LITTLE_ENDIAN).getInt(24))
+        assertEquals(16 + 12 + 640, frame.size)
+        mic.speak()
+        assertEquals(2, box.micFrames().size)
+
+        box.push(boxCommand(2))
         waitFor("mic off") { !mic.running }
+        mic.speak()
+        assertEquals(2, box.micFrames().size)
     }
 
     @Test
@@ -293,6 +326,38 @@ class CarPlayBoxManagerTest {
         waitFor("first") { logs.any { it.contains("box command 12 (#1)") } }
         box.push(boxCommand(12))
         waitFor("second") { logs.any { it.contains("box command 12 (#2)") } }
+    }
+
+    @Test
+    fun `the microphone commands are logged like the others`() {
+        val box = begin()
+        listOf(1, 2, 7, 8).forEach { box.push(boxCommand(it)) }
+        waitFor("all four") { listOf(1, 2, 7, 8).all { n -> logs.any { it.contains("box command $n (#1)") } } }
+    }
+
+    @Test
+    fun `an unknown message type is logged once per session with its length and no payload`() {
+        fun unknown(type: Int, size: Int) = CarPlayBoxFrameCodec.encode(type, ByteArray(size) { 0x41 })
+        fun lines() = logs.filter { "box message type" in it }
+        val box = begin()
+        box.push(unknown(0x0E, 6) + unknown(0x0E, 9) + unknown(0xBB, 0) + boxCommand(12))
+        waitFor("read") { logs.any { it.contains("box command 12 (#1)") } }
+        assertEquals(
+            listOf("CarPlayBox: box message type 0x0e (6 bytes)", "CarPlayBox: box message type 0xbb (0 bytes)"),
+            lines().map { it.substring(it.indexOf("CarPlayBox:")) },
+        )
+        manager.stop("unplugged")
+        begin().push(unknown(0x0E, 6))
+        waitFor("again in a new session") { lines().size == 3 }
+    }
+
+    @Test
+    fun `the phone type and the phase the box reports are logged`() {
+        val box = begin()
+        box.push(CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_PLUGGED, le(8).putInt(3).putInt(1).array()))
+        box.push(CarPlayBoxFrameCodec.encode(CarPlayBoxMessages.TYPE_PHASE, le(4).putInt(7).array()))
+        waitFor("the plug line") { logs.any { "CarPlayBox: box plug 0300000001000000" in it } }
+        waitFor("the phase line") { logs.any { "CarPlayBox: box phase 07000000" in it } }
     }
 
     @Test
@@ -381,7 +446,7 @@ class CarPlayBoxManagerTest {
     }
 
     @Test
-    fun `a background start holds the microphone and raises the screen when the phone connects`() {
+    fun `a background start raises the screen when the phone connects and leaves the microphone off`() {
         val box = FakeBox()
         assertTrue(manager.start("1314:1520", box, raiseOnPhone = true))
         waitFor("open") { box.types().size >= 5 }
@@ -391,7 +456,9 @@ class CarPlayBoxManagerTest {
         assertEquals(0, manager.screenRaises.value)
         box.push(plugged())
         waitFor("raise") { manager.screenRaises.value == 1 }
-        waitFor("mic on") { mic.running }
+        box.push(boxCommand(12))
+        waitFor("read on") { logs.any { it.contains("box command 12 (#2)") } }
+        assertFalse(mic.running)
     }
 
     @Test
@@ -461,6 +528,75 @@ class CarPlayBoxManagerTest {
         aaLive = false
         begin()
         assertEquals(null, manager.userExitAgeMs())
+    }
+
+    private fun exitWithPhone(reason: String) {
+        val box = begin()
+        box.push(plugged())
+        waitFor("phone") { manager.state.value == CarPlayBoxLinkSession.Phase.Linked(true) }
+        manager.stop(reason)
+    }
+
+    private fun resetBus(absentMs: Long) {
+        manager.onBoxDetached()
+        now += absentMs
+        manager.onBoxPresent()
+    }
+
+    private fun attachVerdict() =
+        CarPlayBoxPolicy.attach(true, true, manager.isLive, manager.boxUserExited, false, true)
+
+    @Test
+    fun `an oem exit with a phone holds through every reset of the box`() {
+        exitWithPhone("oem exit")
+        for (absentMs in listOf(2_400L, 3_300L, 2_400L)) {
+            resetBus(absentMs)
+            assertEquals(CarPlayBoxPolicy.Attach.UserExited, attachVerdict())
+        }
+        now += 60_000
+        manager.onBoxPresent()
+        assertEquals(CarPlayBoxPolicy.Attach.UserExited, attachVerdict())
+    }
+
+    @Test
+    fun `a user exit with a phone holds through a reset of the box`() {
+        exitWithPhone("user exit")
+        resetBus(2_400)
+        assertEquals(CarPlayBoxPolicy.Attach.UserExited, attachVerdict())
+    }
+
+    @Test
+    fun `an absence longer than a reset opens the box again`() {
+        exitWithPhone("oem exit")
+        assertEquals(CarPlayBoxPolicy.Attach.UserExited, attachVerdict())
+        resetBus(CarPlayBoxPolicy.RESET_ABSENT_MS + 1)
+        assertEquals(CarPlayBoxPolicy.Attach.Open, attachVerdict())
+    }
+
+    @Test
+    fun `a forgotten exit opens the box again`() {
+        exitWithPhone("oem exit")
+        assertEquals(CarPlayBoxPolicy.Attach.UserExited, attachVerdict())
+        manager.forgetUserExit()
+        assertEquals(CarPlayBoxPolicy.Attach.Open, attachVerdict())
+    }
+
+    @Test
+    fun `a successful start clears the hold`() {
+        exitWithPhone("oem exit")
+        assertTrue(manager.boxUserExited)
+        begin()
+        assertFalse(manager.boxUserExited)
+    }
+
+    @Test
+    fun `an oem exit with no phone leaves a quiet start after the reset`() {
+        begin()
+        manager.stop("oem exit")
+        assertTrue(manager.boxUserExited)
+        resetBus(2_400)
+        assertEquals(CarPlayBoxPolicy.Attach.Open, attachVerdict())
+        assertTrue(quietReattach())
     }
 
     @Test

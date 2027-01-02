@@ -27,6 +27,9 @@
          switch. Without this entry the app was never launched when one was attached (#1261). -->
     <usb-device vendor-id="6353" product-id="20193" />  <!-- 0x18D1:0x4EE1 wireless AA adapter, idle -->
 
+    <!-- A phone with MIDI as its USB default and debugging off matches no class entry below. -->
+    <usb-device vendor-id="6353" product-id="20200" />  <!-- 0x18D1:0x4EE8 phone, MIDI -->
+
     <!--
         Vendor class. This is the accessory interface, and also how modern Android presents MTP,
         so it is what catches a phone in charging-only or file-transfer mode. It is the loosest

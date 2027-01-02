@@ -12,4 +12,18 @@
     <string name="report_stopped_next_connection">Modo de teste: informar o carro como parado</string>
     <string name="report_stopped_next_connection_description">Só a próxima conexão: informa ao Android Auto que o carro está parado e estacionado.</string>
     <string name="report_stopped_next_connection_help">Somente para bancadas de teste e pistas de teste fechadas. Ative antes de conectar. Nessa conexão, o app informa velocidade 0, marcha em P e freio de estacionamento acionado, então o Android Auto pode liberar apps que só libera com o carro estacionado. A posição do carro continua vindo do celular ou desta central, como de costume. A chave se desliga sozinha quando a conexão começa, então a próxima conexão volta ao normal. Nunca use em vias públicas.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun e outros)</string>
+    <string name="device_specific_hcn_keep_alive">Impedir o firmware de fechar o app</string>
+    <string name="device_specific_hcn_keep_alive_summary">O firmware fecha o app com outras mídias. O proprietário evita isso.</string>
+    <string name="device_specific_hcn_keep_alive_help">Execute uma vez um comando adb para tornar o app o proprietário do dispositivo. O sistema deixa então de forçar a parada dele. Custos: você não pode desinstalar o app enquanto a opção estiver ativa, \"Limpar armazenamento\" e \"Forçar parada\" ficam cinza, e as Configurações mostram \"Este dispositivo é gerenciado\". Falha se a unidade tiver uma conta. Desative a opção aqui para desfazer.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">O firmware desta unidade não tem o serviço de fonte de mídia HCN, então esta correção não faz nada aqui.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Remova todas as contas da unidade. Um smartphone pareado por Bluetooth pode contar como uma conta. Se o comando ainda informar que há contas, a única solução conhecida é redefinir para a configuração original: depois, execute o comando antes de parear um smartphone ou adicionar uma conta.\n2. Conecte o adb.\n3. Execute este comando uma vez:\n\n%1$s\n\nDepois volte aqui. A chave liga sozinha.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copiar comando</string>
+    <string name="device_specific_hcn_keep_alive_release">Desativar</string>
+    <string name="device_specific_hcn_keep_alive_release_message">O app deixa de ser o proprietário do dispositivo. O firmware pode fechá-lo de novo. A permissão para desligar a tela também é removida.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">O sistema recusou remover o proprietário do dispositivo.</string>
+    <string name="external_power_grant_is_device_owner">O app é o proprietário do dispositivo, então o sistema mantém esta concessão. Desative primeiro \"Impedir o firmware de fechar o app\" em \"Configurações específicas do dispositivo\".</string>
+    <string name="duck_for_prompts">Baixar outros apps nos avisos</string>
+    <string name="duck_for_prompts_summary">Em um aviso de navegação, outros apps tocam mais baixo em vez de parar.</string>
+    <string name="duck_for_prompts_help">Vale quando só um aviso de navegação toca. A música do smartphone ainda para os outros apps. Algumas centrais ignoram o pedido para tocar mais baixo, e o rádio fica em volume total durante o aviso. Desative esta opção se isso acontecer.</string>
 </resources>

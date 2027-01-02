@@ -1,5 +1,8 @@
 package com.andrerinas.openheadunit.decoder.audio
 
+import android.media.AudioManager
+import com.andrerinas.openheadunit.aap.protocol.Channel
+
 /**
  * Whether to take system audio focus away from other players on the head unit, for both routes that
  * do it: [shouldAcquire] for the dynamic path, which holds focus while an AA audio channel plays,
@@ -108,6 +111,29 @@ object PlaybackFocusPolicy {
             Mode.AUTO -> !btMediaLinkActive
         }
     }
+
+    /**
+     * Static focus never tells the phone that another app took over, so AA plays on and HCN firmware
+     * closes that app. With keep-alive active the session runs dynamic focus whatever [setting] says.
+     */
+    fun sessionStaticFocus(setting: Boolean, keepAlive: Boolean): Boolean = setting && !keepAlive
+
+    /**
+     * The gain sent to the system. HCN firmware lists an app that asks for permanent GAIN and later
+     * force stops other players for it, so with keep-alive active ask transient.
+     */
+    fun protocolSystemGain(focusRequest: Int, keepAlive: Boolean): Int =
+        if (keepAlive && focusRequest == AudioManager.AUDIOFOCUS_GAIN) AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+        else focusRequest
+
+    /**
+     * The gain for the dynamic playback request. A navigation prompt alone may ask other apps to
+     * play quietly when [duckForPrompts] is on; anything else, media or none, stops them.
+     */
+    fun playbackGain(duckForPrompts: Boolean, activeChannels: Set<Int>): Int =
+        if (duckForPrompts && activeChannels.size == 1 && Channel.ID_AU1 in activeChannels)
+            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+        else AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
 
     /**
      * Whether an audio channel that stopped this soon after we took focus should count towards the

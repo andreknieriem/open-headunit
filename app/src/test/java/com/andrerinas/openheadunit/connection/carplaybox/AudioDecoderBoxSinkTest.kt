@@ -119,4 +119,17 @@ class AudioDecoderBoxSinkTest {
         assertEquals(1, focus.abandons)
         verify(decoder, never()).openSession(org.mockito.ArgumentMatchers.any() ?: AudioDecoder.PlaybackCallbacks())
     }
+
+    @Test
+    fun `media focus is asked transient with keep-alive only`() {
+        for (keepAlive in listOf(false, true)) {
+            val context = RuntimeEnvironment.getApplication()
+            val manager = context.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
+            AndroidBoxAudioFocus(context, keepAlive = { keepAlive })
+                .request(AudioManager.STREAM_MUSIC, AudioDecoderBoxSink.focusGainFor(Channel.ID_AUD))
+            assertEquals("keepAlive=$keepAlive",
+                if (keepAlive) AudioManager.AUDIOFOCUS_GAIN_TRANSIENT else AudioManager.AUDIOFOCUS_GAIN,
+                org.robolectric.Shadows.shadowOf(manager).lastAudioFocusRequest.audioFocusRequest.focusGain)
+        }
+    }
 }

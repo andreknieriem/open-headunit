@@ -12,4 +12,18 @@
     <string name="navigation_share_apps_help">Odesílá podrobné navigační pokyny z navigace Android Auto aplikacím, které zde vyberete, například stavové liště nebo palubnímu panelu v této jednotce. Každá vybraná aplikace dostane aktuální a příští silnici, vzdálenost a čas k dalšímu manévru, samotný manévr, zbývající vzdálenost a čas do cíle a ETA. Nedostane vaši polohu ani cíl. Získají je pouze vybrané aplikace, a pokud není vybrána žádná, nic se nesdílí.</string>
     <string name="navigation_share_apps_off">Vypnuto</string>
     <string name="navigation_share_apps_none_installed">Žádné aplikace k výběru.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun a další)</string>
+    <string name="device_specific_hcn_keep_alive">Zabránit firmwaru v zavírání aplikace</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware zavírá aplikaci při jiných médiích. Vlastník zařízení to zabrání.</string>
+    <string name="device_specific_hcn_keep_alive_help">Jednou spusťte příkaz adb, aby se aplikace stala vlastníkem zařízení. Systém pak přeskočí její vynucené zastavení. Nevýhody: dokud je volba zapnutá, aplikaci nelze odinstalovat, „Vymazat úložiště“ a „Vynutit zastavení“ jsou zašedlé a Nastavení uvádí „Toto zařízení je spravováno“. Nastavení selže, pokud je v jednotce účet. Vypnutím zde to vrátíte zpět.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Firmware této jednotky nemá službu zdroje médií HCN, takže tato oprava zde nic neudělá.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Odeberte z autorádia všechny účty. Za účet se může počítat i telefon spárovaný přes Bluetooth. Pokud příkaz stále hlásí účty, jediný známý způsob je resetování do továrního nastavení: po něm spusťte příkaz dřív, než spárujete telefon nebo přidáte účet.\n2. Připojte adb.\n3. Jednou spusťte tento příkaz:\n\n%1$s\n\nPak se sem vraťte. Přepínač se zapne sám.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Kopírovat příkaz</string>
+    <string name="device_specific_hcn_keep_alive_release">Vypnout</string>
+    <string name="device_specific_hcn_keep_alive_release_message">Aplikace přestane být vlastníkem zařízení. Firmware ji může znovu zavřít. Odebere se i oprávnění vypínat obrazovku.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">Systém odmítl odebrat vlastníka zařízení.</string>
+    <string name="external_power_grant_is_device_owner">Aplikace je vlastníkem zařízení, proto systém toto oprávnění ponechává. Nejdřív vypněte „Zabránit firmwaru v zavírání aplikace“ v části Nastavení konkrétního zařízení.</string>
+    <string name="duck_for_prompts">Ztišit ostatní aplikace při pokynech</string>
+    <string name="duck_for_prompts_summary">Při navigačním pokynu hrají ostatní aplikace tišeji, místo aby se zastavily.</string>
+    <string name="duck_for_prompts_help">Platí, když zní jen navigační pokyn. Hudba z telefonu ostatní aplikace stále zastaví. Některá autorádia žádost o tišší přehrávání ignorují, takže rádio hraje během pokynu naplno. Pokud se to stane, tuto možnost vypněte.</string>
 </resources>

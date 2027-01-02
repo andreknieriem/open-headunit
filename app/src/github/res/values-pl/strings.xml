@@ -12,4 +12,18 @@
     <string name="navigation_share_apps_help">Wysyła wskazówki zakręt po zakręcie z nawigacji Android Auto do wybranych tutaj aplikacji, np. paska stanu lub kokpitu w tym urządzeniu. Każda wybrana aplikacja otrzymuje bieżącą i następną drogę, odległość i czas do następnego manewru, sam manewr, pozostałą odległość i czas do celu oraz ETA. Nie otrzymuje Twojej pozycji ani celu podróży. Dane trafiają tylko do wybranych aplikacji, a gdy żadna nie jest wybrana, nic nie jest udostępniane.</string>
     <string name="navigation_share_apps_off">Wył.</string>
     <string name="navigation_share_apps_none_installed">Brak aplikacji do wyboru.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun i inne)</string>
+    <string name="device_specific_hcn_keep_alive">Nie pozwalaj firmware zamykać aplikacji</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware zamyka aplikację przy innych mediach. Właściciel urządzenia to blokuje.</string>
+    <string name="device_specific_hcn_keep_alive_help">Wykonaj raz polecenie adb, aby aplikacja została właścicielem urządzenia. System pomija wtedy jej wymuszone zatrzymanie. Wady: gdy opcja jest włączona, nie odinstalujesz aplikacji, „Wyczyść dane” i „Wymuś zatrzymanie” są wyszarzone, a Ustawienia pokazują „To urządzenie jest zarządzane”. Nie uda się, jeśli na jednostce jest konto. Wyłącz opcję tutaj, aby to cofnąć.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Firmware tej jednostki nie ma usługi źródła multimediów HCN, więc ta poprawka nic tu nie robi.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Usuń wszystkie konta ze stacji. Telefon sparowany przez Bluetooth też może liczyć się jako konto. Jeśli polecenie nadal zgłasza konta, jedynym znanym sposobem jest przywrócenie ustawień fabrycznych: potem wykonaj polecenie, zanim sparujesz telefon lub dodasz konto.\n2. Połącz adb.\n3. Wykonaj raz to polecenie:\n\n%1$s\n\nPotem wróć tutaj. Przełącznik włączy się sam.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Kopiuj polecenie</string>
+    <string name="device_specific_hcn_keep_alive_release">Wyłącz</string>
+    <string name="device_specific_hcn_keep_alive_release_message">Aplikacja przestaje być właścicielem urządzenia. Firmware może ją znów zamknąć. Usuwane jest też uprawnienie do wyłączania ekranu.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">System odmówił usunięcia właściciela urządzenia.</string>
+    <string name="external_power_grant_is_device_owner">Aplikacja jest właścicielem urządzenia, więc system zachowuje to uprawnienie. Najpierw wyłącz „Nie pozwalaj firmware zamykać aplikacji” w sekcji „Ustawienia konkretnego urządzenia”.</string>
+    <string name="duck_for_prompts">Ścisz inne aplikacje podczas komunikatów</string>
+    <string name="duck_for_prompts_summary">Podczas komunikatu nawigacji inne aplikacje grają ciszej zamiast się zatrzymać.</string>
+    <string name="duck_for_prompts_help">Działa, gdy odtwarzany jest tylko komunikat nawigacji. Muzyka z telefonu nadal zatrzymuje inne aplikacje. Niektóre stacje multimedialne ignorują prośbę o cichsze granie, więc radio gra na pełnej głośności podczas komunikatu. Wyłącz tę opcję, jeśli tak się dzieje.</string>
 </resources>

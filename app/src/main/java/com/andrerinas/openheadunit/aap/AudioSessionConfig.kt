@@ -27,14 +27,17 @@ internal data class AudioSessionConfig(
     // additive for existing construction.
     val mapsAudioOnly: Boolean = false,
     /** Car audio usages instead of the streams above; resolved once, see AudioRoutingPolicy. */
-    val carAudioUsages: Boolean = false
+    val carAudioUsages: Boolean = false,
+    val duckForPrompts: Boolean = false
 ) {
     companion object {
-        fun from(settings: Settings) = AudioSessionConfig(
-            settings.enableAudioSink, settings.staticAudioFocus, settings.playbackFocusMode,
+        fun from(settings: Settings, keepAlive: Boolean = false, duckForPrompts: Boolean = false) = AudioSessionConfig(
+            settings.enableAudioSink,
+            PlaybackFocusPolicy.sessionStaticFocus(settings.staticAudioFocus, keepAlive),
+            settings.playbackFocusMode,
             settings.separateAudioStreams, settings.mediaAudioStream, settings.guidanceAudioStream,
             settings.systemAudioStream, settings.useAacAudio, settings.attachHwDspEqualizer, settings.audioMatchingMode,
-            settings.mapsAudioOnly, settings.usesCarAudioUsages
+            settings.mapsAudioOnly, settings.usesCarAudioUsages, duckForPrompts
         )
     }
 }

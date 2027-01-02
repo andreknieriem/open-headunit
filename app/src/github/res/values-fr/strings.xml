@@ -12,4 +12,18 @@
     <string name="navigation_share_apps_help">Envoie les instructions étape par étape de la navigation Android Auto aux applications que vous choisissez ici, par exemple une barre d\'état ou un tableau de bord sur cet appareil. Chaque application choisie reçoit la route actuelle et la suivante, la distance et le temps jusqu\'à la prochaine manœuvre, la manœuvre elle-même, la distance et le temps restants jusqu\'à destination ainsi que l\'ETA. Elle ne reçoit ni votre position ni votre destination. Seules les applications choisies les reçoivent, et rien n\'est partagé tant qu\'aucune application n\'est sélectionnée.</string>
     <string name="navigation_share_apps_off">Désactivé</string>
     <string name="navigation_share_apps_none_installed">Aucune application disponible.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun et autres)</string>
+    <string name="device_specific_hcn_keep_alive">Empêcher le firmware de fermer l\'appli</string>
+    <string name="device_specific_hcn_keep_alive_summary">Le firmware ferme l\'appli avec d\'autres médias. Le mode propriétaire l\'évite.</string>
+    <string name="device_specific_hcn_keep_alive_help">Exécutez une seule fois une commande adb pour faire de l\'appli le propriétaire de l\'appareil. Le système ignore alors son arrêt forcé. Inconvénients : vous ne pouvez pas désinstaller l\'appli tant que l\'option est activée, « Vider l\'espace de stockage » et « Forcer l\'arrêt » sont grisés, et les paramètres affichent « Cet appareil est géré ». L\'opération échoue si l\'unité a un compte. Désactivez l\'option ici pour annuler.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Le firmware de cette unité n\'a pas de service de source multimédia HCN, donc ce correctif ne fait rien ici.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Supprimez tous les comptes de l\'unité. Un téléphone associé en Bluetooth peut compter comme un compte. Si la commande signale encore des comptes, la seule solution connue est de rétablir la configuration d\'usine : exécutez ensuite la commande avant d\'associer un téléphone ou d\'ajouter un compte.\n2. Connectez adb.\n3. Exécutez cette commande une seule fois :\n\n%1$s\n\nRevenez ensuite ici. Le commutateur s\'active tout seul.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copier la commande</string>
+    <string name="device_specific_hcn_keep_alive_release">Désactiver</string>
+    <string name="device_specific_hcn_keep_alive_release_message">L\'appli n\'est plus le propriétaire de l\'appareil. Le firmware peut de nouveau la fermer. L\'autorisation d\'éteindre l\'écran est aussi retirée.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">Le système a refusé de retirer le propriétaire de l\'appareil.</string>
+    <string name="external_power_grant_is_device_owner">L\'appli est le propriétaire de l\'appareil, donc le système conserve cette autorisation. Désactivez d\'abord « Empêcher le firmware de fermer l\'appli » dans « Paramètres propres à l\'appareil ».</string>
+    <string name="duck_for_prompts">Baisser les autres applis pour les consignes</string>
+    <string name="duck_for_prompts_summary">Pendant une consigne de navigation, les autres applis jouent plus bas.</string>
+    <string name="duck_for_prompts_help">S\'applique quand seule une consigne de navigation est diffusée. La musique du téléphone arrête toujours les autres applis. Certains autoradios ignorent la demande de jouer plus bas, et la radio reste à plein volume pendant la consigne. Désactivez cette option dans ce cas.</string>
 </resources>

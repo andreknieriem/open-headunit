@@ -8,6 +8,7 @@ import android.os.Looper
 import android.os.SystemClock
 import androidx.fragment.app.Fragment
 import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.device.HcnKeepAlive
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.ScreenPower
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -37,6 +38,16 @@ fun requestScreenOffGrant(context: Context, caller: String) {
  */
 fun confirmRemoveScreenOffGrant(fragment: Fragment, caller: String, onRemoved: () -> Unit) {
     val context = fragment.requireContext()
+    val blockedRes = HcnKeepAlive.screenOffGrantBlockedRes(context)
+    if (blockedRes != 0) {
+        AppLog.i("$caller: the screen-off grant is the device owner; not removed here")
+        MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
+            .setTitle(R.string.external_power_grant_label)
+            .setMessage(blockedRes)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+        return
+    }
     MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
         .setTitle(R.string.external_power_grant_label)
         .setMessage(R.string.external_power_grant_remove_message)

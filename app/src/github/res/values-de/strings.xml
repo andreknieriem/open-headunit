@@ -12,4 +12,18 @@
     <string name="navigation_share_apps_help">Sendet die Abbiegehinweise der Android-Auto-Navigation an die hier ausgewählten Apps, zum Beispiel an eine Statusleiste oder ein Dashboard auf diesem Gerät. Jede gewählte App erhält die aktuelle und die nächste Straße, Entfernung und Zeit bis zum nächsten Manöver, das Manöver selbst, die verbleibende Entfernung und Zeit bis zum Ziel sowie die ETA. Deinen Standort oder dein Ziel erhält sie nicht. Nur die ausgewählten Apps bekommen diese Daten; solange keine App gewählt ist, wird nichts geteilt.</string>
     <string name="navigation_share_apps_off">Aus</string>
     <string name="navigation_share_apps_none_installed">Keine Apps zur Auswahl.</string>
+    <string name="device_specific_model_hcn">HCN-Firmware (Junsun und andere)</string>
+    <string name="device_specific_hcn_keep_alive">Firmware am Schließen der App hindern</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware beendet die App bei anderen Medien. Geräteeigentümer verhindert das.</string>
+    <string name="device_specific_hcn_keep_alive_help">Führe einmal einen adb-Befehl aus, damit die App Geräteeigentümer wird. Das System überspringt dann das erzwungene Beenden. Nachteile: Solange die Option aktiv ist, kannst du die App nicht deinstallieren, „Speicher leeren“ und „Beenden erzwingen“ sind ausgegraut, und die Einstellungen zeigen „Dieses Gerät wird verwaltet“. Das schlägt fehl, wenn auf dem Gerät ein Konto eingerichtet ist. Zum Rückgängigmachen schalte die Option hier aus.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Die Firmware dieses Geräts hat keinen HCN-Mediaquellendienst. Diese Korrektur bewirkt hier nichts.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Entferne alle Konten vom Gerät. Auch ein über Bluetooth gekoppeltes Smartphone kann als Konto zählen. Meldet der Befehl weiterhin Konten, hilft nach heutigem Stand nur das Zurücksetzen auf die Werkseinstellungen: Führe den Befehl danach aus, bevor du ein Smartphone koppelst oder ein Konto hinzufügst.\n2. Verbinde adb.\n3. Führe diesen Befehl einmal aus:\n\n%1$s\n\nKomm dann hierher zurück. Der Schalter schaltet sich von selbst ein.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Befehl kopieren</string>
+    <string name="device_specific_hcn_keep_alive_release">Ausschalten</string>
+    <string name="device_specific_hcn_keep_alive_release_message">Die App ist nicht mehr Geräteeigentümer. Die Firmware kann sie wieder beenden. Die Berechtigung zum Ausschalten des Bildschirms wird ebenfalls entfernt.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">Das System hat das Entfernen des Geräteeigentümers abgelehnt.</string>
+    <string name="external_power_grant_is_device_owner">Die App ist Geräteeigentümer, daher behält das System diese Berechtigung. Schalte zuerst „Firmware am Schließen der App hindern“ unter „Gerätespezifische Einstellungen“ aus.</string>
+    <string name="duck_for_prompts">Andere Apps bei Ansagen leiser stellen</string>
+    <string name="duck_for_prompts_summary">Bei einer Navigationsansage spielen andere Apps leiser, statt zu stoppen.</string>
+    <string name="duck_for_prompts_help">Gilt nur, wenn allein eine Navigationsansage läuft. Musik vom Smartphone stoppt andere Apps weiterhin. Manche Headunits ignorieren die Bitte um leiseres Abspielen, daher bleibt das Radio während der Ansage in voller Lautstärke. Schalte dies aus, wenn das passiert.</string>
 </resources>

@@ -12,4 +12,18 @@
     <string name="navigation_share_apps_help">Stuurt de turn-by-turn-updates van Android Auto-navigatie naar de apps die je hier kiest, bijvoorbeeld een statusbalk of dashboard op deze unit. Elke gekozen app ontvangt de huidige en de volgende weg, de afstand en tijd tot de volgende manoeuvre, de manoeuvre zelf, de resterende afstand en tijd tot de bestemming en de ETA. Je positie en bestemming worden niet meegestuurd. Alleen de gekozen apps ontvangen dit en er wordt niets gedeeld zolang er geen app is gekozen.</string>
     <string name="navigation_share_apps_off">Uit</string>
     <string name="navigation_share_apps_none_installed">Geen apps om uit te kiezen.</string>
+    <string name="device_specific_model_hcn">HCN-firmware (Junsun en andere)</string>
+    <string name="device_specific_hcn_keep_alive">Voorkom dat de firmware de app sluit</string>
+    <string name="device_specific_hcn_keep_alive_summary">De firmware sluit de app bij andere media. Apparaateigenaar voorkomt dat.</string>
+    <string name="device_specific_hcn_keep_alive_help">Voer één keer een adb-opdracht uit om de app apparaateigenaar te maken. Het systeem slaat dan het geforceerd stoppen over. Nadelen: je kunt de app niet verwijderen zolang de optie aan staat, \"Opslag wissen\" en \"Forceer stop\" zijn grijs en Instellingen toont \"Dit apparaat wordt beheerd\". Het mislukt als de unit een account heeft. Zet de optie hier uit om het ongedaan te maken.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">De firmware van deze unit heeft geen HCN-mediabronservice, dus deze oplossing doet hier niets.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Verwijder alle accounts van de unit. Een via Bluetooth gekoppelde telefoon kan als account meetellen. Meldt de opdracht nog steeds accounts, dan is het terugzetten van de fabrieksinstellingen de enige bekende manier: voer daarna de opdracht uit voordat je een telefoon koppelt of een account toevoegt.\n2. Verbind adb.\n3. Voer deze opdracht één keer uit:\n\n%1$s\n\nKom daarna terug. De schakelaar gaat vanzelf aan.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Opdracht kopiëren</string>
+    <string name="device_specific_hcn_keep_alive_release">Uitzetten</string>
+    <string name="device_specific_hcn_keep_alive_release_message">De app is niet langer apparaateigenaar. De firmware kan de app weer sluiten. De toestemming om het scherm uit te schakelen wordt ook ingetrokken.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">Het systeem weigerde de apparaateigenaar te verwijderen.</string>
+    <string name="external_power_grant_is_device_owner">De app is apparaateigenaar, dus het systeem behoudt deze machtiging. Zet eerst \"Voorkom dat de firmware de app sluit\" uit bij \"Apparaatspecifieke instellingen\".</string>
+    <string name="duck_for_prompts">Andere apps zachter zetten bij aanwijzingen</string>
+    <string name="duck_for_prompts_summary">Bij een navigatieaanwijzing spelen andere apps zachter door.</string>
+    <string name="duck_for_prompts_help">Geldt als alleen een navigatieaanwijzing speelt. Muziek van de telefoon stopt andere apps nog steeds. Sommige headunits negeren het verzoek om zachter te spelen, waardoor de radio tijdens de aanwijzing op volle sterkte blijft. Zet dit uit als dat gebeurt.</string>
 </resources>

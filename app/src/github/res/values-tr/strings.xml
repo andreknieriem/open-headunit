@@ -12,4 +12,18 @@
     <string name="navigation_share_apps_help">Android Auto navigasyonundaki adım adım yönlendirme güncellemelerini burada seçtiğiniz uygulamalara, örneğin bu ünitedeki bir durum çubuğuna veya gösterge paneline gönderir. Seçilen her uygulama mevcut ve sonraki yolu, sonraki manevraya olan mesafeyi ve süreyi, manevranın kendisini, hedefe kalan mesafeyi ve süreyi ve ETA\'yı alır. Konumunuzu veya hedefinizi almaz. Yalnızca seçtiğiniz uygulamalar alır ve hiçbir uygulama seçili değilken hiçbir şey paylaşılmaz.</string>
     <string name="navigation_share_apps_off">Kapalı</string>
     <string name="navigation_share_apps_none_installed">Seçilecek uygulama yok.</string>
+    <string name="device_specific_model_hcn">HCN bellenimi (Junsun ve diğerleri)</string>
+    <string name="device_specific_hcn_keep_alive">Bellenimin uygulamayı kapatmasını engelle</string>
+    <string name="device_specific_hcn_keep_alive_summary">Bellenim, başka medya çalınca uygulamayı kapatır. Cihaz sahibi bunu engeller.</string>
+    <string name="device_specific_hcn_keep_alive_help">Uygulamayı cihaz sahibi yapmak için bir adb komutunu bir kez çalıştırın. Sistem sonra uygulamanın zorla durdurulmasını atlar. Bedeller: seçenek açıkken uygulamayı kaldıramazsınız, \"Depolama alanını temizle\" ve \"Zorla durdur\" gri olur, Ayarlar \"Bu cihaz yönetiliyor\" gösterir. Ünitede hesap varsa başarısız olur. Geri almak için seçeneği buradan kapatın.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Bu ünitenin bellenimi HCN medya kaynağı hizmetine sahip değil, bu yüzden bu düzeltme burada işe yaramaz.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Üniteden tüm hesapları kaldırın. Bluetooth ile eşlenmiş bir telefon da hesap sayılabilir. Komut hâlâ hesap olduğunu bildiriyorsa bilinen tek yol fabrika ayarlarına sıfırlamadır: Sıfırlamadan sonra, telefon eşlemeden veya hesap eklemeden önce komutu çalıştırın.\n2. adb\'yi bağlayın.\n3. Bu komutu bir kez çalıştırın:\n\n%1$s\n\nSonra buraya dönün. Anahtar kendiliğinden açılır.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Komutu kopyala</string>
+    <string name="device_specific_hcn_keep_alive_release">Kapat</string>
+    <string name="device_specific_hcn_keep_alive_release_message">Uygulama artık cihaz sahibi olmaz. Bellenim onu yeniden kapatabilir. Ekranı kapatma izni de kaldırılır.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">Sistem cihaz sahibinin kaldırılmasını reddetti.</string>
+    <string name="external_power_grant_is_device_owner">Uygulama cihaz sahibi olduğu için sistem bu izni korur. Önce \"Cihaza Özel Ayarlar\" bölümünde \"Bellenimin uygulamayı kapatmasını engelle\" seçeneğini kapatın.</string>
+    <string name="duck_for_prompts">Yönlendirmelerde diğer uygulamaları kıs</string>
+    <string name="duck_for_prompts_summary">Navigasyon yönlendirmesinde diğer uygulamalar durmak yerine kısık sesle çalar.</string>
+    <string name="duck_for_prompts_help">Yalnızca bir navigasyon yönlendirmesi çalarken geçerlidir. Telefondaki müzik diğer uygulamaları yine durdurur. Bazı ana üniteler kısık çalma isteğini yok sayar, bu yüzden radyo yönlendirme sırasında tam sesle çalmaya devam eder. Bu olursa bu seçeneği kapatın.</string>
 </resources>

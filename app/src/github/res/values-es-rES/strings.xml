@@ -12,4 +12,18 @@
     <string name="navigation_share_apps_help">Envía las indicaciones giro a giro de la navegación de Android Auto a las apps que elijas aquí, por ejemplo una barra de estado o un panel en esta unidad. Cada app elegida recibe la vía actual y la siguiente, la distancia y el tiempo hasta la próxima maniobra, la maniobra en sí, la distancia y el tiempo restantes hasta el destino y el ETA. No recibe tu posición ni tu destino. Solo las apps que elijas los reciben, y no se comparte nada mientras no haya ninguna app elegida.</string>
     <string name="navigation_share_apps_off">Desactivado</string>
     <string name="navigation_share_apps_none_installed">No hay apps para elegir.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun y otros)</string>
+    <string name="device_specific_hcn_keep_alive">Evitar que el firmware cierre la app</string>
+    <string name="device_specific_hcn_keep_alive_summary">El firmware cierra la app con otros medios. Lo evita el propietario.</string>
+    <string name="device_specific_hcn_keep_alive_help">Ejecuta una vez un comando adb para que la app pase a ser la propietaria del dispositivo. Así el sistema se salta su parada forzada. Inconvenientes: no puedes desinstalar la app mientras esté activado, \"Borrar almacenamiento\" y \"Forzar detención\" se ponen en gris, y Ajustes muestra \"Este dispositivo está administrado\". Falla si la unidad tiene una cuenta. Desactívalo aquí para deshacerlo.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">El firmware de esta unidad no incluye el servicio de fuente multimedia HCN, así que esta corrección no hace nada aquí.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Elimina todas las cuentas de la unidad. Un teléfono emparejado por Bluetooth puede contar como una cuenta. Si el comando sigue indicando que hay cuentas, la única solución conocida es restablecer el estado de fábrica: después, ejecuta el comando antes de emparejar un teléfono o añadir una cuenta.\n2. Conecta adb.\n3. Ejecuta este comando una vez:\n\n%1$s\n\nDespués vuelve aquí. El interruptor se activa solo.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copiar comando</string>
+    <string name="device_specific_hcn_keep_alive_release">Desactivar</string>
+    <string name="device_specific_hcn_keep_alive_release_message">La app deja de ser la propietaria del dispositivo. El firmware puede volver a cerrarla. También se quita el permiso para apagar la pantalla.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">El sistema ha rechazado quitar al propietario del dispositivo.</string>
+    <string name="external_power_grant_is_device_owner">La app es la propietaria del dispositivo, por eso el sistema mantiene este permiso. Antes desactiva \"Evitar que el firmware cierre la app\" en \"Ajustes específicos del dispositivo\".</string>
+    <string name="duck_for_prompts">Bajar otras apps en los avisos</string>
+    <string name="duck_for_prompts_summary">En un aviso de navegación, otras apps suenan más bajo en vez de pararse.</string>
+    <string name="duck_for_prompts_help">Se aplica cuando solo suena un aviso de navegación. La música del móvil sigue parando otras apps. Algunas unidades ignoran la petición de sonar más bajo, y la radio sigue a todo volumen durante el aviso. Desactiva esta opción si ocurre.</string>
 </resources>

@@ -35,14 +35,29 @@ data class DeviceHackDefinition(
     val unavailableResId: Int,
     val isAvailable: (Context) -> Boolean,
     val scope: DeviceHackScope,
+    /** When set, the switch shows this state and not a preference. */
+    val externalState: ((Context) -> Boolean)? = null,
+    /** With [externalState]: the user asked to change it. The callback takes an error string, or 0. */
+    val onExternalToggle: ((Context, Boolean, (Int) -> Unit) -> Unit)? = null,
+    /** Runs after the user changes this switch, or picks a model with or without it. */
+    val onChanged: (Context) -> Unit = {},
     val create: (Context, ProjectionVideoControl) -> DeviceHack
 )
 
 data class DeviceProfile(
     val id: String,
     val titleResId: Int,
-    val hacks: List<DeviceHackDefinition>
+    val hacks: List<DeviceHackDefinition>,
+    /** Whether the model list shows this profile on this unit. */
+    val isOffered: (Context) -> Boolean = { true }
 )
+
+/** True once per change of an external switch. The first look and a plain resume are no change. */
+class ExternalSwitchWatch {
+    private val seen = mutableMapOf<String, Boolean>()
+
+    fun changed(id: String, on: Boolean): Boolean = seen.put(id, on).let { it != null && it != on }
+}
 
 object DeviceProfiles {
     val all = listOf(
@@ -111,7 +126,11 @@ object DeviceProfiles {
                 create = { context, video -> TengshiReverseCameraHack(video, TengshiMainUiReverseSource(context)) }
             ))
         )
-    )
+    ) + HcnKeepAlive.profiles
+
+    /** A profile already selected stays listed, so the user can leave it. */
+    fun offered(context: Context, settings: DeviceSpecificHeadUnitSettings): List<DeviceProfile> =
+        all.filter { it.id == settings.modelKey || it.isOffered(context) }
 
     /** Whether [id] is on for the selected model. A key left on under another model reads false. */
     fun isHackOn(settings: DeviceSpecificHeadUnitSettings, id: String): Boolean =
@@ -121,7 +140,10 @@ object DeviceProfiles {
         all.firstOrNull { it.id == settings.modelKey } ?: all.first()
 
     fun enabledHacks(context: Context, settings: DeviceSpecificHeadUnitSettings): List<DeviceHackSpec> =
-        selected(settings).hacks.filter { settings.isEnabled(it) }.map { hack ->
+        selected(settings).hacks.filter { isEnabled(context, settings, it) }.map { hack ->
             DeviceHackSpec(hack.id, scope = hack.scope, create = { video -> hack.create(context, video) })
         }
+
+    fun isEnabled(context: Context, settings: DeviceSpecificHeadUnitSettings, hack: DeviceHackDefinition): Boolean =
+        hack.externalState?.invoke(context) ?: settings.isEnabled(hack)
 }

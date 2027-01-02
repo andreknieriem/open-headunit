@@ -12,4 +12,18 @@
     <string name="navigation_share_apps_help">Envia as atualizações passo a passo da navegação do Android Auto para as aplicações que escolher aqui, por exemplo uma barra de estado ou um painel nesta unidade. Cada aplicação escolhida recebe a via atual e a seguinte, a distância e o tempo até à próxima manobra, a própria manobra, a distância e o tempo restantes até ao destino e o ETA. Não recebe a sua posição nem o seu destino. Apenas as aplicações que escolher recebem estes dados, e nada é partilhado enquanto nenhuma aplicação for escolhida.</string>
     <string name="navigation_share_apps_off">Desativado</string>
     <string name="navigation_share_apps_none_installed">Sem aplicações para escolher.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun e outros)</string>
+    <string name="device_specific_hcn_keep_alive">Impedir o firmware de fechar a app</string>
+    <string name="device_specific_hcn_keep_alive_summary">O firmware fecha a app com outros média. O proprietário do dispositivo evita-o.</string>
+    <string name="device_specific_hcn_keep_alive_help">Execute uma vez um comando adb para tornar a app proprietária do dispositivo. O sistema deixa então de a forçar a parar. Desvantagens: não pode desinstalar a app enquanto a opção estiver ativa, \"Limpar armazenamento\" e \"Forçar paragem\" ficam a cinzento, e as Definições mostram \"Este dispositivo é gerido\". Falha se a unidade tiver uma conta. Desative a opção aqui para anular.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">O firmware desta unidade não tem o serviço de origem multimédia HCN, por isso esta correção não faz nada aqui.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Remova todas as contas da unidade. Um telemóvel sincronizado por Bluetooth pode contar como uma conta. Se o comando continuar a indicar que existem contas, a única solução conhecida é uma reposição de fábrica: depois, execute o comando antes de sincronizar um telemóvel ou adicionar uma conta.\n2. Ligue o adb.\n3. Execute este comando uma vez:\n\n%1$s\n\nDepois volte aqui. O interruptor liga-se sozinho.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copiar comando</string>
+    <string name="device_specific_hcn_keep_alive_release">Desativar</string>
+    <string name="device_specific_hcn_keep_alive_release_message">A app deixa de ser proprietária do dispositivo. O firmware pode voltar a fechá-la. A permissão para desligar o ecrã também é removida.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">O sistema recusou remover o proprietário do dispositivo.</string>
+    <string name="external_power_grant_is_device_owner">A app é proprietária do dispositivo, por isso o sistema mantém esta concessão. Desative primeiro \"Impedir o firmware de fechar a app\" em \"Definições específicas do dispositivo\".</string>
+    <string name="duck_for_prompts">Baixar outras aplicações nos avisos</string>
+    <string name="duck_for_prompts_summary">Num aviso de navegação, as outras aplicações tocam mais baixo em vez de parar.</string>
+    <string name="duck_for_prompts_help">Aplica-se quando só toca um aviso de navegação. A música do telemóvel continua a parar as outras aplicações. Algumas unidades ignoram o pedido para tocar mais baixo, e o rádio fica a todo o volume durante o aviso. Desative esta opção se isso acontecer.</string>
 </resources>

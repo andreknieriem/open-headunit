@@ -322,6 +322,8 @@ class MainActivity : BaseActivity() {
             cancelAutoConnect()
         }
 
+        // Before the overlay's collector, so a stale pill is dropped before a USB connect can promote it.
+        observeEndedWirelessAsks()
         observeConnectionStateForOverlay()
         observeConnectionStage()
     }
@@ -381,6 +383,7 @@ class MainActivity : BaseActivity() {
         autoConnectMode = mode
         autoConnectDeadlineElapsed =
             AutoConnectAttemptPolicy.deadlineAt(mode, SystemClock.elapsedRealtime())
+        autoConnectEndedAsksAtStart = ConnectionStageTracker.endedWirelessAsks.value
         // Seed hasAdvancedToActiveState from the current connection state. If
         // something else (e.g. AapService responding to a USB attach) already
         // moved the state into Connecting before we got here, the StateFlow
@@ -888,6 +891,25 @@ class MainActivity : BaseActivity() {
         }.start()
     }
 
+    private fun observeEndedWirelessAsks() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                ConnectionStageTracker.endedWirelessAsks.collect { endAutoConnectIfAskEnded() }
+            }
+        }
+    }
+
+    private fun endAutoConnectIfAskEnded() {
+        if (!autoConnectInProgress) return
+        if (!AutoConnectAttemptPolicy.wirelessAskEnded(
+                autoConnectMode, autoConnectEndedAsksAtStart,
+                ConnectionStageTracker.endedWirelessAsks.value
+            )
+        ) return
+        AppLog.i("Auto-connect: the wireless ask ended (USB or Stop), ending this attempt (mode=$autoConnectMode)")
+        endAutoConnect(success = false)
+    }
+
     /**
      * Arms the bound when nothing is watching it. The bound lives on the activity that armed it and
      * that activity does not survive a rebuild, so whoever is alive re-arms what is left of it.
@@ -921,8 +943,9 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    /** Ends an attempt whose bound has passed, wherever that is first noticed. */
+    /** Ends an attempt whose bound has passed or whose ask has ended, wherever that is first noticed. */
     private fun endAutoConnectIfExpired() {
+        endAutoConnectIfAskEnded()
         if (!autoConnectInProgress) return
         if (!AutoConnectAttemptPolicy.hasExpired(
                 autoConnectDeadlineElapsed, SystemClock.elapsedRealtime()
@@ -1876,6 +1899,9 @@ class MainActivity : BaseActivity() {
          * the time that is left instead of starting the bound again or losing it.
          */
         @Volatile var autoConnectDeadlineElapsed: Long = 0L
+
+        /** [ConnectionStageTracker.endedWirelessAsks] when the in-progress attempt began. */
+        @Volatile private var autoConnectEndedAsksAtStart = 0
 
         /**
          * Whether the full-screen overlay is up, which is the only auto-connect UI that takes the

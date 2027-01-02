@@ -1,11 +1,12 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
 
+import com.andrerinas.openheadunit.connection.wifi.MacAddressPolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.GroupIdentityStability
 import java.security.MessageDigest
 
 /**
  * The address and passphrase of an access point or group as last read, and whether that address
- * outlived a restart. For a group, a restart is a new create.
+ * outlived a restart. For a group too, a restart is another boot: it can be graded twice in one.
  */
 data class SoftApAddressRecord(
     val ip: String,
@@ -13,9 +14,9 @@ data class SoftApAddressRecord(
     val bootCount: Int?,
     val spannedBoot: Boolean,
     /**
-     * The access point's BSSID the restart proof was earned on, or null where none is tracked (a
-     * WiFi Direct group grades its own). Android's stock Wi-Fi HAL gives an access point one random
-     * address per boot, so it repeats at every bring-up inside a boot and moves at the next one.
+     * The BSSID the restart proof was earned on, or null where none could be read. Android's stock
+     * Wi-Fi HAL gives an access point one random address per boot, and some units give a WiFi Direct
+     * group a new one on each create.
      */
     val bssid: String? = null,
 )
@@ -98,10 +99,15 @@ object SoftApEndpointStabilityPolicy {
         // A record from before the BSSID was tracked earned its proof on an unknown BSSID: start it again on
         // this one. A stable access point pays one more restart; a per-boot one never gets a free pass.
         val adopts = bssid != null && previous.bssid == null
-        val record = previous.copy(spannedBoot = spanned && !adopts, bssid = bssid ?: previous.bssid)
+        // An adopted record is proven from this boot on: without its count a second grade would pass.
+        val record = previous.copy(
+            bootCount = if (adopts) bootCount else previous.bootCount,
+            spannedBoot = spanned && !adopts,
+            bssid = bssid ?: previous.bssid,
+        )
         if (adopts && identity == GroupIdentityStability.STABLE) {
             return Verdict(
-                GroupIdentityStability.UNPROVEN, record.copy(bootCount = bootCount),
+                GroupIdentityStability.UNPROVEN, record,
                 "the $network's BSSID $bssid is tracked from now on; it has to come back after a restart",
             )
         }
@@ -151,10 +157,20 @@ object SoftApEndpointStabilityPolicy {
         return moved.takeIf { it.isNotEmpty() }?.joinToString(", ")
     }
 
-    /** The move of a group's IP under the network an endpoint went out on, or null if it did not move. */
-    fun groupAddressMoved(advertised: SoftApAdvertisedEndpoint?, ssid: String, passphrase: String, ip: String): String? {
-        if (advertised == null || !sameNetwork(advertised, ssid, passphrase) || advertised.ip == ip) return null
-        return "address ${advertised.ip} -> $ip"
+    /** What moved under the group an endpoint went out on, or null. A masked BSSID is not a move. */
+    fun groupAddressMoved(
+        advertised: SoftApAdvertisedEndpoint?, ssid: String, passphrase: String, bssid: String?, ip: String,
+    ): String? {
+        if (advertised == null || !sameNetwork(advertised, ssid, passphrase)) return null
+        val moved = buildList {
+            if (bssid != null && MacAddressPolicy.isUsable(bssid) && MacAddressPolicy.isUsable(advertised.bssid) &&
+                !advertised.bssid.equals(bssid, ignoreCase = true)
+            ) {
+                add("BSSID ${advertised.bssid} -> $bssid")
+            }
+            if (advertised.ip != ip) add("address ${advertised.ip} -> $ip")
+        }
+        return moved.takeIf { it.isNotEmpty() }?.joinToString(", ")
     }
 
     /** Whether [ssid] and [passphrase] are the network the endpoint went out on; a rotation is not. */

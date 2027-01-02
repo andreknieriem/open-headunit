@@ -57,6 +57,9 @@ object P2pBssidSourcePolicy {
         return Choice("", Source.NONE)
     }
 
+    /** The address only where the hardware reported it: a typed one says nothing about a move. */
+    fun detectedBssid(choice: Choice): String? = choice.bssid.takeIf { choice.source == Source.DETECTED }
+
     /** The label for the log, so a capture says which tier answered. */
     fun label(source: Source): String = when (source) {
         Source.DETECTED -> "detected"

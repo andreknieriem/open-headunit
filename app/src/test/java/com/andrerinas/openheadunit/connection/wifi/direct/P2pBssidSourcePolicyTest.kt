@@ -3,6 +3,7 @@ package com.andrerinas.openheadunit.connection.wifi.direct
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class P2pBssidSourcePolicyTest {
@@ -90,5 +91,14 @@ class P2pBssidSourcePolicyTest {
     @Test
     fun `nothing anywhere is not the group's own address either`() {
         assertFalse(P2pBssidSourcePolicy.resolve(null, "0", "0").canBeGroupsOwn)
+    }
+
+    @Test
+    fun `only an address the hardware reported is a detected one`() {
+        val detected = P2pBssidSourcePolicy.resolve("0A:11:22:33:44:55", "0", "0")
+        assertEquals("0A:11:22:33:44:55", P2pBssidSourcePolicy.detectedBssid(detected))
+        assertNull(P2pBssidSourcePolicy.detectedBssid(P2pBssidSourcePolicy.resolve(null, "0A:11:22:33:44:55", "0")))
+        assertNull(P2pBssidSourcePolicy.detectedBssid(P2pBssidSourcePolicy.resolve(null, "0", apAddress)))
+        assertNull(P2pBssidSourcePolicy.detectedBssid(P2pBssidSourcePolicy.resolve(null, "0", "0")))
     }
 }

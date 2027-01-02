@@ -671,8 +671,14 @@ class Settings(private val context: Context) {
     var staticBSSID: String?
         get() = try { prefs.getString("static-bssid", "0") } catch (e: Exception) { "0" } // Default 0 for Auto
         set(value) {
+            if (value != staticBSSID) forgetAdvertisedGroupBssid()
             prefs.edit().putString("static-bssid", value).apply()
         }
+
+    /** The recorded group address may be the typed one, so a change to that must not read as a move. */
+    private fun forgetAdvertisedGroupBssid() {
+        wifiDirectAdvertisedEndpoint?.let { wifiDirectAdvertisedEndpoint = it.copy(bssid = "") }
+    }
 
     /**
      * The WiFi Direct group's address, typed by hand, and deliberately not [staticBSSID].
@@ -683,6 +689,7 @@ class Settings(private val context: Context) {
     var staticP2pBSSID: String?
         get() = try { prefs.getString("static-p2p-bssid", "0") } catch (e: Exception) { "0" } // Default 0 for Auto
         set(value) {
+            if (value != staticP2pBSSID) forgetAdvertisedGroupBssid()
             prefs.edit().putString("static-p2p-bssid", value).apply()
         }
 
@@ -1249,15 +1256,21 @@ class Settings(private val context: Context) {
                 .apply()
         }
 
-    /** The WiFi Direct group's IP as last read on a create, graded by SoftApEndpointStabilityPolicy. */
+    /** The WiFi Direct group's IP and BSSID as last read on a create, graded by SoftApEndpointStabilityPolicy. */
     var wifiDirectAddressRecord: SoftApAddressRecord?
         get() {
             val ip = prefs.getString("wifi-direct-last-ip", null) ?: return null
             val digest = prefs.getString("wifi-direct-last-ip-psk-digest", null) ?: return null
-            return SoftApAddressRecord(ip, digest, null, prefs.getBoolean("wifi-direct-ip-repeated", false))
+            val boot = prefs.getInt("wifi-direct-ip-boot", -1).takeIf { it >= 0 }
+            return SoftApAddressRecord(
+                ip, digest, boot, prefs.getBoolean("wifi-direct-ip-repeated", false),
+                bssid = prefs.getString("wifi-direct-ip-bssid", null),
+            )
         }
         set(value) {
             prefs.edit()
+                .putString("wifi-direct-ip-bssid", value?.bssid)
+                .putInt("wifi-direct-ip-boot", value?.bootCount ?: -1)
                 .putString("wifi-direct-last-ip", value?.ip)
                 .putString("wifi-direct-last-ip-psk-digest", value?.passphraseDigest)
                 .putBoolean("wifi-direct-ip-repeated", value?.spannedBoot ?: false)

@@ -6,6 +6,7 @@ import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
 import android.os.SystemClock
+import com.andrerinas.openheadunit.connection.usb.DeadUsbEntries
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
 import com.andrerinas.openheadunit.connection.usb.UsbNative
 import com.andrerinas.openheadunit.utils.AppLog
@@ -58,6 +59,7 @@ class LibusbProjectionConnection(usbMgr: UsbManager,
 
             // Open device
             var conn: UsbDeviceConnection? = null
+            var nullOpens = 0
             for (i in 0 until 3) {
                 if (!isConnecting) {
                     conn?.close()
@@ -66,6 +68,7 @@ class LibusbProjectionConnection(usbMgr: UsbManager,
                 try {
                     conn = usbMgr.openDevice(device)
                     if (conn != null) break
+                    nullOpens++
                 } catch (t: Throwable) {
                     AppLog.w("LibusbAccessoryConnection: Attempt ${i + 1} to openDevice failed: ${t.message}")
                 }
@@ -82,6 +85,9 @@ class LibusbProjectionConnection(usbMgr: UsbManager,
                     }
                 }
             }
+
+            if (conn != null) DeadUsbEntries.clear(device.deviceName)
+            else if (nullOpens == 3 && isConnecting) noteDeadEntry()
 
             if (conn == null) {
                 AppLog.e("LibusbAccessoryConnection: connection is null")
